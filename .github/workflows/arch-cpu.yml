@@ -23,8 +23,8 @@ jobs:
       - name: Prepare the rolling Arch userspace
         shell: bash
         run: |
-          docker pull --platform linux/amd64 docker.io/library/archlinux:base
-          base="$(docker image inspect --format '{{index .RepoDigests 0}}' docker.io/library/archlinux:base)"
+          docker pull --platform linux/amd64 ghcr.io/archlinux/archlinux:latest
+          base="$(docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/archlinux/archlinux:latest)"
           printf 'Checkout: %s\nArch image: %s\n' "$(git rev-parse HEAD)" "$base"
           docker build --platform linux/amd64 --build-arg "ARCH_BASE=$base" --tag genesis-arch-ci - <<'DOCKERFILE'
           ARG ARCH_BASE
