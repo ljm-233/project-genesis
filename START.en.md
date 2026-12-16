@@ -39,6 +39,10 @@ uv run --no-project --python 3.12 --with numpy==2.3.5 python first_model.py --la
 
 Compare `runs/replay/evaluation.json` with the matching fields in the [archived report](results/first_model/metrics.json). The weight file contains numeric arrays for layer weights, biases and class labels. Loading disables pickle.
 
+### Verify newly saved weights
+
+With the lesson dependencies installed, run `python scripts/check_training.py` from the repository root. It trains once, then loads the new weights in a separate Python process and compares mean errors on the same test set at steps 1, 5, 15 and 30. Invalid or mismatched errors fail the check. Read the results in `runs/ci/summary.md`.
+
 ## Follow one example through the code
 
 1. Find `axis_step` and `episode` in [experiments/ball.py](experiments/ball.py). The simulator keeps track of velocity. The model observes only the displacement between adjacent positions.

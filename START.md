@@ -39,6 +39,10 @@ uv run --no-project --python 3.12 --with numpy==2.3.5 python first_model.py --we
 
 查看 `runs/replay/evaluation.json`，与[复测指标](results/first_model/metrics.json)中的同名字段对照。权重文件只包含各层权重、偏置和类别数组，读取时禁用了 pickle。
 
+### 确认新权重可以复现
+
+装好练习依赖后，在仓库根目录运行 `python scripts/check_training.py`。它会训练一次，再用另一个 Python 进程读取新权重，比较同一测试集上第 1、5、15、30 步的平均误差。如果误差无效或前后不一致，命令会报错。打开 `runs/ci/summary.md` 查看结果。
+
 ## 看懂训练过程
 
 1. 打开 [experiments/ball.py](experiments/ball.py)，找到 `axis_step` 和 `episode`。模拟器知道球的真实速度，模型只能根据相邻两帧估计位移。
