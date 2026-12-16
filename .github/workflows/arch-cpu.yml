@@ -1,0 +1,47 @@
+name: Arch Linux CPU compatibility
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: genesis-arch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arch-cpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare the rolling Arch userspace
+        shell: bash
+        run: |
+          docker pull --platform linux/amd64 docker.io/library/archlinux:base
+          base="$(docker image inspect --format '{{index .RepoDigests 0}}' docker.io/library/archlinux:base)"
+          printf 'Checkout: %s\nArch image: %s\n' "$(git rev-parse HEAD)" "$base"
+          docker build --platform linux/amd64 --build-arg "ARCH_BASE=$base" --tag genesis-arch-ci - <<'DOCKERFILE'
+          ARG ARCH_BASE
+          FROM ${ARCH_BASE}
+          RUN pacman -Syu --noconfirm --needed python python-numpy python-scipy python-scikit-learn python-threadpoolctl python-joblib
+          DOCKERFILE
+      - name: Import native CPU dependencies and run headless tests
+        shell: bash
+        run: |
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" --env HOME=/tmp --env PYTHONDONTWRITEBYTECODE=1 \
+            --env OPENBLAS_NUM_THREADS=1 --env OMP_NUM_THREADS=1 --workdir /workspace \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/workspace,readonly" \
+            genesis-arch-ci bash -euc '
+              cat /etc/os-release
+              python --version
+              pacman -Q python python-numpy python-scipy python-scikit-learn python-threadpoolctl python-joblib
+              python -c "import joblib, numpy, scipy, sklearn, threadpoolctl"
+              python -m unittest discover -s tests -v
+            '
