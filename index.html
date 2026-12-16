@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Project Genesis · Reproducible CPU experiments in predicting a bouncing ball. 创世计划的可复现 CPU 实验。">
+<meta name="color-scheme" content="dark">
+<title>创世计划 · Project Genesis | 实验 00</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+</head>
+<body>
+ <input class="lang-control" type="radio" name="language" id="lang-zh" checked>
+ <input class="lang-control" type="radio" name="language" id="lang-en">
+ <div class="frame">
+  <header>
+   <a class="skip zh-copy" href="#main-zh">跳到主要内容</a><a class="skip en-copy" href="#main-en" lang="en">Skip to main content</a>
+   <a class="brand" href="https://github.com/ljm-233/project-genesis" lang="en"><i aria-hidden="true"></i><span>PROJECT GENESIS</span></a>
+   <nav aria-label="实验导航 / Experiment navigation">
+    <span class="zh-copy" lang="zh-CN"><a href="#results-zh">结果</a><a href="#reproduce-zh">复现</a></span><span class="en-copy" lang="en"><a href="#results-en">Results</a><a href="#reproduce-en">Reproduce</a></span>
+    <span class="languages"><label for="lang-zh" lang="zh-CN">中文</label><label for="lang-en" lang="en">EN <span class="sr">English</span></label></span>
+   </nav>
+  </header>
+  <main id="main-zh" lang="zh-CN" class="zh-copy">
+ <section class="hero">
+  <div class="intro">
+   <p class="eyebrow">创世计划 / 实验记录 00</p>
+   <h1>小球撞墙之后，<br>模型能猜到哪儿？</h1>
+   <p class="lead">从两个已知的球心位置和一串预定动作开始，连续预测 30 步。这个 CPU 实验先把动作、时间步和评分对齐，再尝试从画面里学习。</p>
+   <div class="actions"><a class="button primary" href="#results-zh">看误差 <span aria-hidden="true">↘</span></a><a class="button" href="#reproduce-zh">复现实验</a></div>
+   <dl class="facts"><div><dt>二维网格</dt><dd>64 × 64</dd></div><div><dt>条测试轨迹</dt><dd>100</dd></div><div><dt>随机种子</dt><dd>42</dd></div></dl>
+  </div>
+  <figure class="figure">
+   <div class="figure-top"><h2>同一个球，两种预测</h2><span class="figure-id">FIG. 00</span></div>
+   <img width="840" height="486" src="./trajectory.svg" alt="两张轨迹图对比匀速外推和有动作经验表。青色实线为真实轨迹，橙色虚线为预测。">
+   <figcaption><div class="legend"><span class="observed">真实轨迹</span><span class="predicted">预测轨迹</span></div>固定种子测试集中第一条发生反弹的轨迹。经验表在这个样例里恰好命中终点，不代表总体误差为零。 <a href="./trajectory.svg">查看原始轨迹图</a></figcaption>
+  </figure>
+ </section>
+ <section id="results-zh" class="section">
+   <p class="eyebrow">01 / 评测</p>
+   <h2>第 30 步：经验表仍领先</h2>
+   <p class="explain">各步数的平均位置误差。单位为格，取预测与真实球心的欧氏距离；越低越好。</p>
+   <div class="results"><table aria-label="第 30 步：经验表仍领先">
+   <thead><tr><th scope="col">方法</th><th scope="col">1 步</th><th scope="col">5 步</th><th scope="col">15 步</th><th scope="col">30 步</th></tr></thead>
+   <tbody><tr><th scope="row">匀速外推</th><td>1.1385</td><td>8.0020</td><td>34.1995</td><td>81.6417</td></tr><tr><th scope="row">无动作经验表</th><td>1.2312</td><td>7.5982</td><td>27.1650</td><td>35.4269</td></tr><tr class="best"><th scope="row">动作条件经验表</th><td>0.0100</td><td>0.4043</td><td>1.9072</td><td>3.5956</td></tr><tr><th scope="row">坐标 MLP</th><td>0.1161</td><td>0.7994</td><td>2.3482</td><td>4.0760</td></tr></tbody></table></div>
+   <p class="small">同一批测试轨迹上，动作条件经验表在四个步数都优于坐标 MLP。上面的轨迹图不含 MLP。</p>
+ </section>
+ <section class="section" aria-labelledby="scope-zh">
+   <h2 id="scope-zh" class="eyebrow">02 / 实验范围</h2>
+   <div class="cards"><article><p class="status">已实测</p><h3>CPU 坐标模型</h3><p>两个隐藏层的 MLP 接收坐标和动作，不读取像素。表中是主分支归档权重的结果。</p></article><article class="planned"><p class="status">待验证</p><h3>从画面学习反弹</h3><p>视觉 JEPA 尚未训练。下一步是从渲染帧预测未来表征，并在同一批轨迹上比较位置误差。</p></article></div>
+ </section>
+ <section id="reproduce-zh" class="section reproducibility">
+   <div>
+   <p class="eyebrow">03 / 复现与证据</p><h2>从公开数据复现</h2><p class="explain">以下命令复现的是已归档的实验 00；CPU 神经网络的训练步骤见练习。</p>
+   <div class="shell"><code>git checkout a61cf1c<br>python3 experiments/ball.py --seed 42 --output runs/seed42<br>diff -u results/baseline.json runs/seed42/baseline.json</code></div>
+   <ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/a61cf1cac76e2b1a2a8154a6dc4ee4c312b988bf/docs/experiments.md">固定版实验协议</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/a61cf1cac76e2b1a2a8154a6dc4ee4c312b988bf/START.md">CPU 训练练习</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/a61cf1cac76e2b1a2a8154a6dc4ee4c312b988bf/results/baseline.json">基线 JSON</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/a61cf1cac76e2b1a2a8154a6dc4ee4c312b988bf/results/first_model/metrics.json">MLP 指标 JSON</a></li></ul>
+   </div>
+   <aside class="ci"><p class="status">独立验证 · 尚未合并</p><h3><a href="https://github.com/ljm-233/project-genesis/pull/1">PR #1</a> <code>926a816</code></h3><p>PR #1 的 CPU CI 已完成训练、回载与回归检查。该运行验证的是 PR 提交，不是上表数值的来源。</p><a href="https://github.com/ljm-233/project-genesis/actions/runs/49890674000">查看成功的 CI</a></aside>
+ </section>
+ <footer><span>Project Genesis</span><div><a href="https://github.com/ljm-233/project-genesis/tree/gh-pages">代码与页面源码</a><a href="https://github.com/ljm-233/project-genesis/blob/a61cf1cac76e2b1a2a8154a6dc4ee4c312b988bf/LICENSE">AGPL-3.0-only 许可证</a></div></footer>
+ </main>
+<main id="main-en" lang="en" class="en-copy">
+ <section class="hero">
+  <div class="intro">
+   <p class="eyebrow">PROJECT GENESIS / EXPERIMENT 00</p>
+   <h1>Where does the ball go<br>after it hits the wall?</h1>
+   <p class="lead">Start with two known positions and a sequence of planned actions. Predict the next 30 steps. This CPU experiment checks that actions, time steps and scoring line up before a model learns from images.</p>
+   <div class="actions"><a class="button primary" href="#results-en">See the errors <span aria-hidden="true">↘</span></a><a class="button" href="#reproduce-en">Reproduce the run</a></div>
+   <dl class="facts"><div><dt>grid dimensions</dt><dd>64 × 64</dd></div><div><dt>test trajectories</dt><dd>100</dd></div><div><dt>random seed</dt><dd>42</dd></div></dl>
+  </div>
+  <figure class="figure">
+   <div class="figure-top"><h2>One ball, two predictions</h2><span class="figure-id">FIG. 00</span></div>
+   <img width="840" height="486" src="./trajectory.svg" alt="Two plots compare constant velocity with the action-conditioned table. Solid teal is the observed path; dashed orange is predicted.">
+   <figcaption><div class="legend"><span class="observed">Observed</span><span class="predicted">Predicted</span></div>The first collision trajectory in the seeded test set. The action-conditioned table lands on the exact endpoint in this example, not on average. <a href="./trajectory.svg">Open original trajectory</a></figcaption>
+  </figure>
+ </section>
+ <section id="results-en" class="section">
+   <p class="eyebrow">01 / EVALUATION</p>
+   <h2>At step 30, the table still leads</h2>
+   <p class="explain">Mean Euclidean distance between predicted and observed ball centers, in grid cells. Lower is better.</p>
+   <div class="results"><table aria-label="At step 30, the table still leads">
+   <thead><tr><th scope="col">Method</th><th scope="col">Step 1</th><th scope="col">Step 5</th><th scope="col">Step 15</th><th scope="col">Step 30</th></tr></thead>
+   <tbody><tr><th scope="row">Constant velocity</th><td>1.1385</td><td>8.0020</td><td>34.1995</td><td>81.6417</td></tr><tr><th scope="row">Table without actions</th><td>1.2312</td><td>7.5982</td><td>27.1650</td><td>35.4269</td></tr><tr class="best"><th scope="row">Action-conditioned table</th><td>0.0100</td><td>0.4043</td><td>1.9072</td><td>3.5956</td></tr><tr><th scope="row">Coordinate MLP</th><td>0.1161</td><td>0.7994</td><td>2.3482</td><td>4.0760</td></tr></tbody></table></div>
+   <p class="small">On these test trajectories, the action-conditioned table outperforms the coordinate MLP at all four horizons. The trajectory figure above does not show the MLP.</p>
+ </section>
+ <section class="section" aria-labelledby="scope-en">
+   <h2 id="scope-en" class="eyebrow">02 / EXPERIMENT SCOPE</h2>
+   <div class="cards"><article><p class="status">MEASURED</p><h3>CPU coordinate model</h3><p>The two-hidden-layer MLP uses coordinates and actions, not pixels. The table reports the archived weights from main.</p></article><article class="planned"><p class="status">PLANNED</p><h3>Learning a bounce from images</h3><p>A visual JEPA has not yet been trained. The next experiment will predict future representations from rendered frames and compare position errors on the same trajectories.</p></article></div>
+ </section>
+ <section id="reproduce-en" class="section reproducibility">
+   <div>
+   <p class="eyebrow">03 / REPRODUCIBILITY</p><h2>Reproduce from public data</h2><p class="explain">These commands reproduce the archived Experiment 00. The CPU lesson covers neural-network training.</p>
+   <div class="shell"><code>git checkout a61cf1c<br>python3 experiments/ball.py --lang en --seed 42 --output runs/seed42<br>diff -u results/baseline.json runs/seed42/baseline.json</code></div>
+   <ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/a61cf1cac76e2b1a2a8154a6dc4ee4c312b988bf/docs/experiments.en.md">Pinned experiment protocol</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/a61cf1cac76e2b1a2a8154a6dc4ee4c312b988bf/START.en.md">CPU training lesson</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/a61cf1cac76e2b1a2a8154a6dc4ee4c312b988bf/results/baseline.json">Baseline JSON</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/a61cf1cac76e2b1a2a8154a6dc4ee4c312b988bf/results/first_model/metrics.json">MLP metrics JSON</a></li></ul>
+   </div>
+   <aside class="ci"><p class="status">SEPARATE CHECK · NOT MERGED</p><h3><a href="https://github.com/ljm-233/project-genesis/pull/1">PR #1</a> <code>926a816</code></h3><p>PR #1’s CPU CI passed training, reload and regression checks. That run validates the PR commit; it is not the source of the table above.</p><a href="https://github.com/ljm-233/project-genesis/actions/runs/49890674000">View successful CI</a></aside>
+ </section>
+ <footer><span>Project Genesis</span><div><a href="https://github.com/ljm-233/project-genesis/tree/gh-pages">Code & page source</a><a href="https://github.com/ljm-233/project-genesis/blob/a61cf1cac76e2b1a2a8154a6dc4ee4c312b988bf/LICENSE">AGPL-3.0-only license</a></div></footer>
+ </main>
+ </div>
+</body>
+</html>
