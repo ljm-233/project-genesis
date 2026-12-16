@@ -1,0 +1,32 @@
+{
+  "seed": 42,
+  "train_episodes": 256,
+  "test_episodes": 100,
+  "train_steps_per_episode": 64,
+  "collision_episodes": 89,
+  "mean_position_error_grid_units": {
+    "inertia": {
+      "1": 1.1385,
+      "5": 8.002,
+      "15": 34.1995,
+      "30": 81.6417
+    },
+    "no_action": {
+      "1": 1.2312,
+      "5": 7.5982,
+      "15": 27.165,
+      "30": 35.4269
+    },
+    "learned": {
+      "1": 0.01,
+      "5": 0.4043,
+      "15": 1.9072,
+      "30": 3.5956
+    }
+  },
+  "collision_subset_error_at_30": {
+    "inertia": 83.4908,
+    "no_action": 35.8604,
+    "learned": 3.9951
+  }
+}
