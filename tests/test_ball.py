@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 ljm-233
+# SPDX-License-Identifier: AGPL-3.0-only
+
 import json
 from pathlib import Path
 from random import Random

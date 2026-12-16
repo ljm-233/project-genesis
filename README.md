@@ -4,7 +4,7 @@
 
 先从一个球、一面墙、一次反弹开始。让智能体看两帧画面，给它一串准备执行的动作，再让它在看不到未来画面的情况下预测球会落在哪里。把预测和物理引擎的结果叠在一起，第一次偏离发生在哪里，就是下一轮实验的起点。
 
-[设计与路线图](docs/vision.md) · [实验协议](docs/experiments.md) · [基线结果](results/baseline.json)
+[设计与路线图](docs/vision.md) · [实验协议](docs/experiments.md) · [基线结果](results/baseline.json) · [开源宣言](#开源宣言) · [AGPL-3.0-only](LICENSE)
 
 ## 现在可以跑什么
 
@@ -39,6 +39,24 @@ python3 -m unittest discover -s tests -v
 
 Genesis 是独立实验项目。设计参考和适用边界见[研究脉络](docs/vision.md#研究脉络)。
 
+## 开源宣言
+
+我们相信，智能技术应当成为全人类可以共同探索、理解和发展的知识。
+
+Project Genesis 致力于降低人工智能研究的门槛，让每一个拥有普通计算机的人，都有机会探索智能的形成、世界的表征以及机器学习与推演的能力。
+
+我们欢迎个人、研究机构和企业使用、修改、传播并改进本项目。
+
+我们希望每一次建立在开放成果之上的进步，都能继续为开放的未来创造价值。
+
+**愿知识自由流动，愿智能人人可及，愿开源始终开源。**
+
 ## 许可证
 
-本项目采用 [MIT 许可证](LICENSE)。欢迎使用、修改和分发。分发本项目的副本或实质性部分时，请一并保留版权声明和许可声明。
+Copyright © 2026 ljm-233
+
+Project Genesis 采用 [GNU Affero General Public License 第 3 版](LICENSE)，仅适用第 3 版（`AGPL-3.0-only`）。
+
+你可以使用、研究、修改和分发本项目，也可以商用。分发受许可约束的修改版本时，请遵守相同的许可条款。如果你修改了程序，并允许用户通过网络与修改版远程交互，请按照[第 13 条](https://www.gnu.org/licenses/agpl-3.0.html#section13)，在显著位置向这些用户提供免费获取该版本对应源码的途径。
+
+[首版 `d3ab5c6`](https://github.com/ljm-233/project-genesis/tree/d3ab5c689fd2e0ac9625bf59932fadb6d6b13614) 已按 [MIT 许可证](https://github.com/ljm-233/project-genesis/blob/d3ab5c689fd2e0ac9625bf59932fadb6d6b13614/LICENSE) 发布。该版本已授予的权利保持有效。

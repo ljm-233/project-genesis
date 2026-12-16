@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 ljm-233
+# SPDX-License-Identifier: AGPL-3.0-only
+
 """Experiment 00. Learn a discrete motion table, then roll it out without feedback."""
 import argparse
 from collections import Counter, defaultdict
