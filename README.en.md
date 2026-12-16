@@ -2,6 +2,8 @@
 
 [简体中文](README.md) · **English**
 
+[![CPU experiments](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml)
+
 **Can an agent learn the consequences of its actions by observing what happens next?**
 
 Start with a ball approaching a wall. Give the agent two observations and a sequence of planned actions. Hide the next 30 frames and ask where the ball will go. Overlay its predictions on the simulator replay to see exactly when they diverge.
@@ -38,6 +40,10 @@ A multilayer perceptron (MLP) with two hidden layers learns from the same observ
 ```sh
 uv run --no-project --python 3.12 --with-requirements lesson-requirements.txt python first_model.py --lang en
 ```
+
+### Automated tests and training results
+
+On pushes to `main` and pull requests, [GitHub Actions](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) runs the tests, replays archived weights, trains a model on CPU and checks its new weights. Select **Run workflow** to start a manual run. Open a successful run for the error table in **Summary**. Under **Artifacts**, download `genesis-cpu` for metrics, per-epoch loss and weights. Downloads are retained for 7 days.
 
 ## Research questions
 

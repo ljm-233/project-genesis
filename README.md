@@ -2,6 +2,8 @@
 
 **简体中文** · [English](README.en.md)
 
+[![CPU 实验](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml)
+
 **如果只给智能体看它自己做过的动作和动作之后的画面，它能学会在行动前预判后果吗？**
 
 先从一个球、一面墙、一次反弹开始。让智能体看两帧画面，给它一串准备执行的动作，再让它在看不到未来画面的情况下预测球会落在哪里。把预测和物理引擎的结果叠在一起，第一次偏离发生在哪里，就是下一轮实验的起点。
@@ -36,6 +38,10 @@ python3 -m unittest discover -s tests -v
 ```sh
 uv run --no-project --python 3.12 --with-requirements lesson-requirements.txt python first_model.py
 ```
+
+### 自动测试与训练结果
+
+推送到 `main` 或提交拉取请求时，[GitHub Actions](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) 会在 CPU 上运行测试、复测已有权重、训练新模型并验证新权重。也可以在该页选择 **Run workflow** 手动运行。打开成功的运行记录，在 **Summary** 查看误差表，在 **Artifacts** 下载 `genesis-cpu`（指标、逐轮损失和权重，保留 7 天）。
 
 ## 接下来要回答的三个问题
 
