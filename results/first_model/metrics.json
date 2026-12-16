@@ -1,0 +1,24 @@
+{
+  "seed": 42,
+  "test_episodes": 100,
+  "mean_position_error_grid_units": {
+    "mlp": {
+      "1": 0.1161,
+      "5": 0.7994,
+      "15": 2.3482,
+      "30": 4.076
+    },
+    "motion_table": {
+      "1": 0.01,
+      "5": 0.4043,
+      "15": 1.9072,
+      "30": 3.5956
+    }
+  },
+  "training": {
+    "fit_seconds": 5.66,
+    "iterations": 69,
+    "max_iter": 150,
+    "axis_samples": 32256
+  }
+}

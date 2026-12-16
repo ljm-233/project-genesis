@@ -1,0 +1,61 @@
+# 第一次训练 · 小球会落在哪里？
+
+[项目首页](README.md) · [训练脚本](first_model.py) · [此前两次运行](results/first_model/previous_runs.json) · [复测指标](results/first_model/metrics.json) · [逐轮损失](results/first_model/loss.csv) · [复测权重](results/first_model/weights.npz)
+
+给小球一个向右的推力，下一步它会向右走几格？如果它就在墙边呢？这个练习让一个小型多层感知机（MLP）从坐标和动作记录里学习位移。数据由本地模拟器生成，全程使用 CPU。
+
+## 先跑一次
+
+在仓库根目录执行。已安装 [uv](https://docs.astral.sh/uv/) 时，下面的命令会为练习准备 Python 3.12 和依赖。
+
+```sh
+uv run --no-project --python 3.12 --with-requirements lesson-requirements.txt python first_model.py
+```
+
+已有合适的 Python 虚拟环境时，也可以用 `python3 -m pip install -r lesson-requirements.txt` 安装后运行 `python3 first_model.py`。训练默认把指标、每轮损失和权重写入 `runs/first_model/`。重复使用同一输出目录会覆盖其中的同名文件。
+
+只想试试已有模型？下面的命令只需 NumPy。它跳过神经网络训练，直接加载复测权重，在相同测试轨迹上重新计算误差。对照用的经验表会从模拟数据重新构建。
+
+```sh
+uv run --no-project --python 3.12 --with numpy==2.3.5 python first_model.py --weights results/first_model/weights.npz --output runs/replay
+```
+
+查看 `runs/replay/evaluation.json`，与[复测指标](results/first_model/metrics.json)中的同名字段对照。权重文件只包含各层权重、偏置和类别数组，读取时禁用了 pickle。
+
+## 看懂训练过程
+
+1. 打开 [experiments/ball.py](experiments/ball.py)，找到 `axis_step` 和 `episode`。模拟器知道球的真实速度，模型只能根据相邻两帧估计位移。
+2. 在 [first_model.py](first_model.py) 里找到 `features`。三个输入分别是归一化位置、上一步位移和即将执行的动作。横纵轴共享同一网络，每轴的输出是 −3 到 3 的七种位移之一。
+3. 查看 `training_data`。256 条轨迹各有 64 个动作，第一步用于得到第二帧。每条轨迹剩下 63 次可学习的转移，因此共有 256 × 63 × 2 = 32,256 个单轴样本。
+4. 在 `evaluate` 里看球怎样走完 30 步。模型只看前两个真实位置，之后反复使用自己的预测。对 100 条独立测试轨迹分别计算指定步的欧氏距离，再求平均。
+
+## 云端记录
+
+复测使用 Python 3.12.14 和[固定版本的依赖](lesson-requirements.txt)。模型有两个 32 单元的 ReLU 隐藏层，使用 Adam，批量为 256，初始学习率为 0.005，随机种子为 42。耗时仅统计单线程限制下的 `fit` 调用，未计入启动、生成数据和评测。不同机器的耗时与数值可能不同。
+
+| 运行 | 轮数上限 | 实际轮数 | 训练秒数 | 1 步 | 5 步 | 15 步 | 30 步 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 初试，达到上限时仍未收敛 | 60 | 60 | 5.02 | 0.0700 | 0.6039 | 2.5503 | 5.7999 |
+| 提高轮数上限 | 150 | 69 | 5.45 | 0.1161 | 0.7994 | 2.3482 | 4.0760 |
+| 复测并导出权重 | 150 | 69 | 5.66 | 0.1161 | 0.7994 | 2.3482 | 4.0760 |
+| [实验 00 的动作条件经验表](results/baseline.json) | — | — | — | 0.0100 | 0.4043 | 1.9072 | 3.5956 |
+
+误差单位为网格距离，越低越好。前两次的数字从终端输出整理，当时没有保存权重。本目录链接的权重和损失曲线来自第三次运行。三次均使用同一随机种子，不能用作跨种子稳定性证据。
+
+**值得观察的现象**是训练到 69 轮后，单步误差比 60 轮时更大，30 步误差却更小。仅看单步指标会漏掉这个变化。经验表在这组离散数据上仍然领先。这项实验只检验坐标预测，没有测试图像编码、JEPA 或 GPU 显存占用。
+
+## 动手做三个对照
+
+在装好依赖的虚拟环境中运行以下命令，分别保存输出。
+
+```sh
+python3 first_model.py --max-iter 60 --output runs/limit60
+python3 first_model.py --max-iter 150 --output runs/limit150
+python3 first_model.py --seed 7 --output runs/seed7
+```
+
+- **比较训练轮数**。60 轮可能出现收敛警告，记录两组结果，看短期和长期误差如何变化。
+- **比较随机种子**。切换种子会同时改变训练数据、测试数据和网络初始化。每次都用当次的经验表作对照。
+- **移除动作信息**。把 `features` 中第三列的 `action` 换成 `np.zeros_like(action)`，重新训练到新目录。比较神经网络的第 1 和第 30 步误差。脚本中对照的经验表仍保留动作输入。
+
+再想一想，球反弹后相邻两帧的位移为什么可能不同于当前速度？如果多给一帧历史，你会怎样验证它是否有用？

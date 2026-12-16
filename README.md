@@ -19,7 +19,17 @@ python3 -m unittest discover -s tests -v
 
 ![小球碰撞后，真实轨迹与两种预测的对照](results/trajectory.svg)
 
-实验 00 用一个经验表从观测中学习位移。它已知球心坐标，并且分别处理横纵两个方向。这样可以先检验动作、时间步和评测是否对齐。**从像素学习的 JEPA、目标规划、自主探索和记忆仍处于设计阶段。** 本仓库没有发布训练好的神经网络权重。
+实验 00 用一个经验表从观测中学习位移。它已知球心坐标，并且分别处理横纵两个方向。这样可以先检验动作、时间步和评测是否对齐。**从像素学习的 JEPA、目标规划、自主探索和记忆仍处于设计阶段。**
+
+### 用 CPU 训练第一个神经网络
+
+[中文练习](START.md) · [训练代码](first_model.py) · [复测结果](results/first_model/metrics.json) · [模型权重](results/first_model/weights.npz)
+
+用相同的球心坐标和动作训练一个有两个隐藏层的多层感知机。随机种子为 42 时，100 条测试轨迹的第 30 步平均位置误差为 **4.0760 格**，动作条件经验表为 **3.5956 格**。上图展示的是实验 00 的轨迹。练习中可以直接载入神经网络权重，也可以用以下命令重新训练。
+
+```sh
+uv run --no-project --python 3.12 --with-requirements lesson-requirements.txt python first_model.py
+```
 
 ## 接下来要回答的三个问题
 
