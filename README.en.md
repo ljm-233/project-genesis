@@ -43,7 +43,9 @@ uv run --no-project --python 3.12 --with-requirements lesson-requirements.txt py
 
 ### Automated tests and training results
 
-On pushes to `main` and pull requests, [GitHub Actions](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) runs the tests, replays archived weights, trains a model on CPU and checks its new weights. Select **Run workflow** to start a manual run. Open a successful run for the error table in **Summary**. Under **Artifacts**, download `genesis-cpu` for metrics, per-epoch loss and weights. Downloads are retained for 7 days.
+On pushes to `main` and pull requests, [GitHub Actions](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) runs tests, trains the CPU model and replays its new weights. With the same seed and test-set size, CI fails if mean MLP error at any of 1, 5, 15 or 30 steps increases by more than 5% relative to the archived baseline. To run it locally, use `python scripts/check_training.py --output runs/my-check` from the repository root and choose a new or empty results directory.
+
+Read the bilingual report under **Summary**, or download `genesis-cpu` under **Artifacts** for reports, metrics, per-epoch loss, resource measurements and weights. Downloads are retained for 7 days. Training and reloading are measured separately; process peaks are distinct from system memory snapshots, and unmeasured VRAM is not reported as zero.
 
 ## Research questions
 
