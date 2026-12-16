@@ -32,14 +32,51 @@ jobs:
           python -m pip check
       - name: Test simulator, archived weights and translations
         run: python -m unittest discover -s tests -v
-      - name: Train and replay new weights
+      - name: Train, replay and check the CPU model for regression
+        id: cpu
         run: |
-          python scripts/check_training.py
-          cat runs/ci/summary.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Save metrics, loss curve and weights
+          session="$(mktemp -d "${RUNNER_TEMP}/genesis-cpu.XXXXXXXX")"
+          printf 'session=%s\n' "$session" >> "$GITHUB_OUTPUT"
+          python scripts/check_training.py --output "$session/results"
+      - name: Stage the reports and publish the job summary
+        id: stage
+        if: (success() || failure()) && steps.cpu.outputs.session != ''
+        env:
+          SESSION: ${{ steps.cpu.outputs.session }}
+        run: |
+          source_root="$SESSION/results"
+          published="$SESSION/artifact"
+          mkdir "$published"
+          for file in report.zh.md report.en.md summary.md regression.json \
+            train-resource.json reload-resource.json train/metrics.json \
+            train/loss.csv train/weights.npz replay/evaluation.json; do
+            source="$source_root/$file"
+            if [ ! -e "$source" ] && [ ! -L "$source" ]; then
+              continue
+            fi
+            if [ ! -f "$source" ] || [ -L "$source" ] || \
+              [ "$(realpath "$source")" != "$source" ] || \
+              [ "$(stat -c %s "$source")" -gt 8388608 ]; then
+              echo 'Unexpected training output type or size.' >&2
+              exit 1
+            fi
+            mkdir -p "$(dirname "$published/$file")"
+            cp -- "$source" "$published/$file"
+          done
+          for report in report.zh.md report.en.md; do
+            if [ -f "$published/$report" ]; then
+              cat "$published/$report" >> "$GITHUB_STEP_SUMMARY"
+              printf '\n' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          if [ -f "$published/train-resource.json" ]; then
+            printf 'artifact=%s\n' "$published" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save metrics, reports, loss curve and weights
+        if: (success() || failure()) && steps.stage.outputs.artifact != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: genesis-cpu
-          path: runs/ci/
+          path: ${{ steps.stage.outputs.artifact }}
           if-no-files-found: error
           retention-days: 7

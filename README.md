@@ -41,7 +41,9 @@ uv run --no-project --python 3.12 --with-requirements lesson-requirements.txt py
 
 ### 自动测试与训练结果
 
-推送到 `main` 或提交拉取请求时，[GitHub Actions](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) 会在 CPU 上运行测试、复测已有权重、训练新模型并验证新权重。也可以在该页选择 **Run workflow** 手动运行。打开成功的运行记录，在 **Summary** 查看误差表，在 **Artifacts** 下载 `genesis-cpu`（指标、逐轮损失和权重，保留 7 天）。
+推送到 `main` 或提交拉取请求时，[GitHub Actions](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) 会在 CPU 上运行测试、训练并复测新权重。同一种子和测试规模下，1、5、15、30 步任一项 MLP 平均误差比归档基线高出超过 5%，CI 就不通过。也可以在仓库根目录运行 `python scripts/check_training.py --output runs/my-check`，每次选新目录或空目录。
+
+在 **Summary** 看双语报告，在 **Artifacts** 下载 `genesis-cpu`（报告、指标、逐轮损失、权重及测量结果，保留 7 天）。训练和重新加载分别测量。进程峰值与系统内存快照分开，未测的显存不记作零。
 
 ## 接下来要回答的三个问题
 

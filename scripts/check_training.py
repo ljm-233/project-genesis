@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 ljm-233
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Train the CPU lesson and verify a fresh process can reproduce its scores."""
+"""Train, replay, and compare the Genesis CPU lesson against its archived baseline."""
+
+import argparse
 
 import json
 import math
@@ -10,6 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "runs" / "ci"
+BASELINE = ROOT / "results" / "first_model" / "metrics.json"
 
 
 def report(trained, replay):
@@ -37,18 +40,59 @@ def report(trained, replay):
     return "\n".join(lines)
 
 
-def main():
-    train = OUTPUT / "train"
-    replay = OUTPUT / "replay"
-    command = [sys.executable, "first_model.py", "--lang", "en"]
-    subprocess.run([*command, "--output", train], cwd=ROOT, check=True)
-    subprocess.run([*command, "--weights", train / "weights.npz", "--output", replay],
-                   cwd=ROOT, check=True)
-    summary = report(json.loads((train / "metrics.json").read_text(encoding="utf-8")),
-                     json.loads((replay / "evaluation.json").read_text(encoding="utf-8")))
-    (OUTPUT / "summary.md").write_text(summary + "\n", encoding="utf-8")
+def run_script(name, *args):
+    return subprocess.run([sys.executable, str(ROOT / "scripts" / name), *args],
+                          cwd=ROOT, check=False).returncode
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=OUTPUT, help="New or empty results directory")
+    args = parser.parse_args(argv)
+    output = args.output.resolve()
+    try:
+        output.mkdir(parents=True, exist_ok=True)
+        if any(output.iterdir()):
+            parser.exit(2, "Choose a new or empty results directory.\n")
+    except OSError:
+        parser.exit(2, "Could not open the results directory.\n")
+
+    train = output / "train"
+    replay = output / "replay"
+    train_resource = output / "train-resource.json"
+    reload_resource = output / "reload-resource.json"
+    regression = output / "regression.json"
+    trained_path = train / "metrics.json"
+    command = [sys.executable, str(ROOT / "first_model.py"), "--lang", "en"]
+
+    def measure(phase, destination, *extra):
+        return run_script("measure_training.py", "--phase", phase, "--output",
+                          destination, "--", *command, *extra)
+
+    result = measure("train", train_resource, "--output", train)
+    if result:
+        return result
+    result = measure("reload", reload_resource, "--weights", train / "weights.npz",
+                     "--output", replay)
+    if result:
+        return result
+    try:
+        summary = report(json.loads(trained_path.read_text(encoding="utf-8")),
+                         json.loads((replay / "evaluation.json").read_text(encoding="utf-8")))
+    except (OSError, ValueError, KeyError, TypeError):
+        print("CPU training and weight replay could not be verified.", file=sys.stderr)
+        return 1
+    (output / "summary.md").write_text(summary + "\n", encoding="utf-8")
     print(summary)
+
+    # Preserve the diagnostic reports even when the model regresses, but fail CI.
+    result = run_script("model_regression.py", "--baseline", BASELINE,
+                        "--candidate", trained_path, "--output", regression)
+    reported = run_script("training_report.py", "--candidate", trained_path,
+                          "--regression", regression, "--train", train_resource,
+                          "--reload", reload_resource, "--output", output)
+    return result or reported
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
