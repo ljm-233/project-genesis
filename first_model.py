@@ -41,7 +41,6 @@ def train_model(seed, max_iter, output):
         net.fit(x, y)
         elapsed = perf_counter() - start
 
-    print(f"训练用时 {elapsed:.2f} 秒，共 {net.n_iter_} 轮，单轴样本数 {len(y)}")
     with (output / "loss.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["epoch", "training_loss"])
@@ -90,11 +89,14 @@ def evaluate(predict, seed):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--max-iter", type=int, default=150, help="训练轮数上限")
-    parser.add_argument("--output", type=Path, default=Path("runs/first_model"))
-    parser.add_argument("--weights", type=Path, help="载入权重并只评测，不训练")
+    parser = argparse.ArgumentParser(description=__doc__ + " Train on CPU or replay saved weights.")
+    parser.add_argument("--lang", choices=("zh", "en"), default="zh",
+                        help="终端输出语言 / Console language (default: zh)")
+    parser.add_argument("--seed", type=int, default=42, help="随机种子 / Random seed")
+    parser.add_argument("--max-iter", type=int, default=150, help="训练轮数上限 / Maximum epochs")
+    parser.add_argument("--output", type=Path, default=Path("runs/first_model"),
+                        help="输出目录 / Output directory")
+    parser.add_argument("--weights", type=Path, help="只评测已有权重 / Evaluate saved weights only")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     if args.weights:
@@ -102,13 +104,22 @@ def main():
         filename = "evaluation.json"
     else:
         predict, training = train_model(args.seed, args.max_iter, args.output)
+        if args.lang == "en":
+            print("Fit time {fit_seconds:.2f} s, {iterations} epochs, "
+                  "{axis_samples} single-axis samples".format(**training))
+        else:
+            print("训练用时 {fit_seconds:.2f} 秒，共 {iterations} 轮，单轴样本数 {axis_samples}".format(**training))
         result = evaluate(predict, args.seed)
         result["training"] = training
         filename = "metrics.json"
 
     scores = result["mean_position_error_grid_units"]
     for h, error in scores["mlp"].items():
-        print(f"第 {int(h):2} 步平均位置误差（格）  神经网络 {error:.4f}  经验表 {scores['motion_table'][h]:.4f}")
+        table = scores["motion_table"][h]
+        if args.lang == "en":
+            print(f"Step {int(h):2} mean error (cells)  MLP {error:.4f}  Motion table {table:.4f}")
+        else:
+            print(f"第 {int(h):2} 步平均位置误差（格）  神经网络 {error:.4f}  经验表 {table:.4f}")
     (args.output / filename).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
 

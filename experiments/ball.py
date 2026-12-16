@@ -128,8 +128,27 @@ def benchmark(seed=42, train_count=256, test_count=100):
     return result, example
 
 
-def chart(paths):
+CHART_TEXT = {
+    "zh": {
+        "title": "30 步滚动预测。青色实线为真实轨迹，橙色虚线为预测。",
+        "heading": "实验 00　/　30 步预测",
+        "truth": "真实轨迹", "prediction": "模型预测",
+        "inertia": "匀速外推", "learned": "动作条件经验表",
+        "error": "终点误差 {error:.2f} 格",
+    },
+    "en": {
+        "title": "30-step rollout. Solid teal shows the actual path, dashed orange the prediction.",
+        "heading": "Experiment 00 / 30-step rollout",
+        "truth": "Actual", "prediction": "Predicted",
+        "inertia": "Constant velocity", "learned": "Action-conditioned table",
+        "error": "Final error {error:.2f} cells",
+    },
+}
+
+
+def chart(paths, lang="zh"):
     """Draw both panels in the same coordinate system, including out-of-bounds predictions."""
+    labels = CHART_TEXT[lang]
     tracks = ("truth", "inertia", "learned")
     values = [v for name in tracks for point in paths[name] for v in point]
     lo, hi = min(0, min(values)), max(SIZE - 1, max(values))
@@ -142,15 +161,17 @@ def chart(paths):
 
     svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 486" '
            'font-family="system-ui, sans-serif" fill="#162d49">',
-           '<title>30 步滚动预测。青色实线为真实轨迹，橙色虚线为预测。</title>',
+           f'<title>{labels["title"]}</title>',
            '<rect width="840" height="486" fill="#f2f6fa" rx="14"/>',
-           '<text x="30" y="38" font-size="20" font-weight="bold">实验 00　/　30 步预测</text>',
+           f'<text x="30" y="38" font-size="20" font-weight="bold">{labels["heading"]}</text>',
            '<path d="M505 31h35" stroke="#087d78" stroke-width="4"/>',
-           '<text x="550" y="36" font-size="15">真实轨迹</text>',
+           f'<text x="550" y="36" font-size="15">{labels["truth"]}</text>',
            '<path d="M660 31h35" stroke="#c44c12" stroke-width="3" stroke-dasharray="6 4"/>',
-           '<text x="705" y="36" font-size="15">模型预测</text>']
-    for i, (name, label) in enumerate([("inertia", "匀速外推"), ("learned", "动作条件经验表")]):
+           f'<text x="705" y="36" font-size="15">{labels["prediction"]}</text>']
+    for i, name in enumerate(("inertia", "learned")):
+        label = labels[name]
         error = dist(paths[name][-1], paths["truth"][-1])
+        error_label = labels["error"].format(error=error)
         svg.extend([f'<g transform="translate({10 + i*420} 75)">',
                     f'<text x="200" y="14" text-anchor="middle" font-size="17">{label}</text>',
                     f'<rect x="{offset:.2f}" y="{offset:.2f}" width="{width:.2f}" height="{width:.2f}" '
@@ -166,21 +187,24 @@ def chart(paths):
             svg.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{radius}" fill="{color}"/>')
         x, y = xy(paths["truth"][0])
         svg.extend([f'<circle cx="{x:.2f}" cy="{y:.2f}" r="5" fill="#162d49"/>',
-                    f'<text x="200" y="394" text-anchor="middle" font-size="15">终点误差 {error:.2f} 格</text></g>'])
+                    f'<text x="200" y="394" text-anchor="middle" font-size="15">{error_label}</text></g>'])
     return "\n".join(svg + ["</svg>"]) + "\n"
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=Path("runs/first"))
-    parser.add_argument("--seed", type=int, default=42)
+    parser = argparse.ArgumentParser(description="实验 00 · 小球轨迹预测 / " + __doc__)
+    parser.add_argument("--lang", choices=CHART_TEXT, default="zh",
+                        help="轨迹图语言 / Chart language (default: zh)")
+    parser.add_argument("--output", type=Path, default=Path("runs/first"),
+                        help="输出目录 / Output directory")
+    parser.add_argument("--seed", type=int, default=42, help="随机种子 / Random seed")
     args = parser.parse_args()
     metrics, example = benchmark(seed=args.seed)
     args.output.mkdir(parents=True, exist_ok=True)
     report = json.dumps(metrics, indent=2)
     (args.output / "baseline.json").write_text(report + "\n", encoding="utf-8")
     if example:
-        (args.output / "trajectory.svg").write_text(chart(example), encoding="utf-8")
+        (args.output / "trajectory.svg").write_text(chart(example, args.lang), encoding="utf-8")
     print(report)
 
 

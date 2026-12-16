@@ -1,10 +1,14 @@
 # 第一次训练 · 小球会落在哪里？
 
+**简体中文** · [English](START.en.md)
+
 [项目首页](README.md) · [训练脚本](first_model.py) · [此前两次运行](results/first_model/previous_runs.json) · [复测指标](results/first_model/metrics.json) · [逐轮损失](results/first_model/loss.csv) · [复测权重](results/first_model/weights.npz)
 
 给小球一个向右的推力，下一步它会向右走几格？如果它就在墙边呢？这个练习让一个小型多层感知机（MLP）从坐标和动作记录里学习位移。数据由本地模拟器生成，全程使用 CPU。
 
 ## 先跑一次
+
+默认输出中文。可以在 `first_model.py` 后加 `--lang en` 查看英文报告，或用 `--lang zh` 显式选择中文。训练数据、评测指标和权重格式不受语言设置影响。
 
 在仓库根目录执行。已安装 [uv](https://docs.astral.sh/uv/) 时，下面的命令会为练习准备 Python 3.12 和依赖。
 

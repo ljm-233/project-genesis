@@ -1,5 +1,7 @@
 # 从轨迹基线到视觉预测
 
+**简体中文** · [English](experiments.en.md)
+
 [回到首页](../README.md) · [设计与路线图](vision.md)
 
 ## 实验 00 · 给出动作能否改善连续预测？
@@ -14,7 +16,7 @@ diff -u results/baseline.json runs/seed42/baseline.json
 python3 -m unittest discover -s tests -v
 ```
 
-在 Fish 中复测其他种子：
+在 Fish 中用以下循环复测其他种子。
 
 ```fish
 for seed in 0 1 2 3 4

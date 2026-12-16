@@ -1,5 +1,7 @@
 # 创世计划的设计与路线图
 
+**简体中文** · [English](vision.en.md)
+
 [回到首页](../README.md) · [实验协议](experiments.md)
 
 ## 一次决定
