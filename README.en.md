@@ -10,7 +10,9 @@ Start with a ball approaching a wall. Give the agent two observations and a sequ
 
 ## Run the experiments
 
-Clone the repository locally or choose **Code → Codespaces** on GitHub. Run the commands from the repository root. Both scripts default to Chinese. Pass `--lang en` for English charts or console reports. The JSON keys and evaluation protocol stay the same.
+[Open in GitHub Codespaces](https://codespaces.new/ljm-233/project-genesis) or clone the repository. The [Dev Container](.devcontainer/devcontainer.json) installs Python 3.12 and the CPU lesson dependencies. Once setup finishes, run `python first_model.py --lang en` in the terminal. See the [lesson](START.en.md) for local setup and Codespaces usage costs.
+
+Run all commands from the repository root. Both scripts default to Chinese. Pass `--lang en` for English charts or console reports. The JSON keys and evaluation protocol stay the same.
 
 ### Predict a bounce with a lookup table
 

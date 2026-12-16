@@ -10,6 +10,19 @@
 
 默认输出中文。可以在 `first_model.py` 后加 `--lang en` 查看英文报告，或用 `--lang zh` 显式选择中文。训练数据、评测指标和权重格式不受语言设置影响。
 
+### 在浏览器里运行
+
+[创建 Codespace](https://codespaces.new/ljm-233/project-genesis)，选可用的最小 CPU 机型。环境就绪后，在仓库根目录打开终端。第一条命令复测仓库里的模型，第二条从头训练一个新模型。
+
+```sh
+python first_model.py --weights results/first_model/weights.npz --output runs/replay
+python first_model.py
+```
+
+Codespaces 会消耗[计算和存储额度](https://docs.github.com/zh/billing/concepts/product-billing/github-codespaces)。创建前先检查账户额度和预算。用完请停止实例，停止后仍占用存储。保存好需要的代码和结果后，可以删除实例释放空间。
+
+### 在本机运行
+
 在仓库根目录执行。已安装 [uv](https://docs.astral.sh/uv/) 时，下面的命令会为练习准备 Python 3.12 和依赖。
 
 ```sh

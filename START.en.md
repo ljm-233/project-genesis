@@ -10,6 +10,19 @@ Push a ball to the right. How many cells will it move? What if it is already nex
 
 Use `--lang en` for an English console report. The default is `--lang zh`. Language selection leaves the data, metrics and weight format unchanged.
 
+### In your browser
+
+[Create a Codespace](https://codespaces.new/ljm-233/project-genesis) and select the smallest available CPU machine. After setup, open a terminal at the repository root. The first command tests the archived model. The second trains a new one.
+
+```sh
+python first_model.py --lang en --weights results/first_model/weights.npz --output runs/replay
+python first_model.py --lang en
+```
+
+Codespaces uses [compute and storage allowances](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces). Check your quota and budget before creating one. Stop the Codespace when you finish. Storage still counts while stopped. Save your work before deleting the Codespace.
+
+### On your computer
+
 From the repository root, run this command with [uv](https://docs.astral.sh/uv/) to prepare Python 3.12 and the dependencies.
 
 ```sh

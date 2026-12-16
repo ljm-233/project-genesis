@@ -10,7 +10,9 @@
 
 ## 现在可以跑什么
 
-在本机克隆仓库，或在 GitHub 的 **Code → Codespaces** 中选择开发环境。以下命令在仓库根目录执行。默认语言是中文。给两个脚本加上 `--lang en` 可切换轨迹图或终端报告的语言，JSON 字段和评测方法保持一致。
+[在 GitHub Codespaces 中打开](https://codespaces.new/ljm-233/project-genesis)，或把仓库克隆到本机。[开发容器](.devcontainer/devcontainer.json)会自动准备 Python 3.12 和 CPU 练习依赖。环境就绪后，在终端运行 `python first_model.py` 即可训练。详见[本机安装和 Codespaces 用量说明](START.md)。
+
+以下命令在仓库根目录执行。默认语言是中文。给两个脚本加上 `--lang en` 可切换轨迹图或终端报告的语言，JSON 字段和评测方法保持一致。
 
 实验 00 用 Python 标准库跑通数据生成、学习、连续预测和评估。使用 Python 3.10 或更高版本运行，无需下载数据集或安装 CUDA。
 
