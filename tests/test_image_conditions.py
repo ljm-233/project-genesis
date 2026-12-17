@@ -39,6 +39,7 @@ class ImageConditionTest(unittest.TestCase):
         self.assertEqual(b["future"]["position_m"]["value"], [20, 40])
         self.assertEqual(a["method"], b["method"])
         self.assertEqual(a["method"], "rule_only")
+        self.assertEqual(b["protocol"], "genesis-image-conditions-rule-v2")
 
     def test_public_conditions_are_required_and_truth_is_rejected(self):
         bad = card(None)
