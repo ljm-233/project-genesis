@@ -1,5 +1,6 @@
 """Rule-only single-frame ball inference with explicit public conditions."""
 import argparse
+from decimal import Decimal, InvalidOperation
 import json
 from math import isfinite
 from pathlib import Path
@@ -23,7 +24,8 @@ def _no_constant(_):
 
 
 def _number(x):
-    return type(x) is int or (type(x) is float and isfinite(x))
+    return (type(x) is int or (type(x) is float and isfinite(x))
+            or (type(x) is Decimal and x.is_finite()))
 
 
 def _zero2(x):
@@ -43,6 +45,9 @@ def evaluate(frame: bytes, conditions: dict) -> dict:
     horizon = conditions["horizon_s"]
     if not _number(horizon) or not 0 < horizon <= 1:
         raise ValueError("horizon_s must be positive and no greater than 1")
+    horizon_num = horizon if type(horizon) is int else float(horizon)
+    if not 0 < horizon_num <= 1:
+        raise ValueError("horizon_s is not representable as a positive output number")
     if not _zero2(conditions["gravity_m_s2"]) or not _zero2(conditions["applied_force_n"]):
         raise ValueError("this rule entry requires zero gravity and zero applied force")
     if conditions["friction_enabled"] is not False:
@@ -66,7 +71,7 @@ def evaluate(frame: bytes, conditions: dict) -> dict:
         "protocol": "genesis-image-conditions-rule-v1",
         "method": "rule_only",
         "observation_t_s": 0,
-        "future_t_s": horizon,
+        "future_t_s": horizon_num,
         "current": {
             "position_m": {"status": "estimated", "value": position, "source": "pixel_centroid"},
             "velocity_m_s": velocity,
@@ -88,9 +93,9 @@ def main(argv=None) -> None:
         if len(raw) > 4096:
             raise ValueError("conditions file exceeds 4096 bytes")
         conditions = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique,
-                                parse_constant=_no_constant)
+                                parse_constant=_no_constant, parse_float=Decimal)
         result = evaluate(frame, conditions)
-    except (OSError, ValueError, RecursionError) as exc:
+    except (OSError, ValueError, RecursionError, InvalidOperation) as exc:
         parser.error(str(exc))
     print(json.dumps(result, allow_nan=False, sort_keys=True))
 
