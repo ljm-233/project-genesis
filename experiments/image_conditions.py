@@ -102,7 +102,7 @@ def evaluate(frame: bytes, conditions: dict) -> dict:
         future_velocity = {"status": "derived", "value": v_out,
                            "source": "declared_velocity_and_force_free_rule"}
     return {
-        "protocol": "genesis-image-conditions-rule-v1",
+        "protocol": "genesis-image-conditions-rule-v2",
         "method": "rule_only",
         "observation_t_s": 0,
         "future_t_s": horizon_num,
