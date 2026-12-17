@@ -68,7 +68,13 @@ class ImageConditionTest(unittest.TestCase):
                 self.assertEqual(json.loads(result.stdout)["future"]["position_m"]["value"], expected)
             valid = json.dumps(card(None))
             for raw in (valid[:-1] + ', "initial_velocity_m_s":[0,0]}',
-                        valid.replace('"horizon_s": 1', '"horizon_s": NaN')):
+                        valid.replace('"horizon_s": 1', '"horizon_s": NaN'),
+                        valid.replace('"horizon_s": 1', '"horizon_s": 1.00000000000000001'),
+                        valid.replace('"horizon_s": 1', '"horizon_s": 1e-400'),
+                        valid.replace('"initial_velocity_m_s": null',
+                                      '"initial_velocity_m_s": [1e-400,0]'),
+                        valid.replace('"applied_force_n": [0, 0]',
+                                      '"applied_force_n": [1e-400,0]')):
                 condition.write_text(raw)
                 rejected = subprocess.run(command, text=True, capture_output=True)
                 self.assertEqual(rejected.returncode, 2)
