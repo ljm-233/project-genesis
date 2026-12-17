@@ -32,7 +32,7 @@
    <p class="eyebrow">创世计划 / 物理直觉</p>
    <h1>小球撞墙之后，<br>模型能猜到哪儿？</h1>
    <p class="lead">同一段小球画面，如果换一种动作，未来会怎样？Genesis 从小球和墙开始：先用坐标建立基线，再检验模型能否只观察画面、结合给定动作预测反弹。</p>
-   <div class="actions"><a class="button primary" href="#results-zh">看误差 <span aria-hidden="true">↘</span></a><a class="button" href="#scope-zh">实验 01 进度</a></div>
+   <div class="actions"><a class="button primary" href="#results-zh">看误差 <span aria-hidden="true">↘</span></a><a class="button" href="#scope-zh">实验 01 进度</a><a class="button" href="#reproduce-zh">复现实验</a></div>
    <dl class="facts"><div><dt>二维网格</dt><dd>64 × 64</dd></div><div><dt>实验 00 测试轨迹</dt><dd>100</dd></div><div><dt>随机种子</dt><dd>42</dd></div></dl>
   </div>
   <figure class="figure">
@@ -53,7 +53,7 @@
  <section class="section" aria-labelledby="scope-zh" id="experiment-01-zh">
    <p class="eyebrow">实验 01 / 视觉世界模型</p>
    <h2 id="scope-zh">从画面预测反弹</h2>
-   <p class="explain">让模型看同一段起始画面，分别给它左推、右推、不推的动作计划，再看预测的未来是否按实际反弹结果分开。这里的「不教物理」，是指不把真实坐标、初速度或反弹规则喂给视觉预测器；训练时仍用实际观察到的后续画面作为学习目标。</p>
+   <p class="explain">让模型看同一段起始画面，分别给它不同的动作计划，例如左推、右推、不推，再看预测的未来是否按实际反弹结果分开。这里的「不教物理」，是指不把真实坐标、初速度或反弹规则喂给视觉预测器；训练时仍用实际观察到的后续画面作为学习目标。</p>
    <div class="cards">
     <article><p class="status">已有 · 训练与评测入口</p><h3>两帧画面和动作 → 未来特征</h3><p>视觉预测器从渲染帧预测未来表征；独立坐标读出器把这些特征换成球心位置，供对照模拟器和计算误差。</p></article>
     <article class="planned"><p class="status">待验收 · 未公布通过结果</p><h3>不能用训练跑通代替验收</h3><p>验收看未见过的轨迹，碰撞与无碰撞分开，报告第 1、5 步误差及换错动作的影响。坐标基线、训练损失和绿色 CI 都不能替代这项视觉测试。</p></article>
@@ -77,7 +77,7 @@
    <p class="eyebrow">PROJECT GENESIS / INTUITIVE PHYSICS</p>
    <h1>Where does the ball go<br>after it hits the wall?</h1>
    <p class="lead">How does a different action change the future of the same bouncing ball? Genesis starts with a coordinate baseline, then tests whether a model can predict rebounds from images and supplied actions.</p>
-   <div class="actions"><a class="button primary" href="#results-en">See the errors <span aria-hidden="true">↘</span></a><a class="button" href="#scope-en">Experiment 01 status</a></div>
+   <div class="actions"><a class="button primary" href="#results-en">See the errors <span aria-hidden="true">↘</span></a><a class="button" href="#scope-en">Experiment 01 status</a><a class="button" href="#reproduce-en">Reproduce the run</a></div>
    <dl class="facts"><div><dt>grid dimensions</dt><dd>64 × 64</dd></div><div><dt>Experiment 00 test trajectories</dt><dd>100</dd></div><div><dt>random seed</dt><dd>42</dd></div></dl>
   </div>
   <figure class="figure">
@@ -98,13 +98,13 @@
  <section class="section" aria-labelledby="scope-en" id="experiment-01-en">
    <p class="eyebrow">EXPERIMENT 01 / VISUAL WORLD MODEL</p>
    <h2 id="scope-en">Learning to predict a bounce from images</h2>
-   <p class="explain">Start from the same visual history, supply left, right, or no-push plans, and check whether the predicted futures differ in the right way. The visual predictor does not receive true positions, initial velocities, or a bounce rule. The observed future frames are still learning targets during training.</p>
+   <p class="explain">Start from the same visual history, supply different plans, such as left, right, or no push, and check whether the predicted futures differ in the right way. The visual predictor does not receive true positions, initial velocities, or a bounce rule. The observed future frames are still learning targets during training.</p>
    <div class="cards">
     <article><p class="status">AVAILABLE · TRAINING AND EVALUATION TOOLS</p><h3>Two frames and actions → future features</h3><p>The predictor works on rendered frames and forecasts future features. A separate coordinate readout estimates ball centers so we can compare them with the simulator and measure error.</p></article>
     <article class="planned"><p class="status">PENDING VALIDATION · NO PUBLISHED PASS</p><h3>Training that runs is not a passing test</h3><p>Evaluate unseen trajectories, separate collisions from non-collisions, and report errors at steps 1 and 5 as well as the effect of swapping actions. Coordinate baselines, training loss, and green CI do not establish visual prediction.</p></article>
    </div>
    <p class="small"><b>Next:</b> show that the model predicts the consequences of each action before adding a goal and letting it choose one.</p>
-   <ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/2bf7a5c78e478c48492f10a7d439d219949c65d5/docs/ball-visual-training.md">Visual training guide</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/2bf7a5c78e478c48492f10a7d439d219949c65d5/docs/experiments.en.md">Experiment protocol and scope</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/2bf7a5c78e478c48492f10a7d439d219949c65d5/docs/vision.md">Project roadmap</a></li></ul>
+   <ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/2bf7a5c78e478c48492f10a7d439d219949c65d5/docs/ball-visual-training.md">Visual training guide</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/2bf7a5c78e478c48492f10a7d439d219949c65d5/docs/experiments.en.md">Experiment protocol and scope</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/2bf7a5c78e478c48492f10a7d439d219949c65d5/docs/vision.md">Project roadmap (Chinese)</a></li></ul>
  </section>
  <section id="reproduce-en" class="section reproducibility">
    <div>
