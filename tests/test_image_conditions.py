@@ -46,10 +46,33 @@ class ImageConditionTest(unittest.TestCase):
         variants = (bad, card(None) | {"future_position_m": [20, 40]},
                     card(None) | {"hidden_velocity_m_s": [0, 0]},
                     card(None) | {"gravity_m_s2": [0, -9.81]},
-                    card(None) | {"horizon_s": True}, card([False, 0]), card([1, 0]))
+                    card(None) | {"horizon_s": True}, card([False, 0]), card([7, 0]))
         for conditions in variants:
             with self.subTest(conditions=conditions), self.assertRaises(ValueError):
                 evaluate(same_frame(), conditions)
+
+    def test_approved_q2_positions_and_velocity(self):
+        # Q2 uses the same center raster for all four conditions.
+        image = bytearray(4096)
+        for row in (31, 32):
+            for col in (31, 32):
+                image[row * 64 + col] = 207
+        for v, anchor in (([-3, 0], [29, 32]), ([3, 0], [35, 32]),
+                          ([0, 3], [32, 35]), ([0, -3], [32, 29])):
+            with self.subTest(v=v):
+                result = evaluate(bytes(image), card(v))
+                self.assertEqual(result["current"]["position_m"]["value"], [32, 32])
+                self.assertEqual(result["current"]["velocity_m_s"]["source"], "declared_condition")
+                self.assertEqual(result["future"]["position_m"]["value"], anchor)
+                self.assertEqual(result["future"]["velocity_m_s"]["value"], v)
+
+    def test_guard_rejects_risky_or_exact_clearance_boundary(self):
+        # Engineering guard check, not a physics benchmark item.
+        image = bytearray(4096)
+        image[32*64 + 4] = 207
+        for velocity in ([-4, 0], [-3, 0]):
+            with self.subTest(velocity=velocity), self.assertRaisesRegex(ValueError, "clearance"):
+                evaluate(bytes(image), card(velocity))
 
     def test_no_implicit_frame_conversion_or_empty_observation(self):
         for frame in (b"", bytes(4096), bytes(4097), bytearray(same_frame())):
@@ -73,6 +96,8 @@ class ImageConditionTest(unittest.TestCase):
                         valid.replace('"horizon_s": 1', '"horizon_s": 1e-400'),
                         valid.replace('"initial_velocity_m_s": null',
                                       '"initial_velocity_m_s": [1e-400,0]'),
+                        valid.replace('"initial_velocity_m_s": null',
+                                      '"initial_velocity_m_s": [6.000000000000000000000000000001,0]'),
                         valid.replace('"applied_force_n": [0, 0]',
                                       '"applied_force_n": [1e-400,0]')):
                 condition.write_text(raw)
