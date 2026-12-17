@@ -27,6 +27,14 @@ python3 -m unittest discover -s tests -v
 
 Open `runs/first/trajectory.svg` to compare predictions with the actual path. The chart shows the first test trajectory with a collision. The terminal and `runs/first/baseline.json` report mean errors across all test trajectories.
 
+To see the distribution, action-blind comparison, and worst case over 1,000 test trajectories, run:
+
+```bash
+python3 -m experiments.ball_report --output runs/ball-report --lang en
+```
+
+Open `runs/ball-report/distribution.svg` or inspect `distribution.json`.
+
 ![A bouncing ball's actual path compared with constant velocity and a learned motion table](results/trajectory.en.svg)
 
 The table learns displacement from observed coordinates and handles each axis separately. This lets us check how observations, actions and evaluation steps line up. **Visual JEPA, goal-directed planning, autonomous exploration and memory are planned experiments.**
