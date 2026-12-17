@@ -1,6 +1,7 @@
 """Rule-only single-frame ball inference with explicit public conditions."""
 import argparse
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 import json
 from math import isfinite
 from pathlib import Path
@@ -32,6 +33,25 @@ def _zero2(x):
     return type(x) is list and len(x) == 2 and all(_number(v) and v == 0 for v in x)
 
 
+def _visible_velocity(v):
+    if type(v) is not list or len(v) != 2 or not all(_number(x) and -6 <= x <= 6 for x in v):
+        raise ValueError("give null or two finite velocity components within ±6 m/s")
+    if any(x != 0 and float(x) == 0 for x in v):
+        raise ValueError("velocity is too small for numeric output")
+    return [x if type(x) is int else float(x) for x in v]
+
+
+def _check_clearance(foreground, displacement):
+    # Orthographic box: a translating bounding box needs clearance only at
+    # the two endpoints; every intermediate translation is their interpolation.
+    x = [k % 64 for k in foreground]
+    y = [63 - k // 64 for k in foreground]
+    for cells, delta in zip((x, y), displacement, strict=True):
+        low, high = min(cells) - 1, max(cells) + 2  # pixel cells plus 1 px guard
+        if min(low, low + delta) <= 0 or max(high, high + delta) >= 64:
+            raise ValueError("cannot certify wall clearance from the guarded image footprint")
+
+
 def evaluate(frame: bytes, conditions: dict) -> dict:
     """Only the observation and declared public conditions are consumed.
 
@@ -53,20 +73,34 @@ def evaluate(frame: bytes, conditions: dict) -> dict:
     if conditions["friction_enabled"] is not False:
         raise ValueError("this rule entry requires friction disabled")
     v = conditions["initial_velocity_m_s"]
-    if v is not None and not _zero2(v):
-        raise ValueError("initial_velocity_m_s must be null (unknown) or [0,0] (declared rest)")
+    v_out = None if v is None else _visible_velocity(v)
+    foreground = [k for k, w in enumerate(frame) if w]
     total = sum(frame)
     if not total:
         raise ValueError("no visible foreground to estimate a center")
-    position = [sum((k % 64 + 0.5) * w for k, w in enumerate(frame)) / total,
-                sum((63.5 - k // 64) * w for k, w in enumerate(frame)) / total]
+    center = [Fraction(sum((2 * (k % 64) + 1) * frame[k] for k in foreground), 2 * total),
+              Fraction(sum((127 - 2 * (k // 64)) * frame[k] for k in foreground), 2 * total)]
+    position = list(map(float, center))
     if v is None:
         velocity = {"status": "unknown", "value": None, "source": "not_provided"}
         future = {"status": "unknown", "value": None, "reason": "initial_velocity_not_provided"}
+        future_velocity = velocity.copy()
     else:
-        velocity = {"status": "known", "value": [0, 0], "source": "declared_condition"}
-        future = {"status": "derived", "value": position[:],
-                  "source": "declared_rest_in_static_force_free_scene_and_estimated_center"}
+        velocity = {"status": "known", "value": v_out, "source": "declared_condition"}
+        displacement = [Fraction(x) * Fraction(horizon) for x in v]
+        moving = any(displacement)
+        if moving:
+            _check_clearance(foreground, displacement)
+        point = [float(p + d) for p, d in zip(center, displacement, strict=True)]
+        if any(d and a == b for d, a, b in zip(displacement, point, position, strict=True)):
+            raise ValueError("motion is too small to distinguish in numeric position output")
+        future = {
+            "status": "derived", "value": point,
+            "source": ("declared_velocity_plus_force_free_rule_and_estimated_center" if moving
+                       else "declared_rest_in_static_force_free_scene_and_estimated_center"),
+        }
+        future_velocity = {"status": "derived", "value": v_out,
+                           "source": "declared_velocity_and_force_free_rule"}
     return {
         "protocol": "genesis-image-conditions-rule-v1",
         "method": "rule_only",
@@ -76,7 +110,7 @@ def evaluate(frame: bytes, conditions: dict) -> dict:
             "position_m": {"status": "estimated", "value": position, "source": "pixel_centroid"},
             "velocity_m_s": velocity,
         },
-        "future": {"position_m": future},
+        "future": {"position_m": future, "velocity_m_s": future_velocity},
     }
 
 
