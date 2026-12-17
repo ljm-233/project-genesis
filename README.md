@@ -27,6 +27,14 @@ python3 -m unittest discover -s tests -v
 
 ![小球碰撞后，真实轨迹与两种预测的对照](results/trajectory.svg)
 
+上图只展示固定测试集里第一条发生碰撞的轨迹。要看 1000 条测试的误差分布、无动作对照和最差案例，运行：
+
+```bash
+python3 -m experiments.ball_report --output runs/ball-report
+```
+
+结果见 `runs/ball-report/distribution.svg` 与 `distribution.json`。
+
 实验 00 用一个经验表从观测中学习位移。它已知球心坐标，并且分别处理横纵两个方向。这样可以先检验动作、时间步和评测是否对齐。**从像素学习的 JEPA、目标规划、自主探索和记忆仍处于设计阶段。**
 
 ### 用 CPU 训练第一个神经网络
