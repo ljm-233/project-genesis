@@ -1,0 +1,60 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {simulate} from './physics.mjs';
+const defaults={x:32,y:32,vx:0,vy:0,ax:0,ay:0,walls:true};
+const run=(c,t)=>simulate({...defaults,...c},t);
+const close=(a,b,e=1e-10)=>assert.ok(Math.abs(a-b)<e,`${a} != ${b}`);
+test('stationary and uniform motion',()=>{
+  assert.deepEqual(run({},12),{x:32,y:32,vx:0,vy:0,hits:0});
+  assert.deepEqual(run({vx:-3,vy:2},1),{x:29,y:34,vx:-3,vy:2,hits:0});
+});
+test('constant acceleration, no walls can exit screen',()=>{
+  const c={x:30,y:30,ax:2,ay:-4,vx:1,vy:3};
+  assert.deepEqual(run(c,2),{x:36,y:28,vx:5,vy:-5,hits:0});
+  assert.equal(run({...c,walls:false},12).y,-222);
+});
+test('exact impact reports post-impact velocity, corner ties count both axes',()=>{
+  const c={vx:15.5,vy:-15.5};
+  assert.deepEqual(run(c,2),{x:63,y:1,vx:-15.5,vy:15.5,hits:2});
+  assert.deepEqual(run(c,3),{x:47.5,y:16.5,vx:-15.5,vy:15.5,hits:2});
+  assert.equal(run(c,1.99999).hits,0);
+});
+test('exact t=0 outward reflection, inward departure, normal pinning',()=>{
+  assert.deepEqual(run({x:1,y:63,vx:-3,vy:4},0),{x:1,y:63,vx:3,vy:-4,hits:2});
+  assert.deepEqual(run({x:1,y:63,vx:3,vy:-4},1),{x:4,y:59,vx:3,vy:-4,hits:0});
+  assert.deepEqual(run({x:1,ax:-9,ay:2},2),{x:1,y:36,vx:0,vy:4,hits:0});
+  assert.deepEqual(run({x:1,ax:2},2),{x:5,y:32,vx:4,vy:0,hits:0});
+});
+test('parabolic impact is not linear; tangency is not impact',()=>{
+  const c={x:62,ax:2};
+  assert.deepEqual(run(c,1),{x:63,y:32,vx:-2,vy:0,hits:1});
+  assert.deepEqual(run(c,2),{x:62,y:32,vx:0,vy:0,hits:1});
+  assert.deepEqual(run(c,3),{x:63,y:32,vx:-2,vy:0,hits:2});
+  const tangent=run({x:62,ax:-2,vx:2},1);
+  assert.deepEqual(tangent,{x:63,y:32,vx:0,vy:0,hits:0});
+});
+test('same-wall repeated bounce supports short periods exactly',()=>{
+  const s=run({x:63,vx:-1,ax:8},12);
+  assert.deepEqual(s,{x:63,y:32,vx:-1,vy:0,hits:48});
+  const inner=run({x:63,vx:-.0001,ax:8},10.125003);
+  assert.equal(inner.hits,405000);
+  assert.ok(inner.vx<0);
+});
+test('deterministic range, piecewise restart consistency, conservation',()=>{
+  for(let i=1;i<=60;i++){
+    const c={x:1+(91*i%63),y:1+(17*i%63),vx:(i*91%33)-16,vy:(i*29%33)-16,ax:(i*7%33)-16,ay:(i*19%33)-16};
+    for(const t of [0,.01,.3,1,3,11.9]){
+      const s=run(c,t);
+      for(const p of [s.x,s.y])assert.ok(p>=1&&p<=63);
+      const h=run(c,t/2), actual=run({...c,x:h.x,y:h.y,vx:h.vx,vy:h.vy},t/2);
+      for(const key of ['x','y','vx','vy'])close(actual[key],s[key],1e-8);
+      close(.5*s.vx*s.vx-c.ax*s.x, .5*c.vx*c.vx-c.ax*c.x,1e-8);
+      close(.5*s.vy*s.vy-c.ay*s.y, .5*c.vy*c.vy-c.ay*c.y,1e-8);
+    }
+  }
+});
+test('invalid input is rejected',()=>{
+  for(const c of [{x:0},{vx:NaN},{walls:'yes'}]) assert.throws(()=>run(c,12));
+  assert.throws(()=>run({},13));
+});

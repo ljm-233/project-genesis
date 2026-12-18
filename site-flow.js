@@ -3,7 +3,7 @@
  const root = document.documentElement;
  const motion = matchMedia('(prefers-reduced-motion: reduce)');
  const route = document.querySelector('.pg-header')?.dataset.route;
- const routes = {home:'main',demo:'demo',research:'research',docs:'docs',about:'about'};
+ const routes = {home:'main',demo:'demo',research:'research',docs:'docs',about:'about',sandbox:'sandbox'};
  const locale = () => {
    const target=document.getElementById(location.hash.slice(1));
    return /-en$/.test(location.hash) || target?.closest('[lang=en]') ? 'en' : 'zh';
@@ -29,7 +29,7 @@
    const compare = here.searchParams.get('compare');
    for (const [link, original] of contextLinks) {
      const next = new URL(original, here);
-     if (next.origin !== here.origin || !/\/(?:demo|research|docs)\/$/.test(next.pathname)) continue;
+     if (next.origin !== here.origin || !/\/(?:demo(?:\/sandbox)?|research|docs)\/$/.test(next.pathname)) continue;
      if (/^[0-5]$/.test(step ?? '')) next.searchParams.set('step', step);
      if (/^[01]$/.test(compare ?? '')) next.searchParams.set('compare', compare);
      link.href = next.pathname + next.search + next.hash;
