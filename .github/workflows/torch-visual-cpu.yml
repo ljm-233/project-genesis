@@ -47,3 +47,13 @@ jobs:
           if not result.wasSuccessful() or result.testsRun < 9 or result.skipped:
               raise SystemExit("Expected at least 9 executed, successful visual contract tests with no skips.")
           PY
+      - name: Run curriculum preflight contracts
+        run: |
+          python -B - <<'PY'
+          import unittest
+
+          suite = unittest.defaultTestLoader.discover("tests", pattern="test_curriculum_preflight.py")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.wasSuccessful() or result.testsRun < 6 or result.skipped:
+              raise SystemExit("Expected 6 curriculum contracts with no skips.")
+          PY
