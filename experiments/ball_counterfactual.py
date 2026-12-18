@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 ljm-233
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Private, fixed visual evaluation fixtures, separate from the random cohort.
+"""Public DEV-only fixed visual diagnostics, separate from the random cohort.
 
 Each case has two experiments from one physically reached initial state.
 Only the first planned impulse differs. Inputs and labels are produced by
@@ -17,6 +17,7 @@ from .ball_frames import ModelInput, render_frame
 
 
 VERSION = "exp01-ball-counterfactual-v2"
+SCORE_VERSION = "exp01-ball-counterfactual-score-v2"
 HORIZONS = (1, 5)
 ZERO = (0, 0)
 
@@ -55,6 +56,21 @@ class PairLabels:
 
 
 @dataclass(frozen=True, slots=True)
+class StratumScore:
+    total_pairs: int
+    eligible: int
+    correct_direction: int
+    reversed_direction: int
+    tied_prediction: int
+    direction_accuracy: float | None
+    branch_error_count: int
+    mean_position_error_cells: float | None
+    excluded_speed_clip: int
+    excluded_ambiguous: int
+    excluded_equal_endpoint: int
+
+
+@dataclass(frozen=True, slots=True)
 class FixtureScore:
     horizon: int
     eligible: int
@@ -66,6 +82,8 @@ class FixtureScore:
     excluded_speed_clip: int
     excluded_ambiguous: int
     excluded_equal_endpoint: int
+    wall: StratumScore
+    interior: StratumScore
 
 
 def _advance(state, action):
@@ -143,7 +161,7 @@ def _branch_labels(current, actions):
 
 
 def iter_pair_labels(*, horizon=5) -> Iterator[PairLabels]:
-    """Held-out truth: never pass this iterator or its objects to a model."""
+    """Public DEV truth: never pass this iterator or its objects to a model."""
     _check_horizon(horizon)
     for case in _cases():
         current, _, _ = _advance(case.previous, case.history_action)
@@ -180,6 +198,8 @@ def score_forecasts(*, predictor_factory, horizon=5):
     Excluded fixtures are deliberately not scored as correct or zero error.
     Endpoints and direction are checked only at the requested horizon.
     Ties on eligible pairs count in the accuracy denominator, never as wins.
+    Wall/interior describe the *reached starting center*: an x or y distance
+    of at most one cell from an edge is wall. They are not collision labels.
     """
     _check_horizon(horizon)
     # Retain callbacks until scoring ends so Python cannot recycle their IDs.
@@ -193,40 +213,63 @@ def score_forecasts(*, predictor_factory, horizon=5):
         instances[identity] = predictor
         return _forecast_endpoint(predictor, model_input, horizon)
 
-    counts = dict(eligible=0, correct_direction=0, reversed_direction=0, tied_prediction=0,
-                  excluded_speed_clip=0, excluded_ambiguous=0, excluded_equal_endpoint=0)
-    errors = []
+    def blank():
+        return dict(eligible=0, correct_direction=0, reversed_direction=0, tied_prediction=0,
+                    excluded_speed_clip=0, excluded_ambiguous=0, excluded_equal_endpoint=0)
+
+    aggregate = blank()
+    by_region = {"wall": blank(), "interior": blank()}
+    errors = {"wall": [], "interior": []}
     for (input_a, input_b), labels in zip(iter_pair_inputs(horizon=horizon),
                                           iter_pair_labels(horizon=horizon), strict=True):
+        region = ("wall" if any(v <= 1 or v >= SIZE - 2 for v in labels.initial_center)
+                  else "interior")
+        group = by_region[region]
+
+        def increment(field):
+            aggregate[field] += 1
+            group[field] += 1
+
         if labels.cohort == "speed_clip":
-            counts["excluded_speed_clip"] += 1
+            increment("excluded_speed_clip")
             continue
         if labels.cohort == "ambiguous_observation":
-            counts["excluded_ambiguous"] += 1
+            increment("excluded_ambiguous")
             continue
         a, b = (branch.positions[-1] for branch in labels.branches)
         true_delta = a[labels.action_axis] - b[labels.action_axis]
         if true_delta == 0:
-            counts["excluded_equal_endpoint"] += 1
+            increment("excluded_equal_endpoint")
             continue
         pa = fresh_endpoint(input_a)
         pb = fresh_endpoint(input_b)
         predicted_a, predicted_b = pa[labels.action_axis], pb[labels.action_axis]
-        counts["eligible"] += 1
+        increment("eligible")
         if predicted_a == predicted_b:
-            counts["tied_prediction"] += 1
+            increment("tied_prediction")
         elif (predicted_a > predicted_b) == (true_delta > 0):
-            counts["correct_direction"] += 1
+            increment("correct_direction")
         else:
-            counts["reversed_direction"] += 1
-        errors.extend((dist(pa, a), dist(pb, b)))
+            increment("reversed_direction")
+        errors[region].extend((dist(pa, a), dist(pb, b)))
 
-    if not all(map(isfinite, errors)):
-        raise ValueError("forecast distance is not finite")
-    count = counts["eligible"]
+    def metrics(counts, values):
+        if not all(map(isfinite, values)):
+            raise ValueError("forecast distance is not finite")
+        eligible = counts["eligible"]
+        return dict(direction_accuracy=counts["correct_direction"] / eligible if eligible else None,
+                    mean_position_error_cells=sum(v / len(values) for v in values) if values else None)
+
+    def stratum(region):
+        counts, values = by_region[region], errors[region]
+        total = counts["eligible"] + sum(v for k, v in counts.items() if k.startswith("excluded_"))
+        return StratumScore(total_pairs=total, branch_error_count=len(values),
+                            **counts, **metrics(counts, values))
+
     return FixtureScore(
         horizon=horizon,
-        direction_accuracy=counts["correct_direction"] / count if count else None,
-        mean_position_error_cells=sum(error / len(errors) for error in errors) if errors else None,
-        **counts,
+        **metrics(aggregate, errors["wall"] + errors["interior"]),
+        **aggregate,
+        wall=stratum("wall"),
+        interior=stratum("interior"),
     )
