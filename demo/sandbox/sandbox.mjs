@@ -131,7 +131,11 @@ function persist(){
  next.searchParams.set('t',String(time));
  next.searchParams.set('r',String(rate));
  next.searchParams.set('v',vector?'1':'0');
- if(next.href!==location.href)history.replaceState(history.state,'',next);
+ if(next.href!==location.href){
+  history.replaceState(history.state,'',next);
+  // replaceState does not emit hashchange or popstate; refresh language links now.
+  dispatchEvent(new Event('genesis:scene-url-changed'));
+ }
  for(const p of controls) {
   if(!p.keys['share-fallback'].hidden)p.keys['share-url'].value=next.href;
  }

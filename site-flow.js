@@ -56,10 +56,10 @@
  addEventListener('hashchange',syncRoute);
  addEventListener('popstate',syncRoute);
  addEventListener('pageshow',syncRoute);
+ addEventListener('genesis:scene-url-changed',syncHeader);
  // Native fragment navigation handles scroll and Back; do not focus headings on arrival.
  for (const link of document.querySelectorAll('[data-lang-to]')) {
-   link.addEventListener('pointerdown',syncHeader);
-   link.addEventListener('focus',syncHeader);
+   for (const type of ['pointerdown','focus','auxclick','contextmenu']) link.addEventListener(type,syncHeader);
    link.addEventListener('click',event => {
      syncHeader();
      if (event.detail !== 0 || event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
