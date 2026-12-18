@@ -26,13 +26,14 @@ function contact(p,v,a,wall,direction) {
   const [discriminant]=computed(vOut*vOut+2*aOut*d);
   // Include subtraction roundoff near the boundary: a decimal tangency
   // is a turning point, not an elastic impact with a tiny normal speed.
-  const discEps=8*Number.EPSILON*(vOut*vOut+Math.abs(2*aOut*d)+2*Math.abs(aOut)*(Math.abs(wall)+Math.abs(p)));
+  const e=8*Number.EPSILON, ae=(e*Math.abs(aOut))*2;
+  const [discEps]=computed((e*Math.abs(vOut))*Math.abs(vOut)+ae*d+ae*Math.abs(wall)+ae*Math.abs(p));
   if(discriminant<=0 || (aOut<0 && discriminant<=discEps))return [Infinity,0];
   const speed=Math.sqrt(discriminant), den=vOut+speed;
   // den can round to zero for small positive aOut and negative vOut;
   // solve through the non-cancelling numerator in that direction instead.
   if(aOut>0 && vOut<0)return [(speed-vOut)/aOut,speed];
-  return den>0?[2*d/den,speed]:[Infinity,0];
+  return den>0?[(d/den)*2,speed]:[Infinity,0];
 }
 function solveAxis(p,v,a,t,walls,LO,HI){
   if(!walls) return computed(p+(v+a*t/2)*t,v+a*t,0);
@@ -62,11 +63,11 @@ function solveAxis(p,v,a,t,walls,LO,HI){
     const wall=left?LO:HI, normal=left?-1:1;
     const after=p+(v+a*t/2)*t, endSpeed=v+a*t;
     const epsScale=8*Number.EPSILON;
-    const spaceEps=epsScale*Math.abs(p)+epsScale*Math.abs(wall)+epsScale*Math.abs(v*t)+epsScale*Math.abs(a*t/2*t);
-    const endpointContact=t>0 && Number.isFinite(after) && Number.isFinite(endSpeed) && endSpeed*normal>0 && Math.abs(after-wall)<=spaceEps;
+    const spaceEps=epsScale*Math.abs(p)+epsScale*Math.abs(wall)+(epsScale*Math.abs(v))*t+(epsScale*Math.abs(a*t/2))*t;
+    const endpointContact=t>0 && Number.isFinite(spaceEps) && Number.isFinite(after) && Number.isFinite(endSpeed) && endSpeed*normal>0 && Math.abs(after-wall)<=spaceEps;
     if(!Number.isFinite(next) || (next>t+eps && !endpointContact)){
       computed(after,endSpeed);
-      if(after<LO-spaceEps || after>HI+spaceEps)throw new RangeError("Wall contact could not be resolved at this numerical scale");
+      if(!Number.isFinite(spaceEps) || after<LO-spaceEps || after>HI+spaceEps)throw new RangeError("Wall contact could not be resolved at this numerical scale");
       return [Math.min(HI,Math.max(LO,after)),endSpeed,hits];
     }
     p=left?LO:HI;

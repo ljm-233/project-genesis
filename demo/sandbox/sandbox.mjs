@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import {simulate} from './physics.mjs?v=scene1';
+import {simulate} from './physics.mjs?v=scene2';
 import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperiment,csvTimes} from './scenario.mjs';
 
 const initial={...DEFAULTS,x:32,y:32,vx:-3,vy:0,ax:0,ay:0,duration:5,walls:false};
@@ -21,6 +21,7 @@ let A,B,time,rate,vector,preset;
 let raf=0,running=false,started=0,from=0,lastDraw=-1,invalid=false;
 const clampTime=t=>Math.min(A.duration,Math.max(0,t));
 let invalidReason='';
+let unfinished=null; // Local form values only; never serialized to a shared link.
 const traces=new WeakMap();
 function checkRun(c){
  checkScenario(c);
@@ -36,11 +37,14 @@ function readAddress() {
   if(u.searchParams.has('b'))B=checkRun(unpack(u.searchParams.get('b')));
  }catch(e){invalid=true;invalidReason=e.message;}
 
- const rawTime=Number(u.searchParams.get('t'));
- time=clampTime(Number.isFinite(rawTime)?rawTime:0);
- const speed=u.searchParams.get('r');
- rate=['0.5','1','2'].includes(speed)?Number(speed):1;
- vector=u.searchParams.get('v')!=='0';
+ const t=u.searchParams.get('t'),speed=u.searchParams.get('r'),arrow=u.searchParams.get('v');
+ const parsedTime=Number(t);
+ const tValid=t===null||(/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(t)&&Number.isFinite(parsedTime)&&parsedTime>=0&&parsedTime<=A.duration);
+ const rateValid=speed===null||['0.5','1','2'].includes(speed), arrowValid=arrow===null||['0','1'].includes(arrow);
+ if(!invalid&&(!tValid||!rateValid||!arrowValid)){invalid=true;invalidReason='view';}
+ time=tValid?parsedTime:0;
+ rate=rateValid&&speed!==null?Number(speed):1;
+ vector=arrow!=='0';
  preset=Object.keys(presets).find(key=>pack(presets[key])===pack(A))??null;
 }
 function atB(t){return B&&t<=B.duration?at(B,Math.min(t,B.duration)):null;}
@@ -53,6 +57,11 @@ function arrange(p){
  const k=p.keys,w=screen(W),h=screen(H),aw=screen(A.width),ah=screen(A.height);
  rect(q(p.root,'field-clip'),0,64-h,w,h);
  rect(q(p.root,'field-bg'),0,64-ah,aw,ah);
+ const frameB=q(p.root,'arena-b');
+ frameB.style.visibility=B&&(B.width!==A.width||B.height!==A.height)?'visible':'hidden';
+ if(B)rect(frameB,0,64-screen(B.height),screen(B.width),screen(B.height));
+ rect(q(p.root,'arena-a'),0,64-ah,aw,ah);
+
  rect(q(p.root,'grid-cover'),0,64-h,w,h);
  q(p.root,'axes').setAttribute('d',`M0 ${64-ah/2}H${aw}M${aw/2} ${64-ah}V64`);
  q(p.root,'world-size').textContent=`${short(A.width)} × ${short(A.height)} m / XY`;
@@ -76,11 +85,13 @@ function path(samples){
  }return d;
 }
 function samples(config,t,count){return Array.from({length:count+1},(_,i)=>at(config,i===count?t:t*(i/count)));}
-let trace=[];
+let trace=[], priorB=null,priorEnd=-1,priorBTrace=[];
 function draw(p,t,flash=false) {
  const s=at(A,t), b=atB(t), k=p.keys;
  const inside=onField(s);
  q(p.root,'offstage').hidden=inside;
+ q(p.root,'outside-a').hidden=!inside||(s.x>=0&&s.x<=A.width&&s.y>=0&&s.y<=A.height);
+
  if(inside){point(k.ball,s.x,s.y);point(k.halo,s.x,s.y);}
  k.ball.style.visibility=inside?'visible':'hidden';
  k.halo.style.visibility=inside?'visible':'hidden';
@@ -108,11 +119,12 @@ function draw(p,t,flash=false) {
  k.time.textContent=short(t)+' s';
  k['time-range'].value=String(t);
  k['time-range'].setAttribute('aria-valuetext',k.time.textContent);
- k.back.setAttribute('aria-disabled',String(t<=0));
- k.forward.setAttribute('aria-disabled',String(t>=A.duration));
- k.rewind.setAttribute('aria-disabled',String(t<=0));
+ k.back.setAttribute('aria-disabled',String(invalid||t<=0));
+ k.forward.setAttribute('aria-disabled',String(invalid||t>=A.duration));
+ k.rewind.setAttribute('aria-disabled',String(invalid||t<=0));
 }
 function persist(){
+ if(invalid)return location.href;
  const next=new URL(location.href);
  next.searchParams.set('a',pack(A));
  if(B)next.searchParams.set('b',pack(B));else next.searchParams.delete('b');
@@ -134,10 +146,10 @@ function updateButtons() {
   k.forward.setAttribute('aria-label',tr(p,'前进 '+step+' 秒','Forward '+step+' s'));
   k.state.textContent=invalid?tr(p,'条件无效','Invalid inputs'):running?tr(p,'播放中','Playing'):time>=A.duration?tr(p,'已结束','Finished'):time>0?tr(p,'已暂停','Paused'):tr(p,'就绪','Ready');
   k.play.textContent=running?tr(p,'暂停','Pause'):time>=A.duration?tr(p,'重播','Replay'):tr(p,'播放','Play');
-  for(const key of ['play','pin','export','export-config','share'])k[key].disabled=invalid;
-  k.back.setAttribute('aria-disabled',String(time<=0));
-  k.forward.setAttribute('aria-disabled',String(time>=A.duration));
-  k.rewind.setAttribute('aria-disabled',String(time<=0));
+  for(const key of ['play','pin','export','export-config','share','time-range','rate','show-vector'])k[key].disabled=invalid;
+  k.back.setAttribute('aria-disabled',String(invalid||time<=0));
+  k.forward.setAttribute('aria-disabled',String(invalid||time>=A.duration));
+  k.rewind.setAttribute('aria-disabled',String(invalid||time<=0));
   if(invalid)k['share-fallback'].hidden=true;
  }
 }
@@ -145,13 +157,18 @@ function refresh(syncForm) {
  W=Math.max(A.width,B?.width??0);H=Math.max(A.height,B?.height??0);scaleUnit=Math.max(W,H);
  trace=traces.get(A)??samples(A,A.duration,180);
  traces.set(A,trace);
- const da=path(trace), db=B?path(samples(B,Math.min(A.duration,B.duration),180)):'';
+ const end=B?Math.min(A.duration,B.duration):0;
+ if(B!==priorB||end!==priorEnd){priorB=B;priorEnd=end;priorBTrace=B?samples(B,end,180):[];}
+ const da=path(trace),db=B?path(priorBTrace):'';
  for(const p of controls){
   const k=p.keys;
   arrange(p);
+  q(p.root,'force-status').textContent=(A.fx!==0||A.fy!==0)&&A.forceEnd>A.forceStart&&A.forceStart>=A.duration?
+   tr(p,'外力开始时实验已结束，本次轨迹不受这段力影响。','The force starts at or after the end, so it does not affect this run.'):'';
+
   if(syncForm){
-   for(const key of fields)p.form.elements[key].value=String(A[key]);
-   p.form.elements.walls.checked=A.walls;
+   for(const key of fields)p.form.elements[key].value=unfinished?.fields[key]??String(A[key]);
+   p.form.elements.walls.checked=unfinished?.walls??A.walls;
    k.rate.value=String(rate);k['show-vector'].checked=vector;
   }
   for(const btn of p.root.querySelectorAll('[data-preset]'))btn.setAttribute('aria-pressed',String(btn.dataset.preset===preset));
@@ -165,14 +182,15 @@ function refresh(syncForm) {
    if(!label.lastChild||label.lastChild.nodeType!==Node.TEXT_NODE)label.append(document.createTextNode(''));
    label.lastChild.textContent=tr(p,'已固定的 B','Pinned B')+` · ${short(B.width)} × ${short(B.height)} m`;
   }
-  k.clear.disabled=!B;
+  k.clear.disabled=invalid||!B;
   k['time-range'].max=String(A.duration);
   k['time-range'].step='any';
   const messages={
    clearance:tr(p,'场地宽和高都必须大于球的直径。','Both dimensions must exceed the ball diameter.'),
    launch:tr(p,'起点侵入了墙面，请改坐标或关闭墙面。','The starting disk overlaps a wall. Change its center or turn walls off.'),
    'force-order':tr(p,'施力开始不能小于零，结束不能早于开始。','Force start must be nonnegative and stop cannot be earlier than start.'),
-   shape:tr(p,'这不是有效的场景数据。','This is not valid scene data.')
+   shape:tr(p,'这不是有效的场景数据。','This is not valid scene data.'),
+   view:tr(p,'链接中的时间、播放速度或箭头设置无效。请选择预设或导入 JSON 修复。','The link has an invalid time, rate or arrow setting. Use a preset or import JSON to repair it.')
   };
   const field=p.form.elements[invalidReason];
   k.error.textContent=invalid?(messages[invalidReason]??(field?tr(p,`请检查「${field.labels?.[0]?.textContent.trim()}」的数值。`,`Check the value for ${field.labels?.[0]?.textContent.trim()}.`):tr(p,'无法应用：文件格式无效，或数值、碰撞次数超出了计算能力。','Cannot apply: invalid file format, or numerical or impact workload exceeds the solver limit.'))):'';
@@ -197,6 +215,7 @@ function frame(now) {
  raf=requestAnimationFrame(frame);
 }
 function seek(value) {
+ if(invalid || !Number.isFinite(value))return;
  stop(false);time=clampTime(value);
  for(const p of controls)draw(p,time);
  updateButtons();persist();
@@ -213,14 +232,19 @@ for(const p of controls){
  const k=p.keys,listen=(key,fn)=>q(p.root,key).addEventListener('click',fn);
  q(p.root,'ready').hidden=false;
  p.form.addEventListener('submit',e=>e.preventDefault());
+ // The wheel over a focused number field should scroll the article, not edit the experiment.
+ p.form.addEventListener('wheel',e=>{
+  if(e.target===document.activeElement&&e.target.matches('input[type="number"]'))e.target.blur();
+ },{capture:true,passive:true});
  p.field.addEventListener('click',event=>{
+  if(invalid){k.feedback.textContent=tr(p,'先修正实验条件，再在图上放球。','Correct the experiment settings before placing the disk.');return;}
   const transform=p.field.getScreenCTM();
   if(!transform)return;
   const world=new DOMPoint(event.clientX,event.clientY).matrixTransform(transform.inverse());
   const x=(world.x/64)*scaleUnit,y=((64-world.y)/64)*scaleUnit;
-  if(x<0||x>A.width||y<0||y>A.height)return;
+  if(x<0||x>A.width||y<0||y>A.height){k.feedback.textContent=tr(p,'这个点不在 A 场地。可用坐标输入设置图外起点。','That point is outside Arena A. Enter coordinates for an outside start.');return;}
   stop(false);
-  try{A=checkRun({...A,x,y});time=0;preset=null;invalid=false;invalidReason='';refresh(true);persist();}
+  try{A=checkRun({...A,x,y});time=0;preset=null;invalid=false;invalidReason='';unfinished=null;refresh(true);persist();}
   catch(e){k.feedback.textContent=tr(p,'这个起点不能应用，原场景未改。','This starting point cannot be applied. The scene is unchanged.');}
  });
  p.form.addEventListener('input',e=>{
@@ -228,10 +252,14 @@ for(const p of controls){
   stop(false);
   try {
    const next=checkRun({...Object.fromEntries(fields.map(key=>[key,p.form.elements[key].valueAsNumber])),walls:p.form.elements.walls.checked});
-   A=next;invalid=false;invalidReason='';
+   A=next;invalid=false;invalidReason='';unfinished=null;k.feedback.textContent='';
    preset=Object.keys(presets).find(key=>pack(presets[key])===pack(A))??null;
    time=clampTime(time);refresh(false);persist();
-  }catch(e){invalid=true;invalidReason=e.message;refresh(false);}
+  }catch(e){
+   invalid=true;invalidReason=e.message;
+   unfinished={scene:pack(A),fields:Object.fromEntries(fields.map(key=>[key,p.form.elements[key].value])),walls:p.form.elements.walls.checked,reason:invalidReason};
+   refresh(false);
+  }
  });
  const file=q(p.root,'import');
  file.addEventListener('change',async()=>{
@@ -241,13 +269,13 @@ for(const p of controls){
    const next=decodeExperiment(JSON.parse(await pick.text()));
    checkRun(next.A);if(next.B)checkRun(next.B);
    stop(false);A=next.A;B=next.B;time=next.view.t_s;rate=next.view.rate;vector=next.view.showVelocity;
-   invalid=false;invalidReason='';preset=null;refresh(true);persist();
+   invalid=false;invalidReason='';preset=null;unfinished=null;refresh(true);persist();
    k.feedback.textContent=tr(p,'已导入场景及对照。','Scene and comparison imported.');
   }catch(e){k.feedback.textContent=tr(p,'导入失败，原场景未改。请选择有效的实验 JSON。','Import failed. The current scene is unchanged. Choose a valid experiment JSON.');}
   finally{file.value='';}
  });
  p.root.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
-  stop(false);A={...presets[btn.dataset.preset]};preset=btn.dataset.preset;time=0;invalid=false;refresh(true);persist();
+  stop(false);A={...presets[btn.dataset.preset]};preset=btn.dataset.preset;time=0;invalid=false;invalidReason='';unfinished=null;refresh(true);persist();
  }));
  k['time-range'].addEventListener('input',()=>seek(k['time-range'].valueAsNumber));
  k.rate.addEventListener('change',()=>{
@@ -264,7 +292,7 @@ for(const p of controls){
  });
  listen('play',toggle);listen('back',()=>{if(time>0)seek(time-stepTime());});listen('forward',()=>{if(time<A.duration)seek(time+stepTime());});listen('rewind',()=>{if(time>0)seek(0);});
  listen('pin',()=>{if(invalid)return;stop(false);B={...A};refresh(false);persist();k.feedback.textContent=tr(p,'已固定当前条件。现在修改 A 做对照。','Setup pinned. Change A to compare.');});
- listen('clear',()=>{stop(false);B=null;refresh(false);persist();k.feedback.textContent=tr(p,'已移除 B。','B removed.');});
+ listen('clear',()=>{if(invalid)return;stop(false);B=null;refresh(false);persist();k.feedback.textContent=tr(p,'已移除 B。','B removed.');});
  listen('share',async()=>{
   if(invalid)return;
   stop();const href=persist();k['share-fallback'].hidden=true;
@@ -326,6 +354,8 @@ function updateReturn() {
 function restore(){
  stop(false);
  readAddress();
+ if(unfinished?.scene===pack(A)){invalid=true;invalidReason=unfinished.reason;}
+ else unfinished=null;
  for(const p of controls){p.keys['share-fallback'].hidden=true;p.keys.feedback.textContent='';}
  refresh(true);updateReturn();
 }

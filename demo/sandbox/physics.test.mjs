@@ -115,3 +115,14 @@ test('uncapped inputs work; invalid/extreme configurations explicitly fail',()=>
   assert.throws(()=>run({vx:1e6},10),/elastic event limit/);
   for(const c of [{width:1.5},{height:2},{radius:0},{radius:100},{width:64,height:20,radius:2,y:19},{mass:0},{mass:-1},{fx:Infinity},{forceStart:2,forceEnd:1}])assert.throws(()=>run(c,2));
 });
+
+test('extreme but finite trajectories do not accept an infinite collision tolerance',()=>{
+ const common={width:1.6e308,height:64,radius:1,x:8e307,y:32,vx:1e100,vy:0,ax:-1e-108,ay:0,walls:true};
+ const noHit=simulate(common,2e208);
+ assert.equal(noHit.hits,0);
+ assert.ok(Math.abs(noHit.x/8e307-1)<1e-12);
+ const hit=simulate({...common,width:1.2e308},1.5e208);
+ assert.equal(hit.hits,1);
+ assert.ok(Math.abs(hit.x/3.27786404500042e307-1)<1e-12);
+ assert.ok(Math.abs(hit.vx/(-1.394427191e100)-1)<1e-9);
+});

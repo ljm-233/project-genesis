@@ -191,3 +191,7 @@ body{margin:0;background:#f6f7fb;color:#19253f;font:1rem/1.5 system-ui,-apple-sy
 .lab-field-help{margin:.45rem 0 0;font-size:.8rem;line-height:1.5}
 .lab-file{margin-top:.75rem;min-width:0}
 .lab-file input{max-width:100%}
+
+.lab-arena-a{stroke:#a596e8;stroke-width:.28;pointer-events:none}
+.lab-arena-b{stroke:#edb879;stroke-width:.3;stroke-dasharray:.8 .55;pointer-events:none}
+.lab-field-help:empty{display:none}
