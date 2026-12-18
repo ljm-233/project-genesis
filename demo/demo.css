@@ -80,3 +80,28 @@ article.demo-shell+article{border-top:1px solid var(--line)}
   .demo-controls button{font-size:.8rem;padding:.35rem .44rem}
   .demo-chart .tick-label{font-size:11.5px}
 }
+
+/* Transport responds instantly; movement belongs only to the plotted example. */
+.demo-transport{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .65rem;margin:0 0 .85rem}
+.demo-transport p{margin:0;font-size:.84rem;color:var(--muted)}
+.demo-transport button{appearance:none;min-height:44px;min-width:44px;padding:.5rem .78rem;border:1px solid var(--line);border-radius:.55rem;background:#fff;color:var(--ink);font:inherit;font-weight:720;cursor:pointer}
+.demo-transport button:hover{background:var(--tint);border-color:var(--violet)}
+.demo-transport .demo-play{min-width:6.4rem;border-color:var(--violet);background:var(--violet);color:#fff}
+.demo-transport .demo-play:hover{background:#4033bd}
+.demo-transport button:active{transform:scale(.975)}
+.demo-controls button{min-width:44px;min-height:44px}
+.demo-toggle{min-height:44px;display:inline-flex;align-items:center}
+.demo-chart .motion-guide{fill:none;stroke:#c1c9dc;stroke-width:1.2;stroke-dasharray:3 4}
+.demo-chart .checkpoint{fill:#fff;stroke:var(--violet);stroke-width:1.45}
+.demo-skip-en{display:none}
+body:has(#demo-en:target, #demo-en :target) .demo-nav-en{display:flex}
+body:has(#demo-en:target, #demo-en :target) .demo-skip-en{display:block}
+body:has(#demo-en:target, #demo-en :target) .demo-nav-zh,
+body:has(#demo-en:target, #demo-en :target) .demo-skip-zh,
+body:has(#demo-en:target, #demo-en :target) #demo-zh{display:none}
+body:not(:has(#demo-en:target, #demo-en :target)) #demo-en{display:none}
+@media(max-width:520px){.demo-transport p{flex-basis:100%}}
+@media(prefers-reduced-motion:no-preference){.demo-transport button,.demo-controls button{transition:background-color 140ms ease,border-color 140ms ease,transform 110ms ease}}
+@media(prefers-reduced-motion:reduce){.demo-transport button:active{transform:none}}
+.demo-controls button[aria-disabled="true"]{opacity:.57;cursor:default;background:var(--tint)}
+.demo-readout [hidden]{display:none}

@@ -10,6 +10,7 @@
       drift: "示意漂移",
       separation: "与参考相差",
       current: "当前帧 · t = 0 s",
+      play: "播放", pause: "暂停", replay: "重播",
     },
     en: {
       step: n => n === 0 ? "Step 0 (current frame)" : "Step " + n,
@@ -17,6 +18,7 @@
       drift: "Illustrative drift",
       separation: "Distance from reference",
       current: "Current frame · t = 0 s",
+      play: "Play", pause: "Pause", replay: "Replay",
     },
   };
 
@@ -68,6 +70,77 @@
     return element("polyline", {points:coordinates(points), class:className});
   }
 
+  const STEP_MS = 720;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const sections = [...document.querySelectorAll("[data-demo]")];
+  let locale, step, comparison, progress;
+  let frame = null;
+  let started = 0;
+  let startingProgress = 0;
+  const controls = sections.map(activate);
+  const current = () => controls.find(panel => panel.lang === locale);
+  const clamp = n => Math.min(5, Math.max(0, n));
+
+  function readURL() {
+    const params = new URLSearchParams(location.search);
+    locale = /-en$/.test(location.hash) ? "en" : "zh";
+    step = /^[0-5]$/.test(params.get("step") || "") ? Number(params.get("step")) : 0;
+    progress = step;
+    comparison = params.get("compare") !== "0";
+    document.documentElement.lang = locale === "en" ? "en" : "zh-CN";
+  }
+
+  function saveURL() {
+    const next = new URL(location.href);
+    next.searchParams.set("step", String(step));
+    next.searchParams.set("compare", comparison ? "1" : "0");
+    if (!next.hash) next.hash = "demo-" + locale;
+    if (next.href !== location.href) history.replaceState(history.state, "", next);
+  }
+
+  function paint() {
+    const panel = current();
+    panel.render(step, comparison, frame !== null);
+    panel.draw(progress, comparison);
+  }
+
+  function seek(value) {
+    stop();
+    step = clamp(Math.round(value));
+    progress = step;
+    saveURL();
+    paint();
+  }
+
+  function stop() {
+    if (frame === null) return;
+    cancelAnimationFrame(frame);
+    frame = null;
+    paint();
+  }
+
+  function tick(now) {
+    progress = clamp(startingProgress + (now - started) / STEP_MS);
+    const reached = Math.floor(progress);
+    if (reached !== step) {
+      step = reached;
+      saveURL();
+      current().render(step, comparison, progress < 5);
+    }
+    current().draw(progress, comparison);
+    frame = progress === 5 ? null : requestAnimationFrame(tick);
+    if (frame === null) paint();
+  }
+
+  function play(replay) {
+    if (replay || step === 5) seek(0);
+    else if (frame !== null) { stop(); return; }
+    startingProgress = progress;
+    started = performance.now();
+    frame = requestAnimationFrame(tick);
+    paint();
+  }
+
   function activate(section) {
     const lang = section.lang === "en" ? "en" : "zh";
     const words = translations[lang];
@@ -75,57 +148,86 @@
     const toggle = section.querySelector("[data-compare]");
     const back = section.querySelector('[data-step="-1"]');
     const forward = section.querySelector('[data-step="1"]');
-    const panel = section.querySelector("[data-panel]");
+    const playButton = section.querySelector("[data-play]");
+    const replay = section.querySelector("[data-replay]");
     const grid = section.querySelector(".demo-grid");
     const paths = section.querySelector(".demo-paths");
     const time = section.querySelector("[data-time]");
     const readout = section.querySelector("[data-readout]");
     const legend = section.querySelector("[data-drift-legend]");
+    const past = stroke(observed, "past");
+    const completedPath = stroke([origin], "baseline");
+    const driftPath = stroke([origin], "drift");
+    const ball = mark(origin, "base-marker", 6);
+    const driftBall = mark(origin, "drift-marker", 4.25);
+    const summary = document.createElement("strong");
+    const baseRow = document.createElement("span");
+    const driftRow = document.createElement("span");
     drawGrid(grid);
+    paths.append(stroke(reference, "motion-guide"), past,
+      ...observed.map(p => mark(p, "p", 4.5)),
+      ...reference.slice(1).map(p => mark(p, "checkpoint", 2.7)),
+      completedPath, driftPath, ball, driftBall);
+    readout.append(summary, baseRow, driftRow);
 
-    function render() {
-      const i = range.valueAsNumber;
-      const comparison = toggle.checked;
+    function trace(sequence, route, marker, t) {
+      const index = Math.floor(t);
+      const from = sequence[index], to = sequence[Math.min(5, index + 1)];
+      const fraction = t - index;
+      const cursor = {x: from.x + (to.x - from.x) * fraction, y: from.y + (to.y - from.y) * fraction};
+      route.setAttribute("points", coordinates([...sequence.slice(0, index + 1), cursor]));
+      marker.setAttribute("cx", px(cursor.x));
+      marker.setAttribute("cy", py(cursor.y));
+    }
+
+    function draw(t, compare) {
+      const elapsed = reduce.matches ? Math.floor(t) : t;
+      trace(reference, completedPath, ball, elapsed);
+      // The two tracks overlap before step one; the second marker is redundant there.
+      const showDrift = compare && elapsed > 1;
+      driftBall.style.display = driftPath.style.display = showDrift ? "" : "none";
+      if (showDrift) trace(drift, driftPath, driftBall, elapsed);
+    }
+
+    function render(i, compare, playing) {
+      range.value = String(i);
       range.setAttribute("aria-valuetext", words.step(i));
-      back.disabled = i === 0;
-      forward.disabled = i === 5;
-      if (i === 0 && document.activeElement === back) forward.focus();
-      if (i === 5 && document.activeElement === forward) back.focus();
-      time.textContent = "t = " + (i > 0 ? "+" : "") + i + " s";
-      legend.hidden = !comparison;
-
-      paths.replaceChildren(stroke(observed, "past"));
-      if (i > 0) {
-        paths.append(stroke(reference.slice(0, i + 1), "baseline"));
-        if (comparison) paths.append(stroke(drift.slice(0, i + 1), "drift"));
-        paths.append(mark(reference[i], "base-marker", 6));
-        if (comparison && i > 1) paths.append(mark(drift[i], "drift-marker", 5));
-      }
-      paths.append(...observed.map(p => mark(p, "p", 4.5)));
-
-      const summary = document.createElement("strong");
-      const baseRow = document.createElement("span");
-      summary.textContent = i === 0 ? words.current : words.step(i) + " · " + time.textContent;
+      toggle.checked = compare;
+      back.setAttribute("aria-disabled", String(i === 0));
+      forward.setAttribute("aria-disabled", String(i === 5));
+      playButton.textContent = playing ? words.pause : i === 5 ? words.replay : words.play;
+      const timeText = "t = " + (i > 0 ? "+" : "") + i + " s";
+      time.textContent = timeText;
+      legend.hidden = !compare;
+      summary.textContent = i === 0 ? words.current : words.step(i) + " · " + timeText;
       baseRow.textContent = words.reference + ": " + position(reference[i]);
-      readout.replaceChildren(summary, baseRow);
-      if (comparison) {
+      driftRow.hidden = !compare;
+      if (compare) {
         const delta = Math.hypot(reference[i].x - drift[i].x, reference[i].y - drift[i].y);
-        const driftRow = document.createElement("span");
         driftRow.textContent = words.drift + ": " + position(drift[i]) + " · " + words.separation + ": " + fixed(delta) + " m";
-        readout.append(driftRow);
       }
     }
 
-    range.addEventListener("input", render);
-    toggle.addEventListener("change", render);
+    range.addEventListener("input", () => {const desired = range.valueAsNumber; seek(desired);});
+    toggle.addEventListener("change", () => {comparison = toggle.checked; saveURL(); paint();});
     [back, forward].forEach(button => button.addEventListener("click", () => {
-      const value = range.valueAsNumber + Number(button.dataset.step);
-      range.value = String(Math.min(5, Math.max(0, value)));
-      render();
+      if (button.getAttribute("aria-disabled") !== "true") seek(step + Number(button.dataset.step));
     }));
-    render();
-    panel.hidden = false;
+    playButton.addEventListener("click", () => play(false));
+    replay.addEventListener("click", () => play(true));
+    section.querySelector("[data-panel]").hidden = false;
+    return {lang, render, draw};
   }
 
-  document.querySelectorAll("[data-demo]").forEach(activate);
+  function restore() {
+    stop();
+    readURL();
+    paint();
+  }
+  window.addEventListener("hashchange", restore);
+  window.addEventListener("popstate", restore);
+  reduce.addEventListener("change", paint);
+  document.addEventListener("visibilitychange", () => {if (document.hidden) stop();});
+  readURL();
+  paint();
 })();

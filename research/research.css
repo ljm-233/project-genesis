@@ -133,3 +133,31 @@ body:has(.edition-en:target, .edition-en :target) .edition-en { display: block; 
   .research-mast, .research-skip, .research-actions, .research-footer { display: none; }
   .research-entry, .research-note { break-inside: avoid; }
 }
+
+/* Public evidence: numbers remain visible with no scripts or motion. */
+.research-finding { scroll-margin-top: 6rem; }
+.finding-grid { display: grid; grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr); gap: clamp(1rem, 3.5vw, 3rem); align-items: start; }
+.finding-graph { margin: 0; min-width: 0; padding: clamp(1rem, 3vw, 1.85rem); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--surface); }
+.finding-graph h3 { margin: 0; color: var(--brand-deep); font-size: .78rem; letter-spacing: .10em; }
+.finding-graph p, .finding-graph figcaption { font-size: .88rem; color: var(--muted); }
+.finding-graph p { margin: .36rem 0 1.15rem; }
+.finding-graph figcaption { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.finding-rows { padding: 0; margin: 0; list-style: none; display: grid; gap: 1rem; }
+.finding-row-label { display: grid; grid-template-columns: 3.2rem minmax(0,1fr) auto; gap: .45rem; align-items: baseline; margin-bottom: .32rem; font-size: .9rem; }
+.finding-row-label code, .finding-row-label strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.finding-row-label code { color: var(--muted); }
+.finding-autonomous code, .finding-autonomous strong { color: var(--brand-deep); }
+.finding-track, .finding-track span { display: block; height: .55rem; border-radius: 100px; }
+.finding-track { background: #e9ebf3; overflow: hidden; }
+.finding-track span { width: var(--value); background: #697b9e; }
+.finding-autonomous .finding-track span { background: var(--brand); }
+.finding-reading { border-top: 2px solid var(--brand); padding: 1.15rem .15rem 0; }
+.finding-reading h3 { margin: 0; font-size: clamp(1.18rem, 2vw, 1.5rem); }
+.finding-reading p { color: var(--muted); }
+.finding-caveat { padding: .85rem 1rem; border-left: 3px solid var(--line); background: var(--surface); }
+.finding-actions { margin-top: 1.2rem; }
+.research-entry p { max-width: 72ch; }
+@media (max-width: 43rem) {
+  .finding-grid { grid-template-columns: 1fr; }
+  .finding-row-label { font-size: .84rem; }
+}
