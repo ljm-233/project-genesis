@@ -44,7 +44,7 @@ Open `runs/readme-baseline/trajectory.svg` for one collision trajectory and comp
 
 ## Learn and contribute
 
-[Prerequisites and self-checks](https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_PREREQUISITES.md) · [Chinese textbook (12 chapters and an appendix)](https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_TEXTBOOK.md) · [Offline HTML (download and open locally)](docs/GENESIS_TEXTBOOK.html) · [Practice workbook (Chinese)](docs/GENESIS_WORKBOOK.md)
+[Prerequisites and self-checks](https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_PREREQUISITES.md) · [Chinese textbook (12 chapters and an appendix)](https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_TEXTBOOK.md) · [Offline HTML (download and open locally)](docs/GENESIS_TEXTBOOK.html) · [Practice workbook (Chinese, offline HTML)](docs/GENESIS_TEXTBOOK.html#genesis-练习册--一颗球的五秒钟)
 
 Pick a falsifiable question from the [experiment protocols](docs/experiments.en.md). State what the model can see, the physics assumptions, the controls and the failure thresholds before fixing splits and seeds. Report where the first mistake occurs, where the model abstains and the conditions under which the finding holds.
 
