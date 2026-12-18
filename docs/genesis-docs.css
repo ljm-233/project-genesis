@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 :root {
-  color-scheme: light;
-  --canvas: #f6f7fb;
-  --panel: #fff;
-  --panel-hover: #eceaff;
-  --text: #17223a;
-  --muted: #4d5a72;
-  --mint: #5143d8;
-  --amber: #3c31aa;
-  --line: #dce0ec;
+
+  --canvas: var(--theme-page);
+  --panel: var(--theme-surface);
+  --panel-hover: var(--theme-wash);
+  --text: var(--theme-text);
+  --muted: var(--theme-muted);
+  --mint: var(--theme-accent);
+  --amber: var(--theme-accent-strong);
+  --line: var(--theme-line);
   --width: 75rem;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   color: var(--text);
@@ -42,8 +42,8 @@ body:has(.edition--en:target, .edition--en :target) .skip--en { display: inline;
 .mast-nav [aria-current] { color: var(--mint); }
 .languages { gap: .15rem; padding: .16rem; border: 1px solid var(--line); border-radius: .4rem; }
 .languages a { padding: .24rem .43rem; border-radius: .22rem; }
-.languages [aria-current] { background: var(--mint); color: #fff; }
-.languages [aria-current]:hover { background: var(--amber); color: #fff; }
+.languages [aria-current] { background: var(--mint); color:var(--theme-on-accent); }
+.languages [aria-current]:hover { background: var(--amber); color:var(--theme-on-accent); }
 .portal { display: grid; grid-template-columns: 13.1rem minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .side {
   position: sticky; top: 1rem; align-self: start;
@@ -61,7 +61,7 @@ body:has(.edition--en:target, .edition--en :target) .skip--en { display: inline;
 .toc a:hover { color: var(--mint); background: var(--panel-hover); }
 .content { min-width: 0; display: grid; gap: .8rem; }
 .cover, .section { padding: .95rem clamp(.85rem, 2vw, 1.25rem); border: 1px solid var(--line); border-radius: .65rem; background: var(--panel); }
-.cover { padding-top: 1rem; background: linear-gradient(115deg, #fff 52%, #eeedff); }
+.cover { padding-top: 1rem; background: linear-gradient(115deg, var(--theme-surface) 52%, var(--theme-wash)); }
 .kicker, .minor { color: var(--amber); font-size: .7rem; font-weight: 760; line-height: 1.45; letter-spacing: .065em; }
 .kicker { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-bottom: .45rem; }
 .kicker span { white-space: nowrap; color: var(--muted); }
@@ -70,8 +70,8 @@ h1 { font-size: clamp(1.5rem, 3.25vw, 2.65rem); line-height: 1.1; letter-spacing
 .lede, .notecard p + p { color: var(--muted); font-size: .91rem; line-height: 1.55; margin-top: .55rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .85rem; }
 .action { border: 1px solid var(--mint); border-radius: .4rem; padding: .48rem .68rem; font-size: .87rem; font-weight: 720; line-height: 1.35; text-decoration: none; }
-.action-main { color: #fff; background: var(--mint); }
-.action-main:hover { color: #fff; background: var(--amber); border-color: var(--amber); }
+.action-main { color:var(--theme-on-accent); background: var(--mint); }
+.action-main:hover { color:var(--theme-on-accent); background: var(--amber); border-color: var(--amber); }
 .caption { margin-top: .6rem; color: var(--muted); font-size: .78rem; line-height: 1.5; }
 .notecard { min-width: 0; padding: .7rem .8rem; background: var(--canvas); border-left: 2px solid var(--mint); border-radius: .35rem; }
 .notecard p + p { margin: .3rem 0 .4rem; font-size: .8rem; }
@@ -128,7 +128,7 @@ h1 { font-size: clamp(1.5rem, 3.25vw, 2.65rem); line-height: 1.1; letter-spacing
 .portal { gap: var(--doc-gutter); padding-block: 1rem; }
 .content { gap: 0; background: var(--panel); border: 1px solid var(--line); border-radius: .9rem; }
 .cover, .section { padding: clamp(1.2rem, 3vw, 2.7rem) clamp(1.1rem, 4vw, 3.2rem); background: none; border: 0; border-radius: 0; }
-.cover { background: radial-gradient(ellipse at 100% 0%, #ebe9ff 0%, transparent 65%); border-radius: .9rem .9rem 0 0; }
+.cover { background: radial-gradient(ellipse at 100% 0%, var(--theme-wash) 0%, transparent 65%); border-radius: .9rem .9rem 0 0; }
 .cover h1 { font-size: clamp(2rem, 5vw, 3.3rem); overflow-wrap: anywhere; }
 .cover .lede { max-width: 58ch; font-size: clamp(.95rem, 1.6vw, 1.12rem); }
 .cover .actions { margin-top: 1.35rem; }
