@@ -6,7 +6,9 @@
  const routes = {home:'main',demo:'demo',research:'research',docs:'docs',about:'about',sandbox:'sandbox'};
  const locale = () => {
    const target=document.getElementById(location.hash.slice(1));
-   return /-en$/.test(location.hash) || target?.closest('[lang=en]') ? 'en' : 'zh';
+   if (/-en$/.test(location.hash)) return 'en';
+   if (/-zh$/.test(location.hash)) return 'zh';
+   return target?.closest('[lang]')?.lang === 'en' ? 'en' : 'zh';
  };
  function syncHeader() {
    const lang=locale();

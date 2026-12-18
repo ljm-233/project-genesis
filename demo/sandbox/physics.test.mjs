@@ -58,3 +58,24 @@ test('invalid input is rejected',()=>{
   for(const c of [{x:0},{vx:NaN},{walls:'yes'}]) assert.throws(()=>run(c,12));
   assert.throws(()=>run({},13));
 });
+
+
+test('decimal endpoint reflects, decimal turning-point touch does not', () => {
+  const straight={x:61.16,y:32,vx:4.6,vy:0,ax:0,ay:0,walls:true};
+  assert.equal(simulate(straight,.39).hits,0);
+  const actual=simulate(straight,.4);
+  assert.deepEqual([actual.x,actual.vx,actual.hits],[63,-4.6,1]);
+  assert.equal(simulate(straight,.41).hits,1);
+  const turns={...straight,x:62.99,vx:.02,ax:-.02};
+  assert.equal(simulate(turns,1).hits,0);
+  assert.equal(simulate(turns,1.1).hits,0);
+  assert.ok(Math.abs(simulate(turns,1.1).x-62.9999)<1e-10);
+});
+
+test('share time round trips through the URL without losing an impact', () => {
+  const a={x:62,y:32,vx:3,vy:0,ax:0,ay:0,walls:true};
+  const t=.334, stored=Number(new URLSearchParams({t:String(t)}).get('t'));
+  assert.equal(stored,t);
+  assert.deepEqual([simulate(a,stored).vx,simulate(a,stored).hits],[-3,1]);
+  assert.equal(simulate(a,Math.round(t*100)/100).hits,0);
+});

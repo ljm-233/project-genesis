@@ -180,3 +180,10 @@ body{margin:0;background:#f6f7fb;color:#19253f;font:1rem/1.5 system-ui,-apple-sy
 @media(max-width:30rem){.lab-plot .lab-tick{font-size:2px}.lab-readouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lab-plot{cursor:crosshair}
 .lab-plot-note{font-size:.77rem;margin:0;color:var(--lab-muted)}
+
+/* The header is skipped before Tab enters navigation. */
+.lab-skip{color:#3d30a5;z-index:41}
+:root:not([data-locale=en]) .lab-skip-en,:root:has(#sandbox-en:target,#sandbox-en :target) .lab-skip-zh,:root[data-locale=en] .lab-skip-zh{display:none}
+:root:has(#sandbox-en:target,#sandbox-en :target) .lab-skip-en,:root[data-locale=en] .lab-skip-en{display:block}
+.lab-boundary-b{stroke:#d8964e!important}
+.lab-legend [data-legend-walls-b]{color:#835011}

@@ -36,3 +36,5 @@ section{margin:3rem 0}
 footer{border-top:1px solid var(--line);padding:1.25rem 0 2rem;gap:1rem;font-size:.93rem}
 @media(max-width:760px){.mast-inner{flex-wrap:wrap;padding:.6rem 0;gap:.28rem}.tools{margin-left:auto}nav{width:100%;order:3;gap:.15rem}nav a{padding:.3rem .32rem}.cards{grid-template-columns:1fr}.notice{align-items:flex-start;flex-direction:column}h1 br{display:none}.intro{margin-top:1.25rem}:root{scroll-padding-top:7.5rem}}
 @media(max-width:365px){.tools .source{display:none}.mast-inner,.page{width:calc(100% - 1.25rem)}nav a{font-size:.84rem}}
+
+.page-en .intro h1{overflow-wrap:anywhere}

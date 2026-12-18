@@ -20,8 +20,10 @@ function contact(p,v,a,wall,direction) {
     return [Infinity,0];
   }
   const discriminant=vOut*vOut+2*aOut*d;
-  // Discriminant zero is a turning-point touch, not an elastic impact.
-  if(discriminant<=0)return [Infinity,0];
+  // Include subtraction roundoff near the boundary: a decimal tangency
+  // is a turning point, not an elastic impact with a tiny normal speed.
+  const discEps=8*Number.EPSILON*(vOut*vOut+Math.abs(2*aOut*d)+2*Math.abs(aOut)*(Math.abs(wall)+Math.abs(p)));
+  if(discriminant<=0 || (aOut<0 && discriminant<=discEps))return [Infinity,0];
   const speed=Math.sqrt(discriminant), den=vOut+speed;
   // den can round to zero for small positive aOut and negative vOut;
   // solve through the non-cancelling numerator in that direction instead.
@@ -51,7 +53,11 @@ function solveAxis(p,v,a,t,walls){
     const [hiT,hiS]=contact(p,v,a,HI,1);
     const left=loT<hiT, next=left?loT:hiT;
     const eps=Number.EPSILON*8*Math.max(Math.abs(t), Number.MIN_VALUE);
-    if(!Number.isFinite(next) || next>t+eps)return [cap(p+(v+a*t/2)*t),v+a*t,hits];
+    const wall=left?LO:HI, normal=left?-1:1;
+    const after=p+(v+a*t/2)*t, endSpeed=v+a*t;
+    const spaceEps=8*Number.EPSILON*(Math.abs(p)+Math.abs(wall)+Math.abs(v*t)+Math.abs(a*t*t/2));
+    const endpointContact=t>0 && endSpeed*normal>0 && Math.abs(after-wall)<=spaceEps;
+    if(!Number.isFinite(next) || (next>t+eps && !endpointContact))return [cap(after),endSpeed,hits];
     p=left?LO:HI;
     v=left?loS:-hiS;
     t=Math.max(0,t-next);
