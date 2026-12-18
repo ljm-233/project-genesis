@@ -52,7 +52,7 @@ body:has(.edition--en:target, .edition--en :target) .skip--en { display: inline;
 .side-label { color: var(--muted); font-size: .74rem; margin: 0 .45rem .5rem; font-weight: 730; letter-spacing: .035em; }
 .search { margin: .35rem .25rem .6rem; }
 .search label { display: block; color: var(--muted); font-size: .74rem; font-weight: 690; margin: 0 0 .26rem; }
-.search input { width: 100%; color: var(--text); background: var(--canvas); border: 1px solid var(--line); border-radius: .34rem; padding: .43rem .45rem; font: inherit; font-size: .83rem; }
+.search input { width: 100%; color: var(--text); background: var(--canvas); border: 1px solid light-dark(#74829a, #7d8baa); border-radius: .34rem; padding: .43rem .45rem; font: inherit; font-size: .83rem; }
 .search input:focus-visible { outline: 2px solid var(--mint); outline-offset: 1px; }
 .search-status { font-size: .73rem; color: var(--muted); margin-top: .25rem; }
 .search-status:empty { display: none; }
