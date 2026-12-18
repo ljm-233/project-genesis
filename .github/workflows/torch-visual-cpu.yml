@@ -46,8 +46,8 @@ jobs:
               raise SystemExit("This job expects a CPU-only PyTorch wheel.")
           suite = unittest.defaultTestLoader.discover("tests", pattern="test_shared_visual*.py")
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          if not result.wasSuccessful() or result.testsRun < 9 or result.skipped:
-              raise SystemExit("Expected at least 9 executed, successful visual contract tests with no skips.")
+          if not result.wasSuccessful() or result.testsRun < 10 or result.skipped:
+              raise SystemExit("Expected at least 10 executed, successful visual contract tests with no skips.")
           PY
       - name: Run visual training CLI contracts without skips
         run: |
@@ -66,6 +66,6 @@ jobs:
 
           suite = unittest.defaultTestLoader.discover("tests", pattern="test_curriculum*.py")
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          if not result.wasSuccessful() or result.testsRun < 8 or result.skipped:
-              raise SystemExit("Expected at least 8 curriculum contracts with no skips.")
+          if not result.wasSuccessful() or result.testsRun < 17 or result.skipped:
+              raise SystemExit("Expected at least 17 curriculum contracts with no skips.")
           PY
