@@ -10,6 +10,8 @@
 
 [设计与路线图](docs/vision.md) · [实验协议](docs/experiments.md) · [基线结果](results/baseline.json) · [开源宣言](#开源宣言) · [AGPL-3.0-only](LICENSE)
 
+[基础知识与自测](docs/GENESIS_PREREQUISITES.md) · [中文教材《从两张画面到五步推演》](docs/GENESIS_TEXTBOOK.md) · [离线阅读版（下载后打开）](docs/GENESIS_TEXTBOOK.html)
+
 ## 现在可以跑什么
 
 [在 GitHub Codespaces 中打开](https://codespaces.new/ljm-233/project-genesis)，或把仓库克隆到本机。[开发容器](.devcontainer/devcontainer.json)会自动准备 Python 3.12 和 CPU 练习依赖。环境就绪后，在终端运行 `python first_model.py` 即可训练。详见[本机安装和 Codespaces 用量说明](START.md)。

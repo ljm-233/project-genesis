@@ -10,6 +10,8 @@ Start with a ball approaching a wall. Give the agent two observations and a sequ
 
 [Design and roadmap](docs/vision.en.md) · [Experiment protocols](docs/experiments.en.md) · [Baseline results](results/baseline.json) · [Open source pledge](#open-source-pledge) · [AGPL-3.0-only](LICENSE)
 
+[Chinese textbook on visual world models (download the HTML file for offline reading)](docs/GENESIS_TEXTBOOK.html)
+
 ## Run the experiments
 
 [Open in GitHub Codespaces](https://codespaces.new/ljm-233/project-genesis) or clone the repository. The [Dev Container](.devcontainer/devcontainer.json) installs Python 3.12 and the CPU lesson dependencies. Once setup finishes, run `python first_model.py --lang en` in the terminal. See the [lesson](START.en.md) for local setup and Codespaces usage costs.
