@@ -1,60 +1,156 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>创世计划 · 文档中心 | Project Genesis Docs</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../style.css"><!-- SPDX-License-Identifier: AGPL-3.0-only --></head><body>
-<input class="lang-control" type="radio" name="language" id="lang-zh" checked>
-<input class="lang-control" type="radio" name="language" id="lang-en">
-<div class="frame">  <header>
-   <a class="skip zh-copy" href="#docs-zh">跳到主要内容</a><a class="skip en-copy" href="#docs-en" lang="en">Skip to main content</a>
-   <a class="brand" href="https://github.com/ljm-233/project-genesis" lang="en"><i aria-hidden="true"></i><span>PROJECT GENESIS</span></a>
-   <nav aria-label="实验导航 / Experiment navigation">
-    <span class="zh-copy" lang="zh-CN"><a href="../#scope-zh">当前进展</a><a href="../#results-zh">归档基线</a><a href="../#reproduce-zh">复现</a><a href="#docs-zh">文档</a></span><span class="en-copy" lang="en"><a href="../#scope-en">Progress</a><a href="../#results-en">Baseline</a><a href="../#reproduce-en">Reproduce</a><a href="#docs-en">Docs</a></span>
-    <span class="languages"><label for="lang-zh" lang="zh-CN">中文</label><label for="lang-en" lang="en">EN <span class="sr">English</span></label></span>
-   </nav>
-  </header>
-<main id="docs-zh" lang="zh-CN" class="zh-copy">
-<section class="section"><p class="eyebrow">PROJECT GENESIS / DOCUMENTATION</p><h1>创世计划 · 文档中心</h1><p class="lead">先读基础清单，再跟着教材从两帧小球推导到五步实验。研究者可以直接查协议、代码和复现边界。</p>
-<div class="actions"><a class="button primary" href="./GENESIS_TEXTBOOK.html">在线阅读教材</a><a class="button" href="./GENESIS_TEXTBOOK.html" download="GENESIS_TEXTBOOK.html">下载离线 HTML</a></div>
-<p class="small">同一个 HTML 文件，下载后可直接在浏览器打开；书内外部参考链接仍需联网。</p></section>
-<section class="section"><h2>按用途查找</h2><div class="cards">
-<article><p class="status">学习</p><h3>从基础到实验</h3><ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_PREREQUISITES.md">基础知识与自测</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_TEXTBOOK.md">教材 Markdown 源文</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/START.md">本地 CPU 练习</a></li></ul></article>
-<article><p class="status">研究</p><h3>实验与物理边界</h3><ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/vision.md">项目路线图</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/experiments.md">实验协议</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/exact-wall-contact.md">零重力解析接触</a></li><li><a href="../#scope-zh">视觉实验进展与固定版 V1/V2 协议</a></li></ul></article>
-</div></section><footer><a href="../#main-zh">返回创世计划首页</a></footer></main>
-<main id="docs-en" lang="en" class="en-copy">
-<section class="section"><p class="eyebrow">PROJECT GENESIS / DOCUMENTATION</p><h1>Project Genesis · Documentation</h1><p class="lead">Start with the prerequisites and textbook, or go straight to the experimental protocols. The textbook is in Chinese.</p>
-<div class="actions"><a class="button primary" href="./GENESIS_TEXTBOOK.html">Read textbook online (Chinese)</a><a class="button" href="./GENESIS_TEXTBOOK.html" download="GENESIS_TEXTBOOK.html">Download offline HTML</a></div>
-<p class="small">Open the downloaded file directly in a browser. External references in the book still need internet access.</p></section>
-<section class="section"><h2>Find the right document</h2><div class="cards">
-<article><p class="status">LEARN</p><h3>From prerequisites to experiments</h3><ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_PREREQUISITES.md">Prerequisites and self-tests (Chinese)</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_TEXTBOOK.md">Textbook source (Chinese Markdown)</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/START.en.md">Local CPU tutorial</a></li></ul></article>
-<article><p class="status">RESEARCH</p><h3>Experiments and physics</h3><ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/vision.en.md">Project roadmap</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/experiments.en.md">Experiment protocols</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/exact-wall-contact.md">Analytic zero-gravity contact</a></li><li><a href="../#scope-en">Visual progress and pinned V1/V2 protocols</a></li></ul></article>
-</div></section><footer><a href="../#main-en">Back to Project Genesis</a></footer></main>
-</div>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Project Genesis research notebook: textbook, learning path, pinned experiment protocols, and archived baselines.">
+  <title>创世计划 · 文档中心 | Project Genesis Docs</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./genesis-docs.css">
+</head>
+<body>
+  <a class="skip skip--zh" href="#learn-zh">跳到主要内容</a>
+  <a class="skip skip--en" href="#learn-en" lang="en">Skip to main content</a>
+
+  <main id="docs-zh" class="edition edition--zh" lang="zh-CN" tabindex="-1">
+    <header class="masthead">
+      <a class="wordmark" href="../#main-zh"><span class="mark" aria-hidden="true">G</span> PROJECT GENESIS</a>
+      <nav class="mast-nav" aria-label="网站导航"><a href="../#scope-zh">当前进展</a><a href="../#reproduce-zh">复现</a><a href="#docs-zh" aria-current="page">文档</a></nav>
+      <nav class="languages" aria-label="语言"><a href="#docs-zh" lang="zh-CN" aria-current="true">中文</a><a href="#docs-en" lang="en">EN</a></nav>
+    </header>
+    <div class="cover">
+      <p class="kicker">GENESIS / FIELD NOTES <span>DOCS · 01</span></p>
+      <div class="cover-grid">
+        <div>
+          <h1>创世计划<br>文档中心</h1>
+          <p class="lede">从两张画面认识小球运动，再用五步推演检验模型究竟学到了什么。这里是学习路线、实验协议和历史对照的入口。</p>
+          <div class="actions"><a class="action action-main" href="./GENESIS_TEXTBOOK.html">在线读教材</a><a class="action" href="./GENESIS_TEXTBOOK.html" download="GENESIS_TEXTBOOK.html">下载离线 HTML</a></div>
+          <p class="caption">教材正文为中文，共 12 章。下载后可直接用浏览器打开，外部参考链接仍需联网。</p>
+        </div>
+        <aside class="notecard" aria-label="阅读建议"><p class="minor">阅读建议</p><p>先选一条路线：第一次读，从基础和运动题走；来核对结果，直接看固定版本的协议。</p><a href="#learn-zh">看学习路线 <span aria-hidden="true">↘</span></a><a href="#research-zh">找固定协议 <span aria-hidden="true">↘</span></a></aside>
+      </div>
+    </div>
+    <nav class="toc" aria-label="本页目录"><a href="#learn-zh">01 学习路线</a><a href="#library-zh">02 主分支书库</a><a href="#research-zh">03 实验协议</a><a href="#archive-zh">04 归档对照</a></nav>
+    <section id="learn-zh" class="section" aria-labelledby="learn-title-zh">
+      <div class="section-heading"><p class="minor">01 / STUDY</p><h2 id="learn-title-zh">从基础读起</h2><p>先学会手算和复算，再看模型与实验。数字是章节范围，00 是入门清单。</p></div>
+      <ol class="ledger">
+        <li><span class="index">00</span><div><h3>入门自测</h3><p>先检查速度、单位、数组和误差，标记不熟的概念。</p></div><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/GENESIS_PREREQUISITES.md">基础清单（中文）</a></li>
+        <li><span class="index">01–03</span><div><h3>从小球到 Python</h3><p>用两帧算位移、方向与速度，再用几行代码复算。</p></div><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/START.md">跟做 CPU 入门</a></li>
+        <li><span class="index">04–06</span><div><h3>把画面变成预测</h3><p>认识张量、潜在表征、训练梯度、JEPA 与自由推演。</p></div><a href="./GENESIS_TEXTBOOK.html">读教材</a></li>
+        <li><span class="index">07–10</span><div><h3>读成绩，设计对照</h3><p>把失效、拒答和基线分开，再想怎样用预测选择动作。</p></div><a href="./GENESIS_TEXTBOOK.html">读教材</a></li>
+        <li><span class="index">11–12</span><div><h3>诊断与泄漏</h3><p>第 11 章区分位置误差和步幅变化；第 12 章审计训练目标、数据隔离与未来信息。</p></div><a href="./GENESIS_TEXTBOOK.html">读教材</a></li>
+      </ol>
+      <p class="caption"><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/GENESIS_TEXTBOOK.md">查看教材 Markdown 源文（固定提交）</a></p>
+    </section>
+    <section id="library-zh" class="section" aria-labelledby="library-title-zh">
+      <div class="section-heading"><p class="minor">02 / LIBRARY</p><h2 id="library-title-zh">主分支书库</h2><p>以主分支的固定快照为准，方便复查。实验分支上的版本另列在下一节。 <code>d01adb5</code></p></div>
+      <ul class="library">
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/vision.md">项目路线图</a></h3><p>从小球预测走向动作条件、规划与世界模型。</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/experiments.md">实验索引</a></h3><p>区分问题、实验设置和可支持的结论。</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/shared-visual-world-model.md">共享视觉模型</a></h3><p>查输入、输出、潜在特征与自由滚动接口。</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/physics-quantities.md">物理量与单位</a></h3><p>先核对物理量、单位和数据来源。</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/exact-wall-contact.md">解析墙面接触</a></h3><p>对照零重力下的墙面接触。</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/curriculum-preflight.md">课程预检</a></h3><p>区分烟测、预检与正式训练。</p></li>
+      </ul>
+    </section>
+    <section id="research-zh" class="section" aria-labelledby="research-title-zh">
+      <div class="section-heading"><p class="minor">03 / RESEARCH</p><h2 id="research-title-zh">按版本查实验协议</h2><p>V1–V4 是已实测的实验，V4.1–V4.2 是公开合成数据上的事后诊断。协议按提交固定；成绩、诊断和计划分开读。</p></div>
+      <ol class="ledger protocols">
+        <li><span class="index">V1</span><div><h3>两帧预测</h3><p>从可辨识的历史出发，分开验收首步和自由滚动。</p></div><a href="https://github.com/ljm-233/project-genesis/blob/36de8eb0f424f61471067459242e0b37c2212de5/docs/two-frame-motion.md">协议 <code>36de8eb</code></a></li>
+        <li><span class="index">V2</span><div><h3>一步与两步监督</h3><p>配对比较监督长度；不把真实历史重置计作自主成绩。</p></div><a href="https://github.com/ljm-233/project-genesis/blob/55f771849916cd49f38e38a48921cedf0c5339da/docs/motion-v2.md">协议 <code>55f7718</code></a></li>
+        <li><span class="index">V3</span><div><h3>分阶段训练</h3><p>在配对 A/B 对照外增设分阶段方案，检查有符号步幅偏差。</p></div><a href="https://github.com/ljm-233/project-genesis/blob/74755ae2715678ccf7d679eb0a8e33871902a566/docs/motion-v3.md">协议 <code>74755ae</code></a></li>
+        <li><span class="index">V4</span><div><h3>三步监督</h3><p>测量运动转移表现及对读出取整的敏感性。</p></div><a href="https://github.com/ljm-233/project-genesis/blob/d18dc2b64a41b90a40dc74ea49b23c7a0d9b1a22/docs/motion-v4.md">协议 <code>d18dc2b</code></a></li>
+        <li><span class="index">V4.1</span><div><h3>冻结读出诊断</h3><p>在公开合成轨迹上比较连续、取整和增益对照；不改 V4 成绩。</p></div><a href="https://github.com/ljm-233/project-genesis/blob/61a9bd35714d7f6ac82a95fff1060e91d277be24/docs/motion-v4-1.md">协议 <code>61a9bd3</code></a></li>
+        <li><span class="index">V4.2</span><div><h3>潜在特征与循环状态</h3><p>冻结模型，在公开切点交叉替换特征和记忆；干预不等于自主预测。</p></div><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">协议 <code>76bad99</code></a></li>
+      </ol>
+      <div class="proposal"><p class="minor">V5 / 方案 · 未运行</p><h3>隐藏状态一致性</h3><p>拟比较三步监督对照与加入状态一致性损失的实验组。方案尚未锁定，没有 V5 训练或成绩。</p><a href="https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md">读 V5 方案 <code>08a5506</code></a></div>
+    </section>
+    <section id="archive-zh" class="section" aria-labelledby="archive-title-zh">
+      <div class="section-heading"><p class="minor">04 / ARCHIVE</p><h2 id="archive-title-zh">历史基线与课程</h2><p>下面保留早期坐标与离散画面实验。它们不代表当前视觉世界模型的成绩，也不是连续物理的真值。</p></div>
+      <ul class="library">
+        <li><h3><a href="../#results-zh">归档数据与成绩</a></h3><p>返回主页的归档对照。</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/ball-visual-training.md">早期小球视觉训练</a></h3><p>旧版离散画面的历史实验说明。</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/curriculum-training.md">课程训练规程</a></h3><p>带结构化条件的课程和视觉学习是不同实验。</p></li>
+      </ul>
+    </section>
+    <footer class="page-footer"><a href="../#main-zh">返回创世计划首页</a><a href="https://github.com/ljm-233/project-genesis">仓库</a><span>PROJECT GENESIS / DOCUMENTATION</span></footer>
+  </main>
+
+  <main id="docs-en" class="edition edition--en" lang="en" tabindex="-1">
+    <header class="masthead">
+      <a class="wordmark" href="../#main-en"><span class="mark" aria-hidden="true">G</span> PROJECT GENESIS</a>
+      <nav class="mast-nav" aria-label="Site navigation"><a href="../#scope-en">Progress</a><a href="../#reproduce-en">Reproduce</a><a href="#docs-en" aria-current="page">Docs</a></nav>
+      <nav class="languages" aria-label="Language"><a href="#docs-zh" lang="zh-CN">中文</a><a href="#docs-en" lang="en" aria-current="true">EN</a></nav>
+    </header>
+    <div class="cover">
+      <p class="kicker">GENESIS / FIELD NOTES <span>DOCS · 01</span></p>
+      <div class="cover-grid">
+        <div>
+          <h1>Project Genesis<br>Documentation</h1>
+          <p class="lede">Start with two frames of a moving ball. Then use a five-step rollout to test what the model actually learned. Find the reading path, pinned protocols, and archived controls here.</p>
+          <div class="actions"><a class="action action-main" href="./GENESIS_TEXTBOOK.html">Read the textbook</a><a class="action" href="./GENESIS_TEXTBOOK.html" download="GENESIS_TEXTBOOK.html">Download offline HTML</a></div>
+          <p class="caption">The 12-chapter textbook is in Chinese. Open the downloaded HTML in a browser; external references still need internet access.</p>
+        </div>
+        <aside class="notecard" aria-label="Reading advice"><p class="minor">READING NOTE</p><p>Pick a path. Start with the basics on a first visit, or go straight to the pinned protocol to check a result.</p><a href="#learn-en">Follow the learning path <span aria-hidden="true">↘</span></a><a href="#research-en">Find a pinned protocol <span aria-hidden="true">↘</span></a></aside>
+      </div>
+    </div>
+    <nav class="toc" aria-label="On this page"><a href="#learn-en">01 Learning path</a><a href="#library-en">02 Main library</a><a href="#research-en">03 Research protocols</a><a href="#archive-en">04 Archive</a></nav>
+    <section id="learn-en" class="section" aria-labelledby="learn-title-en">
+      <div class="section-heading"><p class="minor">01 / STUDY</p><h2 id="learn-title-en">Start with the basics</h2><p>Work through the arithmetic and code before reading the model and experiments. The numbers mark chapter ranges; 00 is the checklist.</p></div>
+      <ol class="ledger">
+        <li><span class="index">00</span><div><h3>Start with a self-test</h3><p>Check speed, units, arrays, and error; mark concepts to revisit.</p></div><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/GENESIS_PREREQUISITES.md">Prerequisites (Chinese)</a></li>
+        <li><span class="index">01–03</span><div><h3>From ball motion to Python</h3><p>Calculate displacement, direction, and speed from two frames, then check in Python.</p></div><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/START.en.md">Follow the CPU quickstart</a></li>
+        <li><span class="index">04–06</span><div><h3>Turn images into predictions</h3><p>Read about tensors, latent representations, gradients, JEPA, and free rollout.</p></div><a href="./GENESIS_TEXTBOOK.html">Open textbook</a></li>
+        <li><span class="index">07–10</span><div><h3>Read scores, design controls</h3><p>Separate failures, abstentions, and baselines before using predictions to choose actions.</p></div><a href="./GENESIS_TEXTBOOK.html">Open textbook</a></li>
+        <li><span class="index">11–12</span><div><h3>Diagnose drift and leakage</h3><p>Chapter 11 separates position error from changes in step size. Chapter 12 audits training targets, data splits, and future information.</p></div><a href="./GENESIS_TEXTBOOK.html">Open textbook</a></li>
+      </ol>
+      <p class="caption"><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/GENESIS_TEXTBOOK.md">View the textbook Markdown at the pinned commit</a></p>
+    </section>
+    <section id="library-en" class="section" aria-labelledby="library-title-en">
+      <div class="section-heading"><p class="minor">02 / LIBRARY</p><h2 id="library-title-en">Main-branch library</h2><p>These links pin a main-branch snapshot so the sources can be checked later. Experimental branches are listed separately below. <code>d01adb5</code></p></div>
+      <ul class="library">
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/vision.en.md">Project roadmap</a></h3><p>The research sequence from ball prediction to action-conditioned models and planning.</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/experiments.en.md">Experiment index</a></h3><p>Separate research questions, experimental setup, and defensible conclusions.</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/shared-visual-world-model.md">Shared visual model</a></h3><p>Inspect inputs, outputs, latent features, and free rollout.</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/physics-quantities.md">Physical quantities and units</a></h3><p>Check quantities, units, and where each value comes from.</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/exact-wall-contact.md">Analytic wall contact</a></h3><p>Use analytical zero-gravity contact as a reference.</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/curriculum-preflight.md">Curriculum preflight</a></h3><p>Distinguish smoke checks, preflight, and formal training.</p></li>
+      </ul>
+    </section>
+    <section id="research-en" class="section" aria-labelledby="research-title-en">
+      <div class="section-heading"><p class="minor">03 / RESEARCH</p><h2 id="research-title-en">Find the research protocol</h2><p>V1–V4 are measured experiments. V4.1–V4.2 are follow-up diagnostics on public synthetic data. Each protocol is pinned; scores, diagnostics, and proposals are distinct.</p></div>
+      <ol class="ledger protocols">
+        <li><span class="index">V1</span><div><h3>Two-frame prediction</h3><p>Test the first step and free rollout separately from identifiable histories.</p></div><a href="https://github.com/ljm-233/project-genesis/blob/36de8eb0f424f61471067459242e0b37c2212de5/docs/two-frame-motion.md">Protocol <code>36de8eb</code></a></li>
+        <li><span class="index">V2</span><div><h3>One-step vs. two-step supervision</h3><p>Pair the supervision settings; real-history reset is not an autonomous score.</p></div><a href="https://github.com/ljm-233/project-genesis/blob/55f771849916cd49f38e38a48921cedf0c5339da/docs/motion-v2.md">Protocol <code>55f7718</code></a></li>
+        <li><span class="index">V3</span><div><h3>Staged training</h3><p>Add a staged schedule alongside paired A/B controls; inspect signed step errors.</p></div><a href="https://github.com/ljm-233/project-genesis/blob/74755ae2715678ccf7d679eb0a8e33871902a566/docs/motion-v3.md">Protocol <code>74755ae</code></a></li>
+        <li><span class="index">V4</span><div><h3>Three-step supervision</h3><p>Test motion transitions and sensitivity to readout rounding.</p></div><a href="https://github.com/ljm-233/project-genesis/blob/d18dc2b64a41b90a40dc74ea49b23c7a0d9b1a22/docs/motion-v4.md">Protocol <code>d18dc2b</code></a></li>
+        <li><span class="index">V4.1</span><div><h3>Frozen readout diagnostics</h3><p>Compare continuous, rounded, and gain controls on public synthetic trajectories without changing V4 scores.</p></div><a href="https://github.com/ljm-233/project-genesis/blob/61a9bd35714d7f6ac82a95fff1060e91d277be24/docs/motion-v4-1.md">Protocol <code>61a9bd3</code></a></li>
+        <li><span class="index">V4.2</span><div><h3>Latents and recurrent state</h3><p>Cross-replace features and incoming memory at public rollout cuts; interventions are not autonomous predictions.</p></div><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">Protocol <code>76bad99</code></a></li>
+      </ol>
+      <div class="proposal"><p class="minor">V5 / PROPOSAL · NOT RUN</p><h3>Hidden-state consistency</h3><p>The proposal compares three-step supervision with a variant adding a state-consistency loss. The protocol is not frozen, and there are no V5 training runs or results.</p><a href="https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md">Read the V5 proposal <code>08a5506</code></a></div>
+    </section>
+    <section id="archive-en" class="section" aria-labelledby="archive-title-en">
+      <div class="section-heading"><p class="minor">04 / ARCHIVE</p><h2 id="archive-title-en">Archived baselines and lessons</h2><p>These early coordinate and discrete-frame experiments are kept as historical controls. They do not report current visual world-model performance or serve as continuous-physics ground truth.</p></div>
+      <ul class="library">
+        <li><h3><a href="../#results-en">Archived results</a></h3><p>See the archived baseline comparison on the homepage.</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/ball-visual-training.md">Early visual ball training</a></h3><p>Historical notes for the earlier discrete-frame experiment.</p></li>
+        <li><h3><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/curriculum-training.md">Curriculum training protocol</a></h3><p>The structured-condition curriculum and visual learning are distinct experiments.</p></li>
+      </ul>
+    </section>
+    <footer class="page-footer"><a href="../#main-en">Back to Project Genesis</a><a href="https://github.com/ljm-233/project-genesis">Repository</a><span>PROJECT GENESIS / DOCUMENTATION</span></footer>
+  </main>
 <script>
 (() => {
- const root = document.documentElement;
- const zh = document.getElementById("lang-zh");
- const en = document.getElementById("lang-en");
- const suffix = /^(#(?:docs))-(zh|en)$/;
- function applyHash() {
-  const match = location.hash.match(suffix);
-  if (match) (match[2] === "en" ? en : zh).checked = true;
-  root.lang = en.checked ? "en" : "zh-CN";
-  if (match) {
-   const target = document.getElementById(location.hash.slice(1));
-   if (target) requestAnimationFrame(() => target.scrollIntoView());
+  function syncLanguage() {
+    const target = document.getElementById(location.hash.slice(1));
+    const edition = target && target.closest(".edition");
+    document.documentElement.lang = edition ? edition.lang : "zh-CN";
   }
- }
- function switchLanguage() {
-  const match = location.hash.match(suffix);
-  const locale = en.checked ? "en" : "zh";
-  root.lang = en.checked ? "en" : "zh-CN";
-  if (match && match[2] !== locale) {
-   history.replaceState(null, "", match[1] + "-" + locale);
-   applyHash();
-  }
- }
- zh.addEventListener("change", switchLanguage);
- en.addEventListener("change", switchLanguage);
- addEventListener("hashchange", applyHash);
- applyHash();
+  addEventListener("hashchange", syncLanguage);
+  syncLanguage();
 })();
 </script>
-</body></html>
+</body>
+</html>
