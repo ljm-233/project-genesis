@@ -43,3 +43,12 @@ per-stage checkpoint hashes, elapsed time and last losses.
 No numerical accuracy or GPU timing is established by the synthetic
 contract tests. Run dedicated, frozen scoring before making results
 claims; report judgment, position error and coverage separately.
+
+For deterministic CUDA, the runner sets `CUBLAS_WORKSPACE_CONFIG=:4096:8`
+before its first CUDA-runtime check if unset, or accepts an explicit
+`:16:8` setting. An invalid setting is rejected. The receipt fingerprints
+the original CPU initialization regardless of eventual training device.
+`progress.json` is replaced atomically after each saved stage. If a run
+stops before `receipt.json` is written, trust only checkpoints listed in
+progress whose hashes independently match; an unlisted file is not a
+verified stage, and no automatic optimizer resume is supported.

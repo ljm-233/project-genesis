@@ -5,6 +5,7 @@ from fractions import Fraction as F
 from io import StringIO
 import hashlib
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -106,6 +107,43 @@ class CurriculumTrainerTests(unittest.TestCase):
                 checkpoint=out/stage["path"]
                 self.assertEqual(hashlib.sha256(checkpoint.read_bytes()).hexdigest(),stage["sha256"])
                 self.assertIn("model",torch.load(checkpoint,weights_only=True))
+
+    def test_deterministic_cuda_preconditions_do_not_query_device(self):
+        with patch.dict(os.environ,{},clear=True), patch.object(torch.cuda,"is_initialized",return_value=False):
+            self.assertEqual(t.configure_deterministic_cuda(),":4096:8")
+            self.assertEqual(os.environ["CUBLAS_WORKSPACE_CONFIG"],":4096:8")
+            os.environ["CUBLAS_WORKSPACE_CONFIG"]="invalid"
+            with self.assertRaisesRegex(ValueError,"deterministic CUDA"):
+                t.configure_deterministic_cuda()
+        with patch.dict(os.environ,{},clear=True), patch.object(torch.cuda,"is_initialized",return_value=True):
+            with self.assertRaisesRegex(ValueError,"before CUDA initialization"):
+                t.configure_deterministic_cuda()
+
+    def test_interruption_preserves_verified_stage_progress(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            lock=fixture(root)
+            out=root/"interrupted"
+            flags=["train_curriculum","--package",str(root),"--manifest-sha256",lock,
+                   "--output",str(out),"--steps-per-stage","1","--execute-training"]
+            run=t.fit
+            calls=0
+            def interrupt_second(*args):
+                nonlocal calls
+                calls+=1
+                if calls==2:
+                    raise RuntimeError("synthetic interruption")
+                return run(*args)
+            with (patch("sys.argv",flags),patch.object(t,"fit",side_effect=interrupt_second),
+                  contextlib.redirect_stdout(StringIO()),contextlib.redirect_stderr(StringIO()),
+                  self.assertRaises(SystemExit)):
+                t.main()
+            self.assertFalse((out/"receipt.json").exists())
+            running=json.loads((out/"progress.json").read_text())
+            [saved]=running["stages"]
+            self.assertEqual(running["status"],"running")
+            self.assertEqual(len(running["initialization_sha256"]),64)
+            self.assertEqual(t.sha((out/saved["path"]).read_bytes()),saved["sha256"])
 
 if __name__=="__main__":
     unittest.main()

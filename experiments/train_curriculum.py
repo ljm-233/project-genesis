@@ -212,10 +212,33 @@ def atomic_json(path,document):
     pending.write_text(json.dumps(document,indent=2,allow_nan=False)+"\n")
     pending.replace(path)
 
+def configure_deterministic_cuda():
+    """Run before is_available() or touching the CUDA runtime."""
+    valid={":4096:8",":16:8"}
+    current=os.environ.get("CUBLAS_WORKSPACE_CONFIG")
+    if current is None and not torch.cuda.is_initialized():
+        current=":4096:8"
+        os.environ["CUBLAS_WORKSPACE_CONFIG"]=current
+    if current not in valid:
+        raise ValueError("deterministic CUDA needs CUBLAS_WORKSPACE_CONFIG=:4096:8 or :16:8 before CUDA initialization")
+    return current
+
+def initialization_sha(model):
+    digest=hashlib.sha256()
+    for name,t in model.state_dict().items():
+        tensor=t.detach().cpu().contiguous()
+        descriptor=json.dumps((name,str(tensor.dtype),list(tensor.shape))).encode()
+        digest.update(len(descriptor).to_bytes(4,"big"))
+        digest.update(descriptor)
+        digest.update(bytes(tensor.view(torch.uint8).flatten().tolist()))
+    return digest.hexdigest()
+
 def training_run(args,stages,hashes):
     if args.output is None:
         raise ValueError("--execute-training requires a new --output directory")
+    workspace=None
     if args.device=="cuda":
+        workspace=configure_deterministic_cuda()
         if not torch.cuda.is_available():
             raise ValueError("CUDA requested but unavailable; no CPU fallback")
         torch.set_float32_matmul_precision("highest")
@@ -224,19 +247,23 @@ def training_run(args,stages,hashes):
     torch.use_deterministic_algorithms(True)
     torch.manual_seed(args.seed)
     # Build on CPU before moving so initial draws don't depend on device.
-    model=CurriculumModel(args.size).to(args.device)
+    model=CurriculumModel(args.size)
+    init_sha=initialization_sha(model)
+    model=model.to(args.device)
     optimizer=torch.optim.AdamW(model.parameters(),lr=.002,weight_decay=.01)
     args.output.mkdir(mode=0o700)
     receipt=dict(protocol="genesis-curriculum-train-v1",size=args.size,seed=args.seed,
                  device=args.device,cpu_threads=args.cpu_threads,torch=str(torch.__version__),
                  precision="fp32",finite_gradient_clip=5,learning_rate=.002,weight_decay=.01,
                  manifest_sha256=args.manifest_sha256,train_file_sha256=hashes,exam_read=False,
+                 cublas_workspace_config=workspace,initialization_sha256=init_sha,status="running",
                  fresh_initialization=True,optimizer_start="new AdamW per seed/model run",
                  optimizer_preserved_across_stages=True,optimizer_in_checkpoint=False,
                  through_lesson=args.through_lesson,automatic_advancement_by_exam=False,
                  source_sha256={name:sha(Path(__file__).with_name(name).read_bytes()) for name in
                                 ("train_curriculum.py","curriculum_model.py")},
                  parameters=sum(p.numel() for p in model.parameters()),stages=[])
+    atomic_json(args.output/"progress.json",receipt)
     for lesson,split in STAGES:
         if lesson>args.through_lesson:break
         rows=stage_batch(stages,lesson,split)
@@ -249,8 +276,11 @@ def training_run(args,stages,hashes):
         tmp.replace(args.output/pathname)
         receipt["stages"].append(dict(lesson=lesson,split=split,path=pathname,sha256=digest,
             steps=args.steps_per_stage,batch_size=len(rows),**metrics))
+        atomic_json(args.output/"progress.json",receipt)
         print(f"Saved {pathname}",flush=True)
+    receipt["status"]="complete"
     atomic_json(args.output/"receipt.json",receipt)
+    atomic_json(args.output/"progress.json",receipt)
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -271,7 +301,6 @@ def main():
             print(json.dumps(dict(preflight=True,optimizer_updates=0,exam_read=False,
                 stage_counts={f"lesson-{n}-{s}":len(stages[n,s]) for n,s in STAGES})))
             return 0
-        if args.device=="cuda":os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG",":4096:8")
         training_run(args,stages,hashes)
         return 0
     except (OSError,RuntimeError,ValueError,KeyError,TypeError,ZeroDivisionError) as err:
