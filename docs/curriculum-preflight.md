@@ -22,8 +22,8 @@ velocity at one second, and omitted versus explicit zero velocity.
 Lesson 4 varies only time in no-force, no-contact straight-line motion.
 Report in-range and out-of-range holdouts separately. Keep exam data,
 keys, file pins, checkpoints and raw results outside Git and out of
-training inputs. A locked private exam package and the training pipeline
-are not shipped in this PR.
+training inputs. The [train-only runner](curriculum-training.md) is available.
+The private exam runner, locked packages and results are not distributed.
 
 ## Scoring
 
@@ -84,4 +84,6 @@ avoid using a metric to compare modes if it has insufficient samples.
 PyTorch's allocated and reserved VRAM peaks are allocator values for
 the synchronized timed interval, not total process or card VRAM. Host
 RSS is the platform-normalized process lifetime peak where supported.
-CPU CI checks these contracts, not speed.
+GPU sampling can itself affect small timing differences, so report its use
+and confirm close calls without polling contention. CPU CI checks these
+contracts, not speed.
