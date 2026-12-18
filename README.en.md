@@ -2,85 +2,51 @@
 
 [简体中文](README.md) · **English**
 
-[![CPU experiments](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml)
+[![CPU experiments](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) [![PyTorch visual CPU](https://github.com/ljm-233/project-genesis/actions/workflows/torch-visual-cpu.yml/badge.svg?branch=main)](https://github.com/ljm-233/project-genesis/actions/workflows/torch-visual-cpu.yml)
 
-**Can an agent learn the consequences of its actions by observing what happens next?**
+**Can a model use what it has seen to predict what will happen before it acts?** Genesis is a small world-model research project. The eventual goal is to compare the consequences of different actions. For now, the question is simpler: can a model see two frames and predict a ball's motion accurately through step five?
 
-Start with a ball approaching a wall. Give the agent two observations and a sequence of planned actions. Hide the next 30 frames and ask where the ball will go. Overlay its predictions on the simulator replay to see exactly when they diverge.
+[Project showcase](https://ljm-233.github.io/project-genesis/) · [Documentation center](https://ljm-233.github.io/project-genesis/docs/) · [Repository docs](https://github.com/ljm-233/project-genesis/tree/main/docs) · [Design and roadmap](docs/vision.en.md) · [License](LICENSE)
 
-[Design and roadmap](docs/vision.en.md) · [Experiment protocols](docs/experiments.en.md) · [Baseline results](results/baseline.json) · [Open source pledge](#open-source-pledge) · [AGPL-3.0-only](LICENSE)
+## Where the project stands
 
-[Chinese textbook on visual world models (download the HTML file for offline reading)](docs/GENESIS_TEXTBOOK.html)
+**One-step prediction passed in a controlled experiment. Five-step open-loop prediction has not passed.** The V1–V4 visual experiments use 64×64 grayscale images one second apart. The ball travels at one of two preset speeds, without external forces, collisions or action inputs. The model predicts future visual features, not ball coordinates directly. A separate coordinate readout is calibrated on independent data after the model is frozen. Formal open-loop scoring supplies only the initial two frames, not the later true frames. Analytic motion, constant-velocity extrapolation from pixels and readout from true frames are references, not model results.
 
-## Run the experiments
+The table summarizes runs or diagnostics on separate branches. These branches **are not in `main`** and have not replaced its public baseline.
 
-[Open in GitHub Codespaces](https://codespaces.new/ljm-233/project-genesis) or clone the repository. The [Dev Container](.devcontainer/devcontainer.json) installs Python 3.12 and the CPU lesson dependencies. Once setup finishes, run `python first_model.py --lang en` in the terminal. See the [lesson](START.en.md) for local setup and Codespaces usage costs.
+| Stage | Evidence |
+| --- | --- |
+| [V1 · One-step training from two frames](https://github.com/ljm-233/project-genesis/pull/14) | All five seeds passed step one, at about 0.001 m mean error. Open-loop error was 0.519 m at step two and 1.889 m at step five. |
+| [V2 · One step vs. equally weighted two steps](https://github.com/ljm-233/project-genesis/pull/15) | Neither A nor B passed five steps. Frozen diagnostics found that A's fast-ball forward step size shrank to 0.327 m by step five, while about 55% of B's fast balls moved only half a meter at step one. |
+| [V3 · Staged supervision](https://github.com/ljm-233/project-genesis/pull/18) | With full coverage at step two, staged arm C averaged about 0.100 m error versus 0.527 m for one-step arm A. Neither C nor B met the formal criteria. C had abstentions at step five, so error on the remaining cases does not represent the full group. |
+| [V4 · Three-step supervision](https://github.com/ljm-233/project-genesis/pull/20) | Neither three-step arm D nor two-step arm C met the formal criteria. D switched fast-ball speed bands less often from step two to three, but abstained more on slow balls later. Its overall step-five coverage was 95.1%. |
+| [V4.1 · Readout diagnostics](https://github.com/ljm-233/project-genesis/pull/21) · [V4.2 · State diagnostics](https://github.com/ljm-233/project-genesis/pull/22) | Public clips showed that half-meter rounding can amplify late jitter without explaining all of it. On slow balls in V4.2 arm D, the original readout was within 0.25 m at step five in 99/500 open-loop cases, versus 453/500 after replacing both current features and state with true-history counterparts. The latter uses extra observations and is a diagnostic, not an open-loop score. |
+| [V5 · Hidden-state consistency](https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md) | **Draft protocol, not locked or run.** The proposed comparison is V4 three-step arm D versus E with an additional hidden-state alignment loss during training. The design is on the V4.2 branch ([#23](https://github.com/ljm-233/project-genesis/pull/23)), not an implementation in `main`. |
 
-Run all commands from the repository root. Both scripts default to Chinese. Pass `--lang en` for English charts or console reports. The JSON keys and evaluation protocol stay the same.
+These results do not demonstrate learned visual rebound, general physics or planning. Action-conditioned visual rebound, autonomous exploration, goal planning, episodic memory and an interactive observation console remain roadmap items.
 
-### Predict a bounce with a lookup table
+## Run a public baseline first
 
-Experiment 00 generates trajectories, learns a motion table and evaluates predictions that feed back into the model. Python 3.10 or later is sufficient. The baseline uses the standard library and requires no dataset download or GPU.
-
-```bash
-python3 experiments/ball.py --lang en --output runs/first
-python3 -m unittest discover -s tests -v
-```
-
-Open `runs/first/trajectory.svg` to compare predictions with the discrete simulator reference, not physical measurements. The chart shows the first test trajectory with a collision. The terminal and `runs/first/baseline.json` report mean errors across all test trajectories.
-
-To see the distribution, action-blind comparison, and worst case over 1,000 test trajectories, run:
-
-```bash
-python3 -m experiments.ball_report --output runs/ball-report --lang en
-```
-
-Open `runs/ball-report/distribution.svg` or inspect `distribution.json`.
-
-![A discrete simulator reference path compared with constant velocity and a learned motion table](results/trajectory.en.svg)
-
-The table learns displacement from observed coordinates and handles each axis separately. This lets us check how observations, actions and evaluation steps line up. **Visual prediction has experimental tools but no published passing rebound result. Goal-directed planning, autonomous exploration and memory remain future work.**
-
-### Train your first neural network on CPU
-
-[Hands-on lesson](START.en.md) · [Training code](first_model.py) · [Results](results/first_model/metrics.json) · [Weights](results/first_model/weights.npz)
-
-A multilayer perceptron (MLP) with two hidden layers learns from the same observations and actions. With seed 42, it averaged **4.0760 cells** of position error after 30 steps across 100 test trajectories. The action-conditioned table averaged **3.5956 cells**. The figure above shows the table experiment. The lesson includes instructions for replaying the MLP weights. To train from scratch with [uv](https://docs.astral.sh/uv/), run
+From the repository root, run this CPU experiment with Python 3.10+. It only needs the standard library, with no dataset download or GPU. Experiment 00 gives the model **ball coordinates and actions** in a discrete grid simulator. The reference trajectories are neither visual-model results nor physical measurements.
 
 ```sh
-uv run --no-project --python 3.12 --with-requirements lesson-requirements.txt python first_model.py --lang en
+python3 experiments/ball.py --seed 42 --lang en --output runs/readme-baseline
+python3 -B -m unittest discover -s tests -p 'test_ball.py' -v
 ```
 
-### Automated tests and training results
+Open `runs/readme-baseline/trajectory.svg` for one collision trajectory and compare `baseline.json` against the [archived metrics](results/baseline.json). Across 100 seed-42 test trajectories, the action-conditioned lookup table averaged **3.5956 cells** of error at step 30. The chart is not representative of the full test set. Run `python3 -m experiments.ball_report --output runs/ball-report --lang en` to see the error distribution over 1,000 trajectories.
 
-On pushes to `main` and pull requests, [GitHub Actions](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) runs tests, trains the CPU model and replays its new weights. With the same seed and test-set size, CI fails if mean MLP error at any of 1, 5, 15 or 30 steps increases by more than 5% relative to the archived baseline. To run it locally, use `python scripts/check_training.py --output runs/my-check` from the repository root and choose a new or empty results directory.
+## Reproduce or go deeper
 
-Read the bilingual report under **Summary**, or download `genesis-cpu` under **Artifacts** for reports, metrics, per-epoch loss, resource measurements and weights. Downloads are retained for 7 days. Training and reloading are measured separately; process peaks are distinct from system memory snapshots, and unmeasured VRAM is not reported as zero.
+- **CPU neural-network lesson.** The [local and Codespaces guide](START.en.md) shows how to train and reload the coordinate MLP. It uses the lesson dependencies, not PyTorch or CUDA. Its average error at step 30 on the same test was **4.0760 cells**. The [metrics](results/first_model/metrics.json) and [weights](results/first_model/weights.npz) are public.
+- **Vision and continuous physics.** The [shared visual predictor](https://github.com/ljm-233/project-genesis/blob/main/docs/shared-visual-world-model.md), [visual training entry point](https://github.com/ljm-233/project-genesis/blob/main/docs/ball-visual-training.md), [analytic wall contact](https://github.com/ljm-233/project-genesis/blob/main/docs/exact-wall-contact.md) and [rebound fixtures](https://github.com/ljm-233/project-genesis/blob/main/docs/exact-rebound-entry.md) are separate tools. Visual tests require PyTorch; [CPU CI](.github/workflows/torch-visual-cpu.yml) pins Python 3.12 and CPU-only PyTorch 2.11.0. Public DEV and synthetic preflights are not blind-test scores. The [supervised curriculum preflight](https://github.com/ljm-233/project-genesis/blob/main/docs/curriculum-preflight.md) is also not a JEPA result.
+- **Formal visual runs.** See the exact experimental branches and their runbooks above. The formal CUDA runs used deterministic FP32 on an RTX 5060 Laptop GPU. Official splits, frozen weights and per-case predictions are not released with the repository. You can rerun the public code and synthetic checks, but cannot exactly reproduce historical formal scores from this repository alone. Record versions, seeds, coverage and compute alongside error.
 
-### Current tools and limits
+## Learn and contribute
 
-- The [bilingual showcase](https://ljm-233.github.io/project-genesis/) preserves the archived Experiment 00 errors from a discrete grid, not from physical measurements or the continuous contact solver below.
-- The [zero-gravity contact solver](https://github.com/ljm-233/project-genesis/blob/main/docs/exact-wall-contact.md) and [rebound fixture generator](https://github.com/ljm-233/project-genesis/blob/main/docs/exact-rebound-entry.md) are independent finite-radius physics tools and do not replace Experiment 00 (guides in Chinese).
-- The [vision training entry point](https://github.com/ljm-233/project-genesis/blob/main/docs/ball-visual-training.md) and [shared visual predictor](https://github.com/ljm-233/project-genesis/blob/main/docs/shared-visual-world-model.md) output future latent features, not calibrated ball centers. A separate coordinate readout remains to be implemented and validated publicly (shared predictor guide in Chinese).
-- [Supervised curriculum and CPU/GPU preflight](https://github.com/ljm-233/project-genesis/blob/main/docs/curriculum-preflight.md) checks the interfaces of two model sizes. It is not JEPA and does not publish an exam, training result, or GPU speedup.
+[Prerequisites and self-checks](https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_PREREQUISITES.md) · [Chinese textbook (12 chapters and an appendix)](https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_TEXTBOOK.md) · [Offline HTML (download and open locally)](docs/GENESIS_TEXTBOOK.html)
 
-## Research questions
-
-| Question | Experiment | Measure |
-| --- | --- | --- |
-| Can the model anticipate a bounce? | Train an action-conditioned predictor on 64×64 frames | Position errors before and after collisions at 1, 5, 15 and 30 steps |
-| Does prediction improve decisions? | Compare direct control with planning from identical starting states | Goal completion, collisions and decision time |
-| When is another attempt worth making? | Compare random exploration, prediction error and learning progress | Improvement in unseen scenes for a fixed interaction budget |
-
-Our target platform for the visual experiments is a laptop with **8 GiB of VRAM and 16 GiB of RAM**. We generate data locally and plan to report resource peaks, raw results and failed configurations. Hardware targets still need validation.
-
-## Contribute a question
-
-- **Physics** — Start with [bounces and occlusion](docs/experiments.en.md).
-- **Models** — Explore [how perception, prediction and control fit together](docs/vision.en.md).
-- **Visualization** — Let a viewer switch between two action sequences from the same frame and compare the predicted paths.
-
-Genesis is an independent project. See [research influences](docs/vision.en.md#research-influences) for the ideas we draw on and the claims we still need to test.
+Pick a falsifiable question from the [experiment protocols](docs/experiments.en.md). State what the model can see, the physics assumptions, the controls and the failure thresholds before fixing splits and seeds. Report where the first mistake occurs, where the model abstains and the conditions under which the finding holds.
 
 ## Open source pledge
 
