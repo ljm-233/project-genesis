@@ -48,7 +48,7 @@
             <h3>这张图能说明什么？</h3>
             <p>单换状态没有恢复命中，单换当前特征也只恢复一部分；同时换才出现大幅改善。它提示下一轮应检查预测特征与循环状态是否一致，但不能认定循环状态是唯一原因。</p>
             <p class="finding-caveat">正式 V4 的 D 对 A、C 对 A 都没有通过预注册门槛。下方的 V5 设计快照不提供正式结果，也不能作为改进的证据。</p>
-            <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">查看诊断条件和指标 ↗</a></div>
+            <div class="research-entry-links"><a href="../docs/reader.html#motion-v4-2">查看诊断条件和指标</a></div>
           </aside>
         </div>
         <details class="finding-method"><summary>五种条件分别换了什么？</summary>
@@ -68,43 +68,43 @@
           <li id="v5-zh" class="research-entry">
             <div class="research-version"><span>V5</span><span class="research-tag tag-draft">设计快照</span></div>
             <div><h3>隐藏状态能跟上自己的预测吗？</h3><p>这份快照在 V4 三步对照上加入隐藏状态一致性损失，状态参照只在训练时可见。本页不发布 V5 正式结果。</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md">原始设计快照 <code>08a5506</code></a><a href="https://github.com/ljm-233/project-genesis/pull/23">查看 PR #23</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html#motion-v5">阅读设计快照 <code>08a5506</code></a><a href="https://github.com/ljm-233/project-genesis/pull/23">查看 PR #23</a></div>
             </div>
           </li>
           <li id="v42-zh" class="research-entry">
             <div class="research-version"><span>V4.2</span><span class="research-tag tag-diagnosis">公开样例 · 冻结诊断</span></div>
             <div><h3>把特征与循环状态拆开检查</h3><p>在冻结的 D 组上，自主预测的慢球第五步命中 99/500；同时换入真实特征与真实历史状态后命中 453/500。两者相距很远，但后者用了额外观测。</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">查固定协议 <code>76bad99</code></a><a href="https://github.com/ljm-233/project-genesis/pull/22">查看 PR #22</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html#motion-v4-2">查固定协议 <code>76bad99</code></a><a href="https://github.com/ljm-233/project-genesis/pull/22">查看 PR #22</a></div>
             </div>
           </li>
           <li id="v41-zh" class="research-entry">
             <div class="research-version"><span>V4.1</span><span class="research-tag tag-diagnosis">公开样例 · 冻结诊断</span></div>
             <div><h3>读出器把多少抖动放大了？</h3><p>用同一份预测特征比较连续坐标和半米取整。取整会放大部分后期抖动，不能解释全部误差；不改正式评分。</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/61a9bd35714d7f6ac82a95fff1060e91d277be24/docs/motion-v4-1.md">查固定协议 <code>61a9bd3</code></a><a href="https://github.com/ljm-233/project-genesis/pull/21">查看 PR #21</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html#motion-v4-1">查固定协议 <code>61a9bd3</code></a><a href="https://github.com/ljm-233/project-genesis/pull/21">查看 PR #21</a></div>
             </div>
           </li>
           <li id="v4-zh" class="research-entry">
             <div class="research-version"><span>V4</span><span class="research-tag tag-formal">正式实验</span></div>
             <div><h3>三步监督改善了什么？</h3><p>增加第三步训练目标后，D 组快球第二到第三步更少换档，但后期慢球拒答增加。D 第五步正式评分总体覆盖率 95.1%。正式 D 对 A 与 C 对 A 均未过预注册门槛。</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/d18dc2b64a41b90a40dc74ea49b23c7a0d9b1a22/docs/motion-v4.md">查固定协议 <code>d18dc2b</code></a><a href="https://github.com/ljm-233/project-genesis/pull/20">查看 PR #20</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html#motion-v4">查固定协议 <code>d18dc2b</code></a><a href="https://github.com/ljm-233/project-genesis/pull/20">查看 PR #20</a></div>
             </div>
           </li>
           <li id="v3-zh" class="research-entry">
             <div class="research-version"><span>V3</span><span class="research-tag tag-formal">正式实验</span></div>
             <div><h3>先学第一步，再加入第二步</h3><p>全覆盖的第二步，分阶段 C 组平均位置误差约 0.100 m，A 组约 0.527 m。第五步 C 有缺答，只看有效预测不能替代全组成绩。</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/74755ae2715678ccf7d679eb0a8e33871902a566/docs/motion-v3.md">查固定协议 <code>74755ae</code></a><a href="https://github.com/ljm-233/project-genesis/pull/18">查看 PR #18</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html#motion-v3">查固定协议 <code>74755ae</code></a><a href="https://github.com/ljm-233/project-genesis/pull/18">查看 PR #18</a></div>
             </div>
           </li>
           <li id="v2-zh" class="research-entry">
             <div class="research-version"><span>V2</span><span class="research-tag tag-formal">正式实验</span></div>
             <div><h3>两步监督能否撑住五步？</h3><p>两组都未通过五步。冻结诊断中，一步组的快球第五步平均沿向步幅缩至 0.327 m；两步组约 55% 的快球首步只走了半米。</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/55f771849916cd49f38e38a48921cedf0c5339da/docs/motion-v2.md">查固定协议 <code>55f7718</code></a><a href="https://github.com/ljm-233/project-genesis/pull/15">查看 PR #15</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html#motion-v2">查固定协议 <code>55f7718</code></a><a href="https://github.com/ljm-233/project-genesis/pull/15">查看 PR #15</a></div>
             </div>
           </li>
           <li id="v1-zh" class="research-entry">
             <div class="research-version"><span>V1</span><span class="research-tag tag-formal">正式实验</span></div>
             <div><h3>一步可以，五步还不行</h3><p>首步五个种子全部通过，平均误差约 0.001 m。自由推演第二步误差升至 0.519 m，第五步 1.889 m。</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/36de8eb0f424f61471067459242e0b37c2212de5/docs/two-frame-motion.md">查固定协议 <code>36de8eb</code></a><a href="https://github.com/ljm-233/project-genesis/pull/14">查看 PR #14</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html#two-frame-motion">查固定协议 <code>36de8eb</code></a><a href="https://github.com/ljm-233/project-genesis/pull/14">查看 PR #14</a></div>
             </div>
           </li>
         </ol>
