@@ -47,7 +47,7 @@
           <aside class="finding-reading">
             <h3>这张图能说明什么？</h3>
             <p>单换状态没有恢复命中，单换当前特征也只恢复一部分；同时换才出现大幅改善。它提示下一轮应检查预测特征与循环状态是否一致，但不能认定循环状态是唯一原因。</p>
-            <p class="finding-caveat">正式 V4 的 D 对 A、C 对 A 都没有通过预注册门槛。V5 是尚未验证的设计，不能当作改进已经成立。</p>
+            <p class="finding-caveat">正式 V4 的 D 对 A、C 对 A 都没有通过预注册门槛。下方的 V5 设计快照不提供正式结果，也不能作为改进的证据。</p>
             <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">查看诊断条件和指标 ↗</a></div>
           </aside>
         </div>
@@ -63,12 +63,12 @@
         <div class="research-actions finding-actions"><a class="research-primary" data-journey href="../docs/#reproduce-zh">去文档复现公开自检 <span aria-hidden="true">→</span></a><a data-journey href="../demo/sandbox/#sandbox-zh">打开物理实验台</a><a href="#timeline-zh">按版本查记录 ↓</a></div>
       </section>
       <section id="timeline-zh" class="research-section" aria-labelledby="timeline-title-zh" tabindex="-1">
-        <div class="research-section-title"><p class="research-kicker">02 / EXPERIMENTS</p><h2 id="timeline-title-zh">按版本查结果</h2><p>正式实验、公开合成轨迹上的冻结诊断、尚未运行的设计分开标注。V 编号是实验阶段，不是软件发布。</p></div>
+        <div class="research-section-title"><p class="research-kicker">02 / EXPERIMENTS</p><h2 id="timeline-title-zh">按版本查结果</h2><p>正式实验、公开合成轨迹上的冻结诊断、设计快照分别标注。V 编号是实验阶段，不是软件发布。</p></div>
         <ol class="research-timeline">
           <li id="v5-zh" class="research-entry">
-            <div class="research-version"><span>V5</span><span class="research-tag tag-draft">待验证设计</span></div>
-            <div><h3>隐藏状态能跟上自己的预测吗？</h3><p>拟在 V4 三步对照上加入隐藏状态一致性损失。状态参照只在训练时可见；一致性损失权重和判定门槛尚待锁定，没有训练或成绩。</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md">查固定协议 <code>08a5506</code></a><a href="https://github.com/ljm-233/project-genesis/pull/23">查看 PR #23</a></div>
+            <div class="research-version"><span>V5</span><span class="research-tag tag-draft">设计快照</span></div>
+            <div><h3>隐藏状态能跟上自己的预测吗？</h3><p>这份快照在 V4 三步对照上加入隐藏状态一致性损失，状态参照只在训练时可见。本页不发布 V5 正式结果。</p>
+              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md">原始设计快照 <code>08a5506</code></a><a href="https://github.com/ljm-233/project-genesis/pull/23">查看 PR #23</a></div>
             </div>
           </li>
           <li id="v42-zh" class="research-entry">
@@ -117,7 +117,7 @@
             <a href="../docs/GENESIS_TEXTBOOK.html#第-11-章-球真的减速了吗">第 11 章：球真的减速了吗？</a>
           </article>
           <article id="note-leak-zh" class="research-note">
-            <p class="research-kicker">02 / 实验设计</p><h3>训练有参照，考试不能抄参照</h3><p>检查未来信息的三条边界：目标特征用来算训练损失；真实历史生成的状态参照不回写到自主路径；考试时整条参照路径移除。记住：这是一份尚未验证的方案。</p>
+            <p class="research-kicker">02 / 实验设计</p><h3>训练有参照，考试不能抄参照</h3><p>检查未来信息的三条边界：目标特征用来算训练损失；真实历史生成的状态参照不回写到自主路径；考试时整条参照路径移除。这里讲的是方案怎样隔离训练与评估，不是正式成绩。</p>
             <a href="../docs/GENESIS_TEXTBOOK.html#第-12-章-训练时可以看答案吗">第 12 章：训练时可以看答案吗？</a>
           </article>
         </div>
@@ -156,7 +156,7 @@
           <aside class="finding-reading">
             <h3>What does this show?</h3>
             <p>Replacing the state alone did not restore hits; replacing the current features recovered some. The largest gains came when both were replaced. That motivates checking whether predicted features and recurrent state stay consistent, but does not establish state as the sole cause.</p>
-            <p class="finding-caveat">Neither D vs. A nor C vs. A passed the preregistered V4 gates. V5 is an untested design, not evidence of an improvement.</p>
+            <p class="finding-caveat">Neither D vs. A nor C vs. A passed the preregistered V4 gates. The V5 design snapshot below is not evidence of an improvement.</p>
             <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">Read the diagnosis protocol ↗</a></div>
           </aside>
         </div>
@@ -172,12 +172,12 @@
         <div class="research-actions finding-actions"><a class="research-primary" data-journey href="../docs/#reproduce-en">Reproduce the public self-test <span aria-hidden="true">→</span></a><a data-journey href="../demo/sandbox/#sandbox-en">Open the physics lab</a><a href="#timeline-en">Browse by version ↓</a></div>
       </section>
       <section id="timeline-en" class="research-section" aria-labelledby="timeline-title-en" tabindex="-1">
-        <div class="research-section-title"><p class="research-kicker">02 / EXPERIMENTS</p><h2 id="timeline-title-en">Evidence by version</h2><p>Formal runs, frozen diagnostics on public synthetic clips, and unrun designs are labeled separately. V numbers identify research stages, not software releases.</p></div>
+        <div class="research-section-title"><p class="research-kicker">02 / EXPERIMENTS</p><h2 id="timeline-title-en">Evidence by version</h2><p>Formal runs, frozen diagnostics on public synthetic clips, and design snapshots are labeled separately. V numbers identify research stages, not software releases.</p></div>
         <ol class="research-timeline">
           <li id="v5-en" class="research-entry">
-            <div class="research-version"><span>V5</span><span class="research-tag tag-draft">Design only</span></div>
-            <div><h3>Can recurrent state keep up with its own predictions?</h3><p>The design adds a hidden-state consistency loss to the V4 three-step baseline. The reference state is available only in training. The consistency-loss weight and decision thresholds are not locked, and there are no V5 runs or scores.</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md">Pinned protocol <code>08a5506</code></a><a href="https://github.com/ljm-233/project-genesis/pull/23">View PR #23</a></div>
+            <div class="research-version"><span>V5</span><span class="research-tag tag-draft">Design snapshot</span></div>
+            <div><h3>Can recurrent state keep up with its own predictions?</h3><p>The design adds a hidden-state consistency loss to the V4 three-step baseline. The reference state is available only in training. This page preserves the design snapshot and does not publish formal V5 results.</p>
+              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md">Pinned design snapshot <code>08a5506</code></a><a href="https://github.com/ljm-233/project-genesis/pull/23">View PR #23</a></div>
             </div>
           </li>
           <li id="v42-en" class="research-entry">
@@ -226,7 +226,7 @@
             <a href="../docs/GENESIS_TEXTBOOK.html#第-11-章-球真的减速了吗">Chapter 11: Did the ball really slow down?</a>
           </article>
           <article id="note-leak-en" class="research-note">
-            <p class="research-kicker">02 / EXPERIMENT DESIGN</p><h3>A training reference is not an exam input</h3><p>Check three boundaries: future features are training targets; the state from true history is never written into the open-loop path; the entire reference path is removed at evaluation. The proposal has not yet been tested.</p>
+            <p class="research-kicker">02 / EXPERIMENT DESIGN</p><h3>A training reference is not an exam input</h3><p>Check three boundaries: future features are training targets; the state from true history is never written into the open-loop path; the entire reference path is removed at evaluation. This explains the design boundaries, not the formal results.</p>
             <a href="../docs/GENESIS_TEXTBOOK.html#第-12-章-训练时可以看答案吗">Chapter 12: Can training see the answer?</a>
           </article>
         </div>
