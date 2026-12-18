@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="创世计划交互演示：两帧观测，逐步查看匀速参考和示意漂移。An illustrative, browser-only demo, not model output.">
+<title>交互演示 · Project Genesis</title>
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+</head>
+<body>
+  <a class="demo-skip" href="#demo-zh">跳到演示 / Skip to demo</a>
+  <header class="demo-mast"><div class="demo-shell demo-navbar">
+    <a class="demo-brand" lang="en" href="../">PROJECT GENESIS</a>
+    <nav class="demo-nav-zh" lang="zh-CN" aria-label="站点导航"><a href="../#main-zh">首页</a><a href="../docs/#docs-zh">文档</a><a href="../research/#research-zh">研究日志</a><a href="./#demo-zh" aria-current="page">在线演示</a><a href="../about/#about-zh">贡献</a></nav>
+    <nav class="demo-nav-en" lang="en" aria-label="Site navigation"><a href="../#main-en">Home</a><a href="../docs/#docs-en">Docs</a><a href="../research/#research-en">Research log</a><a href="./#demo-en" aria-current="page">Demo</a><a href="../about/#about-en">Contribute</a></nav>
+    <nav aria-label="语言和仓库 / Language and repository"><a href="#demo-zh">中文</a><a href="#demo-en" lang="en">English</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a></nav>
+  </div></header>
+  <main>
+<article class="demo-shell" id="demo-zh" lang="zh-CN" aria-labelledby="title-zh" data-demo>
+  <header class="demo-hero">
+    <p class="demo-kicker">交互演示 / 01</p>
+    <h1 id="title-zh">两帧之后，球会去哪？</h1>
+    <p class="demo-lead">先看相隔 1 秒的两张灰度画面，再逐步展开未来。切换示意漂移，对比单步偏差怎样在五步里累积。</p>
+    <p class="demo-chip">示意 · 非模型输出</p>
+  </header>
+  <section class="demo-observe" aria-labelledby="observed-zh">
+    <div class="demo-section-head"><h2 id="observed-zh">已知画面</h2><span class="demo-mono">64 × 64 px</span></div>
+    <div class="demo-frames">
+      <figure><svg class="demo-frame" aria-hidden="true" viewBox="0 0 64 64"><circle cx="9.6" cy="46.4" r="3.35"/></svg><figcaption>前一帧 · t = −1 s<small>(1.20, 1.65) m</small></figcaption></figure>
+      <figure><svg class="demo-frame" aria-hidden="true" viewBox="0 0 64 64"><circle cx="16" cy="42.67" r="3.35"/></svg><figcaption>当前帧 · t = 0 s<small>(2.00, 2.00) m</small></figcaption></figure>
+    </div>
+  </section>
+  <section class="demo-panel" aria-labelledby="future-zh" hidden data-panel>
+    <div class="demo-section-head"><h2 id="future-zh">未来轨迹</h2><span class="demo-mono" data-time>t = +3 s</span></div>
+    <div class="demo-controls">
+      <button type="button" data-step="-1">上一步</button>
+      <div class="demo-range"><label for="step-zh">未来步数</label>
+      <input id="step-zh" type="range" min="0" max="5" step="1" value="3" data-range>
+      <div class="demo-ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
+      <button type="button" data-step="1">下一步</button>
+    </div>
+    <label class="demo-toggle"><input type="checkbox" checked data-compare> 对比示意漂移</label>
+    <svg class="demo-chart" viewBox="0 0 420 323" role="img" aria-labelledby="chart-title-zh" aria-describedby="chart-readout-zh" data-chart>
+      <title id="chart-title-zh">二维位置图：x 轴向右，y 轴向上，单位为米。</title>
+      <g class="demo-grid" aria-hidden="true"></g>
+      <g class="demo-paths" aria-hidden="true"></g>
+    </svg>
+    <ul class="demo-legend" aria-label="未来轨迹">
+      <li><i class="demo-dot" aria-hidden="true"></i>已知位置</li><li><i class="demo-stroke" aria-hidden="true"></i>匀速参考</li>
+      <li data-drift-legend><i class="demo-stroke demo-dash" aria-hidden="true"></i>示意漂移</li>
+    </ul>
+    <p class="demo-readout" role="status" aria-atomic="true" id="chart-readout-zh" data-readout></p>
+  </section>
+  <noscript><p>本页需要 JavaScript 来拨动时间轴。两帧位置分别为 (1.20, 1.65) m 和 (2.00, 2.00) m；下方仍可阅读实验原理。</p></noscript>
+  <section class="demo-notes" aria-labelledby="how-zh">
+    <h2 id="how-zh">怎样读这张图？</h2><p>相隔 1 秒的两个示意球心确定速度：每秒向右 0.80 米、向上 0.35 米。无外力、无碰撞，匀速参考按这个速度前进。示意漂移第一步正确，此后依次走参考步幅的 80%、60%、40%、20%。它是一条预先设定的例子，不是模型预测、真实数据或论文图。</p><p>实际实验的模型只看两帧 64 × 64 灰度画面，不会得到这里标注的坐标或速度。</p>
+    <nav class="demo-end-links" aria-label="交互演示"><a href="../docs/#docs-zh">读实验文档 →</a><a href="../research/#research-zh">看公开研究结果 →</a></nav>
+  </section>
+</article>
+<article class="demo-shell" id="demo-en" lang="en" aria-labelledby="title-en" data-demo>
+  <header class="demo-hero">
+    <p class="demo-kicker">Interactive demo / 01</p>
+    <h1 id="title-en">Where does the ball go after two frames?</h1>
+    <p class="demo-lead">Start with two grayscale frames one second apart, then advance through five future steps. Turn on illustrative drift to see how small errors accumulate.</p>
+    <p class="demo-chip">Illustration · not model output</p>
+  </header>
+  <section class="demo-observe" aria-labelledby="observed-en">
+    <div class="demo-section-head"><h2 id="observed-en">Observed frames</h2><span class="demo-mono">64 × 64 px</span></div>
+    <div class="demo-frames">
+      <figure><svg class="demo-frame" aria-hidden="true" viewBox="0 0 64 64"><circle cx="9.6" cy="46.4" r="3.35"/></svg><figcaption>Earlier frame · t = −1 s<small>(1.20, 1.65) m</small></figcaption></figure>
+      <figure><svg class="demo-frame" aria-hidden="true" viewBox="0 0 64 64"><circle cx="16" cy="42.67" r="3.35"/></svg><figcaption>Current frame · t = 0 s<small>(2.00, 2.00) m</small></figcaption></figure>
+    </div>
+  </section>
+  <section class="demo-panel" aria-labelledby="future-en" hidden data-panel>
+    <div class="demo-section-head"><h2 id="future-en">Future trajectory</h2><span class="demo-mono" data-time>t = +3 s</span></div>
+    <div class="demo-controls">
+      <button type="button" data-step="-1">Previous</button>
+      <div class="demo-range"><label for="step-en">Future step</label>
+      <input id="step-en" type="range" min="0" max="5" step="1" value="3" data-range>
+      <div class="demo-ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
+      <button type="button" data-step="1">Next</button>
+    </div>
+    <label class="demo-toggle"><input type="checkbox" checked data-compare> Compare illustrative drift</label>
+    <svg class="demo-chart" viewBox="0 0 420 323" role="img" aria-labelledby="chart-title-en" aria-describedby="chart-readout-en" data-chart>
+      <title id="chart-title-en">Position chart: x points right and y points up, measured in meters.</title>
+      <g class="demo-grid" aria-hidden="true"></g>
+      <g class="demo-paths" aria-hidden="true"></g>
+    </svg>
+    <ul class="demo-legend" aria-label="Future trajectory">
+      <li><i class="demo-dot" aria-hidden="true"></i>Observed positions</li><li><i class="demo-stroke" aria-hidden="true"></i>Constant-velocity reference</li>
+      <li data-drift-legend><i class="demo-stroke demo-dash" aria-hidden="true"></i>Illustrative drift</li>
+    </ul>
+    <p class="demo-readout" role="status" aria-atomic="true" id="chart-readout-en" data-readout></p>
+  </section>
+  <noscript><p>JavaScript is needed for the timeline. The observed positions are (1.20, 1.65) m and (2.00, 2.00) m; the explanation below is still available.</p></noscript>
+  <section class="demo-notes" aria-labelledby="how-en">
+    <h2 id="how-en">How to read this diagram</h2><p>Two illustrative positions one second apart give a velocity of 0.80 meters right and 0.35 meters up per second. With no forces or collisions, the reference keeps that velocity. Illustrative drift matches the first step, then takes 80%, 60%, 40%, and 20% of the reference step length. This is a preset example, not a model prediction, measured data, or a figure from the experiment.</p><p>In the real experiment, the model sees only two 64 × 64 grayscale frames, not the coordinates or velocity shown here.</p>
+    <nav class="demo-end-links" aria-label="Interactive demonstration"><a href="../docs/#docs-en">Read the experiment docs →</a><a href="../research/#research-en">See public research results →</a></nav>
+  </section>
+</article>
+  </main>
+  <footer class="demo-shell demo-footer"><a href="../">Project Genesis</a><a href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></footer>
+</body>
+</html>
