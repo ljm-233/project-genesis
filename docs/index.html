@@ -8,7 +8,8 @@
   <meta name="description" content="Project Genesis research notebook: textbook, learning path, pinned experiment protocols, and archived baselines.">
   <title>创世计划 · 文档中心 | Project Genesis Docs</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./genesis-docs.css">
+  <link rel="stylesheet" href="./genesis-docs.css?v=layout1">
+  <link rel="stylesheet" href="./docs-layout.css?v=layout1">
 <link rel="stylesheet" href="../site-flow.css?v=349828c">
 <script src="../site-flow.js?v=349828c" defer></script>
 </head>
@@ -18,6 +19,7 @@
 
   <header class="pg-header" data-route="docs"><div class="pg-shell"><a class="pg-logo" lang="en" href="../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../#main-zh">首页</a><a href="../demo/sandbox/#sandbox-zh">实验台</a><a href="../research/#research-zh">研究结果</a><a href="../docs/#docs-zh" aria-current="page">文档</a><a href="../about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="../#main-en">Home</a><a href="../demo/sandbox/#sandbox-en">Lab</a><a href="../research/#research-en">Findings</a><a href="../docs/#docs-en" aria-current="page">Docs</a><a href="../about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><a data-lang-to="en" href="#docs-en" lang="en">EN</a><a data-lang-to="zh" href="#docs-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
 <main id="docs-zh" class="edition edition--zh" lang="zh-CN" tabindex="-1">
+<nav class="doc-tabs" aria-label="文档导航"><a href="./#docs-zh" aria-current="page">文档中心</a><a href="./reader.html">协议与参考</a><a href="./GENESIS_TEXTBOOK.html">教材</a></nav>
 
     <div class="portal">
       <aside class="side" aria-label="文档目录">
@@ -62,14 +64,14 @@
     <section id="research-zh" class="section" aria-labelledby="research-title-zh">
       <div class="section-heading"><p class="minor">03 / RESEARCH</p><h2 id="research-title-zh">按版本查实验协议</h2><p>V1–V4 是已实测的实验，V4.1–V4.2 是公开合成数据上的事后诊断。协议按提交固定；成绩、诊断和计划分开读。</p></div>
       <ol class="ledger protocols">
-        <li><span class="index">V1</span><div><h3>两帧预测</h3><p>从可辨识的历史出发，分开验收首步和自由滚动。</p></div><a href="./reader.html#two-frame-motion">协议 <code>36de8eb</code></a></li>
-        <li><span class="index">V2</span><div><h3>一步与两步监督</h3><p>配对比较监督长度；不把真实历史重置计作自主成绩。</p></div><a href="./reader.html#motion-v2">协议 <code>55f7718</code></a></li>
-        <li><span class="index">V3</span><div><h3>分阶段训练</h3><p>在配对 A/B 对照外增设分阶段方案，检查有符号步幅偏差。</p></div><a href="./reader.html#motion-v3">协议 <code>74755ae</code></a></li>
-        <li><span class="index">V4</span><div><h3>三步监督</h3><p>测量运动转移表现及对读出取整的敏感性。</p></div><a href="./reader.html#motion-v4">协议 <code>d18dc2b</code></a></li>
-        <li><span class="index">V4.1</span><div><h3>冻结读出诊断</h3><p>在公开合成轨迹上比较连续、取整和增益对照；不改 V4 成绩。</p></div><a href="./reader.html#motion-v4-1">协议 <code>61a9bd3</code></a></li>
-        <li><span class="index">V4.2</span><div><h3>潜在特征与循环状态</h3><p>冻结模型，在公开切点交叉替换特征和记忆；干预不等于自主预测。</p></div><a href="./reader.html#motion-v4-2">协议 <code>76bad99</code></a></li>
+        <li><span class="index">V1</span><div><h3>两帧预测</h3><p>从可辨识的历史出发，分开验收首步和自由滚动。</p><small class="doc-revision">固定版本 <code>36de8eb</code></small></div><a class="doc-read-link" href="./reader.html#two-frame-motion">读 V1 协议 →</a></li>
+        <li><span class="index">V2</span><div><h3>一步与两步监督</h3><p>配对比较监督长度；不把真实历史重置计作自主成绩。</p><small class="doc-revision">固定版本 <code>55f7718</code></small></div><a class="doc-read-link" href="./reader.html#motion-v2">读 V2 协议 →</a></li>
+        <li><span class="index">V3</span><div><h3>分阶段训练</h3><p>在配对 A/B 对照外增设分阶段方案，检查有符号步幅偏差。</p><small class="doc-revision">固定版本 <code>74755ae</code></small></div><a class="doc-read-link" href="./reader.html#motion-v3">读 V3 协议 →</a></li>
+        <li><span class="index">V4</span><div><h3>三步监督</h3><p>测量运动转移表现及对读出取整的敏感性。</p><small class="doc-revision">固定版本 <code>d18dc2b</code></small></div><a class="doc-read-link" href="./reader.html#motion-v4">读 V4 协议 →</a></li>
+        <li><span class="index">V4.1</span><div><h3>冻结读出诊断</h3><p>在公开合成轨迹上比较连续、取整和增益对照；不改 V4 成绩。</p><small class="doc-revision">固定版本 <code>61a9bd3</code></small></div><a class="doc-read-link" href="./reader.html#motion-v4-1">读 V4.1 协议 →</a></li>
+        <li><span class="index">V4.2</span><div><h3>潜在特征与循环状态</h3><p>冻结模型，在公开切点交叉替换特征和记忆；干预不等于自主预测。</p><small class="doc-revision">固定版本 <code>76bad99</code></small></div><a class="doc-read-link" href="./reader.html#motion-v4-2">读 V4.2 协议 →</a></li>
       </ol>
-      <div class="proposal"><p class="minor">V5 / 方案 · 未运行</p><h3>隐藏状态一致性</h3><p>拟比较三步监督对照与加入状态一致性损失的实验组。方案尚未锁定，没有 V5 训练或成绩。</p><a href="./reader.html#motion-v5">读 V5 方案 <code>08a5506</code></a></div>
+      <div class="proposal"><p class="minor">V5 / 方案 · 未运行</p><h3>隐藏状态一致性</h3><p>拟比较三步监督对照与加入状态一致性损失的实验组。方案尚未锁定，没有 V5 训练或成绩。</p><small class="doc-revision">固定版本 <code>08a5506</code></small><a class="doc-read-link" href="./reader.html#motion-v5">读 V5 方案 →</a></div>
     </section>
     <section id="reproduce-zh" class="section reproduce" aria-labelledby="reproduce-title-zh">
       <div class="section-heading"><p class="minor">CHECK / V4.2</p><h2 id="reproduce-title-zh">复现公开合成自检</h2><p>这是对 V4.2 计算链路的复查，不是重算正式成绩，也不等于复现已经公布的聚合数字。</p></div>
@@ -79,7 +81,7 @@ git status --short
 python -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v
 python -B -m experiments.motion_v42 self-test</code></pre>
       <p>预期：6 项专项测试通过、无跳过；自检退出码为 0、pl_reference_match 为 true，优化器更新和存档读取均为 0。任一步不符就停下。</p>
-      <p class="follow"><a href="./reader.html#motion-v4-2">站内阅读完整协议 <code>76bad99</code></a><a data-journey href="../research/#finding-zh">回看具体实测与限制</a></p>
+      <p class="follow"><a href="./reader.html#motion-v4-2">站内阅读完整协议 →</a><a data-journey href="../research/#finding-zh">回看具体实测与限制</a></p>
     </section>
     <section id="archive-zh" class="section" aria-labelledby="archive-title-zh">
       <div class="section-heading"><p class="minor">04 / ARCHIVE</p><h2 id="archive-title-zh">历史基线与课程</h2><p>下面保留早期坐标与离散画面实验。它们不代表当前视觉世界模型的成绩，也不是连续物理的真值。</p></div>
@@ -95,6 +97,7 @@ python -B -m experiments.motion_v42 self-test</code></pre>
   </main>
 
   <main id="docs-en" class="edition edition--en" lang="en" tabindex="-1">
+<nav class="doc-tabs" aria-label="Documentation navigation"><a href="./#docs-en" aria-current="page">Docs home</a><a href="./reader.html">Protocols & reference</a><a href="./GENESIS_TEXTBOOK.html">Textbook</a></nav>
 
     <div class="portal">
       <aside class="side" aria-label="Documentation">
@@ -139,14 +142,14 @@ python -B -m experiments.motion_v42 self-test</code></pre>
     <section id="research-en" class="section" aria-labelledby="research-title-en">
       <div class="section-heading"><p class="minor">03 / RESEARCH</p><h2 id="research-title-en">Find the research protocol</h2><p>V1–V4 are measured experiments. V4.1–V4.2 are follow-up diagnostics on public synthetic data. Each protocol is pinned; scores, diagnostics, and proposals are distinct.</p></div>
       <ol class="ledger protocols">
-        <li><span class="index">V1</span><div><h3>Two-frame prediction</h3><p>Test the first step and free rollout separately from identifiable histories.</p></div><a href="./reader.html#two-frame-motion">Protocol <code>36de8eb</code></a></li>
-        <li><span class="index">V2</span><div><h3>One-step vs. two-step supervision</h3><p>Pair the supervision settings; real-history reset is not an autonomous score.</p></div><a href="./reader.html#motion-v2">Protocol <code>55f7718</code></a></li>
-        <li><span class="index">V3</span><div><h3>Staged training</h3><p>Add a staged schedule alongside paired A/B controls; inspect signed step errors.</p></div><a href="./reader.html#motion-v3">Protocol <code>74755ae</code></a></li>
-        <li><span class="index">V4</span><div><h3>Three-step supervision</h3><p>Test motion transitions and sensitivity to readout rounding.</p></div><a href="./reader.html#motion-v4">Protocol <code>d18dc2b</code></a></li>
-        <li><span class="index">V4.1</span><div><h3>Frozen readout diagnostics</h3><p>Compare continuous, rounded, and gain controls on public synthetic trajectories without changing V4 scores.</p></div><a href="./reader.html#motion-v4-1">Protocol <code>61a9bd3</code></a></li>
-        <li><span class="index">V4.2</span><div><h3>Latents and recurrent state</h3><p>Cross-replace features and incoming memory at public rollout cuts; interventions are not autonomous predictions.</p></div><a href="./reader.html#motion-v4-2">Protocol <code>76bad99</code></a></li>
+        <li><span class="index">V1</span><div><h3>Two-frame prediction</h3><p>Test the first step and free rollout separately from identifiable histories.</p><small class="doc-revision">Pinned revision <code>36de8eb</code></small></div><a class="doc-read-link" href="./reader.html#two-frame-motion">Read V1 protocol →</a></li>
+        <li><span class="index">V2</span><div><h3>One-step vs. two-step supervision</h3><p>Pair the supervision settings; real-history reset is not an autonomous score.</p><small class="doc-revision">Pinned revision <code>55f7718</code></small></div><a class="doc-read-link" href="./reader.html#motion-v2">Read V2 protocol →</a></li>
+        <li><span class="index">V3</span><div><h3>Staged training</h3><p>Add a staged schedule alongside paired A/B controls; inspect signed step errors.</p><small class="doc-revision">Pinned revision <code>74755ae</code></small></div><a class="doc-read-link" href="./reader.html#motion-v3">Read V3 protocol →</a></li>
+        <li><span class="index">V4</span><div><h3>Three-step supervision</h3><p>Test motion transitions and sensitivity to readout rounding.</p><small class="doc-revision">Pinned revision <code>d18dc2b</code></small></div><a class="doc-read-link" href="./reader.html#motion-v4">Read V4 protocol →</a></li>
+        <li><span class="index">V4.1</span><div><h3>Frozen readout diagnostics</h3><p>Compare continuous, rounded, and gain controls on public synthetic trajectories without changing V4 scores.</p><small class="doc-revision">Pinned revision <code>61a9bd3</code></small></div><a class="doc-read-link" href="./reader.html#motion-v4-1">Read V4.1 protocol →</a></li>
+        <li><span class="index">V4.2</span><div><h3>Latents and recurrent state</h3><p>Cross-replace features and incoming memory at public rollout cuts; interventions are not autonomous predictions.</p><small class="doc-revision">Pinned revision <code>76bad99</code></small></div><a class="doc-read-link" href="./reader.html#motion-v4-2">Read V4.2 protocol →</a></li>
       </ol>
-      <div class="proposal"><p class="minor">V5 / PROPOSAL · NOT RUN</p><h3>Hidden-state consistency</h3><p>The proposal compares three-step supervision with a variant adding a state-consistency loss. The protocol is not frozen, and there are no V5 training runs or results.</p><a href="./reader.html#motion-v5">Read the V5 proposal <code>08a5506</code></a></div>
+      <div class="proposal"><p class="minor">V5 / PROPOSAL · NOT RUN</p><h3>Hidden-state consistency</h3><p>The proposal compares three-step supervision with a variant adding a state-consistency loss. The protocol is not frozen, and there are no V5 training runs or results.</p><small class="doc-revision">Pinned revision <code>08a5506</code></small><a class="doc-read-link" href="./reader.html#motion-v5">Read the V5 proposal →</a></div>
     </section>
     <section id="reproduce-en" class="section reproduce" aria-labelledby="reproduce-title-en">
       <div class="section-heading"><p class="minor">CHECK / V4.2</p><h2 id="reproduce-title-en">Reproduce the public synthetic check</h2><p>This checks the V4.2 computation path. It does not rescore the exam or reproduce the published aggregate.</p></div>
@@ -156,7 +159,7 @@ git status --short
 python -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v
 python -B -m experiments.motion_v42 self-test</code></pre>
       <p>Expect six targeted tests to pass without skips, a self-test exit code of 0, pl_reference_match set to true, and zero optimizer updates and archive reads. Stop if any check fails.</p>
-      <p class="follow"><a href="./reader.html#motion-v4-2">Read the full protocol here <code>76bad99</code></a><a data-journey href="../research/#finding-en">Return to the findings and limitations</a></p>
+      <p class="follow"><a href="./reader.html#motion-v4-2">Read the full protocol here →</a><a data-journey href="../research/#finding-en">Return to the findings and limitations</a></p>
     </section>
     <section id="archive-en" class="section" aria-labelledby="archive-title-en">
       <div class="section-heading"><p class="minor">04 / ARCHIVE</p><h2 id="archive-title-en">Archived baselines and lessons</h2><p>These early coordinate and discrete-frame experiments are kept as historical controls. They do not report current visual world-model performance or serve as continuous-physics ground truth.</p></div>

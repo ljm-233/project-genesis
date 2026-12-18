@@ -24,25 +24,76 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offs
 nav#index{scrollbar-width:thin}
 nav#index summary{min-height:2.75rem;cursor:pointer;display:list-item;align-content:center}
 nav#index summary::marker{color:var(--teal)}
-body>main>header{padding-top:2.25rem}
-body>main [id]{scroll-margin-top:1.1rem}
+ .book-layout>main>header{padding-top:2.25rem}
+ .book-layout>main [id]{scroll-margin-top:1.1rem}
 @media(max-width:800px){
  .book-site{margin-bottom:0;gap:.15rem}
  .book-brand,.book-site a,.book-site [aria-current]{padding-inline:.48rem}
  nav#index{padding:.45rem 0 0}
  nav#index ul{margin-top:.45rem}
- body>main>header{padding-top:1rem}
+  .book-layout>main>header{padding-top:1rem}
 }
 @media(max-width:390px){nav#index ul{columns:1}}
 @media print{.book-site,.book-skip{display:none!important}}
+/* SPDX-License-Identifier: AGPL-3.0-only */
+:root{--pg-ink:#17223a;--pg-sub:#4e5b76;--pg-accent:#5143d8;--pg-edge:#d9def0;--pg-hover:#efedff}
+.pg-header{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--pg-edge);view-transition-name:genesis-header}
+.pg-shell{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.1rem;width:min(72rem,calc(100% - 2rem));margin-inline:auto;min-height:3.7rem}
+.pg-header a{color:var(--pg-sub);font:650 .82rem/1.3 system-ui,sans-serif;text-decoration:none;overflow-wrap:normal}
+.pg-header a:hover,.pg-header a:focus-visible{color:var(--pg-accent)}.pg-header a:focus-visible{outline:2px solid var(--pg-accent);outline-offset:2px}
+.pg-header .pg-logo{display:inline-flex;gap:.55rem;align-items:center;font-weight:850;letter-spacing:.035em;white-space:nowrap;color:var(--pg-ink)}
+.pg-mark{width:1.62rem;aspect-ratio:1;display:grid;place-items:center;border-radius:.44rem;background:var(--pg-accent);color:#fff;font:bold .83rem system-ui}
+.pg-nav,.pg-tools{display:flex;align-items:center;gap:.2rem;padding:0;margin:0;flex-wrap:wrap}
+.pg-nav a,.pg-tools a{display:flex;align-items:center;justify-content:center;min-height:2.3rem;padding:.34rem .59rem;border-radius:.46rem;transition:background-color 160ms ease,color 160ms ease}
+.pg-nav a:hover,.pg-tools a:hover,.pg-nav a[aria-current="page"]{background:var(--pg-hover);color:var(--pg-accent)}
+.pg-header .pg-strong{background:var(--pg-accent);color:#fff;padding-inline:.75rem}.pg-header .pg-strong:hover{background:#3e30bc;color:#fff}
+@media(max-width:45rem){.pg-shell{width:calc(100% - 1.15rem);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .25rem;padding-top:.24rem}.pg-nav{grid-area:2 / 1 / auto / -1;justify-content:flex-start;border-top:1px solid #eef0f7;padding-block:.14rem}.pg-nav a{min-height:2.15rem;padding-inline:clamp(.34rem,1.5vw,.62rem);font-size:clamp(.71rem,3.2vw,.83rem)}.pg-tools{grid-area:1/2}.pg-header .pg-tools .pg-strong{display:none}:root:has(.pg-header) [id]{scroll-margin-top:5.8rem}}
+/* SPDX-License-Identifier: AGPL-3.0-only */
+:root{--doc-frame:min(75rem,calc(100% - 2rem));--doc-rail:13.1rem;--doc-gap:clamp(1.25rem,3vw,3rem);--doc-round:.9rem;--doc-stroke:#dce0ec;--doc-card:#fff;--doc-accent:#5143d8;--doc-quiet:#4d5a72;--doc-active:#eeebff;--doc-inset:clamp(1.1rem,4vw,3.2rem)}
+.doc-tabs{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;width:var(--doc-frame);margin:1rem auto 0;padding:.32rem;border:1px solid var(--doc-stroke);border-radius:var(--doc-round);background:var(--doc-card);font:650 .88rem/1.3 system-ui,sans-serif}
+.doc-tabs a{min-height:2.65rem;display:inline-flex;align-items:center;justify-content:center;padding:.4rem .8rem;color:var(--doc-quiet);border-radius:.58rem;text-decoration:none}
+.doc-tabs a:hover,.doc-tabs a[aria-current=page]{background:var(--doc-active);color:var(--doc-accent)}
+.doc-tabs a:focus-visible{outline:2px solid var(--doc-accent);outline-offset:2px}
+.edition>.doc-tabs{width:100%;margin-inline:0}
+.doc-book-title,.doc-reader-title{margin-inline:calc(-1 * var(--doc-inset));padding:clamp(1.2rem,3vw,2.7rem) var(--doc-inset);border-bottom:1px solid var(--doc-stroke);background:radial-gradient(ellipse at 100% 0%,var(--doc-active) 0%,transparent 68%);border-radius:var(--doc-round) var(--doc-round) 0 0}
+.doc-book-title h1,.doc-reader-title h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.17;overflow-wrap:anywhere;letter-spacing:-.025em}
+.doc-revision{display:block;font-size:.76rem;color:var(--doc-quiet);font-weight:500}
+.ledger .doc-read-link,.doc-read-link{display:inline-flex;align-items:center;min-height:2.65rem;padding:.35rem .68rem;border-radius:.5rem;background:var(--doc-active);color:var(--doc-accent);font-weight:700;text-decoration:none;text-align:start;justify-content:flex-start}
+.doc-read-link:hover{text-decoration:underline}
+@media(max-width:57rem){:root{--doc-rail:10rem;--doc-gap:.85rem}}
+@media(max-width:43rem){:root{--doc-frame:calc(100% - 1.15rem)}.doc-tabs{gap:.2rem}.doc-tabs a{padding-inline:.58rem;min-height:2.75rem}}
+@media print{.doc-tabs{display:none!important}}
+
+body{display:block;max-width:none;padding:0 0 4rem;background:#f6f7fb;color:#17223a;font-size:16px;line-height:1.75}
+.book-layout{display:grid;grid-template-columns:var(--doc-rail) minmax(0,1fr);gap:var(--doc-gap);width:var(--doc-frame);margin:1rem auto 0;align-items:start}
+.book-layout>main{min-width:0;padding:0 var(--doc-inset) 2rem;background:var(--doc-card);border:1px solid var(--doc-stroke);border-radius:var(--doc-round)}
+.book-layout>main>header{padding:clamp(1.2rem,3vw,2.7rem) var(--doc-inset);border-bottom:1px solid var(--doc-stroke)}
+.book-layout>main p,.book-layout>main li{max-width:76ch}
+nav#index{top:4.6rem;height:auto;max-height:calc(100dvh - 5.6rem);padding:.35rem .95rem .5rem 0;border-inline-end:1px solid var(--doc-stroke)}
+nav#index a{color:#4d5a72}
+#book-site{display:contents}
+#book-site[hidden]{display:none}
+#book-site .pg-header{padding:0;border-bottom:1px solid var(--pg-edge);position:sticky;top:0}
+#book-site .pg-nav{position:static;height:auto;overflow:visible;padding:0;font-size:inherit;border-bottom:0}
+#book-site .pg-nav a{border-bottom:0}
+#book-site .doc-tabs{margin-top:1rem}
+#book-site:not([hidden])~.book-layout [id]{scroll-margin-top:5rem}
+@media(prefers-color-scheme:dark){
+ :root{--doc-card:#192635;--doc-stroke:#46516d;--doc-active:#282b44;--doc-quiet:#d3dbed;--doc-accent:#c9bdff}
+ body,#book-site{background:#142128;color:#e0ede9}
+ nav#index a{color:var(--doc-quiet)}
+}
+@media(max-width:43rem){
+ .book-layout{grid-template-columns:minmax(0,1fr);gap:.65rem;margin-top:.65rem}
+ nav#index{position:static;max-height:none;padding:.18rem .72rem;border:1px solid var(--doc-stroke);border-radius:var(--doc-round);background:var(--doc-card)}
+ #book-site .pg-header{position:static} #book-site .pg-nav{padding-block:.14rem} #book-site .pg-nav a,#book-site .pg-tools a{min-height:2.6rem}
+ #book-site:not([hidden])~.book-layout [id]{scroll-margin-top:.8rem}
+}
+@media print{#book-site,.book-layout>nav{display:none!important}.book-layout{display:block;width:auto}.book-layout>main{border:0;padding:0;color:#000;background:#fff}.doc-book-title{margin:0;border:0;background:none}}
 </style></head>
 <body><a class="book-skip" href="#textbook-content">跳到教材正文</a>
-<div class="book-site" id="book-site" hidden>
- <a class="book-brand" href="../#main-zh"><b>PROJECT GENESIS</b></a>
- <div class="book-links" role="navigation" aria-label="创世计划导航">
-  <a href="./#docs-zh">文档</a><span aria-current="page">教材</span><a href="../demo/sandbox/#sandbox-zh">实验台</a><a href="../research/#research-zh">研究结果</a>
- </div>
-</div>
+<div id="book-site" hidden><header class="pg-header"><div class="pg-shell"><a class="pg-logo" lang="en" href="../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../#main-zh">首页</a><a href="../demo/sandbox/#sandbox-zh">实验台</a><a href="../research/#research-zh">研究结果</a><a href="../docs/#docs-zh" aria-current="page">文档</a><a href="../about/#about-zh">参与</a></nav><div class="pg-tools"><a href="./#docs-en" lang="en" aria-label="English documentation">EN</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></div></div></header><nav class="doc-tabs" aria-label="文档导航"><a href="./#docs-zh">文档中心</a><a href="./reader.html">协议与参考</a><a href="./GENESIS_TEXTBOOK.html" aria-current="page">教材</a></nav></div>
+<div class="book-layout">
 <nav id="index" aria-label="教材目录"><details id="book-toc" open><summary><b>GENESIS / 教材目录</b></summary><ul>
 <li><a href="#导读--先猜一颗球会到哪里" id="toc-导读--先猜一颗球会到哪里">导读 · 先猜一颗球会到哪里</a></li>
 <li><a href="#第-1-章-位置速度和误差" id="toc-第-1-章-位置速度和误差">第 1 章　位置、速度和误差</a></li>
@@ -59,7 +110,7 @@ body>main [id]{scroll-margin-top:1.1rem}
 <li><a href="#第-12-章-训练时可以看答案吗" id="toc-第-12-章-训练时可以看答案吗">第 12 章　训练时可以看答案吗？</a></li>
 <li><a href="#附录-怎样在自己的电脑上继续学" id="toc-附录-怎样在自己的电脑上继续学">附录　怎样在自己的电脑上继续学</a></li>
 </ul></details></nav><main id="textbook-content" tabindex="-1">
-<header><b>PROJECT GENESIS　/　01</b><h1>从两张画面到五步推演</h1>Project Genesis · 视觉世界模型入门</header>
+<header class="doc-book-title"><b>PROJECT GENESIS　/　01</b><h1>从两张画面到五步推演</h1>Project Genesis · 视觉世界模型入门</header>
 <h1 id="导读--先猜一颗球会到哪里">导读 · 先猜一颗球会到哪里</h1>
 <p>把一支笔放在桌面上，拍下一张照片。把笔向右移动十厘米，再拍一张。朋友只看第二张照片，能猜出你刚才向哪个方向移了吗？给他两张照片，他就一定能猜中下一张吗？</p>
 <p>这两个问题之间，隔着一门关于<strong>信息、规律和证据</strong>的课。第一问需要知道观测给了多少信息。第二问还需要假设运动规律继续成立。一个模型即使能在这张桌上答对，也可能只记住了你习惯把笔放在右手边。</p>
@@ -895,12 +946,12 @@ python3 steps.py</code></pre>
 </ul>
 <p>合上教材，回到第一页那支笔。现在你应该会先问两张照片相隔多久、拍摄后有没有人继续推动它、哪些未来从这些观测根本无法区分。能问清这些问题，就能开始设计自己的世界模型实验。</p>
 <p><a href="#index">回到目录 ↑</a></p>
-</main>
+</main></div>
 <script>
 (() => {
  const online = location.protocol === 'https:' || location.protocol === 'http:';
  if (online) document.getElementById('book-site').hidden = false;
- if (matchMedia('(max-width:800px)').matches) document.getElementById('book-toc').open = location.hash === '#index';
+ if (matchMedia('(max-width:43rem)').matches) document.getElementById('book-toc').open = location.hash === '#index';
  addEventListener('hashchange', () => {
   if (location.hash === '#index') document.getElementById('book-toc').open = true;
  });

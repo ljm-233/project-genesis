@@ -27,3 +27,15 @@ main{width:min(calc(100% - 2rem),75rem);margin:1.35rem auto 4rem;display:grid;gr
 @keyframes reader-out{to{opacity:0}}
 @keyframes reader-in{from{opacity:0;transform:translateY(4px)}}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+body{background:#f6f7fb}
+main{width:var(--doc-frame);grid-template-columns:var(--doc-rail) minmax(0,1fr);gap:var(--doc-gap);margin-top:1rem}
+.contents{top:4.6rem;background:none;border:0;border-inline-end:1px solid var(--doc-stroke);border-radius:0;padding:.35rem .95rem .5rem 0}
+.document,.intro{border-radius:var(--doc-round);padding:0 var(--doc-inset) 2rem}
+.intro{padding-top:1.5rem}
+.document header.doc-reader-title{padding-bottom:1.15rem}
+.document .reading{max-width:83ch}
+@media(max-width:43rem){
+ main{grid-template-columns:minmax(0,1fr);gap:.65rem;margin-top:.65rem}
+ .contents{order:0;border:1px solid var(--doc-stroke);border-radius:var(--doc-round);padding:.18rem .72rem;background:var(--doc-card)}
+ .pane{grid-row:auto;min-width:0}
+}

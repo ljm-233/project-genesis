@@ -191,3 +191,7 @@ h1 { font-size: clamp(1.5rem, 3.25vw, 2.65rem); line-height: 1.1; letter-spacing
 .command-bar button:hover { background: var(--panel-hover); }
 .command-bar button:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 .copy-status { color: var(--muted); font-size: .82rem; }
+.edition{width:var(--doc-frame)}
+.portal{grid-template-columns:var(--doc-rail) minmax(0,1fr);gap:var(--doc-gap)}
+.section,.cover{padding-inline:var(--doc-inset)}
+@media(max-width:43rem){.portal{display:block}}
