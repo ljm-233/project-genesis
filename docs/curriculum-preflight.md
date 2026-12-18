@@ -39,9 +39,10 @@ public inputs. Use old exams for retention only, not tuning.
 
 ## Performance check
 
-Use the same seeds, full-precision model, synthetic batches and number
-of steps. The public fixture is synthetic, not a protected lesson or exam.
-It benchmarks a CPU-cached in-memory pipeline, not disk decoding.
+Install the [optional PyTorch environment](../START.en.md#optional-pytorch-preflight).
+Use the same seed, FP32 model, synthetic batches and number of steps. The
+public fixture is synthetic: it measures a cached in-memory workload, not
+file decoding, the private exam, or the actual lesson training pipeline.
 Run each mode in a fresh process and save the JSON outside Git:
 
 ```sh
@@ -51,13 +52,36 @@ python -m experiments.curriculum_benchmark gpu_resident
 python -m experiments.curriculum_benchmark cpu_gpu
 ```
 
-The commands above are dry runs. Add `--execute` only to run the separate
-benchmark (no model weights are saved). Both CUDA modes use four CPU
-threads. The resident mode excludes initial transfer, and the hybrid mode
-includes assembling cached rasters and copying the batch on every
-update. Initial setup is reported separately. Run modes serially, repeat
-and alternate order. Check that the initialization hashes match and
-CUDA modes did not fall back to CPU. Device statistics include other
-GPU work on the machine; short runs may have too few samples. CUDA
-allocated/reserved peaks are for PyTorch in this process. CPU RSS covers
-the process lifetime. The CPU CI checks contracts, not speed.
+These commands are dry runs. Add `--execute` to run a separate benchmark
+without saving weights. Both CUDA modes use four CPU threads, and CUDA
+cannot silently fall back to CPU. The resident mode transfers the initial
+batch during setup; the CPU+GPU mode assembles cached rasters on the CPU
+and transfers the batch on every update. Neither mode repeats data
+generation per batch. Compare the modes serially, with repeats and
+alternating order. Verify identical initialization hashes across modes.
+
+Keep these timings separate:
+
+- `model_and_device_setup_s`: initialization, initial fingerprint,
+  model setup and device startup within the run.
+- `raster_generation_s`, `initial_batch_and_transfer_s`, `setup_s`:
+  startup work excluded from steady-state throughput. The setup total
+  also includes optimizer construction.
+- `warmup_elapsed_s` versus `elapsed_s`: warmup and synchronized steady-state
+  training. Only the latter is used for `samples_per_s`.
+- `run_wall_s` includes setup, warmup, timed steps and post-run collection;
+  `cli_module_wall_s` additionally includes PyTorch import and module
+  startup. For an external, whole-process measurement (including
+  interpreter startup), time the command from the caller. None of
+  these values measures end-to-end private course execution.
+
+CUDA reports include GPU model, compute capability, reported VRAM
+capacity and driver version when available. Device-level telemetry
+comes from NVIDIA's management interface, may include unrelated GPU
+activity, and can have unsupported fields. A sampled maximum is **not**
+a measured true peak. Each metric records its own valid sample count;
+avoid using a metric to compare modes if it has insufficient samples.
+PyTorch's allocated and reserved VRAM peaks are allocator values for
+the synchronized timed interval, not total process or card VRAM. Host
+RSS is the platform-normalized process lifetime peak where supported.
+CPU CI checks these contracts, not speed.
