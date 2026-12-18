@@ -177,6 +177,9 @@ nav#index a{color:var(--doc-quiet)}
 #textbook-content details[open] summary {border-bottom:1px solid var(--line)}
 .book-extras {margin-block:.8rem 1.2rem}
 @media print {#textbook-content details{background:none}}
+.book-index-return{margin:.3rem 0 .75rem;font-size:.82rem}
+.book-index-return a{display:inline-flex;align-items:center;min-height:2.75rem}
+@media print{.book-index-return{display:none!important}}
 </style></head>
 <body><a class="book-skip" href="#textbook-content">跳到教材正文</a>
 <div id="book-site" hidden><header class="pg-header"><div class="pg-shell"><a class="pg-logo" lang="en" href="../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../#main-zh">首页</a><a href="../demo/sandbox/#sandbox-zh">实验台</a><a href="../research/#research-zh">研究结果</a><a href="../docs/#docs-zh" aria-current="page">文档</a><a href="../about/#about-zh">参与</a></nav><div class="pg-tools"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a href="./#docs-en" lang="en" aria-label="English documentation">EN</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></div></div></header><nav class="doc-tabs" aria-label="文档导航"><a href="./#docs-zh">文档中心</a><a href="./reader.html">协议与参考</a><a href="./GENESIS_TEXTBOOK.html" aria-current="page">教材</a></nav></div>
@@ -202,6 +205,7 @@ nav#index a{color:var(--doc-quiet)}
 <header class="doc-book-title"><b>PROJECT GENESIS　/　01</b><h1>从两张画面到五步推演</h1>Project Genesis · 视觉世界模型入门</header>
 <p class="book-extras"><a href="#project-genesis-基础知识清单">基础知识自测</a> · <a href="#genesis-练习册--一颗球的五秒钟">配套练习册</a></p>
 <h1 id="导读--先猜一颗球会到哪里">导读 · 先猜一颗球会到哪里</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <p>把一支笔放在桌面上，拍下一张照片。把笔向右移动十厘米，再拍一张。朋友只看第二张照片，能猜出你刚才向哪个方向移了吗？给他两张照片，他就一定能猜中下一张吗？</p>
 <p>这两个问题之间，隔着一门关于<strong>信息、规律和证据</strong>的课。第一问需要知道观测给了多少信息。第二问还需要假设运动规律继续成立。一个模型即使能在这张桌上答对，也可能只记住了你习惯把笔放在右手边。</p>
 <p>本书用 Project Genesis 的无碰撞小球作为实验室。你将亲手计算一次预测、读懂一次训练、诊断一次失败，最后设计下一次实验。</p>
@@ -244,6 +248,7 @@ nav#index a{color:var(--doc-quiet)}
 </table>
 <p>每章末尾有一道练习。先盖住答案，写下你认为会发生什么。预测错了，圈出你用错的假设，这就是一次小型实验。</p>
 <h1 id="第-1-章-位置速度和误差">第 1 章　位置、速度和误差</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <h2 id="11-从两个点开始">1.1 从两个点开始</h2>
 <p>在一条向右为正的数轴上，球一秒前在 7 米，现在在 8 米。它在一秒内移动了 1 米。假设它继续匀速直线运动，那么下一秒在 9 米，五秒后在 13 米。</p>
 <pre class="text"><code>时刻 t       −1      0      1      2      3      4      5
@@ -316,6 +321,7 @@ nav#index a{color:var(--doc-quiet)}
 <p><strong>练习 1。</strong> 球从 (4,5) 向下运动，每秒 1 米。两秒后模型报 (4.5,3.5)。算真实位置、总误差、沿向偏差和侧向偏差大小。</p>
 <p><strong>核对。</strong> 真值 (4,3)，e=(0.5,0.5)，总误差约 0.707 米。u=(0,−1)，沿向偏差 −0.5 米，侧向偏差大小 0.5 米。</p>
 <h1 id="第-2-章-两张图到底告诉了我们什么">第 2 章　两张图到底告诉了我们什么</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <h2 id="21-画面里有什么模型又知道什么">2.1 画面里有什么，模型又知道什么</h2>
 <p>模拟器可以精确保存球心和速度。渲染器将物理状态转换成一张 64×64 灰度图。模型看到 4,096 个亮度值，研究者在评分时才拿出球心作比较。训练时给模型坐标会改变任务。</p>
 <p>用两道题就能看出历史的作用。每个格子代表 1 米，球心只能放在格子中心。</p>
@@ -355,6 +361,7 @@ nav#index a{color:var(--doc-quiet)}
 <p><strong>练习 2。</strong> 若输入图片完全相同，但两题的帧间隔分别为 1 秒和 2 秒，要预测下一秒的位置，需要补充什么？</p>
 <p><strong>核对。</strong> 至少告诉模型观测帧的时间间隔，并明确目标时间。相同位移除以不同时间会给出不同速度。若目标改成“再过一个相同采样间隔”，理想匀速下反而可能得到相同的下一帧。</p>
 <h1 id="第-3-章-把推理写成-python">第 3 章　把推理写成 Python</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <h2 id="31-第一个能跑的诊断程序">3.1 第一个能跑的诊断程序</h2>
 <p>把下方代码保存为 <code>steps.py</code>，在文件所在目录用 <code>python3 steps.py</code> 运行。这个程序只使用 Python 自带的功能。可先用纸笔预测输出。</p>
 <pre class="python"><code>def inspect_steps(start, velocity, predictions, dt=1.0):
@@ -422,6 +429,7 @@ print(batch[&quot;targets&quot;])</code></pre>
 <p><strong>练习 3。</strong> 一批有 16 个样本，历史两帧，预测三步，需要几帧片段？PyTorch 该怎样取未来帧？</p>
 <p><strong>核对。</strong> 每个样本共 5 帧，形状 [16,5,1,64,64]。预测器取 <code>x[:, :2]</code>，目标端取 <code>x[:, 2:5]</code>。只有在数据实际包含第五帧时此切片才能取到三个目标，记得检查形状。</p>
 <h1 id="第-4-章-从像素到世界模型">第 4 章　从像素到世界模型</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <h2 id="41-世界模型在预测什么">4.1 世界模型在预测什么</h2>
 <p>把一个系统写成三个问题。眼睛看到了什么？内部需要记住什么？如果经过一段时间，或者施加某个动作，接下来会怎样？</p>
 <p>可以把物理状态记为 s，画面记为 x。模拟器知道 s，渲染器把 s 变为 x。学习系统根据观测历史构造内部表示，再预测未来的表示或观测。若要用它做规划，还需要能比较不同动作造成的后果。</p>
@@ -448,6 +456,7 @@ m₁  = U(ẑ₁, m₀)              ẑ₂ = ẑ₁ + D(m₁)</code></pre>
 <p><strong>练习 4。</strong> 两个模型第一步都报 (9,4)，第二步分别报 (10,4) 和 (9,4)。仅凭坐标，能断言第二个模型的状态更新器坏了吗？</p>
 <p><strong>核对。</strong> 不能。预测特征、保留状态、后续读出都可能参与了差异。要固定其他条件，再分别替换其中一项进行诊断。</p>
 <h1 id="第-5-章-模型怎样从错误中学习">第 5 章　模型怎样从错误中学习</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <h2 id="51-手算一次参数更新">5.1 手算一次参数更新</h2>
 <p>设一个简化模型只学一个系数 w，输入位移 d，预测下一步位移 w×d。训练例子给出 d=1，目标 y=1。我们选择平方损失 L=(w×d−y)²。</p>
 <p>当 w=0.5，预测 0.5，损失 0.25。试着把 w 增加 0.01，损失变为 0.2401。两次损失的差除以 0.01，约等于 −0.99。这告诉我们在附近稍微增大 w 会改善结果。</p>
@@ -479,6 +488,7 @@ print(round(w.item(), 2), round((w - 1.0).square().item(), 2))</code></pre>
 <p><strong>练习 5。</strong> 上例若 w=0.5，等权平均梯度是多少？学习率为 0.1，普通梯度下降后 w 为多少？</p>
 <p><strong>核对。</strong> 两项梯度为 −1 和 0，平均 −0.5，更新后为 0.55。课堂上的普通梯度下降和真实 AdamW 的逐步更新值不可直接互换。</p>
 <h1 id="第-6-章-jepa目标编码器与自由推演">第 6 章　JEPA、目标编码器与自由推演</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <h2 id="61-未来画面应该放在哪里">6.1 未来画面应该放在哪里</h2>
 <p>JEPA 是 Joint Embedding Predictive Architecture 的缩写，常译为联合嵌入预测架构。它的一条核心思路是根据已知部分的表示预测目标部分的表示。目标可以是图像的另一块区域，也可以是未来。世界模型描述要解决的预测问题，JEPA 提供一种学习表示和预测的方法。两者并不等同。</p>
 <p>Genesis 的视觉实验借用了这个思路，保留了项目自己的小型空间网络和坐标诊断。它不等同于完整复现 INTACT-JEPA。</p>
@@ -541,6 +551,7 @@ print(round(w.item(), 2), round((w - 1.0).square().item(), 2))</code></pre>
 <p><strong>练习 6。</strong> 有人想把损失最低的一个种子的读出器套到其他九个模型上，省去校准。有什么问题？</p>
 <p><strong>核对。</strong> 独立训练的模型可能以不同通道表示相同信息。应该用同一套校准方法和独立校准数据，为每个冻结模型分别拟合读出器，再跨步固定使用。</p>
 <h1 id="第-7-章-怎样读一张成绩单">第 7 章　怎样读一张成绩单</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <h2 id="71-先问答了多少题">7.1 先问答了多少题</h2>
 <p>甲在四道题上的距离误差为 [0,0,0,2] 米。乙前三题全对，第四题拒答。若把拒答直接删除，乙均值为零，看起来完胜。可你真正知道的是甲的平均误差为 0.5 米，乙的覆盖率为 75%。那道最难的题恰好消失了。</p>
 <p>Genesis 要求预先定义的组完整覆盖。若快组答全、慢组缺答，快组仍能报误差，慢组和全体不能报完整均值。若一项消融缺答，也要看正式规则是否将它列入共同前提。不要等看到结果再改变分组。</p>
@@ -573,6 +584,7 @@ print(summarize([0, 0, 0, float(&quot;nan&quot;)]))</code></pre>
 <p><strong>练习 7。</strong> 第五步快球落后 1 米且无侧移。相隔 1 秒，快球每秒 1 米。R 是多少？这能说明第五秒只走了 0 米吗？</p>
 <p><strong>核对。</strong> R=1/5=0.2。无法确定第五秒的步幅，还要知道第四秒的位置。第一秒就落后 1 米，后面四步完全正确也能得到这个成绩。</p>
 <h1 id="第-8-章-案例研读genesis-为什么没过第五步">第 8 章　案例研读：Genesis 为什么没过第五步</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <h2 id="81-区分几种可能来源">8.1 区分几种可能来源</h2>
 <p>第四课给出初速度，只改变预测时长。两种架构的外推平均误差为 16.73 厘米和 3.12 厘米，解析公式精确。这只能比较两种架构，无法把改进单独归因于参数数量，也没有检验视觉辨速。</p>
 <p>V1 改为两帧视觉输入。五种子平均误差从第一步约 0.001 米变为第二步 0.519 米，第五步 1.889 米。要查第二步，先回看第 4 章的计算图。下一次更新同时用到一张特征图和一份内部状态。可以把这两项分别替换。</p>
@@ -651,6 +663,7 @@ print(summarize([0, 0, 0, float(&quot;nan&quot;)]))</code></pre>
 <p><strong>练习 8。</strong> 评价这句结论：“B 的快球第五步沿向落后少了约 0.493 米，所以应当采用 B。”</p>
 <p><strong>核对。</strong> 减法正确，采用结论缺证据。它只覆盖一个速度组、一个时刻和一个方向分量。正式要求还包含第一步保护、慢速、覆盖和逐种子稳定。应保留局部发现，维持正式判定。</p>
 <h1 id="第-9-章-怎样设计能解释结果的下一轮实验">第 9 章　怎样设计能解释结果的下一轮实验</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <h2 id="91-先决定哪种证据会让你改变想法">9.1 先决定哪种证据会让你改变想法</h2>
 <p>一个可检验的假设是，过早加入第二步损失可能让快球在第一步就被低估。先学好第一步，再给第二步较小的训练权重，或许能减轻这种折中。这个解释也可能是错的。例如模板读出对某些特征非常敏感，损失下降仍未必改善坐标。</p>
 <p>下面保留 V3 当时的课堂设计草案。请先写下判断规则，再到第 11 章核对后来的实测结果。</p>
@@ -695,6 +708,7 @@ print(summarize([0, 0, 0, float(&quot;nan&quot;)]))</code></pre>
 <p><strong>练习 9。</strong> C 的第一步全部恢复，第二步慢速改善，但第五步只有 3 个种子胜过 A。你会怎样写结论？</p>
 <p><strong>核对。</strong> 报告第一步和第二步的局部结果，说明第五步未达配对胜出数。稳定性应另查逐步条件，不能从配对胜负推断。</p>
 <h1 id="第-10-章-从预测到行动之前的推演">第 10 章　从预测到行动之前的推演</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <h2 id="101-一张图要配哪一种动作">10.1 一张图要配哪一种动作</h2>
 <p>假设你看到一颗静止的球，想让它在两秒后到达右边 2 米处。先把质量定为 1 千克，忽略摩擦。你能施加一次向右的瞬时冲量，大小为 1 牛顿秒。冲量 J 等于动量变化，所以速度增量 Δv=J/m=1 m/s。</p>
 <ul>
@@ -807,6 +821,7 @@ print(summarize([0, 0, 0, float(&quot;nan&quot;)]))</code></pre>
 </table>
 <p><strong>一份可行的作答片段。</strong> 我选 B 对 C，检验组合方案能否减少相对于 B 的快球首步低估。五对种子以相同起点串行运行。首步统计正向恰走半米的次数，同时检查侧移和停留，防止错误只是换了类型。第五步要求完整覆盖，并与 B 配对比较。若只减少半米档错误但总误差升高，就拒绝“辨速改善”的判断。这个双组实验没有 A，无法声称恢复到 A 的准确度。若要回答后一个问题，必须调整对照或增加一臂。</p>
 <h1 id="第-11-章-球真的减速了吗">第 11 章　球真的减速了吗？</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <p>假设你每秒拍一张照片。小球的真实坐标依次是 0、1、2 米。模型读出的坐标是 0、0.5、1.5 米。第二秒结束时，小球还落后半米。你会把第二秒评为减速吗？</p>
 <p>先在纸上画两行点。上面标真实位置，下面标预测位置。<strong>竖着比较是位置误差，横着相减是步幅。</strong> 第二秒的预测步幅恰好是 1 米。若把全部注意力放在最后一个点，就会错怪第二秒。</p>
 <h2 id="111-把三代实验连起来">11.1 把三代实验连起来</h2>
@@ -878,6 +893,7 @@ print(summarize([0, 0, 0, float(&quot;nan&quot;)]))</code></pre>
 <p><strong>练习二。</strong> 一颗球应当向右走 0.5 米。两个样例的预测分别向右走 1.5 米、向左走 0.5 米。求平均向前步幅，再求平均步幅向量误差。</p>
 <p><strong>核对。</strong> 第一题的差为 27、28、13、28、5，五对均改善。101 是新增命中减去丢失命中的净值。要知道实际救回几题，还得查逐题配对统计中的 gained_hit 和 lost_hit。五个种子重复使用同一批窗口，500 个计数也不能当作 500 次独立训练。第二题的平均向前步幅为 0.5 米，平均向量误差却是 1 米。先算每题误差再平均，才能避免方向相反的错误互相抵消。</p>
 <h1 id="第-12-章-训练时可以看答案吗">第 12 章　训练时可以看答案吗？</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <p>训练投篮时，教练可以告诉你球偏了多少。比赛时，教练不能在球落地前把落点告诉你。训练世界模型也有两条信息路径。我们要分清哪条路径在生成预测，哪条路径在衡量预测。</p>
 <h2 id="121-画出两条路径">12.1 画出两条路径</h2>
 <p><a href="https://github.com/ljm-233/project-genesis/blob/df6a53e8bd794aea23618b4f8e015b1e3a865e37/docs/motion-v5.md">V5 设计草案</a> 提出给 D 组增加一个训练目标，得到 E 组。这里练习审方案，尚无 V5 成绩。</p>
@@ -947,6 +963,7 @@ for stop in (False, True):
 <p><strong>答案是 50%。</strong> 对相同输入给出同一个判断，每对只能答对一题。随机猜测也不能提高期望正确率。若允许回看早先亲眼见过的画面，输入信息才发生改变。</p>
 <p>这是一道未来实验设计题。检索时只允许查看同一轨迹、当前时刻之前的实际观测。单独保存推断和预测，避免把猜测当作新证据。再加一个打乱历史的对照，检查提升是否来自正确片段。V5 仍只比较 D 和 E。</p>
 <h1 id="附录-怎样在自己的电脑上继续学">附录　怎样在自己的电脑上继续学</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <h2 id="a-从哪几个文件开始读">A. 从哪几个文件开始读</h2>
 <p>下列链接固定到 V2 提交，方便与书中示例逐行对照。分支上的实验版本可能与默认分支不同。</p>
 <table>
@@ -1036,6 +1053,7 @@ python3 steps.py</code></pre>
 </ul>
 <p>合上教材，回到第一页那支笔。现在你应该会先问两张照片相隔多久、拍摄后有没有人继续推动它、哪些未来从这些观测根本无法区分。能问清这些问题，就能开始设计自己的世界模型实验。</p>
 <h1 id="project-genesis-基础知识清单">Project Genesis 基础知识清单</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <h2 id="先决定你今天想做什么">先决定你今天想做什么</h2>
 <table>
 <thead>
@@ -1267,8 +1285,10 @@ python3 steps.py</code></pre>
 <p>想研究力和碰撞时再补微积分、冲量与数值积分。想研究不确定未来时再补概率分布、似然和校准。想研究规划时再补搜索、控制与强化学习。想读大型视觉模型论文时再学注意力、Transformer 和分布式训练。</p>
 <p>阅读和纸笔练习无需 GPU。教材里的基础程序只用 Python 标准库，可选实验用 CPU 版 PyTorch。保留原来的训练环境和私有存档即可。</p>
 <h1 id="genesis-练习册--一颗球的五秒钟">Genesis 练习册 · 一颗球的五秒钟</h1>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <p>拿一张纸，画出五个时间格，先写预测再对答案。所有数字都是课堂构造的例题。可选代码只用 Python 3 标准库。每道题下面的答案可以展开。</p>
 <h2 id="第一站--哪一秒出了错">第一站 · 哪一秒出了错</h2>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <p>对应第 1、3、7 章。小球从左向右匀速运动，帧间隔 1 秒。观测时刻 −1 和 0 的坐标分别为 7 米、8 米。表中只看水平坐标。</p>
 <table>
 <thead>
@@ -1323,6 +1343,7 @@ error = [None if p is None else abs(p - (8 + t))
 for name, values in [(&quot;位置误差&quot;, error), (&quot;有向步幅&quot;, step)]:
     print(name, values, sum(v is not None for v in values) / len(values))</code></pre>
 <h2 id="第二站--换了读出器救回几题">第二站 · 换了读出器，救回几题</h2>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <p>对应第 6、7、11 章。下面每列都是同一题，数字为位置误差，单位米。误差 ≤0.25 米算命中。</p>
 <table>
 <thead>
@@ -1365,6 +1386,7 @@ for name, values in [(&quot;位置误差&quot;, error), (&quot;有向步幅&quot
 </details>
 
 <h2 id="第三站--记忆和当前画面怎样配对">第三站 · 记忆和当前画面怎样配对</h2>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <p>对应第 11 章。每格是同一组 100 题的命中数。沿行更换画面，沿列更换记忆。</p>
 <table>
 <thead>
@@ -1400,6 +1422,7 @@ for name, values in [(&quot;位置误差&quot;, error), (&quot;有向步幅&quot
 </details>
 
 <h2 id="第四站--审查一条训练路径">第四站 · 审查一条训练路径</h2>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 <p>对应第 5、12 章。下面是故意写错的伪代码。模型只允许看到最初两帧。real_1 是第一张未来真实画面的编码，pred_1 是模型自己预测的第一张特征图。</p>
 <pre class="text"><code>teacher_1 = update(real_1, memory_0).detach()
 student_1 = update(pred_1, memory_0)
@@ -1420,15 +1443,25 @@ loss = visual_loss(pred_2, target_2) + weight * mse(student_1, teacher_1)</code>
 <li>哪个对照改变了我的判断？写清两组之间只换了什么。</li>
 <li>什么仍然未知？提出一个能够区分两种解释的最小实验。</li>
 </ul>
-<p><a href="#index">回到目录 ↑</a></p>
+<p class="book-index-return"><a href="#index" data-book-index>返回教材目录 ↑</a></p>
 </main></div>
 <script>
 (() => {
  const online = location.protocol === 'https:' || location.protocol === 'http:';
  if (online) document.getElementById('book-site').hidden = false;
- if (matchMedia('(max-width:43rem)').matches) document.getElementById('book-toc').open = location.hash === '#index';
+ const toc = document.getElementById('book-toc');
+ if (matchMedia('(max-width:43rem)').matches) toc.open = location.hash === '#index';
  addEventListener('hashchange', () => {
-  if (location.hash === '#index') document.getElementById('book-toc').open = true;
+  if (location.hash === '#index') toc.open = true;
+ });
+ // Only an explicit return moves keyboard focus; direct section links retain native focus.
+ document.getElementById('textbook-content').addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+      !(event.target instanceof Element) || !event.target.closest('[data-book-index]')) return;
+  toc.open = true;
+  requestAnimationFrame(() => {
+   if (location.hash === '#index') toc.querySelector('summary').focus({preventScroll:true});
+  });
  });
 })();
 </script>
