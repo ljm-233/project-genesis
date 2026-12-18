@@ -643,24 +643,24 @@ print(summarize([0, 0, 0, float(&quot;nan&quot;)]))</code></pre>
 <p>第 9 章请你在看到结果前写下判断规则。现在可以打开下面这份回顾。数字来自项目的实验交接记录，版本链接指向实验方法，正式逐题材料保留在本机。</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>实验</th>
 <th>改了什么</th>
 <th>哪条证据改变了下一步计划</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a href="https://github.com/ljm-233/project-genesis/tree/74755ae2715678ccf7d679eb0a8e33871902a566">V3</a></td>
 <td>C 先练一步，再按 80/20 练两步</td>
 <td>C 快球首步走成半米的比例降到 0%，第三步仍达 59.4%。于是把监督延长到第三步</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a href="https://github.com/ljm-233/project-genesis/tree/d18dc2b64a41b90a40dc74ea49b23c7a0d9b1a22">V4</a></td>
 <td>D 后半程按 80/10/10 练三步</td>
 <td>快球第二到第三步换档减少，但 D 第五步只有两个种子完整作答。需要检查测量方式</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a href="https://github.com/ljm-233/project-genesis/blob/61a9bd35714d7f6ac82a95fff1060e91d277be24/docs/motion-v4-1.md">V4.1</a></td>
 <td>固定预测特征，换读出方法</td>
 <td>在公开慢球样例上，D 第五步用连续读出平均只前进 0.145 米，正确值为 0.5 米。继续查模型内部</td>
@@ -674,28 +674,29 @@ print(summarize([0, 0, 0, float(&quot;nan&quot;)]))</code></pre>
 <p>要单独检查取整，先算一次连续坐标，再对这份结果取整。直接比较两种独立读出器时，模板和归一化方法也可能同时改变。</p>
 <h2 id="113-第五步之前模型手里有什么">11.3 第五步之前，模型手里有什么？</h2>
 <p>把循环单元想成一个每秒更新一次的函数。它接收一张特征图和上次留下的状态，更新状态，再预测下一张图。预测第 5 帧之前，先在纸上写出下列时间线。</p>
-<pre class="text"><code>时刻          −1    0    1    2    3   |   4   |    5
-预测第 5 帧    └── 已进入旧状态 ────┘   当前输入   待预测</code></pre>
+<pre><code class="language-text">时刻          −1    0    1    2    3   |   4   |    5
+预测第 5 帧    └── 已进入旧状态 ────┘   当前输入   待预测
+</code></pre>
 <p>第 4 帧只进入一次。若你先把第 4 帧放进旧状态，又把它当成当前输入，模型就多看了一次。这会破坏下面的对照。</p>
 <p><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">V4.2</a> 在同一个时刻分别替换这两项。表内是 D 组慢球第五步的原读出命中数，位置误差不超过 0.25 米算命中。每格都是同一批 5 个种子各 100 窗。</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>进入循环单元前的状态</th>
-<th style="text-align: right;">第 4 帧用模型预测</th>
-<th style="text-align: right;">第 4 帧用真实编码</th>
+<th style="text-align:right">第 4 帧用模型预测</th>
+<th style="text-align:right">第 4 帧用真实编码</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>自由推演保留</td>
-<td style="text-align: right;">PL 99</td>
-<td style="text-align: right;">EL 200</td>
+<td style="text-align:right">PL 99</td>
+<td style="text-align:right">EL 200</td>
 </tr>
-<tr class="even">
+<tr>
 <td>等长真实历史重建</td>
-<td style="text-align: right;">PS 70</td>
-<td style="text-align: right;">ES 453</td>
+<td style="text-align:right">PS 70</td>
+<td style="text-align:right">ES 453</td>
 </tr>
 </tbody>
 </table>
@@ -713,24 +714,24 @@ print(summarize([0, 0, 0, float(&quot;nan&quot;)]))</code></pre>
 <p>两条路径都从真实的第 −1、0 帧开始。记 H₁ 为自主路径处理完自己预测的第 1 帧后留下的状态，T₁ 为同一模型处理完真实第 1 帧后留下的参照状态。下标表示已经处理完的时刻。</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>预测内容</th>
 <th>自主路径用什么</th>
 <th>训练时额外比较什么</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>第 1 帧</td>
 <td>初始两帧</td>
 <td>两路输入还相同</td>
 </tr>
-<tr class="even">
+<tr>
 <td>第 2 帧</td>
 <td>预测的第 1 帧与先前状态</td>
 <td>H₁ 与 T₁</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>第 3 帧</td>
 <td>预测的第 2 帧与先前状态</td>
 <td>H₂ 与 T₂</td>
@@ -746,7 +747,7 @@ print(summarize([0, 0, 0, float(&quot;nan&quot;)]))</code></pre>
 </ul>
 <p>同样的前向数值，更新方向竟然相反。下一轮参数改变后，参照值会重新计算。停止梯度只固定本次反向传播中的参照端。</p>
 <p>下面的例子只依赖 CPU 版 PyTorch，不读取项目数据，也不更新参数。先遮住输出注释，猜两个结果。</p>
-<pre class="python"><code>import torch
+<pre><code class="language-python">import torch
 
 for stop in (False, True):
     w = torch.tensor(2.0, requires_grad=True)
@@ -758,7 +759,8 @@ for stop in (False, True):
     print(stop, loss.item(), w.grad.item())
 
 # False 4.0 4.0
-# True 4.0 -8.0</code></pre>
+# True 4.0 -8.0
+</code></pre>
 <h2 id="123-为什么不直接把状态损失压到零">12.3 为什么不直接把状态损失压到零？</h2>
 <p>设两个方向的参照状态分别为 1 和 −1，自主状态分别为 0.8 和 −0.8。状态均方误差是 0.04。假如两路所有数值都缩小到原来的十分之一，误差就降到 0.0004。两路的相对偏差没有改善。极端情况下，每个输入都得到同一个常数状态，距离也能为零。</p>
 <p>所以读报告要同时看状态幅值、方向区分能力和自主位置误差。V5 草案里的 λ 决定状态损失在总目标中的权重。即使两项损失数值相近，它们对共享参数产生的梯度也可能相差很大。要在公开样例上检查梯度，再冻结选择规则。</p>

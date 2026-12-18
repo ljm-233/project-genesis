@@ -2,83 +2,51 @@
 
 **简体中文** · [English](README.en.md)
 
-[![CPU 实验](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml)
+[![CPU 实验](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) [![PyTorch 视觉 CPU](https://github.com/ljm-233/project-genesis/actions/workflows/torch-visual-cpu.yml/badge.svg?branch=main)](https://github.com/ljm-233/project-genesis/actions/workflows/torch-visual-cpu.yml)
 
-**如果只给智能体看它自己做过的动作和动作之后的画面，它能学会在行动前预判后果吗？**
+**只观察过去，模型能不能在行动前推演将来？** Genesis 是一个小型世界模型研究项目。远一点的目标是比较不同动作可能带来的后果；眼下的问题更基础：模型只看两帧，能否把一颗匀速小球的位置和速度保持到第五步？
 
-先从一个球、一面墙、一次反弹开始。让智能体看两帧画面，给它一串准备执行的动作，再让它在看不到未来画面的情况下预测球会落在哪里。把预测和物理引擎的结果叠在一起，第一次偏离发生在哪里，就是下一轮实验的起点。
+[项目展示](https://ljm-233.github.io/project-genesis/) · [文档中心](https://ljm-233.github.io/project-genesis/docs/) · [源码文档](https://github.com/ljm-233/project-genesis/tree/main/docs) · [设计路线图](docs/vision.md) · [许可证](LICENSE)
 
-[设计与路线图](docs/vision.md) · [实验协议](docs/experiments.md) · [基线结果](results/baseline.json) · [开源宣言](#开源宣言) · [AGPL-3.0-only](LICENSE)
+## 现在做到哪里了
 
-[基础知识与自测](docs/GENESIS_PREREQUISITES.md) · [中文教材《从两张画面到五步推演》](docs/GENESIS_TEXTBOOK.md) · [配套练习册](docs/GENESIS_WORKBOOK.md) · [离线阅读版（下载后打开）](docs/GENESIS_TEXTBOOK.html)
+**一步预测已在受控实验中通过，五步自主推演仍未通过。** 当前 V1–V4 的视觉实验用 64×64 灰度图，两帧相隔一秒。球以预先设定的两档速度运动，没有外力、碰撞或动作输入。模型预测的是未来画面的特征，不直接输出球心；冻结模型后，另用独立数据校准坐标读出器。正式自主评分只给最初两帧，后续不再喂真实画面。解析解、像素匀速外推和真实帧读出都是参照，不是模型成绩。
 
-## 现在可以跑什么
+下表是独立分支上的运行或诊断摘要。它们**不在 `main`**，也没有用来替换 `main` 的公开基线。
 
-[在 GitHub Codespaces 中打开](https://codespaces.new/ljm-233/project-genesis)，或把仓库克隆到本机。[开发容器](.devcontainer/devcontainer.json)会自动准备 Python 3.12 和 CPU 练习依赖。环境就绪后，在终端运行 `python first_model.py` 即可训练。详见[本机安装和 Codespaces 用量说明](START.md)。
+| 阶段 | 实验结果 |
+| --- | --- |
+| [V1 · 两帧一步训练](https://github.com/ljm-233/project-genesis/pull/14) | 一步五个种子全部通过，平均误差约 0.001 m；自由推演第二步 0.519 m、第五步 1.889 m。 |
+| [V2 · 一步与两步等权](https://github.com/ljm-233/project-genesis/pull/15) | A、B 都未通过五步。冻结诊断发现，A 的快球沿向步幅到第五步缩至 0.327 m；B 约 55% 的快球第一步只走了半米。 |
+| [V3 · 分阶段监督](https://github.com/ljm-233/project-genesis/pull/18) | 全覆盖的第二步，分阶段组 C 平均误差约 0.100 m，一步组 A 约 0.527 m；C 与 B 均未通过正式门槛。C 第五步有缺答，不把有效子集误差当成全组结果。 |
+| [V4 · 三步监督](https://github.com/ljm-233/project-genesis/pull/20) | 三步组 D 和两步组 C 均未通过正式门槛。D 的快球第二到第三步换档较少，但后期慢球拒答增加，第五步总体覆盖率为 95.1%。 |
+| [V4.1 · 读出诊断](https://github.com/ljm-233/project-genesis/pull/21) · [V4.2 · 状态诊断](https://github.com/ljm-233/project-genesis/pull/22) | 公开样例显示，半米取整会放大部分末段抖动，却不是全部原因。V4.2 中 D 组慢球第五步，原读出在自主推演时命中 99/500；同时替换真实特征和真实历史状态后命中 453/500（距目标不超过 0.25 m）。后者用了额外观测，只是诊断，不是自主预测成绩。 |
+| [V5 · 隐藏状态一致性](https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md) | **设计草案，未锁定、未运行。** 计划比较 V4 的三步组 D 与训练时额外对齐隐藏状态的 E。设计文档已进入 V4.2 分支（[#23](https://github.com/ljm-233/project-genesis/pull/23)），不是 `main` 上的实现。 |
 
-以下命令在仓库根目录执行。默认语言是中文。给两个脚本加上 `--lang en` 可切换轨迹图或终端报告的语言，JSON 字段和评测方法保持一致。
+这些结果不证明模型学会了反弹、通用物理或规划。带动作的视觉反弹、自主探索、目标规划、情景记忆和交互观察台仍是路线图上的工作。
 
-实验 00 用 Python 标准库跑通数据生成、学习、连续预测和评估。使用 Python 3.10 或更高版本运行，无需下载数据集或安装 CUDA。
+## 先跑一个公开基线
 
-```bash
-python3 experiments/ball.py --output runs/first
-python3 -m unittest discover -s tests -v
-```
-
-打开 `runs/first/trajectory.svg` 对比同一条轨迹的模拟器参考位置和预测位置（离散格点，非实测）。终端和 `runs/first/baseline.json` 会给出所有测试轨迹的平均误差。示例图使用固定测试集中的第一条发生碰撞的轨迹。
-
-![小球碰撞后，离散模拟器参考轨迹与两种预测的对照](results/trajectory.svg)
-
-上图只展示固定测试集里第一条发生碰撞的轨迹。要看 1000 条测试的误差分布、无动作对照和最差案例，运行：
-
-```bash
-python3 -m experiments.ball_report --output runs/ball-report
-```
-
-结果见 `runs/ball-report/distribution.svg` 与 `distribution.json`。
-
-实验 00 用一个经验表从观测中学习位移。它已知球心坐标，并且分别处理横纵两个方向。这样可以先检验动作、时间步和评测是否对齐。**视觉预测已有实验入口，尚无公开通过的反弹验收；目标规划、自主探索和记忆仍是后续工作。**
-
-### 用 CPU 训练第一个神经网络
-
-[中文练习](START.md) · [训练代码](first_model.py) · [复测结果](results/first_model/metrics.json) · [模型权重](results/first_model/weights.npz)
-
-用相同的球心坐标和动作训练一个有两个隐藏层的多层感知机。随机种子为 42 时，100 条测试轨迹的第 30 步平均位置误差为 **4.0760 格**，动作条件经验表为 **3.5956 格**。上图展示的是实验 00 的轨迹。练习中可以直接载入神经网络权重，也可以用以下命令重新训练。
+在仓库根目录，用 Python 3.10+ 运行下面的 CPU 实验。只需标准库；不下载数据、不用 GPU。实验 00 直接给模型**球心坐标和动作**，用离散格点模拟器生成参考轨迹。它不是视觉模型，也不是物理实测。
 
 ```sh
-uv run --no-project --python 3.12 --with-requirements lesson-requirements.txt python first_model.py
+python3 experiments/ball.py --seed 42 --output runs/readme-baseline
+python3 -B -m unittest discover -s tests -p 'test_ball.py' -v
 ```
 
-### 自动测试与训练结果
+打开 `runs/readme-baseline/trajectory.svg` 看一条发生反弹的轨迹；用 `baseline.json` 对照[归档指标](results/baseline.json)。种子 42 的 100 条测试中，动作条件经验表第 30 步平均误差为 **3.5956 格**。示例图不代表总体表现。还可用 `python3 -m experiments.ball_report --output runs/ball-report` 查看 1,000 条轨迹的误差分布。
 
-推送到 `main` 或提交拉取请求时，[GitHub Actions](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) 会在 CPU 上运行测试、训练并复测新权重。同一种子和测试规模下，1、5、15、30 步任一项 MLP 平均误差比归档基线高出超过 5%，CI 就不通过。也可以在仓库根目录运行 `python scripts/check_training.py --output runs/my-check`，每次选新目录或空目录。
+## 怎样深入或复现
 
-在 **Summary** 看双语报告，在 **Artifacts** 下载 `genesis-cpu`（报告、指标、逐轮损失、权重及测量结果，保留 7 天）。训练和重新加载分别测量。进程峰值与系统内存快照分开，未测的显存不记作零。
+- **CPU 神经网络入门。** [本机与 Codespaces 指南](START.md)讲解如何训练和复载坐标 MLP。它用课程依赖，不需要 PyTorch 或 CUDA；同一测试中第 30 步平均误差为 **4.0760 格**。这些[指标](results/first_model/metrics.json)和[权重](results/first_model/weights.npz)公开。
+- **视觉和连续物理。** [共享视觉预测器](docs/shared-visual-world-model.md)、[视觉训练入口](docs/ball-visual-training.md)、[解析墙面接触](docs/exact-wall-contact.md)与[反弹合成样例](docs/exact-rebound-entry.md)可单独使用。视觉合同测试需要 PyTorch；[CPU CI](.github/workflows/torch-visual-cpu.yml) 固定 Python 3.12 和 CPU 版 PyTorch 2.11.0。公开 DEV 与合成预检不等于盲测成绩。[监督课程的性能预检](docs/curriculum-preflight.md)也不是 JEPA 成绩。
+- **正式视觉跑分。** 从上表进入精确实验分支，再读其手册。RTX 5060 Laptop 上使用锁定的确定性 FP32 CUDA 环境；正式分卷、冻结权重和逐题预测不随仓库发布。因此可以复跑公开代码和合成检查，不能只靠仓库逐项重现历史正式成绩。版本、种子、覆盖率和运行成本比单个误差数更重要。
 
-### 当前工具与边界
+## 学习与参与
 
-- [双语实验展示](https://ljm-233.github.io/project-genesis/)保留实验 00 的归档误差：离散网格模型不是实物测量，也不等于下面的连续接触求解器。
-- [零重力解析接触](https://github.com/ljm-233/project-genesis/blob/main/docs/exact-wall-contact.md)与[反弹样例生成](https://github.com/ljm-233/project-genesis/blob/main/docs/exact-rebound-entry.md)是独立的有限半径物理工具，未替换实验 00。
-- [视觉训练入口](https://github.com/ljm-233/project-genesis/blob/main/docs/ball-visual-training.md)与[共享视觉预测器](https://github.com/ljm-233/project-genesis/blob/main/docs/shared-visual-world-model.md)输出未来潜在特征，不输出已校准的球心；独立坐标读出仍待公开实现和验收。
-- [监督课程与 CPU/GPU 性能预检](https://github.com/ljm-233/project-genesis/blob/main/docs/curriculum-preflight.md)可检查不同大小的模型接口。它不是 JEPA，也不公布正式考试、训练或 GPU 加速成绩。
+[基础知识清单与自测](docs/GENESIS_PREREQUISITES.md) · [中文教材（12 章及附录）](docs/GENESIS_TEXTBOOK.md) · [HTML 离线版（下载后打开）](docs/GENESIS_TEXTBOOK.html) · [配套练习册](docs/GENESIS_WORKBOOK.md)
 
-## 接下来要回答的三个问题
-
-| 问题 | 做法 | 判断依据 |
-| --- | --- | --- |
-| 能学会反弹吗？ | 用 64×64 连续画面训练带动作输入的预测器 | 碰撞前后分别统计 1、5、15、30 步的位置误差 |
-| 预测能改善决策吗？ | 对同一起点比较直接行动和先推演再行动 | 到达率、碰撞次数、决策耗时 |
-| 知道何时值得再试吗？ | 比较随机探索、追逐误差和追踪学习进步 | 同等交互次数下，在未见场景上的进步 |
-
-第一版以 **8 GiB 显存、16 GiB 内存的单卡笔记本**为目标平台。训练数据由本地环境生成。后续将同时记录成功与失败的配置、资源峰值和原始结果。硬件目标仍待实机验证。
-
-## 从一个问题开始贡献
-
-- 想做物理实验，可以从[反弹与遮挡](docs/experiments.md)入手。
-- 想做模型，可以看[感知、推演与行动怎样连接](docs/vision.md)。
-- 想做可视化，可以先让观察者在同一时刻切换两条候选动作，查看模型分别预测了什么。
-
-Genesis 是独立实验项目。设计参考和适用边界见[研究脉络](docs/vision.md#研究脉络)。
+可以从[实验协议](docs/experiments.md)挑一个可反驳的问题：先写清模型可见信息、物理假设、对照和失败门槛，再固定划分与种子。报告最好能说明第一次失误在哪一步，哪些题拒答，以及结果在什么条件下才成立。
 
 ## 开源宣言
 
