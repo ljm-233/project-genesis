@@ -1,8 +1,8 @@
 # Genesis V5 · 隐藏状态一致性训练
 
-**设计草案，尚未锁定。** 只比较 D 与 E。实验问题是，在训练时让自主推演的循环状态接近等长真实历史产生的状态，能否让小球在第五步仍保持正确的速度和位置，同时保住第一步精度？
+**实现协议已锁定，正式实验未运行。** 基于 [设计稿](https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md)。 只比较 D 与 E。实验问题是，在训练时让自主推演的循环状态接近等长真实历史产生的状态，能否让小球在第五步仍保持正确的速度和位置，同时保住第一步精度？
 
-**English summary.** Compare the V4 three-step baseline D with E, which adds a stop-gradient reference for recurrent states after frames 1 and 2. Both arms see only two initial frames at evaluation. Freeze the consistency weight and paired decision thresholds before generating the split. No V5 runs have been performed.
+**English summary.** Compare the V4 three-step baseline D with E, which adds a stop-gradient reference for recurrent states after frames 1 and 2. Both arms see only two initial frames at evaluation. The state weight is 0.25. Run only the zero-update device preflight first. No official V5 split, training or scores yet.
 
 ## 为什么值得做
 
@@ -42,21 +42,71 @@ L_E     = L_D + λ L_state
 
 L₁ 至 L₃ 沿用 V4 的特征预测损失。状态 MSE 对批次、通道和空间元素取均值。T₁ 最多看到真实第 1 帧，T₂ 最多看到真实第 2 帧。第 3 帧只提供预测目标。第 4、5 帧不参与训练。考试时移除整条参照路径。
 
-## 正式分卷前必须锁定
+## 已锁定的实现协议
 
-1. **损失权重**。仅用公开合成样例检查两类损失和共享循环层的梯度量级，预先写明 λ 的选择规则与最终值。验证 λ 为零时复现 D、参照路径无梯度、自主路径收到状态梯度、修改更晚真帧不会影响更早状态。
-2. **数据隔离**。先按轨迹家族划分训练、校准和新封存考试，再切窗。检查有效输入重复、分区帧交集与历史域重叠，分别报告输入和未来目标。冻结分卷规则、评分器和代码摘要。旧卷只保留历史结论。
-3. **判定细节**。确定 H3 允许的退步幅度、H5 最低改善幅度与跨种子汇总规则，明确任一配对缺项如何阻断通过。不得在看到成绩后补定。
+**设备预检前的选择。** 在 V4 的公开家族 (36,28) 取前 16 窗，固定 CPU 单线程、PyTorch 2.11.0、FP32。五个种子各从随机初始化计算一次三步预测目标及未加权状态目标对 transition 权重和偏置的梯度，分别拼接后取 L2 范数。令 r 为状态梯度范数除以预测梯度范数，取不超过 1 且使 λ × median(r) ≤ 0.10 的最大二次幂。五个 r 依次约为 0.358835、0.250255、0.286973、0.210080、0.580598。中位数 0.286973，故 **λ = 0.25**，加权后约 7.17%。仅用于设定初始尺度，不保证第 1,001 次更新以后仍是这个比例。设备预检重算规则，若结果跨档则停止，不自动改参数。
 
-训练中点逐种子核对 D/E 在线与 EMA 权重哈希。任一不一致即暂停。完成训练和独立校准后冻结权重及读出器，再执行一次评分。
+**数据与隔离。** [候选域](../experiments/motion_v5_data.py) 使用八个新锚点，每家族保持 V4 的 25 个末帧位置、四个方向、两档速度。随机按整家族分训练、校准、考试（4/1/3），再分别切出 800/200/600 窗。校准只用 25 张不同末帧，考试同末帧 300 对、同早帧 120 对。检查精确物理、帧哈希、各分区有序摘要和全时刻家族隔离。所有正式材料仅保存在本机。
 
-## 如何判断
+公开候选域的 1,600 个有序输入均唯一，与 V1–V4 公开轨迹内任意相邻有序帧对的交集为零。V5 输入单帧与旧输入单帧交集为零。扩大到旧域全部画面（含各版预检家族、亚像素和 V4.1 校准、对照）后，输入单帧有 **120/520** 重合，未来目标去重后有 **1,280/1,800** 重合。分步为 120、400、720、1,040、1,280，不能相加。这些是公开域计数，未读取旧分卷。结论限于当前速度和空间平移结构。
 
-沿用 V4 的绝对稳定性要求，另外判断 E 对 D 的配对收益。逐种子、逐步、分快慢球报告覆盖、位置 MAE、P95、归一化误差 R、方向双对率与首次失败步。保留真实帧、静止、像素匀速、解析和历史消融对照。
+**训练与成本。** [训练代码](../experiments/motion_v5_train.py) 沿用 V4 的 AdamW、学习率 0.001、权衰减 0.01、裁剪 5、EMA 0.99。40 轮，每轮 50 次更新。种子 1–5 依次按 DE、ED、DE、ED、DE 串行。D 和 E 同一在线模型结构，前半程复用相同一步训练函数。切换时保留优化器与 EMA，第二个配对成员在进入后半程前核对中点在线和 EMA 哈希。后半程视觉目标仍用 EMA 编码器，E 的状态参照使用无梯度在线模型。每组每种子自主状态更新 96,000 次。E 另有 16,000 窗 × 4 次参照更新，监督 32,000 个状态。分阶段报告预测损失、耗时与吞吐，E 另报两个状态 MSE。显存为整次 PyTorch 分配和保留峰值。
 
-- H1 每对平均位置误差允许增加至多 0.01 m。H3 要保留已有能力。H5 至少 4/5 配对种子达到预定改善幅度。
-- 自主预测目标为全覆盖，慢球拒答不得增加。缺答保留完整分母，不在剩余有效样例上报告整组误差，不用缺失配对拼出五种子平均。
-- 辅助报告沿向步幅、侧移、步幅向量误差，以及公开诊断集上逐步状态偏离和状态幅值。平均步幅可能掩盖个体误差。状态距离缩小也可能源于整体幅值下降。
+## 正式评分和停止条件
+
+[评分代码](../experiments/motion_v5_score.py) 分开回答两个问题。所有比较逐种子配对。下列数值是本轮事先选定的实验标准。
+
+1. **五步稳定 stable** 沿用 V4。每组须五个种子每一步均通过。主模型和消融完整，主模型潜变量有限，解析、真实帧读出、像素匀速误差为零。两档 R 各 ≤0.25，两类方向双对率各 ≥90%，总体 R 比静止、重复末帧和互换早帧各低至少 0.25。报告首次失败步。
+2. **相对收益 paired_benefit** 要求所有配对、所有步覆盖完整且对照合格，E 各步慢球拒答不得增加。每对 H1 都要两组通过，E 的 MAE 增量 ≤0.01 m，两类双对率各 ≥98% 且最多下降 1 个百分点。每对 H3 的 MAE 增量 ≤0.025 m，且 D 若通过该步则 E 也必须通过。H3 容差相当于半米格的 5%，用于保护 V4 已有的第三步表现。
+3. 共同前提全部满足后，H5 须至少 4/5 对 MAE 各降低 ≥0.05 m（半米格的 10%），且五种子等权平均 MAE 相对 D 降低 ≥20%，D 均值须大于零。任一 H5 配对不可比就省略整组均值与降幅。其他步缺项也阻断正式获益。H2 继续报告，不套用旧的 D 对 A 第二步改善条件。相对收益不能代替绝对稳定。
+
+真实帧重做第二步的 ES 字段仅作诊断，含义对应 V4.2 的 Reset。报告按步及速度拆分位置、方向、步幅误差与缺答。public_states 在独立的公开 200 窗上，按速度列出处理完第 1–5 帧后的自主状态、等长真实状态及二者差值的 RMS，先对每窗的通道与空间取均方根，再跨窗求均值。参照路径不会进入正式自主推演。状态幅值可能整体缩小，距离减小本身不足以证明预测改善。
+
+## Dot 执行手册
+
+### 当前只做 CUDA 零更新预检
+
+独立干净工作树，核对交接指定提交。使用原 RTX 5060 环境和 fish。预检不抽签、不读存档、不更新权重。无参数默认 CPU 预检。
+
+```fish
+set py /home/link/trainvenv/bin/python
+git rev-parse HEAD
+git status --short
+env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v5 preflight --device cuda
+```
+
+要求退出码 0，设备、确定性 FP32 和单线程符合预期，audit 与上文一致。zero_equals_d、reference_detached、causal、gradients_repeat 均为 true，五个探针、state_weight=0.25、optimizer_updates=0。回传提交、退出码和完整预检 JSON，暂停。下列阶段各自单独启动，任何门禁失败立即停止，不改锁、不覆盖、不自行重试。
+
+### 后续独立阶段
+
+每阶段结束后将首次打印的 SHA-256 独立留存并复核。root 必须是项目外全新私有目录。prepare 先复查公开预检，再抽签一次。
+
+```fish
+set root /home/link/genesis-motion-v5-private
+env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v5 prepare --device cuda --root "$root" --execute-prepare
+```
+
+训练只读取训练和校准分区。完成后核对 10 份权重与 10 份读出器，保留 frozen.json 原始摘要。
+
+```fish
+read -P 'Original V5 plan SHA-256 > ' pin
+env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v5 train --device cuda --root "$root" --pin "$pin" --execute-train
+```
+
+评分前重新核验两把锁和文件摘要。CPU 单线程只评分一次。仅回传 score/handoff.json 聚合和首次摘要，manifest.json 及 10 份逐题预测保存在本机。
+
+```fish
+read -P 'Original V5 frozen SHA-256 > ' frozen
+$py -B -m experiments.motion_v5 score --root "$root" --pin "$pin" --frozen-pin "$frozen" --execute-score
+```
+
+### 开发者测试
+
+合成回归含临时模拟分区和每次两步的小训练。与设备零更新预检分开执行。
+
+```sh
+python -B -m unittest discover -s tests -p 'test_shared_visual_v5.py' -v
+```
 
 若状态与自主预测均改善，再研究一致性训练。若只有状态距离缩小，先查幅值和运动信息是否保留。首步退化时检查梯度冲突。拒答持续时检查预测特征的空间结构。若两组均不能稳定推演，再评估状态更新架构。
 
