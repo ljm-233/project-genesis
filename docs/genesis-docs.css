@@ -180,3 +180,14 @@ h1 { font-size: clamp(1.5rem, 3.25vw, 2.65rem); line-height: 1.1; letter-spacing
 }
 
 .content { display: block; }
+
+.search { position: relative; }
+.search .search-help { color: var(--muted); margin-top: .3rem; font-size: .74rem; line-height: 1.45; }
+.search-results { margin: .35rem 0 .2rem; padding: .25rem; list-style: none; border: 1px solid var(--line); border-radius: .35rem; background: var(--panel); }
+.search-results a { display: block; padding: .37rem .4rem; min-height: 2rem; font-size: .82rem; }
+.search-results a:hover { background: var(--panel-hover); }
+.command-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: .7rem; }
+.command-bar button { background: var(--panel); border: 1px solid var(--line); border-radius: .35rem; color: var(--mint); padding: .42rem .75rem; cursor: pointer; font: inherit; font-size: .82rem; font-weight: 700; }
+.command-bar button:hover { background: var(--panel-hover); }
+.command-bar button:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+.copy-status { color: var(--muted); font-size: .82rem; }

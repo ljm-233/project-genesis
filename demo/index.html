@@ -35,14 +35,15 @@
   </section>
   <section class="demo-panel" aria-labelledby="future-zh" hidden data-panel>
     <div class="demo-section-head"><h2 id="future-zh">未来轨迹</h2><span class="demo-mono" data-time>t = 0 s</span></div>
-    <div class="demo-transport"><button type="button" class="demo-play" data-play>播放</button><button type="button" data-replay>从头重播</button><p>播放按五个等长节拍展示；也可拖动时间轴逐步看。</p></div>
+    <div class="demo-transport"><button type="button" class="demo-play" data-play>播放</button><button type="button" data-replay>从头播放</button><p>示例中每步为 1 秒。画面以加速节奏播放，可暂停或点选任意一步查看结果。</p></div>
     <div class="demo-controls">
       <button type="button" data-step="-1">上一步</button>
       <div class="demo-range"><label for="step-zh">未来步数</label>
       <input id="step-zh" type="range" min="0" max="5" step="1" value="0" data-range>
-      <div class="demo-ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
+      </div>
       <button type="button" data-step="1">下一步</button>
     </div>
+    <div class="demo-checkpoints" role="group" aria-label="跳到指定推演步"><button type="button" data-checkpoint="0" aria-label="第 0 步，当前帧" aria-current="step">0</button><button type="button" data-checkpoint="1" aria-label="第 1 步">1</button><button type="button" data-checkpoint="2" aria-label="第 2 步">2</button><button type="button" data-checkpoint="3" aria-label="第 3 步">3</button><button type="button" data-checkpoint="4" aria-label="第 4 步">4</button><button type="button" data-checkpoint="5" aria-label="第 5 步">5</button></div>
     <label class="demo-toggle"><input type="checkbox" checked data-compare> 对比示意漂移</label>
     <svg class="demo-chart" viewBox="0 0 420 323" role="img" aria-labelledby="chart-title-zh" aria-describedby="chart-readout-zh" data-chart>
       <title id="chart-title-zh">二维位置图：x 轴向右，y 轴向上，单位为米。</title>
@@ -58,7 +59,7 @@
   <noscript><p>本页需要 JavaScript 来拨动时间轴。两帧位置分别为 (1.20, 1.65) m 和 (2.00, 2.00) m；下方仍可阅读实验原理。</p></noscript>
   <section class="demo-notes" aria-labelledby="how-zh">
     <h2 id="how-zh">怎样读这张图？</h2><p>相隔 1 秒的两个示意球心确定速度：每秒向右 0.80 米、向上 0.35 米。无外力、无碰撞，匀速参考按这个速度前进。示意漂移第一步正确，此后依次走参考步幅的 80%、60%、40%、20%。它是一条预先设定的例子，不是模型预测、真实数据或论文图。</p><p>实际实验的模型只看两帧 64 × 64 灰度画面，不会得到这里标注的坐标或速度。</p>
-    <nav class="demo-end-links" aria-label="接着看"><a href="../research/#finding-zh">看真实实验发现 →</a><a href="../docs/#reproduce-zh">读复现指南 →</a></nav>
+    <nav class="demo-end-links" aria-label="接着看"><a data-journey href="../research/#finding-zh">看真实实验发现 →</a><a data-journey href="../docs/#reproduce-zh">读复现指南 →</a></nav>
   </section>
 </article>
 <article class="demo-shell" id="demo-en" tabindex="-1" lang="en" aria-labelledby="title-en" data-demo>
@@ -77,14 +78,15 @@
   </section>
   <section class="demo-panel" aria-labelledby="future-en" hidden data-panel>
     <div class="demo-section-head"><h2 id="future-en">Future trajectory</h2><span class="demo-mono" data-time>t = 0 s</span></div>
-    <div class="demo-transport"><button type="button" class="demo-play" data-play>Play</button><button type="button" data-replay>Replay from step 0</button><p>Play five equally timed steps, or scrub the timeline to inspect them.</p></div>
+    <div class="demo-transport"><button type="button" class="demo-play" data-play>Play</button><button type="button" data-replay>From start</button><p>Each step is one second in the example. Playback is accelerated; pause or select a checkpoint to inspect a result.</p></div>
     <div class="demo-controls">
       <button type="button" data-step="-1">Previous</button>
       <div class="demo-range"><label for="step-en">Future step</label>
       <input id="step-en" type="range" min="0" max="5" step="1" value="0" data-range>
-      <div class="demo-ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div></div>
+      </div>
       <button type="button" data-step="1">Next</button>
     </div>
+    <div class="demo-checkpoints" role="group" aria-label="Jump to a prediction step"><button type="button" data-checkpoint="0" aria-label="Step 0, current frame" aria-current="step">0</button><button type="button" data-checkpoint="1" aria-label="Step 1">1</button><button type="button" data-checkpoint="2" aria-label="Step 2">2</button><button type="button" data-checkpoint="3" aria-label="Step 3">3</button><button type="button" data-checkpoint="4" aria-label="Step 4">4</button><button type="button" data-checkpoint="5" aria-label="Step 5">5</button></div>
     <label class="demo-toggle"><input type="checkbox" checked data-compare> Compare illustrative drift</label>
     <svg class="demo-chart" viewBox="0 0 420 323" role="img" aria-labelledby="chart-title-en" aria-describedby="chart-readout-en" data-chart>
       <title id="chart-title-en">Position chart: x points right and y points up, measured in meters.</title>
@@ -100,7 +102,7 @@
   <noscript><p>JavaScript is needed for the timeline. The observed positions are (1.20, 1.65) m and (2.00, 2.00) m; the explanation below is still available.</p></noscript>
   <section class="demo-notes" aria-labelledby="how-en">
     <h2 id="how-en">How to read this diagram</h2><p>Two illustrative positions one second apart give a velocity of 0.80 meters right and 0.35 meters up per second. With no forces or collisions, the reference keeps that velocity. Illustrative drift matches the first step, then takes 80%, 60%, 40%, and 20% of the reference step length. This is a preset example, not a model prediction, measured data, or a figure from the experiment.</p><p>In the real experiment, the model sees only two 64 × 64 grayscale frames, not the coordinates or velocity shown here.</p>
-    <nav class="demo-end-links" aria-label="Continue exploring"><a href="../research/#finding-en">See the experimental finding →</a><a href="../docs/#reproduce-en">Read the reproduction guide →</a></nav>
+    <nav class="demo-end-links" aria-label="Continue exploring"><a data-journey href="../research/#finding-en">See the experimental finding →</a><a data-journey href="../docs/#reproduce-en">Read the reproduction guide →</a></nav>
   </section>
 </article>
   </main>

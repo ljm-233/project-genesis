@@ -161,3 +161,11 @@ body:has(.edition-en:target, .edition-en :target) .edition-en { display: block; 
   .finding-grid { grid-template-columns: 1fr; }
   .finding-row-label { font-size: .84rem; }
 }
+
+.finding-method { margin: 1rem 0 0; border: 1px solid var(--line); border-radius: .85rem; background: var(--surface); }
+.finding-method summary { cursor: pointer; padding: .8rem 1rem; color: var(--brand-deep); font-weight: 700; }
+.finding-method summary:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: .85rem; }
+.finding-method dl { margin: 0; padding: .1rem 1rem .75rem; color: var(--muted); }
+.finding-method dl div { display: grid; grid-template-columns: 3.5rem minmax(0,1fr); gap: .35rem; border-top: 1px solid var(--line); padding: .6rem 0; font-size: .89rem; }
+.finding-method dt { font-weight: 710; color: var(--ink); }
+.finding-method dd { margin: 0; }

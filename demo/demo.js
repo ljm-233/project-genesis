@@ -70,7 +70,7 @@
     return element("polyline", {points:coordinates(points), class:className});
   }
 
-  const STEP_MS = 720;
+  const PLAYBACK_MS_PER_STEP = 720;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const sections = [...document.querySelectorAll("[data-demo]")];
   let locale, step, comparison, progress;
@@ -95,7 +95,10 @@
     next.searchParams.set("step", String(step));
     next.searchParams.set("compare", comparison ? "1" : "0");
     if (!next.hash) next.hash = "demo-" + locale;
-    if (next.href !== location.href) history.replaceState(history.state, "", next);
+    if (next.href !== location.href) {
+      history.replaceState(history.state, "", next);
+      window.dispatchEvent(new Event("genesis:lab-progress"));
+    }
   }
 
   function paint() {
@@ -120,7 +123,7 @@
   }
 
   function tick(now) {
-    progress = clamp(startingProgress + (now - started) / STEP_MS);
+    progress = clamp(startingProgress + (now - started) / PLAYBACK_MS_PER_STEP);
     const reached = Math.floor(progress);
     if (reached !== step) {
       step = reached;
@@ -150,6 +153,7 @@
     const forward = section.querySelector('[data-step="1"]');
     const playButton = section.querySelector("[data-play]");
     const replay = section.querySelector("[data-replay]");
+    const checkpoints = [...section.querySelectorAll("[data-checkpoint]")];
     const grid = section.querySelector(".demo-grid");
     const paths = section.querySelector(".demo-paths");
     const time = section.querySelector("[data-time]");
@@ -180,8 +184,11 @@
       marker.setAttribute("cy", py(cursor.y));
     }
 
+    let lastDraw = null;
     function draw(t, compare) {
       const elapsed = reduce.matches ? Math.floor(t) : t;
+      if (lastDraw?.elapsed === elapsed && lastDraw.compare === compare) return;
+      lastDraw = {elapsed, compare};
       trace(reference, completedPath, ball, elapsed);
       // The two tracks overlap before step one; the second marker is redundant there.
       const showDrift = compare && elapsed > 1;
@@ -192,6 +199,10 @@
     function render(i, compare, playing) {
       range.value = String(i);
       range.setAttribute("aria-valuetext", words.step(i));
+      for (const checkpoint of checkpoints) {
+        if (Number(checkpoint.dataset.checkpoint) === i) checkpoint.setAttribute("aria-current", "step");
+        else checkpoint.removeAttribute("aria-current");
+      }
       toggle.checked = compare;
       back.setAttribute("aria-disabled", String(i === 0));
       forward.setAttribute("aria-disabled", String(i === 5));
@@ -213,6 +224,7 @@
     [back, forward].forEach(button => button.addEventListener("click", () => {
       if (button.getAttribute("aria-disabled") !== "true") seek(step + Number(button.dataset.step));
     }));
+    checkpoints.forEach(button => button.addEventListener("click", () => seek(Number(button.dataset.checkpoint))));
     playButton.addEventListener("click", () => play(false));
     replay.addEventListener("click", () => play(true));
     section.querySelector("[data-panel]").hidden = false;

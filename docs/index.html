@@ -22,7 +22,7 @@
     <div class="portal">
       <aside class="side" aria-label="文档目录">
         <p class="side-label">文档目录</p>
-        <div class="search" hidden data-results="条结果" data-empty="未找到匹配内容"><label for="filter-zh">筛选本页内容</label><input id="filter-zh" type="search" placeholder="搜标题或关键词"><p class="search-status" role="status"></p></div>
+        <div class="search" hidden data-results="条结果" data-empty="未找到匹配内容"><label for="filter-zh">搜索文档</label><input id="filter-zh" type="search" aria-describedby="search-help-zh" placeholder="搜标题或关键词"><p class="search-help" id="search-help-zh">输入关键词，Tab 选择结果，Esc 清空。</p><p class="search-status" role="status"></p><ul class="search-results" aria-label="搜索结果" hidden></ul></div>
         <details class="toc-mobile"><summary>本页目录</summary><nav class="toc" aria-label="本页目录"><a href="#guide-zh">开始跟读</a><a href="#learn-zh">教材与基础</a><a href="#library-zh">文档索引</a><a href="#research-zh">实验协议</a><a href="#reproduce-zh">复现步骤</a><a href="#archive-zh">历史归档</a></nav></details>
         <nav class="toc toc-desktop" aria-label="本页目录"><a href="#guide-zh">开始跟读</a><a href="#learn-zh">教材与基础</a><a href="#library-zh">文档索引</a><a href="#research-zh">实验协议</a><a href="#reproduce-zh">复现步骤</a><a href="#archive-zh">历史归档</a></nav>
       </aside>
@@ -34,7 +34,7 @@
     </div>
     <section id="guide-zh" class="section guide" aria-labelledby="guide-title-zh">
       <div class="section-heading"><p class="minor">新手路线</p><h2 id="guide-title-zh">从播放到复查</h2><p>三个入口按顺序读，也可直接跳到你要的那一步。</p></div>
-      <ol class="ledger guided"><li><span class="index" aria-hidden="true">01</span><div><h3>观察两帧</h3><p>操作第 1 至第 5 步，辨认模拟参考与教学示意。</p></div><a href="../demo/?step=0#demo-zh">打开实验台 <span aria-hidden="true">↗</span></a></li><li><span class="index" aria-hidden="true">02</span><div><h3>读懂偏差</h3><p>实际在 V4.2 测到了什么？为什么额外观察不能算自主能力？</p></div><a href="../research/#finding-zh">查看实测发现 <span aria-hidden="true">↗</span></a></li><li><span class="index" aria-hidden="true">03</span><div><h3>验证流程</h3><p>在固定版本上运行 CPU 合成自检，不读取私人存档。</p></div><a href="#reproduce-zh">前往复现步骤 <span aria-hidden="true">↗</span></a></li></ol>
+      <ol class="ledger guided"><li><span class="index" aria-hidden="true">01</span><div><h3>观察两帧</h3><p>操作第 1 至第 5 步，辨认模拟参考与教学示意。</p></div><a data-journey href="../demo/?step=0#demo-zh">打开实验台 <span aria-hidden="true">↗</span></a></li><li><span class="index" aria-hidden="true">02</span><div><h3>读懂偏差</h3><p>实际在 V4.2 测到了什么？为什么额外观察不能算自主能力？</p></div><a data-journey href="../research/#finding-zh">查看实测发现 <span aria-hidden="true">↗</span></a></li><li><span class="index" aria-hidden="true">03</span><div><h3>验证流程</h3><p>在固定版本上运行 CPU 合成自检，不读取私人存档。</p></div><a href="#reproduce-zh">前往复现步骤 <span aria-hidden="true">↗</span></a></li></ol>
     </section>
     <section id="learn-zh" class="section" aria-labelledby="learn-title-zh">
       <div class="section-heading"><p class="minor">01 / STUDY</p><h2 id="learn-title-zh">从基础读起</h2><p>先学会手算和复算，再看模型与实验。数字是章节范围，00 是入门清单。</p></div>
@@ -74,12 +74,12 @@
     <section id="reproduce-zh" class="section reproduce" aria-labelledby="reproduce-title-zh">
       <div class="section-heading"><p class="minor">CHECK / V4.2</p><h2 id="reproduce-title-zh">复现公开合成自检</h2><p>这是对 V4.2 计算链路的复查，不是重算正式成绩，也不等于复现已经公布的聚合数字。</p></div>
       <p>在独立工作树检出下列协议链接锁定的提交，确认工作树干净；在已安装 PyTorch 的 Python 环境中运行。</p>
-      <pre tabindex="0"><code>git rev-parse HEAD
+      <div class="command-bar"><button type="button" class="copy-check" hidden data-ok="已复制" data-selected="已选中，请手动复制。" data-manual="请从下方手动选择并复制命令。">复制命令</button><span role="status" class="copy-status"></span></div><pre tabindex="0"><code>git rev-parse HEAD
 git status --short
 python -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v
 python -B -m experiments.motion_v42 self-test</code></pre>
       <p>预期：6 项专项测试通过、无跳过；自检退出码为 0、pl_reference_match 为 true，优化器更新和存档读取均为 0。任一步不符就停下。</p>
-      <p class="follow"><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">打开固定提交的完整协议 <code>76bad99</code></a><a href="../research/#finding-zh">回看具体实测与限制</a></p>
+      <p class="follow"><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">打开固定提交的完整协议 <code>76bad99</code></a><a data-journey href="../research/#finding-zh">回看具体实测与限制</a></p>
     </section>
     <section id="archive-zh" class="section" aria-labelledby="archive-title-zh">
       <div class="section-heading"><p class="minor">04 / ARCHIVE</p><h2 id="archive-title-zh">历史基线与课程</h2><p>下面保留早期坐标与离散画面实验。它们不代表当前视觉世界模型的成绩，也不是连续物理的真值。</p></div>
@@ -99,7 +99,7 @@ python -B -m experiments.motion_v42 self-test</code></pre>
     <div class="portal">
       <aside class="side" aria-label="Documentation">
         <p class="side-label">Documentation</p>
-        <div class="search" hidden data-results="results" data-empty="No matches found"><label for="filter-en">Filter this page</label><input id="filter-en" type="search" placeholder="Search titles or keywords"><p class="search-status" role="status"></p></div>
+        <div class="search" hidden data-results="results" data-empty="No matches found"><label for="filter-en">Search docs</label><input id="filter-en" type="search" aria-describedby="search-help-en" placeholder="Search titles or keywords"><p class="search-help" id="search-help-en">Type to search, Tab to choose a result, Esc to clear.</p><p class="search-status" role="status"></p><ul class="search-results" aria-label="Search results" hidden></ul></div>
         <details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-label="On this page"><a href="#guide-en">Start here</a><a href="#learn-en">Textbook and basics</a><a href="#library-en">Document index</a><a href="#research-en">Experiment protocols</a><a href="#reproduce-en">Reproduce</a><a href="#archive-en">Archive</a></nav></details>
         <nav class="toc toc-desktop" aria-label="On this page"><a href="#guide-en">Start here</a><a href="#learn-en">Textbook and basics</a><a href="#library-en">Document index</a><a href="#research-en">Experiment protocols</a><a href="#reproduce-en">Reproduce</a><a href="#archive-en">Archive</a></nav>
       </aside>
@@ -111,7 +111,7 @@ python -B -m experiments.motion_v42 self-test</code></pre>
     </div>
     <section id="guide-en" class="section guide" aria-labelledby="guide-title-en">
       <div class="section-heading"><p class="minor">GETTING STARTED</p><h2 id="guide-title-en">From playback to verification</h2><p>Follow all three steps or jump straight to the one you need.</p></div>
-      <ol class="ledger guided"><li><span class="index" aria-hidden="true">01</span><div><h3>Observe two frames</h3><p>Advance through steps 1–5 and distinguish the simulator reference from the teaching illustration.</p></div><a href="../demo/?step=0#demo-en">Open the lab <span aria-hidden="true">↗</span></a></li><li><span class="index" aria-hidden="true">02</span><div><h3>Understand the drift</h3><p>See what V4.2 actually measured and why extra observations do not count as autonomous prediction.</p></div><a href="../research/#finding-en">Read the findings <span aria-hidden="true">↗</span></a></li><li><span class="index" aria-hidden="true">03</span><div><h3>Verify the pipeline</h3><p>Run the CPU synthetic check at a pinned revision without private archives.</p></div><a href="#reproduce-en">Reproduce the check <span aria-hidden="true">↗</span></a></li></ol>
+      <ol class="ledger guided"><li><span class="index" aria-hidden="true">01</span><div><h3>Observe two frames</h3><p>Advance through steps 1–5 and distinguish the simulator reference from the teaching illustration.</p></div><a data-journey href="../demo/?step=0#demo-en">Open the lab <span aria-hidden="true">↗</span></a></li><li><span class="index" aria-hidden="true">02</span><div><h3>Understand the drift</h3><p>See what V4.2 actually measured and why extra observations do not count as autonomous prediction.</p></div><a data-journey href="../research/#finding-en">Read the findings <span aria-hidden="true">↗</span></a></li><li><span class="index" aria-hidden="true">03</span><div><h3>Verify the pipeline</h3><p>Run the CPU synthetic check at a pinned revision without private archives.</p></div><a href="#reproduce-en">Reproduce the check <span aria-hidden="true">↗</span></a></li></ol>
     </section>
     <section id="learn-en" class="section" aria-labelledby="learn-title-en">
       <div class="section-heading"><p class="minor">01 / STUDY</p><h2 id="learn-title-en">Start with the basics</h2><p>Work through the arithmetic and code before reading the model and experiments. The numbers mark chapter ranges; 00 is the checklist.</p></div>
@@ -151,12 +151,12 @@ python -B -m experiments.motion_v42 self-test</code></pre>
     <section id="reproduce-en" class="section reproduce" aria-labelledby="reproduce-title-en">
       <div class="section-heading"><p class="minor">CHECK / V4.2</p><h2 id="reproduce-title-en">Reproduce the public synthetic check</h2><p>This checks the V4.2 computation path. It does not rescore the exam or reproduce the published aggregate.</p></div>
       <p>Check out the commit pinned in the protocol in a separate worktree. Confirm the worktree is clean and run with Python in an environment with PyTorch.</p>
-      <pre tabindex="0"><code>git rev-parse HEAD
+      <div class="command-bar"><button type="button" class="copy-check" hidden data-ok="Copied" data-selected="Selected. Copy the text manually." data-manual="Select and copy the commands below.">Copy commands</button><span role="status" class="copy-status"></span></div><pre tabindex="0"><code>git rev-parse HEAD
 git status --short
 python -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v
 python -B -m experiments.motion_v42 self-test</code></pre>
       <p>Expect six targeted tests to pass without skips, a self-test exit code of 0, pl_reference_match set to true, and zero optimizer updates and archive reads. Stop if any check fails.</p>
-      <p class="follow"><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">Open the full pinned protocol <code>76bad99</code></a><a href="../research/#finding-en">Return to the findings and limitations</a></p>
+      <p class="follow"><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">Open the full pinned protocol <code>76bad99</code></a><a data-journey href="../research/#finding-en">Return to the findings and limitations</a></p>
     </section>
     <section id="archive-en" class="section" aria-labelledby="archive-title-en">
       <div class="section-heading"><p class="minor">04 / ARCHIVE</p><h2 id="archive-title-en">Archived baselines and lessons</h2><p>These early coordinate and discrete-frame experiments are kept as historical controls. They do not report current visual world-model performance or serve as continuous-physics ground truth.</p></div>
@@ -181,21 +181,50 @@ python -B -m experiments.motion_v42 self-test</code></pre>
     const filter = edition.querySelector(".search");
     const input = filter.querySelector("input");
     const status = filter.querySelector(".search-status");
-    const entries = [...edition.querySelectorAll(".ledger li, .library li, .proposal")];
-    function applyFilter() {
+    const resultList = filter.querySelector(".search-results");
+    const records = Array.from(edition.querySelectorAll(".section[id], .ledger li, .library li, .proposal"), entry => {
+      const heading = entry.querySelector(entry.matches(".section") ? "h2" : "h3");
+      const href = entry.matches(".section") ? "#" + entry.id : entry.querySelector("a")?.getAttribute("href");
+      const body = entry.matches(".section")
+        ? (entry.querySelector(".section-heading > p:last-child")?.textContent || "")
+        : entry.textContent;
+      return {title: heading?.textContent.trim(), href, text: heading?.textContent + " " + body};
+    }).filter(entry => entry.title && entry.href);
+    function applySearch() {
       const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-      let visible = 0;
-      for (const entry of entries) {
-        const text = entry.textContent.toLocaleLowerCase();
-        entry.hidden = !terms.every(term => text.includes(term));
-        if (!entry.hidden) visible++;
-      }
-      status.textContent = !terms.length ? "" :
-        !visible ? filter.dataset.empty : `${visible} ${filter.dataset.results}`;
+      const matches = terms.length ? records.filter(record => terms.every(term => record.text.toLocaleLowerCase().includes(term))) : [];
+      const displayed = matches.slice(0, 5);
+      resultList.replaceChildren(...displayed.map(record => {
+        const item = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = record.href;
+        link.textContent = record.title;
+        item.append(link);
+        return item;
+      }));
+      resultList.hidden = !displayed.length;
+      status.textContent = !terms.length ? "" : !matches.length ? filter.dataset.empty :
+        matches.length > displayed.length ? (edition.lang === "en" ? "Showing 5 of " + matches.length + " results" : "显示前 5 条，共 " + matches.length + " 条结果") :
+        matches.length + " " + filter.dataset.results;
     }
-    input.addEventListener("input", applyFilter);
-    for (const link of edition.querySelectorAll(".toc a")) link.addEventListener("click", () => {
-      if (input.value) { input.value = ""; applyFilter(); }
+    input.addEventListener("input", applySearch);
+    filter.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !input.value) return;
+      event.preventDefault();
+      input.value = "";
+      applySearch();
+      input.focus();
+    });
+    resultList.addEventListener("click", event => {
+      const link = event.target.closest("a");
+      const href = link?.getAttribute("href");
+      if (!href?.startsWith("#") || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+      event.preventDefault();
+      if (location.hash === href) target.scrollIntoView();
+      else location.hash = href;
+      target.focus({preventScroll: true});
     });
     filter.hidden = false;
   }
@@ -208,17 +237,33 @@ python -B -m experiments.motion_v42 self-test</code></pre>
       else item.removeAttribute("aria-current");
     }
   }
-  for (const link of document.querySelectorAll(".languages a")) {
-    link.addEventListener("click", event => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.button > 0) return;
-      const dst = link.getAttribute("href").slice(-2);
-      const current = location.hash.slice(1);
-      const equivalent = current.replace(/-(zh|en)$/, "-" + dst);
-      if (current === equivalent || !document.getElementById(equivalent)) return;
-      event.preventDefault();
-      location.hash = equivalent;
-      const target = document.getElementById(equivalent);
-      target.focus({preventScroll: true});
+  for (const control of document.querySelectorAll(".copy-check")) {
+    const section = control.closest(".reproduce");
+    const block = section.querySelector("pre");
+    const code = block.querySelector("code");
+    const feedback = section.querySelector(".copy-status");
+    let timer;
+    control.hidden = false;
+    control.addEventListener("click", async () => {
+      clearTimeout(timer);
+      feedback.textContent = "";
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        feedback.textContent = control.dataset.ok;
+      } catch {
+        try {
+          const selection = getSelection();
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          block.focus({preventScroll: true});
+          selection.removeAllRanges();
+          selection.addRange(range);
+          feedback.textContent = selection.toString() ? control.dataset.selected : control.dataset.manual;
+        } catch {
+          feedback.textContent = control.dataset.manual;
+        }
+      }
+      timer = setTimeout(() => { feedback.textContent = ""; }, 4500);
     });
   }
   for (const target of document.querySelectorAll(".section[id]")) target.tabIndex = -1;
@@ -240,6 +285,6 @@ python -B -m experiments.motion_v42 self-test</code></pre>
   updateLocation();
 })();
 </script>
-<footer class="pg-footer"><div class="pg-shell"><div><strong lang="en">PROJECT GENESIS</strong><span>Open research · AGPL-3.0-only</span></div><nav class="pg-foot-nav" lang="zh-CN" aria-label="页脚"><a href="../demo/#demo-zh">实验台</a><a href="../research/#finding-zh">实测结果</a><a href="../docs/#reproduce-zh">复现实验</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">许可</a></nav><nav class="pg-foot-nav" lang="en" aria-label="Footer"><a href="../demo/#demo-en">Lab</a><a href="../research/#finding-en">Findings</a><a href="../docs/#reproduce-en">Reproduce</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">License</a></nav></div></footer>
+<footer class="pg-footer"><div class="pg-shell"><div><strong lang="en">PROJECT GENESIS</strong><span>Open research · AGPL-3.0-only</span></div><nav class="pg-foot-nav" lang="zh-CN" aria-label="页脚"><a href="../demo/#demo-zh">实验台</a><a data-journey href="../research/#finding-zh">实测结果</a><a href="../docs/#reproduce-zh">复现实验</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">许可</a></nav><nav class="pg-foot-nav" lang="en" aria-label="Footer"><a href="../demo/#demo-en">Lab</a><a data-journey href="../research/#finding-en">Findings</a><a href="../docs/#reproduce-en">Reproduce</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">License</a></nav></div></footer>
 </body>
 </html>

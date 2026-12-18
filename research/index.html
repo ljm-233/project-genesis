@@ -51,7 +51,16 @@
             <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">查看诊断条件和指标 ↗</a></div>
           </aside>
         </div>
-        <div class="research-actions finding-actions"><a class="research-primary" href="../demo/#demo-zh">去演示理解「自由推演」 <span aria-hidden="true">→</span></a><a href="../docs/#reproduce-zh">查复现入口</a><a href="#timeline-zh">按版本查记录 ↓</a></div>
+        <details class="finding-method"><summary>五种条件分别换了什么？</summary>
+          <dl>
+            <div><dt><code>PL</code></dt><dd>只看开头两帧，后续用模型自己的预测。99 次命中，是这张图里唯一的自主结果。</dd></div>
+            <div><dt><code>EL</code></dt><dd>把当前输入换成模拟器对应画面的编码，保留自由推演形成的循环状态。命中从 99 增到 200。</dd></div>
+            <div><dt><code>PS</code></dt><dd>保留预测特征，把循环状态改为用等长的参考历史重放所得。命中从 99 降到 70。</dd></div>
+            <div><dt><code>ES</code></dt><dd>同时使用参考画面的编码和等长参考历史重放得到的状态。命中 453，不是自主成绩。</dd></div>
+            <div><dt><code>Reset</code></dt><dd>清空旧状态，重新输入最近两张参考画面，再预测一步。命中 486，不是五步自由推演。</dd></div>
+          </dl>
+        </details>
+        <div class="research-actions finding-actions"><a class="research-primary" data-journey href="../docs/#reproduce-zh">去文档复现公开自检 <span aria-hidden="true">→</span></a><a data-journey href="../demo/#demo-zh">返回实验台</a><a href="#timeline-zh">按版本查记录 ↓</a></div>
       </section>
       <section id="timeline-zh" class="research-section" aria-labelledby="timeline-title-zh" tabindex="-1">
         <div class="research-section-title"><p class="research-kicker">02 / EXPERIMENTS</p><h2 id="timeline-title-zh">按版本查结果</h2><p>正式实验、公开合成轨迹上的冻结诊断、尚未运行的设计分开标注。V 编号是实验阶段，不是软件发布。</p></div>
@@ -151,7 +160,16 @@
             <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">Read the diagnosis protocol ↗</a></div>
           </aside>
         </div>
-        <div class="research-actions finding-actions"><a class="research-primary" href="../demo/#demo-en">See free rollout in the demo <span aria-hidden="true">→</span></a><a href="../docs/#reproduce-en">Find reproduction protocols</a><a href="#timeline-en">Browse by version ↓</a></div>
+        <details class="finding-method"><summary>What changes in each branch?</summary>
+          <dl>
+            <div><dt><code>PL</code></dt><dd>Start with only the first two frames, then feed the model its own predictions. Its 99 hits are the only autonomous result here.</dd></div>
+            <div><dt><code>EL</code></dt><dd>Use the reference frame's encoding as current input but keep the rollout state. Hits rise from 99 to 200.</dd></div>
+            <div><dt><code>PS</code></dt><dd>Keep the predicted features, but replace the state by replaying equally long reference history. Hits fall from 99 to 70.</dd></div>
+            <div><dt><code>ES</code></dt><dd>Use both the reference frame's encoding and the state replayed from equally long reference history. The 453 hits are not autonomous.</dd></div>
+            <div><dt><code>Reset</code></dt><dd>Clear the previous state, feed the last two reference frames, and predict one step. The 486 hits are not a five-step autonomous rollout.</dd></div>
+          </dl>
+        </details>
+        <div class="research-actions finding-actions"><a class="research-primary" data-journey href="../docs/#reproduce-en">Reproduce the public self-test <span aria-hidden="true">→</span></a><a data-journey href="../demo/#demo-en">Return to the lab</a><a href="#timeline-en">Browse by version ↓</a></div>
       </section>
       <section id="timeline-en" class="research-section" aria-labelledby="timeline-title-en" tabindex="-1">
         <div class="research-section-title"><p class="research-kicker">02 / EXPERIMENTS</p><h2 id="timeline-title-en">Evidence by version</h2><p>Formal runs, frozen diagnostics on public synthetic clips, and unrun designs are labeled separately. V numbers identify research stages, not software releases.</p></div>

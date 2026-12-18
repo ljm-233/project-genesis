@@ -42,7 +42,7 @@ article.demo-shell+article{border-top:1px solid var(--line)}
 .demo-range{display:grid;min-width:0}
 .demo-range label,.demo-toggle{font-size:.9rem;font-weight:650}
 .demo-range input[type="range"]{width:100%;min-width:0;margin:0;min-height:1.75rem;accent-color:var(--violet);cursor:pointer}
-.demo-ticks{display:flex;justify-content:space-between;padding-inline:.45rem;font-size:.72rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+
 .demo-toggle{display:flex;align-items:center;gap:.45rem;width:max-content;max-width:100%;min-height:44px;margin-top:.35rem;cursor:pointer}
 .demo-toggle input{width:1.15rem;height:1.15rem;flex:none;margin:0;accent-color:var(--violet)}
 .demo-chart{display:block;width:100%;height:auto;max-width:37rem;margin:.2rem auto 0;overflow:visible;background:#f9faff;border:1px solid #e5e8f1;border-radius:.7rem;color:var(--ink)}
@@ -105,3 +105,12 @@ body:not(:has(#demo-en:target, #demo-en :target)) #demo-en{display:none}
 @media(prefers-reduced-motion:reduce){.demo-transport button:active{transform:none}}
 .demo-controls button[aria-disabled="true"]{opacity:.57;cursor:default;background:var(--tint)}
 .demo-readout [hidden]{display:none}
+
+/* Large direct targets are independent of the fine-grained slider. */
+.demo-checkpoints{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:.35rem;margin:.75rem 0 .1rem}
+.demo-checkpoints button{appearance:none;min-height:44px;padding:.35rem;border:1px solid var(--line);border-radius:.52rem;background:#fff;color:var(--ink);font:inherit;font-weight:720;font-variant-numeric:tabular-nums;cursor:pointer}
+.demo-checkpoints button:hover{border-color:var(--violet);background:var(--tint)}
+.demo-checkpoints [aria-current="step"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.demo-checkpoints [aria-current="step"]:hover{background:#4033bd;color:#fff}
+@media(max-width:375px){.demo-checkpoints{grid-template-columns:repeat(3,minmax(44px,1fr))}}
+@media(prefers-reduced-motion:no-preference){.demo-checkpoints button{transition:background-color 140ms ease,border-color 140ms ease}}
