@@ -10,7 +10,7 @@
 
 [设计与路线图](docs/vision.md) · [实验协议](docs/experiments.md) · [基线结果](results/baseline.json) · [开源宣言](#开源宣言) · [AGPL-3.0-only](LICENSE)
 
-[基础知识与自测](docs/GENESIS_PREREQUISITES.md) · [中文教材《从两张画面到五步推演》](docs/GENESIS_TEXTBOOK.md) · [离线阅读版（下载后打开）](docs/GENESIS_TEXTBOOK.html)
+[基础知识与自测](docs/GENESIS_PREREQUISITES.md) · [中文教材《从两张画面到五步推演》](docs/GENESIS_TEXTBOOK.md) · [配套练习册](docs/GENESIS_WORKBOOK.md) · [离线阅读版（下载后打开）](docs/GENESIS_TEXTBOOK.html)
 
 ## 现在可以跑什么
 
