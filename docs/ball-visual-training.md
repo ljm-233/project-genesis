@@ -9,13 +9,13 @@ PyTorch；脚本不会自动安装或下载。原有坐标基线不受影响。
 
 ```sh
 # CPU smoke test / CPU 冒烟测试
-python -m experiments.train_ball_visual --device cpu --updates 2 --batch-size 2 --output visual-smoke
+python -m experiments.train_ball_visual --device cpu --updates 2 --batch-size 2 --output runs/visual-smoke
 
 # Bounded CPU fit / 有上限的 CPU 训练
-python -m experiments.train_ball_visual --device cpu --output visual-cpu
+python -m experiments.train_ball_visual --device cpu --output runs/visual-cpu
 
 # Optional CUDA smoke test / 可选 CUDA 冒烟测试
-env CUDA_VISIBLE_DEVICES=0 python -m experiments.train_ball_visual --device cuda --updates 2 --batch-size 2 --output visual-cuda-smoke
+env CUDA_VISIBLE_DEVICES=0 python -m experiments.train_ball_visual --device cuda --updates 2 --batch-size 2 --output runs/visual-cuda-smoke
 ```
 
 CPU is the default. `--device cuda` never falls back to CPU; if it runs out

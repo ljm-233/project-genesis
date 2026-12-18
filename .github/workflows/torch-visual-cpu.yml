@@ -3,6 +3,8 @@
 name: PyTorch visual CPU
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -47,13 +49,23 @@ jobs:
           if not result.wasSuccessful() or result.testsRun < 9 or result.skipped:
               raise SystemExit("Expected at least 9 executed, successful visual contract tests with no skips.")
           PY
-      - name: Run curriculum preflight contracts
+      - name: Run visual training CLI contracts without skips
         run: |
           python -B - <<'PY'
           import unittest
 
-          suite = unittest.defaultTestLoader.discover("tests", pattern="test_curriculum_preflight.py")
+          suite = unittest.defaultTestLoader.discover("tests", pattern="test_ball_visual_train.py")
           result = unittest.TextTestRunner(verbosity=2).run(suite)
-          if not result.wasSuccessful() or result.testsRun < 6 or result.skipped:
-              raise SystemExit("Expected 6 curriculum contracts with no skips.")
+          if not result.wasSuccessful() or result.testsRun < 4 or result.skipped:
+              raise SystemExit("Expected at least 4 visual training CLI tests with no skips.")
+          PY
+      - name: Run curriculum preflight and benchmark contracts without skips
+        run: |
+          python -B - <<'PY'
+          import unittest
+
+          suite = unittest.defaultTestLoader.discover("tests", pattern="test_curriculum*.py")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.wasSuccessful() or result.testsRun < 8 or result.skipped:
+              raise SystemExit("Expected at least 8 curriculum contracts with no skips.")
           PY

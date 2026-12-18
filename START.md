@@ -43,6 +43,19 @@ uv run --no-project --python 3.12 --with numpy==2.3.5 python first_model.py --we
 
 装好练习依赖后，在仓库根目录运行 `python scripts/check_training.py`。它会训练一次，再用另一个 Python 进程读取新权重，比较同一测试集上第 1、5、15、30 步的平均误差。如果误差无效或前后不一致，命令会报错。打开 `runs/ci/summary.md` 查看结果。
 
+### 可选：PyTorch 预检
+
+默认开发容器和 `lesson-requirements.txt` 只安装坐标练习依赖，不含 PyTorch。
+在 Python 3.12 独立虚拟环境里，下列命令安装与专项 CI 对齐的 CPU 版，并执行课程测速入口的预检（不训练）：
+
+```sh
+python -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu torch==2.11.0
+python -m experiments.curriculum_benchmark cpu1
+```
+
+CUDA 环境请按 [PyTorch 官方安装说明](https://pytorch.org/get-started/locally/)另行选择适配的构建。
+GitHub 的 Arch 检查使用持续更新的用户态镜像和软件包，每次记录镜像摘要与包版本；这验证滚动兼容性，不是固定环境重现。专门的 PyTorch CI 使用 CPU 构建，不证明 CUDA 能实际运行。
+
 ## 看懂训练过程
 
 1. 打开 [experiments/ball.py](experiments/ball.py)，找到 `axis_step` 和 `episode`。模拟器知道球的真实速度，模型只能根据相邻两帧估计位移。
