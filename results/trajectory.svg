@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 486" font-family="system-ui, sans-serif" fill="#162d49">
-<title>30 步滚动预测。青色实线为真实轨迹，橙色虚线为预测。</title>
+<title>30 步滚动预测。青色实线为离散模拟器参考轨迹（非实测），橙色虚线为预测。</title>
 <rect width="840" height="486" fill="#f2f6fa" rx="14"/>
 <text x="30" y="38" font-size="20" font-weight="bold">实验 00　/　30 步预测</text>
 <path d="M505 31h35" stroke="#087d78" stroke-width="4"/>
-<text x="550" y="36" font-size="15">真实轨迹</text>
+<text x="550" y="36" font-size="15">模拟器参考</text>
 <path d="M660 31h35" stroke="#c44c12" stroke-width="3" stroke-dasharray="6 4"/>
 <text x="705" y="36" font-size="15">模型预测</text>
 <g transform="translate(10 75)">

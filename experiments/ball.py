@@ -130,16 +130,16 @@ def benchmark(seed=42, train_count=256, test_count=100):
 
 CHART_TEXT = {
     "zh": {
-        "title": "30 步滚动预测。青色实线为真实轨迹，橙色虚线为预测。",
+        "title": "30 步滚动预测。青色实线为离散模拟器参考轨迹（非实测），橙色虚线为预测。",
         "heading": "实验 00　/　30 步预测",
-        "truth": "真实轨迹", "prediction": "模型预测",
+        "truth": "模拟器参考", "prediction": "模型预测",
         "inertia": "匀速外推", "learned": "动作条件经验表",
         "error": "终点误差 {error:.2f} 格",
     },
     "en": {
-        "title": "30-step rollout. Solid teal shows the actual path, dashed orange the prediction.",
+        "title": "30-step rollout. Solid teal shows the discrete simulator reference, not measurements; dashed orange shows the prediction.",
         "heading": "Experiment 00 / 30-step rollout",
-        "truth": "Actual", "prediction": "Predicted",
+        "truth": "Sim. reference", "prediction": "Predicted",
         "inertia": "Constant velocity", "learned": "Action-conditioned table",
         "error": "Final error {error:.2f} cells",
     },

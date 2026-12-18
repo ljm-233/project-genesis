@@ -25,7 +25,7 @@ python3 experiments/ball.py --lang en --output runs/first
 python3 -m unittest discover -s tests -v
 ```
 
-Open `runs/first/trajectory.svg` to compare predictions with the actual path. The chart shows the first test trajectory with a collision. The terminal and `runs/first/baseline.json` report mean errors across all test trajectories.
+Open `runs/first/trajectory.svg` to compare predictions with the discrete simulator reference, not physical measurements. The chart shows the first test trajectory with a collision. The terminal and `runs/first/baseline.json` report mean errors across all test trajectories.
 
 To see the distribution, action-blind comparison, and worst case over 1,000 test trajectories, run:
 
@@ -35,9 +35,9 @@ python3 -m experiments.ball_report --output runs/ball-report --lang en
 
 Open `runs/ball-report/distribution.svg` or inspect `distribution.json`.
 
-![A bouncing ball's actual path compared with constant velocity and a learned motion table](results/trajectory.en.svg)
+![A discrete simulator reference path compared with constant velocity and a learned motion table](results/trajectory.en.svg)
 
-The table learns displacement from observed coordinates and handles each axis separately. This lets us check how observations, actions and evaluation steps line up. **Visual JEPA, goal-directed planning, autonomous exploration and memory are planned experiments.**
+The table learns displacement from observed coordinates and handles each axis separately. This lets us check how observations, actions and evaluation steps line up. **Visual prediction has experimental tools but no published passing rebound result. Goal-directed planning, autonomous exploration and memory remain future work.**
 
 ### Train your first neural network on CPU
 
@@ -54,6 +54,13 @@ uv run --no-project --python 3.12 --with-requirements lesson-requirements.txt py
 On pushes to `main` and pull requests, [GitHub Actions](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) runs tests, trains the CPU model and replays its new weights. With the same seed and test-set size, CI fails if mean MLP error at any of 1, 5, 15 or 30 steps increases by more than 5% relative to the archived baseline. To run it locally, use `python scripts/check_training.py --output runs/my-check` from the repository root and choose a new or empty results directory.
 
 Read the bilingual report under **Summary**, or download `genesis-cpu` under **Artifacts** for reports, metrics, per-epoch loss, resource measurements and weights. Downloads are retained for 7 days. Training and reloading are measured separately; process peaks are distinct from system memory snapshots, and unmeasured VRAM is not reported as zero.
+
+### Current tools and limits
+
+- The [bilingual showcase](https://ljm-233.github.io/project-genesis/) preserves the archived Experiment 00 errors from a discrete grid, not from physical measurements or the continuous contact solver below.
+- The [zero-gravity contact solver](https://github.com/ljm-233/project-genesis/blob/main/docs/exact-wall-contact.md) and [rebound fixture generator](https://github.com/ljm-233/project-genesis/blob/main/docs/exact-rebound-entry.md) are independent finite-radius physics tools and do not replace Experiment 00 (guides in Chinese).
+- The [vision training entry point](https://github.com/ljm-233/project-genesis/blob/main/docs/ball-visual-training.md) and [shared visual predictor](https://github.com/ljm-233/project-genesis/blob/main/docs/shared-visual-world-model.md) output future latent features, not calibrated ball centers. A separate coordinate readout remains to be implemented and validated publicly (shared predictor guide in Chinese).
+- [Supervised curriculum and CPU/GPU preflight](https://github.com/ljm-233/project-genesis/blob/main/docs/curriculum-preflight.md) checks the interfaces of two model sizes. It is not JEPA and does not publish an exam, training result, or GPU speedup.
 
 ## Research questions
 

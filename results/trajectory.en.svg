@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 486" font-family="system-ui, sans-serif" fill="#162d49">
-<title>30-step rollout. Solid teal shows the actual path, dashed orange the prediction.</title>
+<title>30-step rollout. Solid teal shows the discrete simulator reference, not measurements; dashed orange shows the prediction.</title>
 <rect width="840" height="486" fill="#f2f6fa" rx="14"/>
 <text x="30" y="38" font-size="20" font-weight="bold">Experiment 00 / 30-step rollout</text>
 <path d="M505 31h35" stroke="#087d78" stroke-width="4"/>
-<text x="550" y="36" font-size="15">Actual</text>
+<text x="550" y="36" font-size="15">Sim. reference</text>
 <path d="M660 31h35" stroke="#c44c12" stroke-width="3" stroke-dasharray="6 4"/>
 <text x="705" y="36" font-size="15">Predicted</text>
 <g transform="translate(10 75)">

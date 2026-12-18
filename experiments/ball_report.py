@@ -30,10 +30,10 @@ LABELS = {
         "ends": "终点误差 {error:.2f} 格{divergence}",
         "divergence": " · 第 {step} 步首次偏离",
         "match": " · 全程吻合",
-        "truth": "真实轨迹",
+        "truth": "模拟器参考",
         "action": "有动作预测",
         "unit": "各条形为该方法的 100% 样本；区间右端包含。越界预测不裁掉。",
-        "scope": "输入是坐标与动作，不是像素，不代表视觉模型的成绩。选样固定规则，不按好看程度挑。",
+        "scope": "参考来自离散模拟器，非实测。输入是坐标和动作，不是像素；样例按固定规则选出。",
     },
     "en": {
         "title": "Experiment 00: Beyond one 30-step rollout",
@@ -47,10 +47,10 @@ LABELS = {
         "ends": "Endpoint error {error:.2f} cells{divergence}",
         "divergence": " · First mismatch at step {step}",
         "match": " · All steps matched",
-        "truth": "Actual",
+        "truth": "Sim. ref.",
         "action": "Action-conditioned prediction",
         "unit": "Each bar represents 100% of samples. Right bin endpoints are included. Predictions are not clipped.",
-        "scope": "Inputs are coordinates and actions, not pixels. Example selection is deterministic, not based on appearance.",
+        "scope": "Reference paths come from the discrete simulator, not measurements. Inputs are coordinates and actions. Examples follow a fixed selection rule.",
     },
 }
 
