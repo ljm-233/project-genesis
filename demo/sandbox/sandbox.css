@@ -187,3 +187,7 @@ body{margin:0;background:#f6f7fb;color:#19253f;font:1rem/1.5 system-ui,-apple-sy
 :root:has(#sandbox-en:target,#sandbox-en :target) .lab-skip-en,:root[data-locale=en] .lab-skip-en{display:block}
 .lab-boundary-b{stroke:#d8964e!important}
 .lab-legend [data-legend-walls-b]{color:#835011}
+
+.lab-field-help{margin:.45rem 0 0;font-size:.8rem;line-height:1.5}
+.lab-file{margin-top:.75rem;min-width:0}
+.lab-file input{max-width:100%}

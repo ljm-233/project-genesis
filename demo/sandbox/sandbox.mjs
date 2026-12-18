@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import {simulate} from './physics.mjs';
+import {simulate} from './physics.mjs?v=scene1';
+import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperiment,csvTimes} from './scenario.mjs';
 
-const initial={x:32,y:32,vx:-3,vy:0,ax:0,ay:0,duration:5,walls:false};
+const initial={...DEFAULTS,x:32,y:32,vx:-3,vy:0,ax:0,ay:0,duration:5,walls:false};
 const presets={
  still:{...initial,vx:0},
  drift:initial,
  gravity:{...initial,x:13,y:44,vx:6,vy:5,ay:-9.8,duration:5,walls:true},
  bounce:{...initial,x:48,y:22,vx:11,vy:7,duration:8,walls:true}
 };
-const fields=['x','y','vx','vy','ax','ay','duration'];
-const bounds=[[1,63],[1,63],[-16,16],[-16,16],[-16,16],[-16,16],[.25,12]];
+const fields=FIELDS.filter(key=>key!=='walls');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const all=[...document.querySelectorAll('[data-sandbox]')];
 const q=(s,k)=>s.querySelector('[data-'+k+']');
@@ -17,22 +17,25 @@ const controls=all.map(root=>({
  root, en:root.lang==='en', form:q(root,'settings'), field:q(root,'plot'), impact:q(root,'impact'),
  keys:Object.fromEntries(['state','pos','vel','gap','hits','time','time-range','play','future','route-b','trail','vector','halo','ball','ball-b','boundary','legend-b','boundary-b','legend-walls-b','feedback','error','show-vector','rate','share-fallback','share-url','clear','pin','export','export-config','share','back','forward','rewind'].map(k=>[k,q(root,k)]))
 }));
-function unpack(raw) {
- if(!raw) return null;
- const parts=raw.split(',');
- if(parts.length!==8 || !/^[01]$/.test(parts[7]) || parts.slice(0,7).some(p=>!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(p))) return null;
- const ns=parts.slice(0,7).map(n=>Number(Number(n).toFixed(2)));
- if(ns.some((n,i)=>!Number.isFinite(n) || n<bounds[i][0] || n>bounds[i][1])) return null;
- return {...Object.fromEntries(fields.map((key,i)=>[key,ns[i]])),walls:parts[7]==='1'};
-}
-function pack(item){return fields.map(key=>item[key]).concat(item.walls?1:0).join(',');}
 let A,B,time,rate,vector,preset;
 let raf=0,running=false,started=0,from=0,lastDraw=-1,invalid=false;
 const clampTime=t=>Math.min(A.duration,Math.max(0,t));
+let invalidReason='';
+const traces=new WeakMap();
+function checkRun(c){
+ checkScenario(c);
+ traces.set(c,samples(c,c.duration,180));
+ return c;
+}
+
 function readAddress() {
  const u=new URL(location.href);
- A=unpack(u.searchParams.get('a'))??{...initial};
- B=unpack(u.searchParams.get('b'));
+ A={...initial};B=null;invalid=false;invalidReason='';
+ try {
+  if(u.searchParams.has('a'))A=checkRun(unpack(u.searchParams.get('a')));
+  if(u.searchParams.has('b'))B=checkRun(unpack(u.searchParams.get('b')));
+ }catch(e){invalid=true;invalidReason=e.message;}
+
  const rawTime=Number(u.searchParams.get('t'));
  time=clampTime(Number.isFinite(rawTime)?rawTime:0);
  const speed=u.searchParams.get('r');
@@ -40,25 +43,50 @@ function readAddress() {
  vector=u.searchParams.get('v')!=='0';
  preset=Object.keys(presets).find(key=>pack(presets[key])===pack(A))??null;
 }
-function atB(t){return B&&t<=B.duration+1e-12?at(B,Math.min(t,B.duration)):null;}
-function onField(s){return s&&s.x>=0&&s.x<=64&&s.y>=0&&s.y<=64;}
+function atB(t){return B&&t<=B.duration?at(B,Math.min(t,B.duration)):null;}
+let W=64,H=64,scaleUnit=64;
+function screen(n){return (n/scaleUnit)*64;}
+function onField(s){return s&&s.x>=0&&s.x<=W&&s.y>=0&&s.y<=H;}
+function short(n){return Math.abs(n)>999999 || (Math.abs(n)>0&&Math.abs(n)<.001)?n.toExponential(3):String(Number(n.toPrecision(7)));}
+function rect(node,x,y,width,height){for(const [k,v] of Object.entries({x,y,width,height}))node.setAttribute(k,v);}
+function arrange(p){
+ const k=p.keys,w=screen(W),h=screen(H),aw=screen(A.width),ah=screen(A.height);
+ rect(q(p.root,'field-clip'),0,64-h,w,h);
+ rect(q(p.root,'field-bg'),0,64-ah,aw,ah);
+ rect(q(p.root,'grid-cover'),0,64-h,w,h);
+ q(p.root,'axes').setAttribute('d',`M0 ${64-ah/2}H${aw}M${aw/2} ${64-ah}V64`);
+ q(p.root,'world-size').textContent=`${short(A.width)} × ${short(A.height)} m / XY`;
+ const x=q(p.root,'axis-x'),y=q(p.root,'axis-y');x.setAttribute('x',w);x.textContent=short(W)+' · x';y.setAttribute('y',Math.max(2,64-h));y.textContent=short(H)+' · y';
+ const boundary=(node,c)=>{const r=screen(c.radius);rect(node,r,64-screen(c.height)+r,screen(c.width)-2*r,screen(c.height)-2*r);};
+ boundary(k.boundary,A);if(B)boundary(k['boundary-b'],B);
+ k.ball.setAttribute('r',screen(A.radius));k.halo.setAttribute('r',screen(A.radius)+1.1);
+ if(B)k['ball-b'].setAttribute('r',screen(B.radius));
+}
 readAddress();
 function active(){return controls[location.hash.endsWith('-en')?1:0];}
 function tr(p,zh,en){return p.en?en:zh;}
-function point(el,x,y){el.setAttribute('cx',x);el.setAttribute('cy',64-y);}
+function point(el,x,y){el.setAttribute('cx',screen(x));el.setAttribute('cy',64-screen(y));}
 function at(config,t){return simulate(config,t);}
-function path(samples){return samples.map((p,i)=>(i?'L':'M')+p.x.toFixed(3)+' '+(64-p.y).toFixed(3)).join('');}
-function samples(config,t,count){return Array.from({length:count+1},(_,i)=>at(config,t*i/count));}
+function path(samples){
+ let newLine=true,d='';
+ for(const p of samples){
+  const x=screen(p.x),y=64-screen(p.y);
+  if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e6||Math.abs(y)>1e6){newLine=true;continue;}
+  d+=(newLine?'M':'L')+x.toFixed(3)+' '+y.toFixed(3);newLine=false;
+ }return d;
+}
+function samples(config,t,count){return Array.from({length:count+1},(_,i)=>at(config,i===count?t:t*(i/count)));}
 let trace=[];
 function draw(p,t,flash=false) {
  const s=at(A,t), b=atB(t), k=p.keys;
  const inside=onField(s);
- point(k.ball,s.x,s.y);point(k.halo,s.x,s.y);
+ q(p.root,'offstage').hidden=inside;
+ if(inside){point(k.ball,s.x,s.y);point(k.halo,s.x,s.y);}
  k.ball.style.visibility=inside?'visible':'hidden';
  k.halo.style.visibility=inside?'visible':'hidden';
- if(b)point(k['ball-b'],b.x,b.y);
+ if(onField(b))point(k['ball-b'],b.x,b.y);
  k['ball-b'].style.visibility=onField(b)?'visible':'hidden';
- if (flash && !reduce.matches && p.lastHits!==undefined && s.hits>p.lastHits) {
+ if (inside && flash && !reduce.matches && p.lastHits!==undefined && s.hits>p.lastHits) {
    point(p.impact,s.x,s.y);
    p.impact.getAnimations().forEach(a=>a.cancel());
    p.impact.animate([{opacity:.9,r:'1.5px'},{opacity:0,r:'5.2px'}],{duration:360,easing:'ease-out'});
@@ -66,14 +94,18 @@ function draw(p,t,flash=false) {
  p.lastHits=s.hits;
  const lastIndex=Math.floor(t/A.duration*(trace.length-1));
  k.trail.setAttribute('d',path([...trace.slice(0,lastIndex+1),s]));
- k.vector.setAttribute('x1',s.x);k.vector.setAttribute('y1',64-s.y);
- k.vector.setAttribute('x2',s.x+s.vx*.37);k.vector.setAttribute('y2',64-s.y-s.vy*.37);
- k.vector.style.visibility=inside&&vector&&Math.hypot(s.vx,s.vy)>.05?'visible':'hidden';
- k.pos.textContent=s.x.toFixed(2)+', '+s.y.toFixed(2)+' m';
- k.vel.textContent=s.vx.toFixed(2)+', '+s.vy.toFixed(2)+' m/s';
- k.gap.textContent=b?Math.hypot(s.x-b.x,s.y-b.y).toFixed(2)+' m':B?tr(p,'B 已结束','B finished'):'—';
+ const dx=screen(s.vx),dy=screen(s.vy),m=Math.hypot(dx,dy),len=Math.min(16,m*.37);
+ if(inside&&Number.isFinite(m)&&m>0){
+  k.vector.setAttribute('x1',screen(s.x));k.vector.setAttribute('y1',64-screen(s.y));
+  k.vector.setAttribute('x2',screen(s.x)+dx/m*len);k.vector.setAttribute('y2',64-screen(s.y)-dy/m*len);
+ }
+ k.vector.style.visibility=inside&&vector&&Number.isFinite(m)&&m>.01?'visible':'hidden';
+ k.pos.textContent=short(s.x)+', '+short(s.y)+' m';
+ k.vel.textContent=short(s.vx)+', '+short(s.vy)+' m/s';
+ const sep=b?Math.hypot(s.x-b.x,s.y-b.y):null;
+ k.gap.textContent=b?(Number.isFinite(sep)?short(sep)+' m':tr(p,'超出数值范围','Out of numerical range')):B?tr(p,'B 已结束','B finished'):'—';
  k.hits.textContent=String(s.hits);
- k.time.textContent=t.toFixed(2)+' s';
+ k.time.textContent=short(t)+' s';
  k['time-range'].value=String(t);
  k['time-range'].setAttribute('aria-valuetext',k.time.textContent);
  k.back.setAttribute('aria-disabled',String(t<=0));
@@ -96,6 +128,10 @@ function persist(){
 function updateButtons() {
  for (const p of controls) {
   const k=p.keys;p.root.dataset.running=String(running);
+  const step=short(stepTime());
+  k.back.textContent='−'+step+' s';k.forward.textContent='+'+step+' s';
+  k.back.setAttribute('aria-label',tr(p,'后退 '+step+' 秒','Back '+step+' s'));
+  k.forward.setAttribute('aria-label',tr(p,'前进 '+step+' 秒','Forward '+step+' s'));
   k.state.textContent=invalid?tr(p,'条件无效','Invalid inputs'):running?tr(p,'播放中','Playing'):time>=A.duration?tr(p,'已结束','Finished'):time>0?tr(p,'已暂停','Paused'):tr(p,'就绪','Ready');
   k.play.textContent=running?tr(p,'暂停','Pause'):time>=A.duration?tr(p,'重播','Replay'):tr(p,'播放','Play');
   for(const key of ['play','pin','export','export-config','share'])k[key].disabled=invalid;
@@ -106,10 +142,13 @@ function updateButtons() {
  }
 }
 function refresh(syncForm) {
- trace=samples(A,A.duration,180);
+ W=Math.max(A.width,B?.width??0);H=Math.max(A.height,B?.height??0);scaleUnit=Math.max(W,H);
+ trace=traces.get(A)??samples(A,A.duration,180);
+ traces.set(A,trace);
  const da=path(trace), db=B?path(samples(B,Math.min(A.duration,B.duration),180)):'';
  for(const p of controls){
   const k=p.keys;
+  arrange(p);
   if(syncForm){
    for(const key of fields)p.form.elements[key].value=String(A[key]);
    p.form.elements.walls.checked=A.walls;
@@ -118,11 +157,25 @@ function refresh(syncForm) {
   for(const btn of p.root.querySelectorAll('[data-preset]'))btn.setAttribute('aria-pressed',String(btn.dataset.preset===preset));
   k.boundary.style.visibility=A.walls?'visible':'hidden';
   k.future.setAttribute('d',da);k['route-b'].setAttribute('d',db);
-  k['boundary-b'].style.visibility=B?.walls&&!A.walls?'visible':'hidden';
-  k['legend-walls-b'].hidden=!(B?.walls&&!A.walls);
-  k['legend-b'].hidden=!B;k.clear.disabled=!B;
+  k['boundary-b'].style.visibility=B?.walls&&(!A.walls||A.width!==B.width||A.height!==B.height||A.radius!==B.radius)?'visible':'hidden';
+  k['legend-walls-b'].hidden=!(B?.walls&&(!A.walls||A.width!==B.width||A.height!==B.height||A.radius!==B.radius));
+  k['legend-b'].hidden=!B;
+  if(B){
+   const label=k['legend-b'];
+   if(!label.lastChild||label.lastChild.nodeType!==Node.TEXT_NODE)label.append(document.createTextNode(''));
+   label.lastChild.textContent=tr(p,'已固定的 B','Pinned B')+` · ${short(B.width)} × ${short(B.height)} m`;
+  }
+  k.clear.disabled=!B;
   k['time-range'].max=String(A.duration);
-  k.error.textContent=invalid?tr(p,'请输入范围内的有限数值；画面暂时保留上一组有效条件。','Enter valid values in range. The preview still shows the last valid setup.'):'';
+  k['time-range'].step='any';
+  const messages={
+   clearance:tr(p,'场地宽和高都必须大于球的直径。','Both dimensions must exceed the ball diameter.'),
+   launch:tr(p,'起点侵入了墙面，请改坐标或关闭墙面。','The starting disk overlaps a wall. Change its center or turn walls off.'),
+   'force-order':tr(p,'施力开始不能小于零，结束不能早于开始。','Force start must be nonnegative and stop cannot be earlier than start.'),
+   shape:tr(p,'这不是有效的场景数据。','This is not valid scene data.')
+  };
+  const field=p.form.elements[invalidReason];
+  k.error.textContent=invalid?(messages[invalidReason]??(field?tr(p,`请检查「${field.labels?.[0]?.textContent.trim()}」的数值。`,`Check the value for ${field.labels?.[0]?.textContent.trim()}.`):tr(p,'无法应用：文件格式无效，或数值、碰撞次数超出了计算能力。','Cannot apply: invalid file format, or numerical or impact workload exceeds the solver limit.'))):'';
   draw(p,time);
  }
  updateButtons();
@@ -137,7 +190,8 @@ function stop(save=true) {
 }
 function frame(now) {
  time=clampTime(from+(now-started)*rate/1000);
- const d=reduce.matches&&time<A.duration?Math.max(from,Math.floor(time*4)/4):time;
+ const step=stepTime();
+ const d=reduce.matches&&time<A.duration?Math.max(from,Math.floor(time/step)*step):time;
  if(d!==lastDraw){lastDraw=d;draw(active(),d,true);}
  if(time>=A.duration){stop();return;}
  raf=requestAnimationFrame(frame);
@@ -147,6 +201,7 @@ function seek(value) {
  for(const p of controls)draw(p,time);
  updateButtons();persist();
 }
+const stepTime=()=>A.duration>2500?A.duration/10000:.25;
 function toggle() {
  if(invalid)return;
  if(running){stop();return;}
@@ -162,22 +217,34 @@ for(const p of controls){
   const transform=p.field.getScreenCTM();
   if(!transform)return;
   const world=new DOMPoint(event.clientX,event.clientY).matrixTransform(transform.inverse());
-  if(world.x<0||world.x>64||world.y<0||world.y>64)return;
-  const center=n=>Math.min(63,Math.max(1,Math.round(n*100)/100));
+  const x=(world.x/64)*scaleUnit,y=((64-world.y)/64)*scaleUnit;
+  if(x<0||x>A.width||y<0||y>A.height)return;
   stop(false);
-  A={...A,x:center(world.x),y:center(64-world.y)};
-  time=0;preset=null;invalid=false;refresh(true);persist();
+  try{A=checkRun({...A,x,y});time=0;preset=null;invalid=false;invalidReason='';refresh(true);persist();}
+  catch(e){k.feedback.textContent=tr(p,'这个起点不能应用，原场景未改。','This starting point cannot be applied. The scene is unchanged.');}
  });
  p.form.addEventListener('input',e=>{
   if(!e.target.name)return;
   stop(false);
-  const valid=p.form.checkValidity();
-  invalid=!valid;
-  if(!valid){refresh(false);return;}
-  A={...Object.fromEntries(fields.map(key=>[key,p.form.elements[key].valueAsNumber])),walls:p.form.elements.walls.checked};
-  preset=Object.keys(presets).find(key=>pack(presets[key])===pack(A))??null;
-  time=clampTime(time);
-  refresh(false);persist();
+  try {
+   const next=checkRun({...Object.fromEntries(fields.map(key=>[key,p.form.elements[key].valueAsNumber])),walls:p.form.elements.walls.checked});
+   A=next;invalid=false;invalidReason='';
+   preset=Object.keys(presets).find(key=>pack(presets[key])===pack(A))??null;
+   time=clampTime(time);refresh(false);persist();
+  }catch(e){invalid=true;invalidReason=e.message;refresh(false);}
+ });
+ const file=q(p.root,'import');
+ file.addEventListener('change',async()=>{
+  const pick=file.files[0];if(!pick)return;
+  try{
+   if(pick.size>1048576)throw new Error('shape');
+   const next=decodeExperiment(JSON.parse(await pick.text()));
+   checkRun(next.A);if(next.B)checkRun(next.B);
+   stop(false);A=next.A;B=next.B;time=next.view.t_s;rate=next.view.rate;vector=next.view.showVelocity;
+   invalid=false;invalidReason='';preset=null;refresh(true);persist();
+   k.feedback.textContent=tr(p,'已导入场景及对照。','Scene and comparison imported.');
+  }catch(e){k.feedback.textContent=tr(p,'导入失败，原场景未改。请选择有效的实验 JSON。','Import failed. The current scene is unchanged. Choose a valid experiment JSON.');}
+  finally{file.value='';}
  });
  p.root.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
   stop(false);A={...presets[btn.dataset.preset]};preset=btn.dataset.preset;time=0;invalid=false;refresh(true);persist();
@@ -195,7 +262,7 @@ for(const p of controls){
   if(running)lastDraw=-1;
   persist();
  });
- listen('play',toggle);listen('back',()=>{if(time>0)seek(time-.25);});listen('forward',()=>{if(time<A.duration)seek(time+.25);});listen('rewind',()=>{if(time>0)seek(0);});
+ listen('play',toggle);listen('back',()=>{if(time>0)seek(time-stepTime());});listen('forward',()=>{if(time<A.duration)seek(time+stepTime());});listen('rewind',()=>{if(time>0)seek(0);});
  listen('pin',()=>{if(invalid)return;stop(false);B={...A};refresh(false);persist();k.feedback.textContent=tr(p,'已固定当前条件。现在修改 A 做对照。','Setup pinned. Change A to compare.');});
  listen('clear',()=>{stop(false);B=null;refresh(false);persist();k.feedback.textContent=tr(p,'已移除 B。','B removed.');});
  listen('share',async()=>{
@@ -209,27 +276,34 @@ for(const p of controls){
    k['share-fallback'].hidden=false;k['share-url'].value=href;k['share-url'].focus();k['share-url'].select();k.feedback.textContent=tr(p,'浏览器未授权自动复制，可手动复制。','Clipboard unavailable. Copy the selected link manually.');
   }
  });
- listen('export',()=>{
-  if(invalid)return;
+ listen('export',async()=>{
+  if(invalid||k.export.dataset.busy)return;
+  const sceneA=A,sceneB=B;
   const row=['t_s','a_x_m','a_y_m','a_vx_m_s','a_vy_m_s','a_wall_impacts'];
-  if(B)row.push('b_x_m','b_y_m','b_vx_m_s','b_vy_m_s','b_wall_impacts','separation_m');
-  const lines=[row.join(',')],times=Array.from({length:Math.floor(A.duration*4)+1},(_,i)=>i/4);
-  if(times.at(-1)<A.duration)times.push(A.duration);
-  for(const t of times){
-   const a=at(A,t),b=atB(t), cells=[t,a.x,a.y,a.vx,a.vy,a.hits];
-   if(B)cells.push(...(b?[b.x,b.y,b.vx,b.vy,b.hits,Math.hypot(a.x-b.x,a.y-b.y)]:['','','','','','']));
-   lines.push(cells.map(n=>Number.isFinite(n)?Number(n.toFixed(6)):n).join(','));
-  }
-  saveFile('genesis-motion.csv','text/csv;charset=utf-8',lines.join('\n')+'\n');
+  if(sceneB)row.push('b_x_m','b_y_m','b_vx_m_s','b_vy_m_s','b_wall_impacts','separation_m');
+  const lines=[row.join(',')],{times}=csvTimes(sceneA.duration);
+  k.export.dataset.busy='1';
+  try{
+   for(let i=0;i<times.length;i++){
+    if(i>0&&i%100===0)await new Promise(resolve=>setTimeout(resolve,0));
+    const t=times[i],a=at(sceneA,t),b=sceneB&&t<=sceneB.duration?at(sceneB,t):null;
+    const cells=[t,a.x,a.y,a.vx,a.vy,a.hits];
+    const sep=b?Math.hypot(a.x-b.x,a.y-b.y):null;
+    if(sceneB)cells.push(...(b?[b.x,b.y,b.vx,b.vy,b.hits,Number.isFinite(sep)?sep:'']:['','','','','','']));
+    lines.push(cells.join(','));
+   }
+   saveFile('genesis-motion.csv','text/csv;charset=utf-8',lines.join('\n')+'\n');
+  }catch(e){k.feedback.textContent=tr(p,'无法导出：轨迹超出求解范围，没有下载部分结果。','Export failed: trajectory exceeds the solver limits. No partial data was downloaded.');}
+  finally{delete k.export.dataset.busy;}
  });
  listen('export-config',()=>{
   if(invalid)return;
   stop();
   const data={
-   schema:'genesis-sandbox/v1',
-   physics:{id:'constant-acceleration-elastic-axis-box/v1',width_m:64,height_m:64,radius_m:1,coordinates:'x-right, y-up',cornerCount:'two-axis-impacts'},
+   schema:'genesis-sandbox/v2',
+   physics:{id:'timed-force-elastic-axis-box/v2',coordinates:'x-right, y-up',cornerCount:'two-axis-impacts'},
    A,B,view:{t_s:time,rate,showVelocity:vector},
-   csv:{interval_s:.25,includeExactFinal:true,roundingDecimalPlaces:6,bAfterEnd:'empty'}
+   csv:{interval_s:csvTimes(A.duration).interval,includeExactFinal:true,maxSamples:10001,bAfterEnd:'empty'}
   };
   saveFile('genesis-experiment.json','application/json',JSON.stringify(data,null,2)+'\n');
  });
@@ -251,7 +325,7 @@ function updateReturn() {
 }
 function restore(){
  stop(false);
- readAddress();invalid=false;
+ readAddress();
  for(const p of controls){p.keys['share-fallback'].hidden=true;p.keys.feedback.textContent='';}
  refresh(true);updateReturn();
 }

@@ -56,7 +56,7 @@ test('deterministic range, piecewise restart consistency, conservation',()=>{
 });
 test('invalid input is rejected',()=>{
   for(const c of [{x:0},{vx:NaN},{walls:'yes'}]) assert.throws(()=>run(c,12));
-  assert.throws(()=>run({},13));
+  assert.throws(()=>run({},-1));
 });
 
 
@@ -78,4 +78,40 @@ test('share time round trips through the URL without losing an impact', () => {
   assert.equal(stored,t);
   assert.deepEqual([simulate(a,stored).vx,simulate(a,stored).hits],[-3,1]);
   assert.equal(simulate(a,Math.round(t*100)/100).hits,0);
+});
+
+test('custom rectangle and radius use correct center limits, including exact corners',()=>{
+  const c={width:18,height:12,radius:2,x:8,y:6,vx:4,vy:-2};
+  assert.deepEqual(run(c,2),{x:16,y:2,vx:-4,vy:2,hits:2});
+  assert.deepEqual(run(c,3),{x:12,y:4,vx:-4,vy:2,hits:2});
+  assert.deepEqual(run({...c,walls:false},3),{x:20,y:0,vx:4,vy:-2,hits:0});
+});
+test('baseline acceleration plus finite force over mass has three analytic pieces',()=>{
+  const c={x:5,y:10,vx:1,vy:0,ax:1,ay:0,walls:false,mass:2,fx:4,fy:-2,forceStart:1,forceEnd:3};
+  assert.deepEqual(run(c,.5),{x:5.625,y:10,vx:1.5,vy:0,hits:0});
+  assert.deepEqual(run(c,1),{x:6.5,y:10,vx:2,vy:0,hits:0});
+  assert.deepEqual(run(c,2),{x:10,y:9.5,vx:5,vy:-1,hits:0});
+  assert.deepEqual(run(c,3),{x:16.5,y:8,vx:8,vy:-2,hits:0});
+  assert.deepEqual(run(c,4),{x:25,y:6,vx:9,vy:-2,hits:0});
+});
+test('force boundary at impact reflects once; outward force support can then release',()=>{
+  const impact={width:17,height:12,radius:1,x:14,y:6,vx:2,forceStart:1,forceEnd:2,fx:4};
+  assert.deepEqual(run(impact,1),{x:16,y:6,vx:-2,vy:0,hits:1});
+  assert.deepEqual(run(impact,1.5),{x:15.5,y:6,vx:0,vy:0,hits:1});
+  assert.deepEqual(run(impact,2),{x:16,y:6,vx:-2,vy:0,hits:2});
+  assert.deepEqual(run(impact,3),{x:14,y:6,vx:-2,vy:0,hits:2});
+  const support={width:17,height:12,radius:1,x:16,y:6,ax:1,forceStart:1,forceEnd:2,fx:-3};
+  assert.deepEqual(run(support,1),{x:16,y:6,vx:0,vy:0,hits:0});
+  assert.deepEqual(run(support,2),{x:15,y:6,vx:-2,vy:0,hits:0});
+});
+test('zero-duration and out-of-window force cause no impulse',()=>{
+  const c={x:60,y:50,vx:10,vy:-4,ax:3,ay:4};
+  assert.deepEqual(run(c,3),run({...c,width:64,height:64,radius:1,mass:1,fx:7,fy:16,forceStart:1,forceEnd:1},3));
+  assert.deepEqual(run(c,3),run({...c,fx:2,forceStart:18,forceEnd:20},3));
+});
+test('uncapped inputs work; invalid/extreme configurations explicitly fail',()=>{
+  assert.deepEqual(run({height:1000,width:4000,vx:17,ax:23,walls:false},120),{x:167672,y:32,vx:2777,vy:0,hits:0});
+  assert.throws(()=>run({walls:false,vx:Number.MAX_VALUE},10),/numerical range/);
+  assert.throws(()=>run({vx:1e6},10),/elastic event limit/);
+  for(const c of [{width:1.5},{height:2},{radius:0},{radius:100},{width:64,height:20,radius:2,y:19},{mass:0},{mass:-1},{fx:Infinity},{forceStart:2,forceEnd:1}])assert.throws(()=>run(c,2));
 });

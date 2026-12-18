@@ -10,8 +10,40 @@ a,strong{color:var(--teal);text-underline-offset:.25em}a:hover{background:var(--
 @media(prefers-color-scheme:dark){:root{--paper:#142128;--ink:#e0ede9;--teal:#78dfca;--line:#36565a;--wash:#20373c;color-scheme:dark}}
 @media(max-width:800px){body{display:block;font-size:16px}nav{position:static;height:auto;padding-bottom:0}header{padding:1.5em 0}nav ul{columns:2;column-gap:1rem}nav li{break-inside:avoid}}
 @media print{body{display:block;color:black;background:white;font-size:10.5pt;padding:0}nav{display:none}main>h1{break-before:page;margin:0}h2{break-after:avoid}pre{white-space:pre-wrap}tr,pre{break-inside:avoid}table{display:table;width:100%;font-size:9pt}}
+/* The reader stays a single file, including its web navigation shell. */
+.book-site{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.15rem 1rem;min-height:3.4rem;border-bottom:1px solid var(--line);margin-bottom:-2.1vw}
+.book-site[hidden]{display:none}
+.book-brand,.book-site a,.book-site [aria-current]{display:inline-flex;align-items:center;min-height:2.75rem;padding-inline:.55rem;border-radius:.55rem;text-decoration:none;color:var(--ink)}
+.book-brand{font-size:.82rem;letter-spacing:.12em}
+.book-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 .12rem;font-size:.86rem}
+.book-site [aria-current]{background:var(--wash);color:var(--teal);font-weight:650}
+.book-skip{position:absolute;z-index:3;top:.4rem;left:.4rem;padding:.45rem .7rem;transform:translateY(-175%);background:var(--paper)}
+.book-skip:focus{transform:none}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#textbook-content:focus{outline:none}
+nav#index{scrollbar-width:thin}
+nav#index summary{min-height:2.75rem;cursor:pointer;display:list-item;align-content:center}
+nav#index summary::marker{color:var(--teal)}
+body>main>header{padding-top:2.25rem}
+body>main [id]{scroll-margin-top:1.1rem}
+@media(max-width:800px){
+ .book-site{margin-bottom:0;gap:.15rem}
+ .book-brand,.book-site a,.book-site [aria-current]{padding-inline:.48rem}
+ nav#index{padding:.45rem 0 0}
+ nav#index ul{margin-top:.45rem}
+ body>main>header{padding-top:1rem}
+}
+@media(max-width:390px){nav#index ul{columns:1}}
+@media print{.book-site,.book-skip{display:none!important}}
 </style></head>
-<body><nav id="index"><b>GENESIS / 目录</b><ul>
+<body><a class="book-skip" href="#textbook-content">跳到教材正文</a>
+<div class="book-site" id="book-site" hidden>
+ <a class="book-brand" href="../#main-zh"><b>PROJECT GENESIS</b></a>
+ <div class="book-links" role="navigation" aria-label="创世计划导航">
+  <a href="./#docs-zh">文档</a><span aria-current="page">教材</span><a href="../demo/sandbox/#sandbox-zh">实验台</a><a href="../research/#research-zh">研究结果</a>
+ </div>
+</div>
+<nav id="index" aria-label="教材目录"><details id="book-toc" open><summary><b>GENESIS / 教材目录</b></summary><ul>
 <li><a href="#导读--先猜一颗球会到哪里" id="toc-导读--先猜一颗球会到哪里">导读 · 先猜一颗球会到哪里</a></li>
 <li><a href="#第-1-章-位置速度和误差" id="toc-第-1-章-位置速度和误差">第 1 章　位置、速度和误差</a></li>
 <li><a href="#第-2-章-两张图到底告诉了我们什么" id="toc-第-2-章-两张图到底告诉了我们什么">第 2 章　两张图到底告诉了我们什么</a></li>
@@ -26,7 +58,7 @@ a,strong{color:var(--teal);text-underline-offset:.25em}a:hover{background:var(--
 <li><a href="#第-11-章-球真的减速了吗" id="toc-第-11-章-球真的减速了吗">第 11 章　球真的减速了吗？</a></li>
 <li><a href="#第-12-章-训练时可以看答案吗" id="toc-第-12-章-训练时可以看答案吗">第 12 章　训练时可以看答案吗？</a></li>
 <li><a href="#附录-怎样在自己的电脑上继续学" id="toc-附录-怎样在自己的电脑上继续学">附录　怎样在自己的电脑上继续学</a></li>
-</ul></nav><main>
+</ul></details></nav><main id="textbook-content" tabindex="-1">
 <header><b>PROJECT GENESIS　/　01</b><h1>从两张画面到五步推演</h1>Project Genesis · 视觉世界模型入门</header>
 <h1 id="导读--先猜一颗球会到哪里">导读 · 先猜一颗球会到哪里</h1>
 <p>把一支笔放在桌面上，拍下一张照片。把笔向右移动十厘米，再拍一张。朋友只看第二张照片，能猜出你刚才向哪个方向移了吗？给他两张照片，他就一定能猜中下一张吗？</p>
@@ -863,4 +895,15 @@ python3 steps.py</code></pre>
 </ul>
 <p>合上教材，回到第一页那支笔。现在你应该会先问两张照片相隔多久、拍摄后有没有人继续推动它、哪些未来从这些观测根本无法区分。能问清这些问题，就能开始设计自己的世界模型实验。</p>
 <p><a href="#index">回到目录 ↑</a></p>
-</main></body></html>
+</main>
+<script>
+(() => {
+ const online = location.protocol === 'https:' || location.protocol === 'http:';
+ if (online) document.getElementById('book-site').hidden = false;
+ if (matchMedia('(max-width:800px)').matches) document.getElementById('book-toc').open = location.hash === '#index';
+ addEventListener('hashchange', () => {
+  if (location.hash === '#index') document.getElementById('book-toc').open = true;
+ });
+})();
+</script>
+</body></html>
