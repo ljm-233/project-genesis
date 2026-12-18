@@ -39,3 +39,6 @@ main{width:var(--doc-frame);grid-template-columns:var(--doc-rail) minmax(0,1fr);
  .contents{order:0;border:1px solid var(--doc-stroke);border-radius:var(--doc-round);padding:.18rem .72rem;background:var(--doc-card)}
  .pane{grid-row:auto;min-width:0}
 }
+
+:root:not([data-reader-locale=en]) [data-reader-ui=en],:root[data-reader-locale=en] [data-reader-ui=zh]{display:none}
+.reader-source-language{color:var(--muted);font-size:.9rem}

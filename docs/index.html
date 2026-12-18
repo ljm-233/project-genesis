@@ -97,7 +97,7 @@ python -B -m experiments.motion_v42 self-test</code></pre>
   </main>
 
   <main id="docs-en" class="edition edition--en" lang="en" tabindex="-1">
-<nav class="doc-tabs" aria-label="Documentation navigation"><a href="./#docs-en" aria-current="page">Docs home</a><a href="./reader.html">Protocols & reference</a><a href="./GENESIS_TEXTBOOK.html">Textbook</a></nav>
+<nav class="doc-tabs" aria-label="Documentation navigation"><a href="./#docs-en" aria-current="page">Docs home</a><a href="./reader.html?lang=en">Protocols & reference</a><a href="./GENESIS_TEXTBOOK.html">Textbook</a></nav>
 
     <div class="portal">
       <aside class="side" aria-label="Documentation">
@@ -120,8 +120,8 @@ python -B -m experiments.motion_v42 self-test</code></pre>
       <div class="section-heading"><p class="minor">01 / STUDY</p><h2 id="learn-title-en">Start with the basics</h2><p>Work through the arithmetic and code before reading the model and experiments. The numbers mark chapter ranges; 00 is the checklist.</p></div>
       <div class="book"><div class="actions"><a class="action action-main" href="./GENESIS_TEXTBOOK.html">Read the textbook (Chinese)</a><a class="action" href="./GENESIS_TEXTBOOK.html#genesis-练习册--一颗球的五秒钟">Open workbook (Chinese)</a><a class="action" href="./GENESIS_TEXTBOOK.html" download="GENESIS_TEXTBOOK.html">Download book and workbook</a></div><p class="caption">The Chinese textbook includes 12 chapters and four exercises with answers. Only external references require a connection.</p></div>
       <ol class="ledger">
-        <li><span class="index">00</span><div><h3>Start with a self-test</h3><p>Check speed, units, arrays, and error; mark concepts to revisit.</p></div><a href="./reader.html#genesis-prerequisites">Prerequisites (Chinese)</a></li>
-        <li><span class="index">01–03</span><div><h3>From ball motion to Python</h3><p>Calculate displacement, direction, and speed from two frames, then check in Python.</p></div><a href="./reader.html#start-en">Follow the CPU quickstart</a></li>
+        <li><span class="index">00</span><div><h3>Start with a self-test</h3><p>Check speed, units, arrays, and error; mark concepts to revisit.</p></div><a href="./reader.html?lang=en#genesis-prerequisites">Prerequisites (Chinese)</a></li>
+        <li><span class="index">01–03</span><div><h3>From ball motion to Python</h3><p>Calculate displacement, direction, and speed from two frames, then check in Python.</p></div><a href="./reader.html?lang=en#start-en">Follow the CPU quickstart</a></li>
         <li><span class="index">04–06</span><div><h3>Turn images into predictions</h3><p>Read about tensors, latent representations, gradients, JEPA, and free rollout.</p></div><a href="./GENESIS_TEXTBOOK.html#第-4-章-从像素到世界模型">Open textbook</a></li>
         <li><span class="index">07–10</span><div><h3>Read scores, design controls</h3><p>Separate failures, abstentions, and baselines before using predictions to choose actions.</p></div><a href="./GENESIS_TEXTBOOK.html#第-7-章-怎样读一张成绩单">Open textbook</a></li>
         <li><span class="index">11–12</span><div><h3>Diagnose drift and leakage</h3><p>Chapter 11 separates position error from changes in step size. Chapter 12 audits training targets, data splits, and future information.</p></div><a href="./GENESIS_TEXTBOOK.html#第-11-章-球真的减速了吗">Open textbook</a></li>
@@ -131,25 +131,25 @@ python -B -m experiments.motion_v42 self-test</code></pre>
     <section id="library-en" class="section" aria-labelledby="library-title-en">
       <div class="section-heading"><p class="minor">02 / LIBRARY</p><h2 id="library-title-en">Main-branch library</h2><p>These links pin a main-branch snapshot so the sources can be checked later. Experimental branches are listed separately below. <code>d01adb5</code></p></div>
       <ul class="library">
-        <li><h3><a href="./reader.html#vision-en">Project roadmap</a></h3><p>The research sequence from ball prediction to action-conditioned models and planning.</p></li>
-        <li><h3><a href="./reader.html#experiments-en">Experiment index</a></h3><p>Separate research questions, experimental setup, and defensible conclusions.</p></li>
-        <li><h3><a href="./reader.html#shared-visual-world-model">Shared visual model</a></h3><p>Inspect inputs, outputs, latent features, and free rollout.</p></li>
-        <li><h3><a href="./reader.html#physics-quantities">Physical quantities and units</a></h3><p>Check quantities, units, and where each value comes from.</p></li>
-        <li><h3><a href="./reader.html#exact-wall-contact">Analytic wall contact</a></h3><p>Use analytical zero-gravity contact as a reference.</p></li>
-        <li><h3><a href="./reader.html#curriculum-preflight">Curriculum preflight</a></h3><p>Distinguish smoke checks, preflight, and formal training.</p></li>
+        <li><h3><a href="./reader.html?lang=en#vision-en">Project roadmap</a></h3><p>The research sequence from ball prediction to action-conditioned models and planning.</p></li>
+        <li><h3><a href="./reader.html?lang=en#experiments-en">Experiment index</a></h3><p>Separate research questions, experimental setup, and defensible conclusions.</p></li>
+        <li><h3><a href="./reader.html?lang=en#shared-visual-world-model">Shared visual model (original)</a></h3><p>Inspect inputs, outputs, latent features, and free rollout.</p></li>
+        <li><h3><a href="./reader.html?lang=en#physics-quantities">Physical quantities and units (original)</a></h3><p>Check quantities, units, and where each value comes from.</p></li>
+        <li><h3><a href="./reader.html?lang=en#exact-wall-contact">Analytic wall contact (original)</a></h3><p>Use analytical zero-gravity contact as a reference.</p></li>
+        <li><h3><a href="./reader.html?lang=en#curriculum-preflight">Curriculum preflight (original)</a></h3><p>Distinguish smoke checks, preflight, and formal training.</p></li>
       </ul>
     </section>
     <section id="research-en" class="section" aria-labelledby="research-title-en">
       <div class="section-heading"><p class="minor">03 / RESEARCH</p><h2 id="research-title-en">Find the research protocol</h2><p>V1–V4 are measured experiments. V4.1–V4.2 are follow-up diagnostics on public synthetic data. Each protocol is pinned; scores, diagnostics, and proposals are distinct.</p></div>
       <ol class="ledger protocols">
-        <li><span class="index">V1</span><div><h3>Two-frame prediction</h3><p>Test the first step and free rollout separately from identifiable histories.</p><small class="doc-revision">Pinned revision <code>36de8eb</code></small></div><a class="doc-read-link" href="./reader.html#two-frame-motion">Read V1 protocol →</a></li>
-        <li><span class="index">V2</span><div><h3>One-step vs. two-step supervision</h3><p>Pair the supervision settings; real-history reset is not an autonomous score.</p><small class="doc-revision">Pinned revision <code>55f7718</code></small></div><a class="doc-read-link" href="./reader.html#motion-v2">Read V2 protocol →</a></li>
-        <li><span class="index">V3</span><div><h3>Staged training</h3><p>Add a staged schedule alongside paired A/B controls; inspect signed step errors.</p><small class="doc-revision">Pinned revision <code>74755ae</code></small></div><a class="doc-read-link" href="./reader.html#motion-v3">Read V3 protocol →</a></li>
-        <li><span class="index">V4</span><div><h3>Three-step supervision</h3><p>Test motion transitions and sensitivity to readout rounding.</p><small class="doc-revision">Pinned revision <code>d18dc2b</code></small></div><a class="doc-read-link" href="./reader.html#motion-v4">Read V4 protocol →</a></li>
-        <li><span class="index">V4.1</span><div><h3>Frozen readout diagnostics</h3><p>Compare continuous, rounded, and gain controls on public synthetic trajectories without changing V4 scores.</p><small class="doc-revision">Pinned revision <code>61a9bd3</code></small></div><a class="doc-read-link" href="./reader.html#motion-v4-1">Read V4.1 protocol →</a></li>
-        <li><span class="index">V4.2</span><div><h3>Latents and recurrent state</h3><p>Cross-replace features and incoming memory at public rollout cuts; interventions are not autonomous predictions.</p><small class="doc-revision">Pinned revision <code>76bad99</code></small></div><a class="doc-read-link" href="./reader.html#motion-v4-2">Read V4.2 protocol →</a></li>
+        <li><span class="index">V1</span><div><h3>Two-frame prediction</h3><p>Test the first step and free rollout separately from identifiable histories.</p><small class="doc-revision">Pinned revision <code>36de8eb</code></small></div><a class="doc-read-link" href="./reader.html?lang=en#two-frame-motion">Read V1 protocol (original) →</a></li>
+        <li><span class="index">V2</span><div><h3>One-step vs. two-step supervision</h3><p>Pair the supervision settings; real-history reset is not an autonomous score.</p><small class="doc-revision">Pinned revision <code>55f7718</code></small></div><a class="doc-read-link" href="./reader.html?lang=en#motion-v2">Read V2 protocol (original) →</a></li>
+        <li><span class="index">V3</span><div><h3>Staged training</h3><p>Add a staged schedule alongside paired A/B controls; inspect signed step errors.</p><small class="doc-revision">Pinned revision <code>74755ae</code></small></div><a class="doc-read-link" href="./reader.html?lang=en#motion-v3">Read V3 protocol (original) →</a></li>
+        <li><span class="index">V4</span><div><h3>Three-step supervision</h3><p>Test motion transitions and sensitivity to readout rounding.</p><small class="doc-revision">Pinned revision <code>d18dc2b</code></small></div><a class="doc-read-link" href="./reader.html?lang=en#motion-v4">Read V4 protocol (original) →</a></li>
+        <li><span class="index">V4.1</span><div><h3>Frozen readout diagnostics</h3><p>Compare continuous, rounded, and gain controls on public synthetic trajectories without changing V4 scores.</p><small class="doc-revision">Pinned revision <code>61a9bd3</code></small></div><a class="doc-read-link" href="./reader.html?lang=en#motion-v4-1">Read V4.1 protocol (original) →</a></li>
+        <li><span class="index">V4.2</span><div><h3>Latents and recurrent state</h3><p>Cross-replace features and incoming memory at public rollout cuts; interventions are not autonomous predictions.</p><small class="doc-revision">Pinned revision <code>76bad99</code></small></div><a class="doc-read-link" href="./reader.html?lang=en#motion-v4-2">Read V4.2 protocol (original) →</a></li>
       </ol>
-      <div class="proposal"><p class="minor">V5 / DESIGN SNAPSHOT</p><h3>Hidden-state consistency</h3><p>The proposal compares three-step supervision with a variant adding a state-consistency loss. This page preserves the pinned design and does not publish formal results.</p><small class="doc-revision">Pinned revision <code>08a5506</code></small><a class="doc-read-link" href="./reader.html#motion-v5">Read the V5 proposal →</a></div>
+      <div class="proposal"><p class="minor">V5 / DESIGN SNAPSHOT</p><h3>Hidden-state consistency</h3><p>The proposal compares three-step supervision with a variant adding a state-consistency loss. This page preserves the pinned design and does not publish formal results.</p><small class="doc-revision">Pinned revision <code>08a5506</code></small><a class="doc-read-link" href="./reader.html?lang=en#motion-v5">Read the V5 proposal (original) →</a></div>
     </section>
     <section id="reproduce-en" class="section reproduce" aria-labelledby="reproduce-title-en">
       <div class="section-heading"><p class="minor">CHECK / V4.2</p><h2 id="reproduce-title-en">Reproduce the public synthetic check</h2><p>This checks the V4.2 computation path. It does not rescore the exam or reproduce the published aggregate.</p></div>
@@ -159,14 +159,14 @@ git status --short
 python -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v
 python -B -m experiments.motion_v42 self-test</code></pre>
       <p>Expect six targeted tests to pass without skips, a self-test exit code of 0, pl_reference_match set to true, and zero optimizer updates and archive reads. Stop if any check fails.</p>
-      <p class="follow"><a href="./reader.html#motion-v4-2">Read the full protocol here →</a><a data-journey href="../research/#finding-en">Return to the findings and limitations</a></p>
+      <p class="follow"><a href="./reader.html?lang=en#motion-v4-2">Read the full protocol here (original) →</a><a data-journey href="../research/#finding-en">Return to the findings and limitations</a></p>
     </section>
     <section id="archive-en" class="section" aria-labelledby="archive-title-en">
       <div class="section-heading"><p class="minor">04 / ARCHIVE</p><h2 id="archive-title-en">Archived baselines and lessons</h2><p>These early coordinate and discrete-frame experiments are kept as historical controls. They do not report current visual world-model performance or serve as continuous-physics ground truth.</p></div>
       <ul class="library">
         <li><h3><a href="../#results-en">Archived results</a></h3><p>See the archived baseline comparison on the homepage.</p></li>
-        <li><h3><a href="./reader.html#ball-visual-training">Early visual ball training</a></h3><p>Historical notes for the earlier discrete-frame experiment.</p></li>
-        <li><h3><a href="./reader.html#curriculum-training">Curriculum training protocol</a></h3><p>The structured-condition curriculum and visual learning are distinct experiments.</p></li>
+        <li><h3><a href="./reader.html?lang=en#ball-visual-training">Early visual ball training (original)</a></h3><p>Historical notes for the earlier discrete-frame experiment.</p></li>
+        <li><h3><a href="./reader.html?lang=en#curriculum-training">Curriculum training protocol (original)</a></h3><p>The structured-condition curriculum and visual learning are distinct experiments.</p></li>
       </ul>
     </section>
 
