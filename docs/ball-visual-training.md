@@ -57,3 +57,13 @@ state dictionaries store weights, not the constructor's action policy.
 Normalize two observation frames to float32 in [0,1], encode and reshape to
 `[B,2,16,8,8]`. The head expects that context and a `[B,5,2]` float32
 plan, and returns `[B,5,16,8,8]` latent maps, not pixel coordinates.
+
+## Provenance boundary
+
+This runnable CLI is the legacy, standalone 8×8 latent grid model. Its
+generated input traces use Exp00 discrete impulse and wall conventions,
+not the continuous finite-radius solver. The receipt explicitly labels
+the architecture and physics; it does not report held-out accuracy.
+It is not the shared 32×32 predictor or a fourth-lesson curriculum model.
+For a separate wiring-only command using the shared model, see
+[shared model smoke](shared-visual-world-model.md#bounded-cpu-plumbing-smoke).

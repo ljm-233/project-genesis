@@ -53,3 +53,21 @@ print(predicted_latents.shape)  # [1, 5, 16, 32, 32]
 这段会从随机初始化的权重得到合法形状，不能用来解释实际运动。
 训练接口是 `VisualObjective(model)`：其调用分别接收历史和未来目标，
 并返回可反传的损失；仅在真实优化器更新之后显式调用 `update_target(model)`。
+
+## Bounded CPU plumbing smoke
+
+`python -m experiments.train_shared_visual` is a no-update preflight.
+To exercise the shared predictor, its MSE/EMA objective, and saving
+state on a small generated fixture, explicitly request:
+
+```sh
+python -m experiments.train_shared_visual --execute-smoke --steps 2 --output runs/shared-plumbing
+```
+
+This mode uses an independent, in-memory no-contact integer-center
+fixture from the exact zero-gravity solver, with a 1 m radius raster and
+declared zero controls. It never opens any held-out data. A checkpoint
+and loss only verify the compute path; they do not show generalization,
+collision handling, action-sensitive prediction or learned physics.
+This is separate from the legacy 8×8 visual CLI; never compare their
+loss values or reuse their state dictionaries.
