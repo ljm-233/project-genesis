@@ -26,12 +26,15 @@ a,strong{color:var(--teal);text-underline-offset:.25em}a:hover{background:var(--
 <li><a href="#第-11-章-球真的减速了吗" id="toc-第-11-章-球真的减速了吗">第 11 章　球真的减速了吗？</a></li>
 <li><a href="#第-12-章-训练时可以看答案吗" id="toc-第-12-章-训练时可以看答案吗">第 12 章　训练时可以看答案吗？</a></li>
 <li><a href="#附录-怎样在自己的电脑上继续学" id="toc-附录-怎样在自己的电脑上继续学">附录　怎样在自己的电脑上继续学</a></li>
+<li><a href="#project-genesis-基础知识清单" id="toc-project-genesis-基础知识清单">Project Genesis 基础知识清单</a></li>
+<li><a href="#genesis-练习册--一颗球的五秒钟" id="toc-genesis-练习册--一颗球的五秒钟">Genesis 练习册 · 一颗球的五秒钟</a></li>
 </ul></nav><main>
 <header><b>PROJECT GENESIS　/　01</b><h1>从两张画面到五步推演</h1>Project Genesis · 视觉世界模型入门</header>
 <h1 id="导读--先猜一颗球会到哪里">导读 · 先猜一颗球会到哪里</h1>
 <p>把一支笔放在桌面上，拍下一张照片。把笔向右移动十厘米，再拍一张。朋友只看第二张照片，能猜出你刚才向哪个方向移了吗？给他两张照片，他就一定能猜中下一张吗？</p>
 <p>这两个问题之间，隔着一门关于<strong>信息、规律和证据</strong>的课。第一问需要知道观测给了多少信息。第二问还需要假设运动规律继续成立。一个模型即使能在这张桌上答对，也可能只记住了你习惯把笔放在右手边。</p>
 <p>本书用 Project Genesis 的无碰撞小球作为实验室。你将亲手计算一次预测、读懂一次训练、诊断一次失败，最后设计下一次实验。</p>
+<p><a href="#project-genesis-基础知识清单">基础知识自测</a> · <a href="#genesis-练习册--一颗球的五秒钟">配套练习册</a></p>
 <p><strong>阅读约定。</strong> 标为“例题”的数字只为教学。第 8 章的实测数字来自项目交接报告。代码路径对应 <a href="https://github.com/ljm-233/project-genesis/tree/55f771849916cd49f38e38a48921cedf0c5339da">V2 提交 55f7718</a>。第 9 章保留 V3 实验前的设计视角。第 11 章回顾 V3 到 V4.2，第 12 章用 V5 草案练习审查训练流程。所有练习都可以脱离正式题目和权重完成。</p>
 <table>
 <thead>
@@ -862,5 +865,390 @@ python3 steps.py</code></pre>
 <li><a href="https://arxiv.org/abs/2301.08243">I-JEPA 原论文</a>：先找上下文编码器、预测器和目标编码器，再比较图像区域预测与本书时间预测的区别。</li>
 </ul>
 <p>合上教材，回到第一页那支笔。现在你应该会先问两张照片相隔多久、拍摄后有没有人继续推动它、哪些未来从这些观测根本无法区分。能问清这些问题，就能开始设计自己的世界模型实验。</p>
+<h1 id="project-genesis-基础知识清单">Project Genesis 基础知识清单</h1>
+<h2 id="先决定你今天想做什么">先决定你今天想做什么</h2>
+<table>
+<thead>
+<tr class="header">
+<th>目标</th>
+<th>先掌握</th>
+<th>最小成果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>看懂 Dot 的报告，决定下轮实验</td>
+<td>第 1、2、7、8 章</td>
+<td>能说清哪一步失败，缺答影响哪项结论</td>
+</tr>
+<tr class="even">
+<td>跟着 Astra 审代码</td>
+<td>再读第 3–6 章</td>
+<td>能画出真实画面、预测特征和梯度各自的路径</td>
+</tr>
+<tr class="odd">
+<td>自己设计一次对照实验</td>
+<td>再读第 9、10 章和附录</td>
+<td>写一张有对照、有预算、有停止条件的实验单</td>
+</tr>
+</tbody>
+</table>
+<p><strong>今天先做一件事。</strong> 画一条直线，在上面标出 7、8、9、10 米。球上一秒在 7 米，现在在 8 米。假如模型接着报 8.5、9.5 米，它在哪一秒走慢了？想好答案再往下读。</p>
+<p>第一秒只走了 0.5 米，第二秒走了 1 米。若分不清位置和步幅，先做练习册第一站。</p>
+<h2 id="基础知识与掌握标准">基础知识与掌握标准</h2>
+<p>每一项以能独立完成右边的任务为准。第一次碰到陌生词，直接翻到相应章节。无需先修完整的大学数学课程。</p>
+<table>
+<thead>
+<tr class="header">
+<th>自查</th>
+<th>主题</th>
+<th>学到什么程度</th>
+<th>教材</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>□</td>
+<td>四则运算、比例、单位</td>
+<td>算出 825/1500，区分米、米/秒和无量纲比例</td>
+<td>1、7</td>
+</tr>
+<tr class="even">
+<td>□</td>
+<td>代数、坐标、向量</td>
+<td>用两帧求速度，用向量投影区分落后与偏航</td>
+<td>1、2</td>
+</tr>
+<tr class="odd">
+<td>□</td>
+<td>图像采样</td>
+<td>举出不同真实运动产生相同输入的例子</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>□</td>
+<td>Python</td>
+<td>看懂列表、切片、循环、函数、字典、assert 和 NaN</td>
+<td>3、7</td>
+</tr>
+<tr class="odd">
+<td>□</td>
+<td>张量与卷积</td>
+<td>说出 [16,2,1,64,64] 的五个轴，并找出时间轴</td>
+<td>3、4</td>
+</tr>
+<tr class="even">
+<td>□</td>
+<td>导数与优化</td>
+<td>手算一次平方损失的更新，解释两个目标为何可能拉向不同方向</td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td>□</td>
+<td>神经网络与 JEPA</td>
+<td>解释编码器、状态、预测器、目标编码器、读出器的职责</td>
+<td>4–6</td>
+</tr>
+<tr class="even">
+<td>□</td>
+<td>基础统计</td>
+<td>从逐题误差计算均值、覆盖率和 R，理解 P95 与配对种子</td>
+<td>7、8</td>
+</tr>
+<tr class="odd">
+<td>□</td>
+<td>实验设计</td>
+<td>防止同源轨迹泄漏，区分同更新数与同计算量</td>
+<td>8、9</td>
+</tr>
+<tr class="even">
+<td>□</td>
+<td>循环状态与读出</td>
+<td>画出预测第五帧时使用的历史，区分恢复回答与恢复定位</td>
+<td>11</td>
+</tr>
+<tr class="odd">
+<td>□</td>
+<td>梯度与信息泄漏</td>
+<td>用反例说明停止梯度后哪些真实信息仍能进入预测</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<td>□</td>
+<td>工程复现</td>
+<td>分清提交、哈希、随机种子、确定性和显存统计的作用</td>
+<td>附录</td>
+</tr>
+</tbody>
+</table>
+<h2 id="十分钟摸底">十分钟摸底</h2>
+<p>每题 1 分。先在纸上写答案，不熟悉 Python 也可以用自然语言解释。</p>
+<ol type="1">
+<li>小球在 0.5 秒内前进 1 米，速度大小是多少？</li>
+<li>开头的小球第 2 秒末落后多少？第 2 秒实际走了多少？</li>
+<li>真值 (3,4)，预测 (0,0)。欧氏距离是多少？</li>
+<li>如果两题的输入一模一样，答案却不同，确定性模型能两题都精确答对吗？</li>
+<li>四帧按时间排成 [−1,0,1,2]。Python 切片 [:2] 取哪两帧？</li>
+<li>800 个样本、每批 16 个、40 轮，每批更新一次，共多少次？</li>
+<li>模型在 300 题中答出 294 题。覆盖率多少？按 Genesis 规则能直接报这组平均误差吗？</li>
+<li>B 训练最后一批损失大于 A，能断言 B 的第五步更差吗？</li>
+<li>同一轨迹前半段用于训练、后半段用于考试，能测出对全新轨迹家族的泛化吗？</li>
+<li>为什么给第 2 步补真实画面的成绩要单列？</li>
+</ol>
+<h3 id="对答案">对答案</h3>
+<ol type="1">
+<li>2 m/s。2. 落后 0.5 m，第二秒前进 1 m。3. 5 m。4. 不能，确定性映射对相同输入只给一种输出。5. −1 和 0。6. 2,000 次。7. 98%，该组只报覆盖和无效情况。8. 不能，训练目标不同且最后一批没有检验泛化。9. 不能，训练与评测共享来源。10. 真实画面提供了自主推演时拿不到的信息。</li>
+</ol>
+<p><strong>选起点。</strong> 第 1–4 题出错，从第 1 章开始。第 5–6 题出错，先做第 3 章练习。第 7–10 题出错，重点读第 7–9 章。全部答对可以先试第 10 章的结课作业。</p>
+<h2 id="建议的七次学习安排">建议的七次学习安排</h2>
+<p>每次留 25–40 分钟。将答案写在自己的笔记里，不需要新建训练目录。</p>
+<table>
+<thead>
+<tr class="header">
+<th>次数</th>
+<th>阅读</th>
+<th>本次交付给自己</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>第 1、2 章</td>
+<td>手画两条同末帧、相反来向的轨迹</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>第 3 章</td>
+<td>独立运行步幅脚本，改一个预测值，先猜结果再验证</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>第 4 章</td>
+<td>从纸上的两幅图一路画到预测坐标</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>第 5、6 章</td>
+<td>手算一次梯度，指出第二步损失如何影响第一步</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>第 7 章</td>
+<td>解释缺答后为什么可能有位置误差却没有步幅</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>第 8、9 章</td>
+<td>给 V2 写一条有证据的结论和一条不能断言的结论</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>第 10 章</td>
+<td>独立写一页实验计划，对照评分表修改一次</td>
+</tr>
+</tbody>
+</table>
+<h2 id="进阶自测--读懂-v42-和-v5">进阶自测 · 读懂 V4.2 和 V5</h2>
+<p>完成前七次学习后，可以分两次做下面的练习。第一次只用纸笔读第 11 章，第二次读第 12 章，可选用 CPU 验证梯度。没有独立显卡也可以完成。</p>
+<table>
+<thead>
+<tr class="header">
+<th>先试一道题</th>
+<th>需要掌握的知识</th>
+<th>卡住时回看</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>预测位置为 0、0.5、1.5 米，第二秒走了多远？</td>
+<td>相邻差分和累计误差</td>
+<td>1.2、11.2</td>
+</tr>
+<tr class="even">
+<td>100 题答了 90 题，72 题命中。覆盖率、全体命中率、已答命中率分别是多少？</td>
+<td>分母与条件比例</td>
+<td>7.1、11.4</td>
+</tr>
+<tr class="odd">
+<td>换记忆后，一组少命中 29 次，另一组多命中 253 次。还缺什么条件才能解释？</td>
+<td>两因素对照与交互</td>
+<td>11.3</td>
+</tr>
+<tr class="even">
+<td>预测第五帧，当前输入为第四帧，更新前的状态应处理到哪里？</td>
+<td>循环状态的时间顺序</td>
+<td>4.4、11.3</td>
+</tr>
+<tr class="odd">
+<td>把真实状态 detach 后送入自主路径，能防止泄漏吗？</td>
+<td>前向信息流与反向梯度</td>
+<td>5.1、12.1–12.4</td>
+</tr>
+<tr class="even">
+<td>最近两帧完全相同但答案相反，继续加参数能区分这对题吗？</td>
+<td>可观测性与历史信息</td>
+<td>2.2、12.5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>答案。</strong> ① 1 米。② 90%、72%、80%，按项目规则还不能报告全组位置均值。③ 需要说明当前特征来自预测还是真实画面。④ 第三帧。⑤ 不能，detach 只切断梯度。⑥ 在没有其他线索时不能。</p>
+<p><strong>完成标准。</strong> 不看答案，画出第 5 步前的状态、当前特征和待预测画面。用两种颜色标出考试时可用的信息与训练专用的参照信息。最后用一句话解释为什么 Reset 的高命中率不能计作自主推演成绩。</p>
+<h2 id="可以以后再学">可以以后再学</h2>
+<p>想研究力和碰撞时再补微积分、冲量与数值积分。想研究不确定未来时再补概率分布、似然和校准。想研究规划时再补搜索、控制与强化学习。想读大型视觉模型论文时再学注意力、Transformer 和分布式训练。</p>
+<p>阅读和纸笔练习无需 GPU。教材里的基础程序只用 Python 标准库，可选实验用 CPU 版 PyTorch。保留原来的训练环境和私有存档即可。</p>
+<h1 id="genesis-练习册--一颗球的五秒钟">Genesis 练习册 · 一颗球的五秒钟</h1>
+<p>拿一张纸，画出五个时间格，先写预测再对答案。所有数字都是课堂构造的例题。可选代码只用 Python 3 标准库。每道题下面的答案可以展开。</p>
+<h2 id="第一站--哪一秒出了错">第一站 · 哪一秒出了错</h2>
+<p>对应第 1、3、7 章。小球从左向右匀速运动，帧间隔 1 秒。观测时刻 −1 和 0 的坐标分别为 7 米、8 米。表中只看水平坐标。</p>
+<table>
+<thead>
+<tr class="header">
+<th>时刻（秒）</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">2</th>
+<th style="text-align: right;">3</th>
+<th style="text-align: right;">4</th>
+<th style="text-align: right;">5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>真实位置（米）</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr class="even">
+<td>模型位置（米）</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8.5</td>
+<td style="text-align: right;">9.5</td>
+<td style="text-align: right;">缺答</td>
+<td style="text-align: right;">11.5</td>
+<td style="text-align: right;">13</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>分别列出五个预测时刻的位置绝对误差、五个时间段的有向步幅。缺答先留空。</li>
+<li>位置覆盖率和步幅覆盖率分别是多少？最后位置正确能说明每秒都走得正确吗？</li>
+<li>如果用 10.5 米补上空格，会悄悄引入什么假设？</li>
+</ol>
+<details>
+<summary>核对计算</summary>
+
+<p>误差依次为 0.5、0.5、未知、0.5、0 米。步幅依次为 0.5、1、未知、未知、1.5 米。位置覆盖 4/5，步幅覆盖 3/5。第 5 秒多走了半米，恰好补回此前的落后。</p>
+<p>补成 10.5 米假设中间两秒均匀前进。另一个同样符合端点的过程是先停一秒再走两米。保留缺答才能看见这个不确定性。</p>
+</details>
+
+<p><strong>可选验证。</strong> 在 Python 里运行这段代码，然后只把 None 改成 9.5，再预测哪两个步幅会改变。</p>
+<pre class="python"><code>x = [8, 8.5, 9.5, None, 11.5, 13]
+step = [None if None in (a, b) else b - a for a, b in zip(x, x[1:])]
+error = [None if p is None else abs(p - (8 + t))
+         for t, p in enumerate(x[1:], start=1)]
+for name, values in [(&quot;位置误差&quot;, error), (&quot;有向步幅&quot;, step)]:
+    print(name, values, sum(v is not None for v in values) / len(values))</code></pre>
+<h2 id="第二站--换了读出器救回几题">第二站 · 换了读出器，救回几题</h2>
+<p>对应第 6、7、11 章。下面每列都是同一题，数字为位置误差，单位米。误差 ≤0.25 米算命中。</p>
+<table>
+<thead>
+<tr class="header">
+<th>方法</th>
+<th style="text-align: right;">甲</th>
+<th style="text-align: right;">乙</th>
+<th style="text-align: right;">丙</th>
+<th style="text-align: right;">丁</th>
+<th style="text-align: right;">戊</th>
+<th style="text-align: right;">己</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>原读出</td>
+<td style="text-align: right;">缺答</td>
+<td style="text-align: right;">缺答</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+<tr class="even">
+<td>新读出</td>
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">1.2</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+</tbody>
+</table>
+<p>抄下这句话，填入五个数。新增回答 __ 题，其中命中 __ 题。全部样例中新增命中 __ 题，丢失命中 __ 题，净增加 __ 题。</p>
+<details>
+<summary>核对配对关系</summary>
+
+<p>依次填 2、1、2、1、1。甲、乙恢复输出，只有甲恢复定位。甲、丁进入命中范围，丙退出。丁恰好在边界上也算命中。原读出有缺答，按项目规则不计算两组整卷 MAE 的差值。</p>
+</details>
+
+<h2 id="第三站--记忆和当前画面怎样配对">第三站 · 记忆和当前画面怎样配对</h2>
+<p>对应第 11 章。每格是同一组 100 题的命中数。沿行更换画面，沿列更换记忆。</p>
+<table>
+<thead>
+<tr class="header">
+<th>历史记忆</th>
+<th style="text-align: right;">预测画面</th>
+<th style="text-align: right;">真实画面</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>自由推演</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">45</td>
+</tr>
+<tr class="even">
+<td>真实历史重建</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">90</td>
+</tr>
+</tbody>
+</table>
+<ol type="1">
+<li>当前画面固定为预测时，换记忆的净效果是多少？画面固定为真实时呢？</li>
+<li>同学提出“把真实记忆接回去，模型就能自主答对 90 题”。请指出两个错误。</li>
+<li>若有一个种子改善 40 题，其余四个种子各退步 1 题，平均改善和胜出种子数分别是多少？</li>
+</ol>
+<details>
+<summary>核对推论</summary>
+
+<p>换记忆的效果分别为 −5 和 +45 个百分点，两者相差 50 个百分点。90 题那一格同时换了画面和记忆。取得真实历史还使用了自主推演时拿不到的观测。只换记忆对应 15 题。</p>
+<p>五个种子平均改善 (40−4)/5 = 7.2 题，胜出种子仅 1/5。报告平均值时同时列出配对方向，能看出收益是否依赖某一次初始化。</p>
+</details>
+
+<h2 id="第四站--审查一条训练路径">第四站 · 审查一条训练路径</h2>
+<p>对应第 5、12 章。下面是故意写错的伪代码。模型只允许看到最初两帧。real_1 是第一张未来真实画面的编码，pred_1 是模型自己预测的第一张特征图。</p>
+<pre class="text"><code>teacher_1 = update(real_1, memory_0).detach()
+student_1 = update(pred_1, memory_0)
+pred_2 = pred_1 + predict_delta(teacher_1)
+loss = visual_loss(pred_2, target_2) + weight * mse(student_1, teacher_1)</code></pre>
+<p>只改一行，堵住真实画面流进第二步预测的路径。再设计一个不用训练的测试。写清固定什么、改变什么、哪些输出必须相同。</p>
+<details>
+<summary>核对修复和测试</summary>
+
+<p>把第三行改为 <code>pred_2 = pred_1 + predict_delta(student_1)</code>。保留最后一行的参照目标。detach 阻止梯度传回参照端，前向计算仍能使用其数值。</p>
+<p>固定权重、初始两帧、初始状态和确定性设置，关闭参数更新。只改变 real_1，比较两次的 pred_1、student_1 和 pred_2，它们应逐项相同。先确认 teacher_1 确实发生变化，否则这个扰动缺少辨别力。再对照检查错误版本能否被测出。一次通过不能排除所有泄漏路径。</p>
+</details>
+
+<h2 id="交卷前">交卷前</h2>
+<p>用三句话写你的结论，每句都带一个能核对的事实。</p>
+<ul>
+<li>我观察到什么？写出分母、单位和缺答。</li>
+<li>哪个对照改变了我的判断？写清两组之间只换了什么。</li>
+<li>什么仍然未知？提出一个能够区分两种解释的最小实验。</li>
+</ul>
 <p><a href="#index">回到目录 ↑</a></p>
 </main></body></html>

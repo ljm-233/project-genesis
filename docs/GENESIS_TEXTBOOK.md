@@ -12,6 +12,8 @@ lang: zh-CN
 
 本书用 Project Genesis 的无碰撞小球作为实验室。你将亲手计算一次预测、读懂一次训练、诊断一次失败，最后设计下一次实验。
 
+[基础知识自测](GENESIS_PREREQUISITES.md) · [配套练习册](GENESIS_WORKBOOK.md)
+
 **阅读约定。** 标为“例题”的数字只为教学。第 8 章的实测数字来自项目交接报告。代码路径对应 [V2 提交 55f7718](https://github.com/ljm-233/project-genesis/tree/55f771849916cd49f38e38a48921cedf0c5339da)。第 9 章保留 V3 实验前的设计视角。第 11 章回顾 V3 到 V4.2，第 12 章用 V5 草案练习审查训练流程。所有练习都可以脱离正式题目和权重完成。
 
 | 符号 | 读法 | 含义 |

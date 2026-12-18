@@ -44,7 +44,7 @@ python3 -B -m unittest discover -s tests -p 'test_ball.py' -v
 
 ## 学习与参与
 
-[基础知识清单与自测](docs/GENESIS_PREREQUISITES.md) · [中文教材（12 章及附录）](docs/GENESIS_TEXTBOOK.md) · [HTML 离线版（下载后打开）](docs/GENESIS_TEXTBOOK.html)
+[基础知识清单与自测](docs/GENESIS_PREREQUISITES.md) · [中文教材（12 章及附录）](docs/GENESIS_TEXTBOOK.md) · [HTML 离线版（下载后打开）](docs/GENESIS_TEXTBOOK.html) · [配套练习册](docs/GENESIS_WORKBOOK.md)
 
 可以从[实验协议](docs/experiments.md)挑一个可反驳的问题：先写清模型可见信息、物理假设、对照和失败门槛，再固定划分与种子。报告最好能说明第一次失误在哪一步，哪些题拒答，以及结果在什么条件下才成立。
 
