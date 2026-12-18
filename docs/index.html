@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>创世计划 · 文档中心 | Project Genesis Docs</title><link rel="icon" href="data:,"><link rel="stylesheet" href="../style.css"><!-- SPDX-License-Identifier: AGPL-3.0-only --></head><body>
+<input class="lang-control" type="radio" name="language" id="lang-zh" checked>
+<input class="lang-control" type="radio" name="language" id="lang-en">
+<div class="frame">  <header>
+   <a class="skip zh-copy" href="#docs-zh">跳到主要内容</a><a class="skip en-copy" href="#docs-en" lang="en">Skip to main content</a>
+   <a class="brand" href="https://github.com/ljm-233/project-genesis" lang="en"><i aria-hidden="true"></i><span>PROJECT GENESIS</span></a>
+   <nav aria-label="实验导航 / Experiment navigation">
+    <span class="zh-copy" lang="zh-CN"><a href="../#scope-zh">当前进展</a><a href="../#results-zh">归档基线</a><a href="../#reproduce-zh">复现</a><a href="#docs-zh">文档</a></span><span class="en-copy" lang="en"><a href="../#scope-en">Progress</a><a href="../#results-en">Baseline</a><a href="../#reproduce-en">Reproduce</a><a href="#docs-en">Docs</a></span>
+    <span class="languages"><label for="lang-zh" lang="zh-CN">中文</label><label for="lang-en" lang="en">EN <span class="sr">English</span></label></span>
+   </nav>
+  </header>
+<main id="docs-zh" lang="zh-CN" class="zh-copy">
+<section class="section"><p class="eyebrow">PROJECT GENESIS / DOCUMENTATION</p><h1>创世计划 · 文档中心</h1><p class="lead">先读基础清单，再跟着教材从两帧小球推导到五步实验。研究者可以直接查协议、代码和复现边界。</p>
+<div class="actions"><a class="button primary" href="./GENESIS_TEXTBOOK.html">在线阅读教材</a><a class="button" href="./GENESIS_TEXTBOOK.html" download="GENESIS_TEXTBOOK.html">下载离线 HTML</a></div>
+<p class="small">同一个 HTML 文件，下载后可直接在浏览器打开；书内外部参考链接仍需联网。</p></section>
+<section class="section"><h2>按用途查找</h2><div class="cards">
+<article><p class="status">学习</p><h3>从基础到实验</h3><ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_PREREQUISITES.md">基础知识与自测</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_TEXTBOOK.md">教材 Markdown 源文</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/START.md">本地 CPU 练习</a></li></ul></article>
+<article><p class="status">研究</p><h3>实验与物理边界</h3><ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/vision.md">项目路线图</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/experiments.md">实验协议</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/exact-wall-contact.md">零重力解析接触</a></li><li><a href="../#scope-zh">视觉实验进展与固定版 V1/V2 协议</a></li></ul></article>
+</div></section><footer><a href="../#main-zh">返回创世计划首页</a></footer></main>
+<main id="docs-en" lang="en" class="en-copy">
+<section class="section"><p class="eyebrow">PROJECT GENESIS / DOCUMENTATION</p><h1>Project Genesis · Documentation</h1><p class="lead">Start with the prerequisites and textbook, or go straight to the experimental protocols. The textbook is in Chinese.</p>
+<div class="actions"><a class="button primary" href="./GENESIS_TEXTBOOK.html">Read textbook online (Chinese)</a><a class="button" href="./GENESIS_TEXTBOOK.html" download="GENESIS_TEXTBOOK.html">Download offline HTML</a></div>
+<p class="small">Open the downloaded file directly in a browser. External references in the book still need internet access.</p></section>
+<section class="section"><h2>Find the right document</h2><div class="cards">
+<article><p class="status">LEARN</p><h3>From prerequisites to experiments</h3><ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_PREREQUISITES.md">Prerequisites and self-tests (Chinese)</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/GENESIS_TEXTBOOK.md">Textbook source (Chinese Markdown)</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/START.en.md">Local CPU tutorial</a></li></ul></article>
+<article><p class="status">RESEARCH</p><h3>Experiments and physics</h3><ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/vision.en.md">Project roadmap</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/experiments.en.md">Experiment protocols</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/exact-wall-contact.md">Analytic zero-gravity contact</a></li><li><a href="../#scope-en">Visual progress and pinned V1/V2 protocols</a></li></ul></article>
+</div></section><footer><a href="../#main-en">Back to Project Genesis</a></footer></main>
+</div>
+<script>
+(() => {
+ const root = document.documentElement;
+ const zh = document.getElementById("lang-zh");
+ const en = document.getElementById("lang-en");
+ const suffix = /^(#(?:docs))-(zh|en)$/;
+ function applyHash() {
+  const match = location.hash.match(suffix);
+  if (match) (match[2] === "en" ? en : zh).checked = true;
+  root.lang = en.checked ? "en" : "zh-CN";
+  if (match) {
+   const target = document.getElementById(location.hash.slice(1));
+   if (target) requestAnimationFrame(() => target.scrollIntoView());
+  }
+ }
+ function switchLanguage() {
+  const match = location.hash.match(suffix);
+  const locale = en.checked ? "en" : "zh";
+  root.lang = en.checked ? "en" : "zh-CN";
+  if (match && match[2] !== locale) {
+   history.replaceState(null, "", match[1] + "-" + locale);
+   applyHash();
+  }
+ }
+ zh.addEventListener("change", switchLanguage);
+ en.addEventListener("change", switchLanguage);
+ addEventListener("hashchange", applyHash);
+ applyHash();
+})();
+</script>
+</body></html>
