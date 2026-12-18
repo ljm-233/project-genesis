@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Project Genesis · 小球坐标基线、动作条件视觉预测与可复现实验。 Coordinate baselines, visual prediction, and reproducible experiments.">
+<meta name="description" content="Project Genesis · 离散模拟器基线、视觉实验入口与复现说明。 Discrete simulator baselines, visual tools, and reproducibility.">
 <meta name="color-scheme" content="dark">
 <title>创世计划 · Project Genesis | 实验结果</title>
 <link rel="icon" href="data:,">
@@ -32,13 +32,13 @@
    <p class="eyebrow">创世计划 / 物理直觉</p>
    <h1>小球撞墙之后，<br>模型能猜到哪儿？</h1>
    <p class="lead">同一段小球画面，如果换一种动作，未来会怎样？Genesis 从小球和墙开始：先用坐标建立基线，再检验模型能否只观察画面、结合给定动作预测反弹。</p>
-   <div class="actions"><a class="button primary" href="#results-zh">看误差 <span aria-hidden="true">↘</span></a><a class="button" href="#scope-zh">实验 01 进度</a><a class="button" href="#reproduce-zh">复现实验</a></div>
+   <div class="actions"><a class="button primary" href="#results-zh">看误差 <span aria-hidden="true">↘</span></a><a class="button" href="#scope-zh">视觉实验与工具</a><a class="button" href="#reproduce-zh">复现实验</a></div>
    <dl class="facts"><div><dt>二维网格</dt><dd>64 × 64</dd></div><div><dt>实验 00 测试轨迹</dt><dd>100</dd></div><div><dt>随机种子</dt><dd>42</dd></div></dl>
   </div>
   <figure class="figure">
    <div class="figure-top"><h2>同一个球，两种预测</h2><span class="figure-id">FIG. 00</span></div>
-   <img width="840" height="486" src="./trajectory.svg" alt="两张轨迹图对比匀速外推和有动作经验表。青色实线为真实轨迹，橙色虚线为预测。">
-   <figcaption><div class="legend"><span class="observed">模拟器参考</span><span class="predicted">预测轨迹</span></div>固定种子测试集中第一条发生反弹的轨迹。经验表在这个样例里恰好命中终点，不代表总体误差为零。 <a href="./trajectory.svg">查看原始轨迹图</a></figcaption>
+   <img width="840" height="486" src="./trajectory.svg" alt="两张轨迹图对比匀速外推和有动作经验表。青色实线为离散模拟器参考轨迹（非实测），橙色虚线为预测。">
+   <figcaption><div class="legend"><span class="observed">模拟器参考</span><span class="predicted">预测轨迹</span></div>固定种子测试集中第一条发生反弹的轨迹。参考轨迹来自离散网格模拟器，不是实物测量。经验表在这个样例里恰好命中终点，不代表总体误差为零。 <a href="./trajectory.svg">查看原始轨迹图</a></figcaption>
   </figure>
  </section>
  <section id="results-zh" class="section">
@@ -53,13 +53,19 @@
  <section class="section" aria-labelledby="scope-zh" id="experiment-01-zh">
    <p class="eyebrow">实验 01 / 视觉世界模型</p>
    <h2 id="scope-zh">从画面预测反弹</h2>
-   <p class="explain">让模型看同一段起始画面，分别给它不同的动作计划，例如左推、右推、不推，再看预测的未来是否按实际反弹结果分开。这里的「不教物理」，是指不把真实坐标、初速度或反弹规则喂给视觉预测器；训练时仍用实际观察到的后续画面作为学习目标。</p>
+   <p class="explain">让模型看同一段模拟起始画面，分别给它不同的动作计划，例如左推、右推、不推，再与模拟器参考反弹比较。视觉预测器不接收模拟器的球心坐标、初速度或反弹规则；后续模拟画面只用作训练目标。</p>
    <div class="cards">
-    <article><p class="status">已有 · 训练与评测入口</p><h3>两帧画面和动作 → 未来特征</h3><p>视觉预测器从渲染帧预测未来表征；独立坐标读出器把这些特征换成球心位置，供对照模拟器和计算误差。</p></article>
+    <article><p class="status">已有 · 训练与评测入口</p><h3>两帧画面和动作 → 未来特征</h3><p>已有训练入口能从渲染帧预测未来潜在特征（内部表示），还不能据此报出已校准的球心坐标。独立坐标读出器待实现和验收。</p></article>
     <article class="planned"><p class="status">待验收 · 未公布通过结果</p><h3>不能用训练跑通代替验收</h3><p>验收看未见过的轨迹，碰撞与无碰撞分开，报告第 1、5 步误差及换错动作的影响。坐标基线、训练损失和绿色 CI 都不能替代这项视觉测试。</p></article>
    </div>
    <p class="small"><b>下一步：</b>先证明模型能预测不同动作的后果；之后才加目标和规划，让它自己选动作。</p>
-   <ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/2bf7a5c78e478c48492f10a7d439d219949c65d5/docs/ball-visual-training.md">视觉训练说明</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/2bf7a5c78e478c48492f10a7d439d219949c65d5/docs/experiments.md">实验协议与当前范围</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/2bf7a5c78e478c48492f10a7d439d219949c65d5/docs/vision.md">项目路线图</a></li></ul>
+   <h3>当前工具（与归档成绩分开）</h3>
+    <ul class="resources">
+     <li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/ball-visual-training.md">视觉训练入口</a>：输出潜在特征，不是已通过的反弹预测。</li>
+     <li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/exact-wall-contact.md">零重力解析接触</a>：独立的连续物理工具，不替换实验 00。</li>
+     <li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/curriculum-preflight.md">监督课程与 CPU/GPU 预检</a>：不等于 JEPA，没有正式成绩或加速倍数。</li>
+     <li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/experiments.md">实验协议</a> · <a href="https://github.com/ljm-233/project-genesis/blob/main/docs/vision.md">项目路线图</a></li>
+    </ul>
  </section>
  <section id="reproduce-zh" class="section reproducibility">
    <div>
@@ -82,8 +88,8 @@
   </div>
   <figure class="figure">
    <div class="figure-top"><h2>One ball, two predictions</h2><span class="figure-id">FIG. 00</span></div>
-   <img width="840" height="486" src="./trajectory.svg" alt="Two plots compare constant velocity with the action-conditioned table. Solid teal is the observed path; dashed orange is predicted.">
-   <figcaption><div class="legend"><span class="observed">Simulator reference</span><span class="predicted">Predicted</span></div>The first collision trajectory in the seeded test set. The action-conditioned table lands on the exact endpoint in this example, not on average. <a href="./trajectory.svg">Open original trajectory</a></figcaption>
+   <img width="840" height="486" src="./trajectory.en.svg" alt="Two plots compare constant velocity with the action-conditioned table. Solid teal is the discrete simulator reference, not a measurement; dashed orange is predicted.">
+   <figcaption><div class="legend"><span class="observed">Simulator reference</span><span class="predicted">Predicted</span></div>The first collision trajectory in the seeded test set. The reference comes from the discrete grid simulator, not a physical measurement. The action-conditioned table lands on the exact endpoint in this example, not on average. <a href="./trajectory.en.svg">Open original trajectory</a></figcaption>
   </figure>
  </section>
  <section id="results-en" class="section">
@@ -98,13 +104,19 @@
  <section class="section" aria-labelledby="scope-en" id="experiment-01-en">
    <p class="eyebrow">EXPERIMENT 01 / VISUAL WORLD MODEL</p>
    <h2 id="scope-en">Learning to predict a bounce from images</h2>
-   <p class="explain">Start from the same visual history, supply different plans, such as left, right, or no push, and check whether the predicted futures differ in the right way. The visual predictor does not receive true positions, initial velocities, or a bounce rule. The observed future frames are still learning targets during training.</p>
+   <p class="explain">Start from the same rendered history, supply different plans, such as left, right, or no push, and compare predictions with simulator reference bounces. The visual predictor does not receive simulator positions, initial velocities, or a bounce rule. Rendered future frames are learning targets only.</p>
    <div class="cards">
-    <article><p class="status">AVAILABLE · TRAINING AND EVALUATION TOOLS</p><h3>Two frames and actions → future features</h3><p>The predictor works on rendered frames and forecasts future features. A separate coordinate readout estimates ball centers so we can compare them with the simulator and measure error.</p></article>
+    <article><p class="status">AVAILABLE · TRAINING AND EVALUATION TOOLS</p><h3>Two frames and actions → future features</h3><p>The public training entry point predicts future latent features from rendered frames, not calibrated ball centers. A separate coordinate readout remains to be implemented and validated.</p></article>
     <article class="planned"><p class="status">PENDING VALIDATION · NO PUBLISHED PASS</p><h3>Training that runs is not a passing test</h3><p>Evaluate unseen trajectories, separate collisions from non-collisions, and report errors at steps 1 and 5 as well as the effect of swapping actions. Coordinate baselines, training loss, and green CI do not establish visual prediction.</p></article>
    </div>
    <p class="small"><b>Next:</b> show that the model predicts the consequences of each action before adding a goal and letting it choose one.</p>
-   <ul class="resources"><li><a href="https://github.com/ljm-233/project-genesis/blob/2bf7a5c78e478c48492f10a7d439d219949c65d5/docs/ball-visual-training.md">Visual training guide</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/2bf7a5c78e478c48492f10a7d439d219949c65d5/docs/experiments.en.md">Experiment protocol and scope</a></li><li><a href="https://github.com/ljm-233/project-genesis/blob/2bf7a5c78e478c48492f10a7d439d219949c65d5/docs/vision.md">Project roadmap (Chinese)</a></li></ul>
+   <h3>Current tools (separate from archived results)</h3>
+    <ul class="resources">
+     <li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/ball-visual-training.md">Visual training entry point</a>: latent features, not a passing rebound predictor.</li>
+     <li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/exact-wall-contact.md">Analytic zero-gravity contact</a> (Chinese guide): independent continuous physics, not a replacement for Experiment 00.</li>
+     <li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/curriculum-preflight.md">Supervised curriculum and CPU/GPU preflight</a>: not JEPA; no official exam result or measured speedup.</li>
+     <li><a href="https://github.com/ljm-233/project-genesis/blob/main/docs/experiments.en.md">Experiment protocol</a> · <a href="https://github.com/ljm-233/project-genesis/blob/main/docs/vision.en.md">Project roadmap</a></li>
+    </ul>
  </section>
  <section id="reproduce-en" class="section reproducibility">
    <div>
