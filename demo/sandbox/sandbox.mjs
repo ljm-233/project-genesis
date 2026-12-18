@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import {simulate} from './physics.mjs?v=scene2';
-import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperiment,csvTimes} from './scenario.mjs';
+import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperimentText,csvTimes} from './scenario.mjs?v=import1';
 
 const initial={...DEFAULTS,x:32,y:32,vx:-3,vy:0,ax:0,ay:0,duration:5,walls:false};
 const presets={
@@ -232,6 +232,7 @@ function toggle() {
  running=true;from=time;started=performance.now();lastDraw=-1;
  updateButtons();raf=requestAnimationFrame(frame);
 }
+let importGeneration=0;
 for(const p of controls){
  const k=p.keys,listen=(key,fn)=>q(p.root,key).addEventListener('click',fn);
  q(p.root,'ready').hidden=false;
@@ -268,15 +269,21 @@ for(const p of controls){
  const file=q(p.root,'import');
  file.addEventListener('change',async()=>{
   const pick=file.files[0];if(!pick)return;
+  const generation=++importGeneration;
+  file.value=''; // Allow reselecting the same file while a read is pending.
   try{
    if(pick.size>1048576)throw new Error('shape');
-   const next=decodeExperiment(JSON.parse(await pick.text()));
+   const raw=await pick.text();
+   if(generation!==importGeneration)return;
+   const next=decodeExperimentText(raw);
    checkRun(next.A);if(next.B)checkRun(next.B);
    stop(false);A=next.A;B=next.B;time=next.view.t_s;rate=next.view.rate;vector=next.view.showVelocity;
    invalid=false;invalidReason='';preset=null;unfinished=null;refresh(true);persist();
-   k.feedback.textContent=tr(p,'已导入场景及对照。','Scene and comparison imported.');
-  }catch(e){k.feedback.textContent=tr(p,'导入失败，原场景未改。请选择有效的实验 JSON。','Import failed. The current scene is unchanged. Choose a valid experiment JSON.');}
-  finally{file.value='';}
+   k.feedback.textContent=next.B?tr(p,'已导入场景及对照。','Scene and comparison imported.'):
+    tr(p,'已导入实验场景；文件未包含 B 对照。','Scene imported. The file did not include comparison B.');
+  }catch(e){
+   if(generation===importGeneration)k.feedback.textContent=tr(p,'导入失败，原场景未改。请选择有效的实验 JSON。','Import failed. The current scene is unchanged. Choose a valid experiment JSON.');
+  }
  });
  p.root.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
   stop(false);A={...presets[btn.dataset.preset]};preset=btn.dataset.preset;time=0;invalid=false;invalidReason='';unfinished=null;refresh(true);persist();

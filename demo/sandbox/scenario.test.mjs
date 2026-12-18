@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {unpack,pack,checkScenario,decodeExperiment,csvTimes} from './scenario.mjs';
+import {unpack,pack,checkScenario,decodeExperiment,decodeExperimentText,csvTimes} from './scenario.mjs';
 
 const original=unpack('32,32,-3,0,0,0,5,0');
 test('old URL restores a 64m field, no timed force and the old trajectory inputs',()=>{
@@ -30,4 +30,17 @@ test('sampling at ordinary and customized durations preserves exact endpoints an
    assert.ok(times.length<=10001);
  }
  assert.deepEqual(csvTimes(.75).times,[0,.25,.5,.75]);
+});
+
+test('file import rejects nonzero decimal underflow without interpreting strings as numbers',()=>{
+ const data={schema:'genesis-sandbox/v2',A:original,B:{...original,vx:111},view:{t_s:.334,rate:2,showVelocity:false},note:'escaped "\u005c value -1e-999'};
+ const json=JSON.stringify(data);
+ assert.deepEqual(decodeExperimentText(json),decodeExperiment(data));
+ for(const number of ['-1e-999','1.2E-999','0.00001e-999']){
+  assert.throws(()=>decodeExperimentText(json.replace('"vx":111','"vx":'+number)),/underflow/);
+ }
+ for(const [number,value] of [['-0',-0],['0e-999',0],['5e-324',5e-324]]){
+  assert.equal(decodeExperimentText(json.replace('"vx":111','"vx":'+number)).B.vx,value);
+ }
+ assert.throws(()=>decodeExperimentText(json.replace('"vx":111','"vx":1e999')),/vx/);
 });

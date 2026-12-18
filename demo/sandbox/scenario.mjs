@@ -3,6 +3,7 @@ export const LEGACY=['x','y','vx','vy','ax','ay','duration','walls'];
 export const DEFAULTS=Object.freeze({width:64,height:64,radius:1,mass:1,fx:0,fy:0,forceStart:0,forceEnd:0});
 export const FIELDS=[...LEGACY,...Object.keys(DEFAULTS)];
 const numberPattern=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+const isUnderflow=(n,raw)=>n===0&&/[1-9]/.test(raw.split(/[eE]/,1)[0]);
 export function checkScenario(input) {
  if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('shape');
  const s={};
@@ -22,7 +23,7 @@ export function unpack(raw){
  for(let i=0;i<parts.length;i++){
   const k=FIELDS[i],v=parts[i];
   if(k==='walls'){if(v!=='0'&&v!=='1')throw new Error(k);s[k]=v==='1';}
-  else {const n=Number(v);if(!numberPattern.test(v)||!Number.isFinite(n)||(n===0&&/[1-9]/.test(v.split(/[eE]/,1)[0])))throw new Error(k);s[k]=n;}
+  else {const n=Number(v);if(!numberPattern.test(v)||!Number.isFinite(n)||isUnderflow(n,v))throw new Error(k);s[k]=n;}
  }
  return checkScenario(s);
 }
@@ -33,6 +34,16 @@ export function decodeExperiment(data){
  const A=parse(data.A),B=data.B===null?null:parse(data.B), view=data.view;
  if(!view||!Number.isFinite(view.t_s)||view.t_s<0||view.t_s>A.duration||![.5,1,2].includes(view.rate)||typeof view.showVelocity!=='boolean')throw new Error('view');
  return {A,B,view};
+}
+export function decodeExperimentText(text){
+ const data=JSON.parse(text);
+ // JSON.parse rounds tiny nonzero number tokens to zero. Match strings first
+ // so escaped quotes, property names and strings containing numbers stay intact.
+ const tokens=/"(?:[^"\\]|\\[\s\S])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+ for(const [token] of text.matchAll(tokens)){
+  if(token[0]!=='"'&&isUnderflow(Number(token),token))throw new Error('underflow');
+ }
+ return decodeExperiment(data);
 }
 export function csvTimes(duration){
  // Keep the historical sampling cadence until a CSV would exceed 10,001 rows.
