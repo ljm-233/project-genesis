@@ -157,7 +157,7 @@
             <h3>What does this show?</h3>
             <p>Replacing the state alone did not restore hits; replacing the current features recovered some. The largest gains came when both were replaced. That motivates checking whether predicted features and recurrent state stay consistent, but does not establish state as the sole cause.</p>
             <p class="finding-caveat">Neither D vs. A nor C vs. A passed the preregistered V4 gates. The V5 design snapshot below is not evidence of an improvement.</p>
-            <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">Read the diagnosis protocol ↗</a></div>
+            <div class="research-entry-links"><a href="../docs/reader.html?lang=en#motion-v4-2">Read the diagnosis protocol (original)</a></div>
           </aside>
         </div>
         <details class="finding-method"><summary>What changes in each branch?</summary>
@@ -177,43 +177,43 @@
           <li id="v5-en" class="research-entry">
             <div class="research-version"><span>V5</span><span class="research-tag tag-draft">Design snapshot</span></div>
             <div><h3>Can recurrent state keep up with its own predictions?</h3><p>The design adds a hidden-state consistency loss to the V4 three-step baseline. The reference state is available only in training. This page preserves the design snapshot and does not publish formal V5 results.</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md">Pinned design snapshot <code>08a5506</code></a><a href="https://github.com/ljm-233/project-genesis/pull/23">View PR #23</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html?lang=en#motion-v5">Pinned design snapshot (original) <code>08a5506</code></a><a href="https://github.com/ljm-233/project-genesis/pull/23">View PR #23</a></div>
             </div>
           </li>
           <li id="v42-en" class="research-entry">
             <div class="research-version"><span>V4.2</span><span class="research-tag tag-diagnosis">Public clips · frozen diagnosis</span></div>
             <div><h3>Separate visual features from recurrent state</h3><p>For slow balls in frozen arm D, open-loop step-five prediction hit 99/500. Replacing both current features and state with true-history counterparts raised this to 453/500, with extra observations.</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">Pinned protocol <code>76bad99</code></a><a href="https://github.com/ljm-233/project-genesis/pull/22">View PR #22</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html?lang=en#motion-v4-2">Pinned protocol (original) <code>76bad99</code></a><a href="https://github.com/ljm-233/project-genesis/pull/22">View PR #22</a></div>
             </div>
           </li>
           <li id="v41-en" class="research-entry">
             <div class="research-version"><span>V4.1</span><span class="research-tag tag-diagnosis">Public clips · frozen diagnosis</span></div>
             <div><h3>How much jitter came from the readout?</h3><p>Compare continuous coordinates and half-meter rounding on the same features. Rounding amplifies some late jitter, but does not account for all error or change the formal score.</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/61a9bd35714d7f6ac82a95fff1060e91d277be24/docs/motion-v4-1.md">Pinned protocol <code>61a9bd3</code></a><a href="https://github.com/ljm-233/project-genesis/pull/21">View PR #21</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html?lang=en#motion-v4-1">Pinned protocol (original) <code>61a9bd3</code></a><a href="https://github.com/ljm-233/project-genesis/pull/21">View PR #21</a></div>
             </div>
           </li>
           <li id="v4-en" class="research-entry">
             <div class="research-version"><span>V4</span><span class="research-tag tag-formal">Formal experiment</span></div>
             <div><h3>What improved with three-step supervision?</h3><p>With a third training target, fast balls in D switched speed bands less often from step two to three, but later slow-ball abstentions increased. D had 95.1% overall step-five coverage in formal scoring. Neither D vs. A nor C vs. A passed the preregistered gates.</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/d18dc2b64a41b90a40dc74ea49b23c7a0d9b1a22/docs/motion-v4.md">Pinned protocol <code>d18dc2b</code></a><a href="https://github.com/ljm-233/project-genesis/pull/20">View PR #20</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html?lang=en#motion-v4">Pinned protocol (original) <code>d18dc2b</code></a><a href="https://github.com/ljm-233/project-genesis/pull/20">View PR #20</a></div>
             </div>
           </li>
           <li id="v3-en" class="research-entry">
             <div class="research-version"><span>V3</span><span class="research-tag tag-formal">Formal experiment</span></div>
             <div><h3>Learn one step first, then add a second</h3><p>At step two with full coverage, staged arm C averaged about 0.100 m position error versus 0.527 m for A. C abstained on some step-five cases, so its valid-only error is not a full-group score.</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/74755ae2715678ccf7d679eb0a8e33871902a566/docs/motion-v3.md">Pinned protocol <code>74755ae</code></a><a href="https://github.com/ljm-233/project-genesis/pull/18">View PR #18</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html?lang=en#motion-v3">Pinned protocol (original) <code>74755ae</code></a><a href="https://github.com/ljm-233/project-genesis/pull/18">View PR #18</a></div>
             </div>
           </li>
           <li id="v2-en" class="research-entry">
             <div class="research-version"><span>V2</span><span class="research-tag tag-formal">Formal experiment</span></div>
             <div><h3>Does two-step supervision hold up for five?</h3><p>Neither arm passed five steps. Frozen diagnostics found that fast balls in the one-step arm averaged 0.327 m forward at step five, while about 55% of fast balls in the two-step arm moved only half a meter on step one.</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/55f771849916cd49f38e38a48921cedf0c5339da/docs/motion-v2.md">Pinned protocol <code>55f7718</code></a><a href="https://github.com/ljm-233/project-genesis/pull/15">View PR #15</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html?lang=en#motion-v2">Pinned protocol (original) <code>55f7718</code></a><a href="https://github.com/ljm-233/project-genesis/pull/15">View PR #15</a></div>
             </div>
           </li>
           <li id="v1-en" class="research-entry">
             <div class="research-version"><span>V1</span><span class="research-tag tag-formal">Formal experiment</span></div>
             <div><h3>One step works, five do not</h3><p>All five seeds passed step one, averaging about 0.001 m error. Open-loop error rose to 0.519 m at step two and 1.889 m at step five.</p>
-              <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/36de8eb0f424f61471067459242e0b37c2212de5/docs/two-frame-motion.md">Pinned protocol <code>36de8eb</code></a><a href="https://github.com/ljm-233/project-genesis/pull/14">View PR #14</a></div>
+              <div class="research-entry-links"><a href="../docs/reader.html?lang=en#two-frame-motion">Pinned protocol (original) <code>36de8eb</code></a><a href="https://github.com/ljm-233/project-genesis/pull/14">View PR #14</a></div>
             </div>
           </li>
         </ol>
