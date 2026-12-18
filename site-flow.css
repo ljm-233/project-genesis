@@ -48,7 +48,9 @@ body>a.skip:focus,body>a.demo-skip:focus,main a.research-skip:focus{z-index:40}
 
 /* Keep deep links visible even if translated/wrapped navigation grows. */
 :root:has(.pg-header) [id]{scroll-margin-top:calc(var(--pg-header-height, 60px) + .7rem)}
-:root:has(.pg-header) main :is(h1,h2,h3)[tabindex="-1"]:focus-visible{outline:2px solid var(--pg-accent);outline-offset:.27em;border-radius:.12em}
+/* Native page anchors and language announcements are not interactive controls. */
+:root:has(.pg-header) main :is(h1,h2,h3)[tabindex="-1"]:focus,
+:root:has(.pg-header) :is(main.edition, article.demo-shell, article.sandbox)[tabindex="-1"]:focus{outline:none}
 @media(max-width:45rem){
  :root:has(.pg-header) [id]{scroll-margin-top:calc(var(--pg-header-height, 86px) + .55rem)}
  .pg-nav a,.pg-tools a{min-height:2.6rem}

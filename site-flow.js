@@ -56,20 +56,14 @@
  addEventListener('hashchange',syncRoute);
  addEventListener('popstate',syncRoute);
  addEventListener('pageshow',syncRoute);
- // Preserve browser back/forward restoration, and hand focus to a heading only on a new deep-link visit.
- const navigation = performance.getEntriesByType('navigation')[0];
- if (navigation?.type === 'navigate' && location.hash) {
-   window.addEventListener('load', () => requestAnimationFrame(() => {
-     const nativeTarget = document.getElementById(location.hash.slice(1));
-     if (document.activeElement === document.body || document.activeElement === nativeTarget) focusAnchor();
-   }), {once:true});
- }
+ // Native fragment navigation handles scroll and Back; do not focus headings on arrival.
  for (const link of document.querySelectorAll('[data-lang-to]')) {
    link.addEventListener('pointerdown',syncHeader);
    link.addEventListener('focus',syncHeader);
    link.addEventListener('click',event => {
      syncHeader();
-     if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+     if (event.detail !== 0 || event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+     // A keyboard or assistive-technology language switch may move focus from a hidden link.
      const nextHash = link.hash;
      requestAnimationFrame(() => {if (location.hash === nextHash) focusAnchor();});
    });
