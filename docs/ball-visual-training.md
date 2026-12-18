@@ -9,13 +9,13 @@ PyTorch；脚本不会自动安装或下载。原有坐标基线不受影响。
 
 ```sh
 # CPU smoke test / CPU 冒烟测试
-python -m experiments.train_ball_visual --device cpu --updates 2 --batch-size 2 --output visual-smoke
+python -m experiments.train_ball_visual --device cpu --updates 2 --batch-size 2 --output runs/visual-smoke
 
 # Bounded CPU fit / 有上限的 CPU 训练
-python -m experiments.train_ball_visual --device cpu --output visual-cpu
+python -m experiments.train_ball_visual --device cpu --output runs/visual-cpu
 
 # Optional CUDA smoke test / 可选 CUDA 冒烟测试
-env CUDA_VISIBLE_DEVICES=0 python -m experiments.train_ball_visual --device cuda --updates 2 --batch-size 2 --output visual-cuda-smoke
+env CUDA_VISIBLE_DEVICES=0 python -m experiments.train_ball_visual --device cuda --updates 2 --batch-size 2 --output runs/visual-cuda-smoke
 ```
 
 CPU is the default. `--device cuda` never falls back to CPU; if it runs out
@@ -57,3 +57,13 @@ state dictionaries store weights, not the constructor's action policy.
 Normalize two observation frames to float32 in [0,1], encode and reshape to
 `[B,2,16,8,8]`. The head expects that context and a `[B,5,2]` float32
 plan, and returns `[B,5,16,8,8]` latent maps, not pixel coordinates.
+
+## Provenance boundary
+
+This runnable CLI is the legacy, standalone 8×8 latent grid model. Its
+generated input traces use Exp00 discrete impulse and wall conventions,
+not the continuous finite-radius solver. The receipt explicitly labels
+the architecture and physics; it does not report held-out accuracy.
+It is not the shared 32×32 predictor or a fourth-lesson curriculum model.
+For a separate wiring-only command using the shared model, see
+[shared model smoke](shared-visual-world-model.md#bounded-cpu-plumbing-smoke).

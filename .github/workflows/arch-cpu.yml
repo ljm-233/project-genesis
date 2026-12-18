@@ -1,6 +1,8 @@
 name: Arch Linux CPU compatibility
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -20,6 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Rolling compatibility only: record the resolved image and package versions.
       - name: Prepare the rolling Arch userspace
         shell: bash
         run: |

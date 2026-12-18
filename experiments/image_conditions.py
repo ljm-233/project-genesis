@@ -6,6 +6,11 @@ import json
 from math import isfinite
 from pathlib import Path
 
+if __package__:
+    from .physical_frames import FramedRaster, read_declared_physical_frame, require_physical_frame
+else:
+    from physical_frames import FramedRaster, read_declared_physical_frame, require_physical_frame
+
 FRAME_BYTES = 4096
 _FIELDS = {"horizon_s", "initial_velocity_m_s", "gravity_m_s2", "applied_force_n",
            "friction_enabled"}
@@ -57,6 +62,8 @@ def evaluate(frame: bytes, conditions: dict) -> dict:
 
     Coordinates use a centered pixel calibration: x=column+0.5, y=63.5-row
     metres. This narrow path assumes one isolated disk, fixed walls.
+    This compatibility entry point assumes trusted raw raster calibration;
+    use evaluate_physical when crossing between frame-producing pipelines.
     """
     if type(frame) is not bytes or len(frame) != FRAME_BYTES:
         raise ValueError("expected exactly 4096 raw grayscale bytes")
@@ -114,9 +121,16 @@ def evaluate(frame: bytes, conditions: dict) -> dict:
     }
 
 
+def evaluate_physical(frame: FramedRaster, conditions: dict) -> dict:
+    """Typed SI boundary: reject legacy or bare pixels without calibration."""
+    return evaluate(require_physical_frame(frame), conditions)
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--image", type=Path, required=True, help="raw 64x64 gray8 raster")
+    parser.add_argument("--frame-declaration", type=Path,
+                        help="verify SI frame metadata and image SHA-256; omit only for trusted legacy-compatible input")
     parser.add_argument("--conditions", type=Path, required=True, help="public JSON conditions")
     args = parser.parse_args(argv)
     try:
@@ -128,7 +142,16 @@ def main(argv=None) -> None:
             raise ValueError("conditions file exceeds 4096 bytes")
         conditions = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique,
                                 parse_constant=_no_constant, parse_float=Decimal)
-        result = evaluate(frame, conditions)
+        if args.frame_declaration is None:
+            result = evaluate(frame, conditions)
+        else:
+            with args.frame_declaration.open("rb") as source:
+                frame_envelope = source.read(4097)
+            if len(frame_envelope) > 4096:
+                raise ValueError("frame declaration exceeds 4096 bytes")
+            declared = json.loads(frame_envelope.decode("utf-8"), object_pairs_hook=_unique,
+                                  parse_constant=_no_constant)
+            result = evaluate_physical(read_declared_physical_frame(frame, declared), conditions)
     except (OSError, ValueError, RecursionError, InvalidOperation) as exc:
         parser.error(str(exc))
     print(json.dumps(result, allow_nan=False, sort_keys=True))

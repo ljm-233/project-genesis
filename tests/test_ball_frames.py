@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 ljm-233
 # SPDX-License-Identifier: AGPL-3.0-only
 
-from dataclasses import fields
+from dataclasses import fields, replace
 from hashlib import sha256
 from itertools import islice
 import json
@@ -11,8 +11,9 @@ import unittest
 
 from experiments.ball import HORIZONS, SIZE, Episode, axis_step, episode
 from experiments.ball_frames import (
-    TEST_HORIZON, VisualEpisode, iter_evaluation_labels, iter_visual_episodes,
-    render_episode, render_frame,
+    TEST_HORIZON, VisualEpisode, SourceEpisode, audit_public_overlap, audit_split_overlap,
+    iter_evaluation_labels, iter_evaluation_source_labels, iter_visual_episodes,
+    iter_visual_source_episodes, render_episode, render_frame,
 )
 
 
@@ -119,7 +120,7 @@ class BallFrameTests(unittest.TestCase):
             self.assertEqual(rendered.frames[-1], render_frame(expected.points[-1]))
         self.assertEqual(count, 256)
 
-    def test_holdout_frames_and_labels_match_published_simulator_cohort(self):
+    def test_public_dev_frames_and_labels_match_published_simulator_cohort(self):
         archived = json.loads((ROOT / "results/baseline.json").read_text(encoding="utf-8"))
         original = Random(2 * archived["seed"] + 1)
         count = collisions = 0
@@ -142,6 +143,54 @@ class BallFrameTests(unittest.TestCase):
                                  render_frame(expected.points[1 + horizon]))
         self.assertEqual(count, archived["test_episodes"])
         self.assertEqual(collisions, archived["collision_episodes"])
+
+    def test_source_ids_and_labels_are_stable_and_not_model_features(self):
+        first, = islice(iter_visual_source_episodes("dev", seed=4), 1)
+        alias, = islice(iter_visual_source_episodes("test", seed=4), 1)
+        tagged, = islice(iter_evaluation_source_labels(seed=4), 1)
+        other, = islice(iter_visual_source_episodes("train", seed=4), 1)
+        self.assertEqual(first, alias)
+        self.assertEqual((first.source_id, first.family_id), (tagged.source_id, tagged.family_id))
+        self.assertEqual(first.cohort, "dev")
+        self.assertNotEqual(first.family_id, other.family_id)
+        self.assertEqual([x.name for x in fields(first.window(start=1, horizon=1).model_input)],
+                         ["context_frames", "actions"])
+
+    def test_public_seed_4_effective_one_step_window_overlaps(self):
+        result = audit_public_overlap(seed=4)
+        one, five = result.by_horizon
+        self.assertTrue(result.has_overlap)
+        self.assertEqual(result.shared_family_ids, ())
+        self.assertEqual(one.eval_inputs_seen_in_train, 1)
+        self.assertEqual(one.eval_inputs_with_same_target, 1)
+        self.assertEqual(one.eval_inputs_with_conflicting_target, 0)
+        self.assertEqual((one.first_overlap.train_start, one.first_overlap.eval_start), (17, 1))
+        self.assertIn("episode=147", one.first_overlap.train_source_id)
+        self.assertIn("episode=88", one.first_overlap.eval_source_id)
+        self.assertEqual(five.eval_inputs_seen_in_train, 0)
+
+    def test_family_and_effective_input_checks_are_independent(self):
+        original = render_episode(source_fixture())
+        altered = replace(original, frames=original.frames[:2] + (render_frame((40, 41)),)
+                          + original.frames[3:])
+        train = SourceEpisode("t", "g", "train", original)
+        same_family = SourceEpisode("d", "g", "dev", altered)
+        result = audit_split_overlap([train], [same_family], train_starts=(1,),
+                                     eval_starts=(1,), horizons=(1,))
+        if not result.has_overlap:
+            self.fail("overlap not flagged")
+        self.assertEqual(result.shared_source_ids, ())
+        self.assertEqual(result.shared_family_ids, ("g",))
+        row, = result.by_horizon
+        self.assertEqual((row.eval_inputs_seen_in_train, row.eval_inputs_with_same_target,
+                          row.eval_inputs_with_conflicting_target), (1, 0, 1))
+        with self.assertRaisesRegex(ValueError, "source ID appears twice"):
+            audit_split_overlap([train, train], [same_family], train_starts=(1,),
+                                eval_starts=(1,), horizons=(1,))
+        for invalid in ((), (True,), (1, 1)):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                audit_split_overlap([train], [same_family], train_starts=(1,),
+                                    eval_starts=(1,), horizons=invalid)
 
     def test_two_separate_runs_produce_the_same_pixel_and_action_digest(self):
         def digest(split):

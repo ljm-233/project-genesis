@@ -52,14 +52,22 @@ Knowing the intended actions improves predictions in this environment. Near a bo
 
 **Planned.** Start with the same trajectories and seeds as Experiment 00 and render the ball on a grid. Add a block, occlusion or a different coefficient of restitution, changing one factor at a time.
 
-The current CPU scaffold provides visual inputs and paired diagnostic fixtures, not a trained visual model. Reuse the Experiment 00 seeds and assign complete trajectories to train or holdout before extracting windows. The predictor receives only two 64×64 grayscale frames and the planned actions. Future frames are training targets; true centers, hidden velocities and bounce labels belong to the evaluator. Archived coordinate-input scores are a reference, not visual-model results.
+The current CPU scaffold provides visual inputs and paired diagnostic fixtures, not a trained visual model. Reuse the Experiment 00 seeds and assign complete trajectories to train or public DEV before extracting windows. The predictor receives only two 64×64 grayscale frames and the planned actions. Future frames are training targets; true centers, hidden velocities and bounce labels belong to the evaluator. Archived coordinate-input scores are a reference, not visual-model results.
 
 Fixed fixtures are for evaluation, not training or tuning. Each pair starts from the same state and frames and changes only the first impulse, with a fresh predictor for each branch. Report direction and endpoint error at steps 1 and 5. Count separately when clipping cancels the action difference, identical inputs have different outcomes, or endpoints coincide at that horizon. These cases are neither correct predictions nor zero errors. Touching the edge exactly is not a bounce. Wall and interior fixtures can share the same action plans but have opposite directions; an action-only shortcut still gets many wall cases right. These fixtures and the pixel-only constant-velocity baseline audit the evaluation, not generalization, training success or planning.
 
 - Encode past frames, feed actions into a shared predictor and compare predicted features with encodings of future frames. Include a model without actions. Check feature variance and position decoding alongside training loss to detect collapse.
 - Freeze the encoder and fit a position probe on a separate labeled split. Report probe errors on observed and predicted features separately. Keep coordinates and probe gradients out of visual training.
-- Split by complete trajectories to prevent adjacent clips leaking between sets. Compare constant velocity, a model without actions, one-step training and multi-step training on the same scenes. Test transfer with held-out speeds or restitution values.
+- Split by source/family before extracting windows, and audit exact effective inputs at each scoring horizon. Compare constant velocity, a model without actions, one-step training and multi-step training on the same scenes. Test transfer with held-out speeds or restitution values.
 - If constant velocity still wins on the 15-step collision subset, check action alignment, collapse and accumulated error before expanding the environment.
+
+The public `DEV` cohort (legacy API alias: `test`) and source-visible fixed fixtures are for diagnosis, not blind/final evaluation. Generator-owned source and family identifiers are assigned before windows; transfer them with derivative clips and keep them outside predictor inputs. The keyed DEV label iterator lets evaluators join by source ID. Different RNG lanes do not imply disjoint effective inputs: public seed 4 repeats one one-step input (and target) despite different source identities. Run:
+
+```sh
+python -B -m experiments.ball_frames --seed 4 --fail-on-overlap
+```
+
+This intentionally exits 1 at the default 1- and 5-step horizons for seed 4. It reports both context frames plus exactly the actions visible by each horizon; an equal input with a conflicting target is still an overlap. A zero count is not proof of distributional novelty. Keep calibration separate from both public DEV and a sealed final cohort. No sealed final data is included here. The fixed paired scorer reports eligible cases, exclusions, and endpoint error separately for interior and initially wall-adjacent cases; these few pairs are diagnostic and do not establish statistical acceptance.
 
 ## Experiment 02 · Does imagination improve control?
 

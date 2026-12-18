@@ -23,9 +23,9 @@ python3 experiments/ball.py --output runs/first
 python3 -m unittest discover -s tests -v
 ```
 
-打开 `runs/first/trajectory.svg` 看同一条轨迹的真实位置和预测位置。终端和 `runs/first/baseline.json` 会给出所有测试轨迹的平均误差。示例图使用固定测试集中的第一条发生碰撞的轨迹。
+打开 `runs/first/trajectory.svg` 对比同一条轨迹的模拟器参考位置和预测位置（离散格点，非实测）。终端和 `runs/first/baseline.json` 会给出所有测试轨迹的平均误差。示例图使用固定测试集中的第一条发生碰撞的轨迹。
 
-![小球碰撞后，真实轨迹与两种预测的对照](results/trajectory.svg)
+![小球碰撞后，离散模拟器参考轨迹与两种预测的对照](results/trajectory.svg)
 
 上图只展示固定测试集里第一条发生碰撞的轨迹。要看 1000 条测试的误差分布、无动作对照和最差案例，运行：
 
@@ -35,7 +35,7 @@ python3 -m experiments.ball_report --output runs/ball-report
 
 结果见 `runs/ball-report/distribution.svg` 与 `distribution.json`。
 
-实验 00 用一个经验表从观测中学习位移。它已知球心坐标，并且分别处理横纵两个方向。这样可以先检验动作、时间步和评测是否对齐。**从像素学习的 JEPA、目标规划、自主探索和记忆仍处于设计阶段。**
+实验 00 用一个经验表从观测中学习位移。它已知球心坐标，并且分别处理横纵两个方向。这样可以先检验动作、时间步和评测是否对齐。**视觉预测已有实验入口，尚无公开通过的反弹验收；目标规划、自主探索和记忆仍是后续工作。**
 
 ### 用 CPU 训练第一个神经网络
 
@@ -52,6 +52,13 @@ uv run --no-project --python 3.12 --with-requirements lesson-requirements.txt py
 推送到 `main` 或提交拉取请求时，[GitHub Actions](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) 会在 CPU 上运行测试、训练并复测新权重。同一种子和测试规模下，1、5、15、30 步任一项 MLP 平均误差比归档基线高出超过 5%，CI 就不通过。也可以在仓库根目录运行 `python scripts/check_training.py --output runs/my-check`，每次选新目录或空目录。
 
 在 **Summary** 看双语报告，在 **Artifacts** 下载 `genesis-cpu`（报告、指标、逐轮损失、权重及测量结果，保留 7 天）。训练和重新加载分别测量。进程峰值与系统内存快照分开，未测的显存不记作零。
+
+### 当前工具与边界
+
+- [双语实验展示](https://ljm-233.github.io/project-genesis/)保留实验 00 的归档误差：离散网格模型不是实物测量，也不等于下面的连续接触求解器。
+- [零重力解析接触](https://github.com/ljm-233/project-genesis/blob/main/docs/exact-wall-contact.md)与[反弹样例生成](https://github.com/ljm-233/project-genesis/blob/main/docs/exact-rebound-entry.md)是独立的有限半径物理工具，未替换实验 00。
+- [视觉训练入口](https://github.com/ljm-233/project-genesis/blob/main/docs/ball-visual-training.md)与[共享视觉预测器](https://github.com/ljm-233/project-genesis/blob/main/docs/shared-visual-world-model.md)输出未来潜在特征，不输出已校准的球心；独立坐标读出仍待公开实现和验收。
+- [监督课程与 CPU/GPU 性能预检](https://github.com/ljm-233/project-genesis/blob/main/docs/curriculum-preflight.md)可检查不同大小的模型接口。它不是 JEPA，也不公布正式考试、训练或 GPU 加速成绩。
 
 ## 接下来要回答的三个问题
 

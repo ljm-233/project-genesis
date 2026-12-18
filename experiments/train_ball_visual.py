@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 ljm-233
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Train paired spatial latent predictors on generated ball TRAIN trajectories."""
+"""Train legacy 8×8 latent predictors on public discrete-grid TRAIN trajectories."""
 
 import argparse
 from copy import deepcopy
@@ -136,6 +136,10 @@ def fit(torch, args):
         raise RuntimeError("training produced non-finite weights")
     return weights, {
         "protocol": "ball-visual-train-v1", "role": "train", "data_version": DATA_VERSION,
+        "architecture": "legacy-standalone-spatial-8x8",
+        "physics_protocol": "exp00-integer-grid-clipped-impulses",
+        "objective": "smooth-l1-frozen-ema", "holdout_evaluated": False,
+        "shared_spatial_world_model": False,
         "training_window_sha256": digest, "training_windows": TRAIN_WINDOWS,
         "seed": args.seed, "batch_seed": args.seed + 1, "updates_per_arm": args.updates,
         "batch_size": args.batch_size, "horizon": HORIZON, "starts": STARTS,

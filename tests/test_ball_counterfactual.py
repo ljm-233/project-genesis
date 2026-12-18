@@ -194,6 +194,27 @@ class CounterfactualTests(unittest.TestCase):
                 self.assertLess(result.direction_accuracy, 1)
                 self.assertGreater(result.mean_position_error_cells, 0)
 
+    def test_wall_and_interior_denominators_and_exclusions_are_separate(self):
+        def make_action_only():
+            def forecast(observed):
+                ax, ay = observed.actions[0]
+                return [(32 - ax, 32 - ay)] * len(observed.actions)
+            return forecast
+
+        for horizon, wall_eligible, wall_equal in ((1, 4, 1), (5, 5, 0)):
+            with self.subTest(horizon=horizon):
+                score = fixture.score_forecasts(predictor_factory=make_action_only, horizon=horizon)
+                wall, inside = score.wall, score.interior
+                self.assertEqual((wall.total_pairs, wall.eligible, wall.excluded_ambiguous,
+                                  wall.excluded_equal_endpoint), (7, wall_eligible, 2, wall_equal))
+                self.assertEqual((inside.total_pairs, inside.eligible, inside.excluded_speed_clip),
+                                 (2, 1, 1))
+                self.assertEqual((wall.direction_accuracy, inside.direction_accuracy), (1, 0))
+                self.assertEqual(wall.branch_error_count, wall_eligible * 2)
+                self.assertEqual(inside.branch_error_count, 2)
+                self.assertGreater(inside.mean_position_error_cells, 0)
+                self.assertEqual(wall.eligible + inside.eligible, score.eligible)
+
     def test_fresh_predictor_per_rollout_receives_no_metadata(self):
         instances = []
 

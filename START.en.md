@@ -43,6 +43,24 @@ Compare `runs/replay/evaluation.json` with the matching fields in the [archived 
 
 With the lesson dependencies installed, run `python scripts/check_training.py` from the repository root. It trains once, then loads the new weights in a separate Python process and compares mean errors on the same test set at steps 1, 5, 15 and 30. Invalid or mismatched errors fail the check. Read the results in `runs/ci/summary.md`.
 
+### Optional: PyTorch preflight
+
+The default dev container and `lesson-requirements.txt` install only the
+coordinate lesson dependencies, not PyTorch. In a separate Python 3.12
+virtual environment, install the CPU build used by the dedicated CI and
+run the curriculum benchmark's dry-run entry point (no training):
+
+```sh
+python -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu torch==2.11.0
+python -m experiments.curriculum_benchmark cpu1
+```
+
+For CUDA environments, select a compatible build using the
+[official PyTorch instructions](https://pytorch.org/get-started/locally/).
+The Arch CI job is a rolling userspace compatibility check, not a locked
+reproduction environment; it records the image digest and package
+versions. The dedicated PyTorch CI uses the CPU build, not a CUDA runner.
+
 ## Follow one example through the code
 
 1. Find `axis_step` and `episode` in [experiments/ball.py](experiments/ball.py). The simulator keeps track of velocity. The model observes only the displacement between adjacent positions.
