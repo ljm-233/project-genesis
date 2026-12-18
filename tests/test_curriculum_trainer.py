@@ -7,6 +7,8 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -14,7 +16,7 @@ from unittest.mock import patch
 try:
     import torch
 except ModuleNotFoundError as exc:
-    if exc.name!="torch":
+    if exc.name!="torch" or os.environ.get("GENESIS_TEST_DEVICE")=="cuda":
         raise
     raise unittest.SkipTest("optional PyTorch not installed") from exc
 
@@ -58,6 +60,75 @@ class CurriculumTrainerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         torch.set_num_threads(1)
+
+    def test_large_pool_matches_adaptive_values_and_gradients_on_cpu(self):
+        torch.manual_seed(1)
+        model = CurriculumModel("large")
+        # Capture both ends of the actual reduction, before conditions enter the gate.
+        features, inputs = [], []
+        model.image.register_forward_hook(lambda module, args, f: features.append(f))
+        model.gate.register_forward_pre_hook(lambda module, args: inputs.append(args[0]))
+        with patch.object(torch.nn.functional, "adaptive_avg_pool2d",
+                          side_effect=AssertionError("unsupported deterministic CUDA backward")):
+            model(torch.rand(3, 1, 64, 64), torch.zeros(3, 5))
+        f, z = features[0], inputs[0][:, :-2]
+        self.assertEqual(tuple(f.shape), (3, 96, 8, 8))
+        self.assertEqual(tuple(z.shape), (3, 384))
+        expected = torch.nn.functional.adaptive_avg_pool2d(f, (2, 2)).flatten(1)
+        torch.testing.assert_close(z, expected, rtol=1e-5, atol=1e-6)
+        # Different upstream gradients catch swapped quadrants even for similar values.
+        grad = torch.randn_like(z)
+        actual_grad, = torch.autograd.grad(z, f, grad)
+        expected_grad, = torch.autograd.grad(expected, f, grad)
+        torch.testing.assert_close(actual_grad, expected_grad, rtol=0, atol=0)
+
+    def test_deterministic_curriculum_replay(self):
+        device = os.environ.get("GENESIS_TEST_DEVICE", "cpu")
+        self.assertIn(device, ("cpu", "cuda"))
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            lock = fixture(root)
+            for size, count in (("small", 849), ("large", 198507)):
+                torch.manual_seed(1)
+                initial = CurriculumModel(size)
+                snapshots = []
+                for repeat in range(2):
+                    out = root / f"{size}-{repeat}"
+                    # Start clean so that the trainer configures cuBLAS before CUDA initialization.
+                    subprocess.run([
+                        sys.executable, "-B", "-m", "experiments.train_curriculum",
+                        "--package", str(root), "--manifest-sha256", lock,
+                        "--output", str(out), "--size", size, "--seed", "1",
+                        "--device", device, "--steps-per-stage", "1",
+                        "--through-lesson", "4", "--execute-training",
+                    ], cwd=Path(__file__).resolve().parents[1], check=True,
+                       stdout=subprocess.DEVNULL)
+                    receipt = json.loads((out / "receipt.json").read_text())
+                    self.assertEqual(receipt["device"], device)
+                    self.assertEqual(receipt["status"], "complete")
+                    self.assertEqual(receipt["parameters"], count)
+                    self.assertEqual(receipt["initialization_sha256"], t.initialization_sha(initial))
+                    self.assertFalse(receipt["exam_read"])
+                    if device == "cuda":
+                        self.assertIn(receipt["cublas_workspace_config"], (":4096:8", ":16:8"))
+                    stages = receipt["stages"]
+                    self.assertEqual([(s["lesson"], s["split"]) for s in stages], list(t.STAGES))
+                    self.assertEqual([s["steps"] for s in stages], [1] * 8)
+                    states = []
+                    for stage in stages:
+                        path = out / stage["path"]
+                        self.assertEqual(t.sha(path.read_bytes()), stage["sha256"])
+                        weights = torch.load(path, map_location="cpu", weights_only=True)["model"]
+                        self.assertTrue(all(torch.isfinite(w).all() for w in weights.values()))
+                        states.append(weights)
+                    # Lesson 1 has no position labels. Later stages must train both routes.
+                    for prefix in ("image.", "gate.", "delta."):
+                        self.assertTrue(any(not torch.equal(p, states[-1][key])
+                                            for key, p in initial.state_dict().items()
+                                            if key.startswith(prefix)), prefix)
+                    snapshots.append(states)
+                for left, right in zip(*snapshots, strict=True):
+                    torch.testing.assert_close(left, right, rtol=0, atol=0)
 
     def test_all_unknown_optimizes_only_gate_route(self):
         torch.manual_seed(1)

@@ -52,3 +52,26 @@ the original CPU initialization regardless of eventual training device.
 stops before `receipt.json` is written, trust only checkpoints listed in
 progress whose hashes independently match; an unlisted file is not a
 verified stage, and no automatic optimizer resume is supported.
+
+## Deterministic pooling regression
+
+The large encoder maps 64×64 input to 32×32 by pixel unshuffle, then
+to 16×16 and 8×8 by strided convolutions. Four disjoint 4×4 averages
+give the same 2×2 bins and 384 features without the adaptive pooling
+CUDA backward kernel. Recheck this equivalence if the geometry changes.
+The CPU test compares features and gradients with adaptive pooling.
+
+Run the synthetic checks from the repository root with PyTorch installed.
+The second command requires an NVIDIA CUDA build and device.
+
+```sh
+python -B -m unittest discover -s tests -p 'test_curriculum*.py' -v
+env GENESIS_TEST_DEVICE=cuda CUBLAS_WORKSPACE_CONFIG=:4096:8 python -B -m unittest discover -s tests -p 'test_curriculum_trainer.py' -k deterministic_curriculum_replay -v
+```
+
+Each replay runs both sizes twice in fresh processes using seed 1, one
+update per stage through lesson 4, and a temporary synthetic package.
+Check for an executed test with no skips. It compares all saved model
+tensors exactly between repeats on the same device and software stack.
+CPU success alone does not verify CUDA. These tests use no private data
+and give no accuracy results.

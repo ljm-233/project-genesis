@@ -39,7 +39,8 @@ class CurriculumModel(nn.Module):
         if self.size=='small':
             z=torch.cat((r,F.silu(f)),1).mean((2,3))
         else:
-            z=F.adaptive_avg_pool2d(f,(2,2)).flatten(1)
+            # 64 -> 32 -> 16 -> 8. Four disjoint bins avoid adaptive CUDA backward.
+            z=F.avg_pool2d(f,kernel_size=4,stride=4).flatten(1)
         mass=x.sum((1,2,3)).clamp_min(1e-12)
         anchor=torch.stack(((x.sum((1,2))*self.axis).sum(-1),
               (x.sum((1,3))*(64-self.axis)).sum(-1)),1)/mass[:,None]
