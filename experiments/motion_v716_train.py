@@ -54,7 +54,7 @@ def noise_masks(seed, n=None):
 
 def noise_schedule_hash(seed, n=None):
     masks = noise_masks(seed, n)
-    raw = torch.stack(masks).to(torch.uint8).numpy().tobytes()
+    raw = bytes(torch.stack(masks).to(torch.uint8).flatten().tolist())
     return sha256(raw).hexdigest()
 
 
