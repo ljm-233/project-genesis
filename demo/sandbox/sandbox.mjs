@@ -41,7 +41,7 @@ function readAddress() {
 
  const t=u.searchParams.get('t'),speed=u.searchParams.get('r'),arrow=u.searchParams.get('v');
  const parsedTime=Number(t);
- const tValid=t===null||(/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(t)&&Number.isFinite(parsedTime)&&parsedTime>=0&&parsedTime<=A.duration);
+ const tValid=t===null||(/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/i.test(t)&&Number.isFinite(parsedTime)&&!isUnderflow(parsedTime,t)&&parsedTime>=0&&parsedTime<=A.duration);
  const rateValid=speed===null||['0.5','1','2'].includes(speed), arrowValid=arrow===null||['0','1'].includes(arrow);
  if(!invalid&&(!tValid||!rateValid||!arrowValid)){invalid=true;invalidReason='view';}
  time=tValid?parsedTime:0;
