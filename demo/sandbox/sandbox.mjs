@@ -10,13 +10,64 @@ const presets={
  bounce:{...initial,x:48,y:22,vx:11,vy:7,duration:8,walls:true}
 };
 const fields=FIELDS.filter(key=>key!=='walls');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+// Single motion decision shared with theme.js/site-flow.js:
+// data-motion="full"|"reduce" on <html> or <body> is the explicit setting;
+// explicit full overrides the OS preference, explicit reduce forces reduced
+// motion, and without the attribute the OS media query decides.
+const systemReduce=matchMedia('(prefers-reduced-motion: reduce)');
+function motionSetting(){
+ const root=document.documentElement;
+ return root.dataset.motion||document.body?.dataset.motion||'';
+}
+function prefersReduce(setting=motionSetting(),system=systemReduce.matches){
+ if(setting==='full')return false;
+ if(setting==='reduce')return true;
+ return system;
+}
 const all=[...document.querySelectorAll('[data-sandbox]')];
 const q=(s,k)=>s.querySelector('[data-'+k+']');
 const controls=all.map(root=>({
  root, en:root.lang==='en', form:q(root,'settings'), field:q(root,'plot'), impact:q(root,'impact'),
  keys:Object.fromEntries(['state','pos','vel','gap','hits','time','time-range','play','future','route-b','trail','vector','halo','ball','ball-b','boundary','legend-b','boundary-b','legend-walls-b','feedback','error','show-vector','rate','share-fallback','share-url','clear','pin','restore-a','export','export-config','share','back','forward','rewind'].map(k=>[k,q(root,k)]))
 }));
+const localLabStates=new WeakMap();
+function settleLab(state,error){
+ const api=globalThis.__genesisLabLoading;
+ for(const p of controls){
+  const root=p.root;
+  if(api&&typeof api[state]==='function'){
+   if(state==='ready')api.ready(root,{degraded:invalid});
+   else api.fail(root,error);
+   continue;
+  }
+  // Fallback if the inline loading controller is unavailable.
+  const current=localLabStates.get(root)??'loading';
+  const v={loading:q(root,'loading'),title:q(root,'loading-title'),detail:q(root,'loading-detail'),retry:q(root,'retry'),grid:q(root,'ready')};
+  if(state==='ready'){
+   if(current==='ready')continue;
+   localLabStates.set(root,'ready');
+   root.setAttribute('aria-busy','false');root.dataset.labState=invalid?'degraded':'ready';
+   if(v.loading){v.loading.hidden=true;v.loading.dataset.loadingState='ready';}
+   if(v.retry)v.retry.hidden=true;
+   if(v.grid)v.grid.hidden=false;
+  }else{
+   if(current==='ready'||current==='error')continue;
+   localLabStates.set(root,'error');
+   root.setAttribute('aria-busy','false');root.dataset.labState='error';
+   if(v.grid)v.grid.hidden=true;
+   if(v.loading){
+    v.loading.hidden=false;v.loading.dataset.loadingState='error';
+    if(v.title)v.title.textContent=v.loading.dataset.errorTitle||'无法启动实验台';
+    if(v.detail){
+     const base=v.loading.dataset.errorDetail||'初始化没有完成，请重试。';
+     const reason=error&&typeof error==='object'&&typeof error.message==='string'?error.message.trim():typeof error==='string'?error.trim():'';
+     v.detail.textContent=reason&&reason.length<=160?base+'（'+reason+'）':base;
+    }
+    if(v.retry)v.retry.hidden=false;
+   }
+  }
+ }
+}
 let A,B,time,rate,vector,preset;
 let raf=0,running=false,started=0,from=0,lastDraw=-1,invalid=false;
 const clampTime=t=>Math.min(A.duration,Math.max(0,t));
@@ -75,7 +126,6 @@ function arrange(p){
  k.ball.setAttribute('r',screen(A.radius));k.halo.setAttribute('r',screen(A.radius)+1.1);
  if(B)k['ball-b'].setAttribute('r',screen(B.radius));
 }
-readAddress();
 function active(){return controls[location.hash.endsWith('-en')?1:0];}
 function tr(p,zh,en){return p.en?en:zh;}
 function point(el,x,y){el.setAttribute('cx',screen(x));el.setAttribute('cy',64-screen(y));}
@@ -109,7 +159,7 @@ function draw(p,t,flash=false) {
  k.halo.style.visibility=inside?'visible':'hidden';
  if(onField(b))point(k['ball-b'],b.x,b.y);
  k['ball-b'].style.visibility=onField(b)?'visible':'hidden';
- if (inside && flash && !reduce.matches && p.lastHits!==undefined && s.hits>p.lastHits) {
+ if (inside && flash && !prefersReduce() && p.lastHits!==undefined && s.hits>p.lastHits) {
    point(p.impact,s.x,s.y);
    p.impact.getAnimations().forEach(a=>a.cancel());
    p.impact.animate([{opacity:.9,r:'1.5px'},{opacity:0,r:'5.2px'}],{duration:360,easing:'ease-out'});
@@ -242,6 +292,7 @@ function refresh(syncForm) {
    if(described.length)input.setAttribute('aria-describedby',described.join(' '));
    else input.removeAttribute('aria-describedby');
   }
+  if(p.root.dataset.labState==='ready'||p.root.dataset.labState==='degraded')p.root.dataset.labState=invalid?'degraded':'ready';
   draw(p,time);
  }
  updateButtons();
@@ -260,7 +311,7 @@ function stop(save=true) {
 function frame(now) {
  time=clampTime(from+(now-started)*rate/1000);
  const step=stepTime();
- const d=reduce.matches&&time<A.duration?Math.max(from,Math.floor(time/step)*step):time;
+ const d=prefersReduce()&&time<A.duration?Math.max(from,Math.floor(time/step)*step):time;
  if(d!==lastDraw){lastDraw=d;draw(active(),d,true);}
  if(time>=A.duration){stop();return;}
  raf=requestAnimationFrame(frame);
@@ -281,14 +332,15 @@ function toggle() {
 }
 let sceneMotion;
 function confirmScene(node){
- if(reduce.matches||typeof node.animate!=='function')return;
+ if(prefersReduce()||typeof node.animate!=='function')return;
  sceneMotion?.cancel();
  sceneMotion=node.animate([{opacity:.58,transform:'translateY(3px)'},{opacity:1,transform:'none'}],
   {duration:205,easing:'cubic-bezier(.2,.72,.25,1)'});
 }
+try {
+readAddress();
 for(const p of controls){
  const k=p.keys,listen=(key,fn)=>q(p.root,key).addEventListener('click',fn);
- q(p.root,'ready').hidden=false;
  p.form.addEventListener('submit',e=>e.preventDefault());
  // The wheel over a focused number field should scroll the article, not edit the experiment.
  p.form.addEventListener('wheel',e=>{
@@ -460,12 +512,20 @@ document.addEventListener('click',event=>{
          !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)stop();
 },true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-reduce.addEventListener('change',()=>{
+function syncMotion(){
  stop();
- if(reduce.matches){
-  sceneMotion?.cancel();
+ if(prefersReduce()){
+  sceneMotion?.cancel();sceneMotion=undefined;
   for(const p of controls)p.impact.getAnimations().forEach(animation=>animation.cancel());
  }
  refresh(false);
-});
+}
+systemReduce.addEventListener('change',syncMotion);
+const motionAttributes=new MutationObserver(syncMotion);
+motionAttributes.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+if(document.body)motionAttributes.observe(document.body,{attributes:true,attributeFilter:['data-motion']});
 refresh(true);updateReturn();updateSceneLinks();
+settleLab('ready');
+} catch (error) {
+ settleLab('fail', error);
+}

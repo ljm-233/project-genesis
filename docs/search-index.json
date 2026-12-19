@@ -1,0 +1,1876 @@
+{
+  "version": 1,
+  "generated_by": "scripts/build_docs_search_index.py",
+  "entries": [
+    {
+      "id": "hub-zh-section-guide-zh",
+      "title": "阅读路径：按读者进入",
+      "description": "四条路径可按需单独走；每条都列出入口、步骤和完成标志。不确定从哪里开始，就先读教材。",
+      "url": "./#guide-zh",
+      "locale": "zh",
+      "kind": "section",
+      "body": "READING PATHS阅读路径：按读者进入四条路径可按需单独走；每条都列出入口、步骤和完成标志。不确定从哪里开始，就先读教材。 01我想学习学习路径从小球的位移和速度开始，再看模型、误差与对照。教材是中文，提供站内阅读、配套练习和离线版。1读教材2做配套练习3核对基础清单完成标志：能用自己的话说明两帧怎样得到位移、方向和速度。进入教材与练习 ↓ 02我想复现复现路径先跑公开的 V4.2 CPU 合成自检，验证计算链路；正式成绩和已发布的聚合数字不在此复算。1运行 CPU 自检2读 V4.2 完整协议3回看实测与限制完成标志：专项测试全部通过且无跳过，自检退出码为 0；任一步不符就停下。进入 CPU 自检 ↓ 03我想读协议审阅路径按版本查固定提交的协议：先读已实测的 V1–V4，再看 V4.1–V4.2 事后诊断，最后区分 V5 设计快照。1按版本查协议2先看 V4.2 诊断协议3对照实验索引完成标志：能分清已实测实验、事后诊断和设计快照，不把它们混算。查看实验协议 ↓ 04我想核对原文查阅路径参考资料与教材来自主分支固定快照；实验协议各有锁定版本，GitHub 只在文末用于核对原文。1进入参考资料2看项目路线图3打开站内教材完成标志：能指出所读内容对应的固定提交，并在阅读器里找到对应章节。查看参考资料 ↓",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-section-learn-zh",
+      "title": "学习：教材与练习",
+      "description": "教材从手算和 Python 开始，延伸到模型与实验。数字是章节范围，00 是入门清单。",
+      "url": "./#learn-zh",
+      "locale": "zh",
+      "kind": "section",
+      "body": "LEARN学习：教材与练习教材从手算和 Python 开始，延伸到模型与实验。数字是章节范围，00 是入门清单。 中文教材站内全文可离线下载含练习与答案 在线读教材做配套练习下载离线版（含练习）教材为中文，共 12 章，附四站练习和可展开的答案。离线版可直接打开；外部参考需要联网。 要查实验协议、参考条目或保留原文的章节？在阅读器中打开。 00入门自测先检查速度、单位、数组和误差，标记不熟的概念。基础清单（中文） 01–03从小球到 Python用两帧算位移、方向与速度，再用几行代码复算。跟做 CPU 入门 04–06把画面变成预测认识张量、潜在表征、训练梯度、JEPA 与自由推演。读教材 07–10读成绩，设计对照把失效、拒答和基线分开，再想怎样用预测选择动作。读教材 11–12诊断与泄漏第 11 章区分位置误差和步幅变化；第 12 章审计训练目标、数据隔离与未来信息。读教材 查看教材 Markdown 源文（固定提交）",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-section-reproduce-zh",
+      "title": "复现公开合成自检",
+      "description": "这是对 V4.2 计算链路的复查，不是重算正式成绩，也不等于复现已经公布的聚合数字。",
+      "url": "./#reproduce-zh",
+      "locale": "zh",
+      "kind": "section",
+      "body": "CHECK / V4.2复现公开合成自检这是对 V4.2 计算链路的复查，不是重算正式成绩，也不等于复现已经公布的聚合数字。 公开自检V4.2 计算链路需本机 Python 与 PyTorch不改正式成绩 在独立工作树检出下列协议链接锁定的提交，确认工作树干净；在已安装 PyTorch 的 Python 环境中运行。 复制命令git rev-parse HEAD git status --short python -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v python -B -m experiments.motion_v42 self-test 预期： 专项测试6 项专项测试通过、无跳过 自检退出码0 pl_reference_matchtrue 优化器更新 / 存档读取0/0 任一步不符就停下。 站内阅读完整协议 →直达执行步骤 →第一次在本机运行：CPU 快速入门 →回看具体实测与限制按版本查实验协议 →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-section-research-zh",
+      "title": "复现：按版本查实验协议",
+      "description": "V1–V4 是已实测的实验，V4.1–V4.2 是公开合成数据上的事后诊断。协议按提交固定；成绩、诊断和计划分开读。",
+      "url": "./#research-zh",
+      "locale": "zh",
+      "kind": "section",
+      "body": "PROTOCOLS复现：按版本查实验协议V1–V4 是已实测的实验，V4.1–V4.2 是公开合成数据上的事后诊断。协议按提交固定；成绩、诊断和计划分开读。 按版本固定提交站内阅读器V5 仅设计快照 V1两帧预测已实测从可辨识的历史出发，分开验收首步和自由滚动。固定版本 36de8eb读 V1 协议 → V2一步与两步监督已实测配对比较监督长度；不把真实历史重置计作自主成绩。固定版本 55f7718读 V2 协议 → V3分阶段训练已实测在配对 A/B 对照外增设分阶段方案，检查有符号步幅偏差。固定版本 74755ae读 V3 协议 → V4三步监督已实测测量运动转移表现及对读出取整的敏感性。固定版本 d18dc2b读 V4 协议 → V4.1冻结读出诊断事后诊断在公开合成轨迹上比较连续、取整和增益对照；不改 V4 成绩。固定版本 61a9bd3读 V4.1 协议 → V4.2潜在特征与循环状态事后诊断冻结模型，在公开切点交叉替换特征和记忆；干预不等于自主预测。固定版本 76bad99读 V4.2 协议 → V5 / 设计快照无正式结果隐藏状态一致性拟比较三步监督对照与加入状态一致性损失的实验组。这里保留固定版本的设计，本页不发布正式结果。固定版本 08a5506读 V5 方案 →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-section-library-zh",
+      "title": "参考资料：固定主分支快照",
+      "description": "这些参考资料来自同一主分支快照，方便复查；实验协议另有各自的锁定版本。 d01adb5",
+      "url": "./#library-zh",
+      "locale": "zh",
+      "kind": "section",
+      "body": "REFERENCE参考资料：固定主分支快照这些参考资料来自同一主分支快照，方便复查；实验协议另有各自的锁定版本。 d01adb5 主分支固定快照 d01adb5在阅读器阅读实验协议另有锁定版本 项目路线图从小球预测走向动作条件、规划与世界模型。 实验索引区分问题、实验设置和可支持的结论。 共享视觉模型查输入、输出、潜在特征与自由滚动接口。 物理量与单位先核对物理量、单位和数据来源。 解析墙面接触对照零重力下的墙面接触。 课程预检区分烟测、预检与正式训练。",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-section-archive-zh",
+      "title": "历史基线与课程",
+      "description": "下面保留早期坐标与离散画面实验。它们不代表当前视觉世界模型的成绩，也不是连续物理的真值。",
+      "url": "./#archive-zh",
+      "locale": "zh",
+      "kind": "section",
+      "body": "04 / ARCHIVE历史基线与课程下面保留早期坐标与离散画面实验。它们不代表当前视觉世界模型的成绩，也不是连续物理的真值。 历史对照非当前视觉成绩非连续物理真值 早期坐标实验与动作条件基线实验 00 的坐标基线保留在实验索引中，不与当前视觉成绩混算。 早期小球视觉训练旧版离散画面的历史实验说明。 课程训练规程带结构化条件的课程和视觉学习是不同实验。",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-001",
+      "title": "中文教材与练习",
+      "description": "教材 / TEXTBOOK · 站内全文 · 可离线下载",
+      "url": "./GENESIS_TEXTBOOK.html",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "教材 / TEXTBOOK中文教材与练习站内全文 · 可离线下载",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-002",
+      "title": "协议与参考资料",
+      "description": "阅读器 / READER · 按固定提交阅读 · 保留原文",
+      "url": "./reader.html",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "阅读器 / READER协议与参考资料按固定提交阅读 · 保留原文",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-003",
+      "title": "V4.2 CPU 自检",
+      "description": "自检 / CHECK · 公开合成检查 · 不改正式成绩",
+      "url": "./#reproduce-zh",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "自检 / CHECKV4.2 CPU 自检公开合成检查 · 不改正式成绩",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-004",
+      "title": "按版本查实验协议",
+      "description": "协议 / PROTOCOLS · V1–V4 已实测 · V4.1–V4.2 诊断 · V5 设计快照",
+      "url": "./#research-zh",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "协议 / PROTOCOLS按版本查实验协议V1–V4 已实测 · V4.1–V4.2 诊断 · V5 设计快照",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-005",
+      "title": "我想学习",
+      "description": "从小球的位移和速度开始，再看模型、误差与对照。教材是中文，提供站内阅读、配套练习和离线版。",
+      "url": "./GENESIS_TEXTBOOK.html",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "01我想学习学习路径从小球的位移和速度开始，再看模型、误差与对照。教材是中文，提供站内阅读、配套练习和离线版。1读教材2做配套练习3核对基础清单完成标志：能用自己的话说明两帧怎样得到位移、方向和速度。进入教材与练习 ↓",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-006",
+      "title": "我想复现",
+      "description": "先跑公开的 V4.2 CPU 合成自检，验证计算链路；正式成绩和已发布的聚合数字不在此复算。",
+      "url": "./#reproduce-zh",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "02我想复现复现路径先跑公开的 V4.2 CPU 合成自检，验证计算链路；正式成绩和已发布的聚合数字不在此复算。1运行 CPU 自检2读 V4.2 完整协议3回看实测与限制完成标志：专项测试全部通过且无跳过，自检退出码为 0；任一步不符就停下。进入 CPU 自检 ↓",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-007",
+      "title": "我想读协议",
+      "description": "按版本查固定提交的协议：先读已实测的 V1–V4，再看 V4.1–V4.2 事后诊断，最后区分 V5 设计快照。",
+      "url": "./#research-zh",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "03我想读协议审阅路径按版本查固定提交的协议：先读已实测的 V1–V4，再看 V4.1–V4.2 事后诊断，最后区分 V5 设计快照。1按版本查协议2先看 V4.2 诊断协议3对照实验索引完成标志：能分清已实测实验、事后诊断和设计快照，不把它们混算。查看实验协议 ↓",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-008",
+      "title": "我想核对原文",
+      "description": "参考资料与教材来自主分支固定快照；实验协议各有锁定版本，GitHub 只在文末用于核对原文。",
+      "url": "./#library-zh",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "04我想核对原文查阅路径参考资料与教材来自主分支固定快照；实验协议各有锁定版本，GitHub 只在文末用于核对原文。1进入参考资料2看项目路线图3打开站内教材完成标志：能指出所读内容对应的固定提交，并在阅读器里找到对应章节。查看参考资料 ↓",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-009",
+      "title": "入门自测",
+      "description": "先检查速度、单位、数组和误差，标记不熟的概念。",
+      "url": "./reader.html#genesis-prerequisites",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "00入门自测先检查速度、单位、数组和误差，标记不熟的概念。基础清单（中文）",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-010",
+      "title": "从小球到 Python",
+      "description": "用两帧算位移、方向与速度，再用几行代码复算。",
+      "url": "./reader.html#start",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "01–03从小球到 Python用两帧算位移、方向与速度，再用几行代码复算。跟做 CPU 入门",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-011",
+      "title": "把画面变成预测",
+      "description": "认识张量、潜在表征、训练梯度、JEPA 与自由推演。",
+      "url": "./GENESIS_TEXTBOOK.html#第-4-章-从像素到世界模型",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "04–06把画面变成预测认识张量、潜在表征、训练梯度、JEPA 与自由推演。读教材",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-012",
+      "title": "读成绩，设计对照",
+      "description": "把失效、拒答和基线分开，再想怎样用预测选择动作。",
+      "url": "./GENESIS_TEXTBOOK.html#第-7-章-怎样读一张成绩单",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "07–10读成绩，设计对照把失效、拒答和基线分开，再想怎样用预测选择动作。读教材",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-013",
+      "title": "诊断与泄漏",
+      "description": "第 11 章区分位置误差和步幅变化；第 12 章审计训练目标、数据隔离与未来信息。",
+      "url": "./GENESIS_TEXTBOOK.html#第-11-章-球真的减速了吗",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "11–12诊断与泄漏第 11 章区分位置误差和步幅变化；第 12 章审计训练目标、数据隔离与未来信息。读教材",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-014",
+      "title": "两帧预测",
+      "description": "从可辨识的历史出发，分开验收首步和自由滚动。",
+      "url": "./reader.html#two-frame-motion",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "V1两帧预测已实测从可辨识的历史出发，分开验收首步和自由滚动。固定版本 36de8eb读 V1 协议 →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-015",
+      "title": "一步与两步监督",
+      "description": "配对比较监督长度；不把真实历史重置计作自主成绩。",
+      "url": "./reader.html#motion-v2",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "V2一步与两步监督已实测配对比较监督长度；不把真实历史重置计作自主成绩。固定版本 55f7718读 V2 协议 →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-016",
+      "title": "分阶段训练",
+      "description": "在配对 A/B 对照外增设分阶段方案，检查有符号步幅偏差。",
+      "url": "./reader.html#motion-v3",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "V3分阶段训练已实测在配对 A/B 对照外增设分阶段方案，检查有符号步幅偏差。固定版本 74755ae读 V3 协议 →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-017",
+      "title": "三步监督",
+      "description": "测量运动转移表现及对读出取整的敏感性。",
+      "url": "./reader.html#motion-v4",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "V4三步监督已实测测量运动转移表现及对读出取整的敏感性。固定版本 d18dc2b读 V4 协议 →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-018",
+      "title": "冻结读出诊断",
+      "description": "在公开合成轨迹上比较连续、取整和增益对照；不改 V4 成绩。",
+      "url": "./reader.html#motion-v4-1",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "V4.1冻结读出诊断事后诊断在公开合成轨迹上比较连续、取整和增益对照；不改 V4 成绩。固定版本 61a9bd3读 V4.1 协议 →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-019",
+      "title": "潜在特征与循环状态",
+      "description": "冻结模型，在公开切点交叉替换特征和记忆；干预不等于自主预测。",
+      "url": "./reader.html#motion-v4-2",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "V4.2潜在特征与循环状态事后诊断冻结模型，在公开切点交叉替换特征和记忆；干预不等于自主预测。固定版本 76bad99读 V4.2 协议 →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-020",
+      "title": "项目路线图",
+      "description": "从小球预测走向动作条件、规划与世界模型。",
+      "url": "./reader.html#vision",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "项目路线图从小球预测走向动作条件、规划与世界模型。",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-021",
+      "title": "实验索引",
+      "description": "区分问题、实验设置和可支持的结论。",
+      "url": "./reader.html#experiments",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "实验索引区分问题、实验设置和可支持的结论。",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-022",
+      "title": "共享视觉模型",
+      "description": "查输入、输出、潜在特征与自由滚动接口。",
+      "url": "./reader.html#shared-visual-world-model",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "共享视觉模型查输入、输出、潜在特征与自由滚动接口。",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-023",
+      "title": "物理量与单位",
+      "description": "先核对物理量、单位和数据来源。",
+      "url": "./reader.html#physics-quantities",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "物理量与单位先核对物理量、单位和数据来源。",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-024",
+      "title": "解析墙面接触",
+      "description": "对照零重力下的墙面接触。",
+      "url": "./reader.html#exact-wall-contact",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "解析墙面接触对照零重力下的墙面接触。",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-025",
+      "title": "课程预检",
+      "description": "区分烟测、预检与正式训练。",
+      "url": "./reader.html#curriculum-preflight",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "课程预检区分烟测、预检与正式训练。",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-026",
+      "title": "早期坐标实验与动作条件基线",
+      "description": "实验 00 的坐标基线保留在实验索引中，不与当前视觉成绩混算。",
+      "url": "./reader.html#experiments",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "早期坐标实验与动作条件基线实验 00 的坐标基线保留在实验索引中，不与当前视觉成绩混算。",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-027",
+      "title": "早期小球视觉训练",
+      "description": "旧版离散画面的历史实验说明。",
+      "url": "./reader.html#ball-visual-training",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "早期小球视觉训练旧版离散画面的历史实验说明。",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-028",
+      "title": "课程训练规程",
+      "description": "带结构化条件的课程和视觉学习是不同实验。",
+      "url": "./reader.html#curriculum-training",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "课程训练规程带结构化条件的课程和视觉学习是不同实验。",
+      "source": "hub"
+    },
+    {
+      "id": "hub-zh-entry-029",
+      "title": "隐藏状态一致性",
+      "description": "拟比较三步监督对照与加入状态一致性损失的实验组。这里保留固定版本的设计，本页不发布正式结果。",
+      "url": "./reader.html#motion-v5",
+      "locale": "zh",
+      "kind": "entry",
+      "body": "V5 / 设计快照无正式结果隐藏状态一致性拟比较三步监督对照与加入状态一致性损失的实验组。这里保留固定版本的设计，本页不发布正式结果。固定版本 08a5506读 V5 方案 →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-section-guide-en",
+      "title": "Reading paths: choose by reader",
+      "description": "Follow any of the four paths on its own; each lists the entry, steps, and a completion marker. If you are new to the project, start with the textbook.",
+      "url": "./#guide-en",
+      "locale": "en",
+      "kind": "section",
+      "body": "READING PATHSReading paths: choose by readerFollow any of the four paths on its own; each lists the entry, steps, and a completion marker. If you are new to the project, start with the textbook. 01I want to learnLearning pathStart with displacement and velocity, then read about the model, error, and controls. The textbook is in Chinese and includes on-site reading, exercises, and an offline edition.1Read the textbook2Do the workbook3Check prerequisitesDone when: you can explain how two frames give displacement, direction, and speed in your own words.Go to textbook and exercises ↓ 02I want to reproduceReproduction pathRun the public V4.2 synthetic CPU self-test to check the computation. This does not rescore the exam or reproduce the published aggregate.1Run the CPU self-test2Read the full V4.2 protocol3Return to findings and limitsDone when: all targeted tests pass without skips and the self-test exits 0; stop if any check fails.Go to the CPU self-test ↓ 03I want to read protocolsReview pathFind pinned protocols by version: start with the measured V1–V4, then the V4.1–V4.2 follow-up diagnostics, and keep the V5 design snapshot separate.1Find protocols by version2Start with the V4.2 diagnostic3Compare the experiment indexDone when: you can distinguish measured experiments, follow-up diagnostics, and design snapshots without mixing them.View experiment protocols ↓ 04I want to check the sourceReference pathReferences and the textbook come from a pinned main-branch snapshot; each experiment protocol has its own pinned revision, and GitHub is only kept at the end for source checks.1Open the reference library2Read the project roadmap3Open the site textbookDone when: you can name the pinned revision for what you read and find the matching section in the reader.View reference library ↓",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-section-learn-en",
+      "title": "Learn: textbook and exercises",
+      "description": "Start with hand calculations and Python, then read about the model and experiments. The numbers mark chapter ranges; 00 is the checklist.",
+      "url": "./#learn-en",
+      "locale": "en",
+      "kind": "section",
+      "body": "LEARNLearn: textbook and exercisesStart with hand calculations and Python, then read about the model and experiments. The numbers mark chapter ranges; 00 is the checklist. Chinese textbookFull text on siteOffline downloadExercises with answers Read the textbook (Chinese)Open workbook (Chinese)Download book and workbookThe Chinese textbook includes 12 chapters and four exercises with answers. Only external references require a connection. Looking for an experiment protocol, a reference entry, or the preserved original text? Open the reader. 00Start with a self-testCheck speed, units, arrays, and error; mark concepts to revisit.Prerequisites (Chinese) 01–03From ball motion to PythonCalculate displacement, direction, and speed from two frames, then check in Python.Follow the CPU quickstart 04–06Turn images into predictionsRead about tensors, latent representations, gradients, JEPA, and free rollout.Open textbook 07–10Read scores, design controlsSeparate failures, abstentions, and baselines before using predictions to choose actions.Open textbook 11–12Diagnose drift and leakageChapter 11 separates position error from changes in step size. Chapter 12 audits training targets, data splits, and future information.Open textbook View the textbook Markdown at the pinned commit",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-section-reproduce-en",
+      "title": "Reproduce the public synthetic check",
+      "description": "This checks the V4.2 computation path. It does not rescore the exam or reproduce the published aggregate.",
+      "url": "./#reproduce-en",
+      "locale": "en",
+      "kind": "section",
+      "body": "CHECK / V4.2Reproduce the public synthetic checkThis checks the V4.2 computation path. It does not rescore the exam or reproduce the published aggregate. Public self-testV4.2 computation pathNeeds local Python and PyTorchDoes not rescore Check out the commit pinned in the protocol in a separate worktree. Confirm the worktree is clean and run with Python in an environment with PyTorch. Copy commandsgit rev-parse HEAD git status --short python -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v python -B -m experiments.motion_v42 self-test Expect: Targeted tests6 targeted tests pass without skips Self-test exit code0 pl_reference_matchtrue Optimizer updates / archive reads0/0 Stop if any check fails. Read the full protocol here (original) →Jump to execution steps (Chinese original) →First local run: CPU quickstart →Return to the findings and limitationsFind an experiment protocol →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-section-research-en",
+      "title": "Reproduce: find a protocol by version",
+      "description": "V1–V4 are measured experiments. V4.1–V4.2 are follow-up diagnostics on public synthetic data. Each protocol is pinned; scores, diagnostics, and proposals are distinct.",
+      "url": "./#research-en",
+      "locale": "en",
+      "kind": "section",
+      "body": "PROTOCOLSReproduce: find a protocol by versionV1–V4 are measured experiments. V4.1–V4.2 are follow-up diagnostics on public synthetic data. Each protocol is pinned; scores, diagnostics, and proposals are distinct. Pinned by versionRead in the readerV5 design snapshot only V1Two-frame predictionMeasuredTest the first step and free rollout separately from identifiable histories.Pinned revision 36de8ebRead V1 protocol (original) → V2One-step vs. two-step supervisionMeasuredPair the supervision settings; real-history reset is not an autonomous score.Pinned revision 55f7718Read V2 protocol (original) → V3Staged trainingMeasuredAdd a staged schedule alongside paired A/B controls; inspect signed step errors.Pinned revision 74755aeRead V3 protocol (original) → V4Three-step supervisionMeasuredTest motion transitions and sensitivity to readout rounding.Pinned revision d18dc2bRead V4 protocol (original) → V4.1Frozen readout diagnosticsFollow-up diagnosticCompare continuous, rounded, and gain controls on public synthetic trajectories without changing V4 scores.Pinned revision 61a9bd3Read V4.1 protocol (original) → V4.2Latents and recurrent stateFollow-up diagnosticCross-replace features and incoming memory at public rollout cuts; interventions are not autonomous predictions.Pinned revision 76bad99Read V4.2 protocol (original) → V5 / DESIGN SNAPSHOTNo formal resultsHidden-state consistencyThe proposal compares three-step supervision with a variant adding a state-consistency loss. This page preserves the pinned design and does not publish formal results.Pinned revision 08a5506Read the V5 proposal (original) →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-section-library-en",
+      "title": "Reference library: pinned main-branch snapshot",
+      "description": "These references share one pinned main-branch snapshot. Experiment protocols use their own pinned revisions. d01adb5",
+      "url": "./#library-en",
+      "locale": "en",
+      "kind": "section",
+      "body": "REFERENCEReference library: pinned main-branch snapshotThese references share one pinned main-branch snapshot. Experiment protocols use their own pinned revisions. d01adb5 Main-branch snapshot d01adb5Read in the readerProtocols pinned separately Project roadmapThe research sequence from ball prediction to action-conditioned models and planning. Experiment indexSeparate research questions, experimental setup, and defensible conclusions. Shared visual model (original)Inspect inputs, outputs, latent features, and free rollout. Physical quantities and units (original)Check quantities, units, and where each value comes from. Analytic wall contact (original)Use analytical zero-gravity contact as a reference. Curriculum preflight (original)Distinguish smoke checks, preflight, and formal training.",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-section-archive-en",
+      "title": "Archived baselines and lessons",
+      "description": "These early coordinate and discrete-frame experiments are kept as historical controls. They do not report current visual world-model performance or serve as continuous-physics…",
+      "url": "./#archive-en",
+      "locale": "en",
+      "kind": "section",
+      "body": "04 / ARCHIVEArchived baselines and lessonsThese early coordinate and discrete-frame experiments are kept as historical controls. They do not report current visual world-model performance or serve as continuous-physics ground truth. Historical controlsNot current visual scoresNot continuous-physics ground truth Early coordinate experiment and action baselinesThe Experiment 00 coordinate baseline is kept in the experiment index and is not mixed with current visual scores. Early visual ball training (original)Historical notes for the earlier discrete-frame experiment. Curriculum training protocol (original)The structured-condition curriculum and visual learning are distinct experiments.",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-030",
+      "title": "Chinese textbook and workbook",
+      "description": "TEXTBOOK · Full text on site · offline download",
+      "url": "./GENESIS_TEXTBOOK.html",
+      "locale": "en",
+      "kind": "entry",
+      "body": "TEXTBOOKChinese textbook and workbookFull text on site · offline download",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-031",
+      "title": "Protocols and reference",
+      "description": "READER · Read pinned revisions · original text preserved",
+      "url": "./reader.html?lang=en",
+      "locale": "en",
+      "kind": "entry",
+      "body": "READERProtocols and referenceRead pinned revisions · original text preserved",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-032",
+      "title": "V4.2 CPU self-test",
+      "description": "CHECK · Public synthetic check · does not rescore",
+      "url": "./#reproduce-en",
+      "locale": "en",
+      "kind": "entry",
+      "body": "CHECKV4.2 CPU self-testPublic synthetic check · does not rescore",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-033",
+      "title": "Experiment protocols by version",
+      "description": "PROTOCOLS · V1–V4 measured · V4.1–V4.2 diagnostics · V5 design snapshot",
+      "url": "./#research-en",
+      "locale": "en",
+      "kind": "entry",
+      "body": "PROTOCOLSExperiment protocols by versionV1–V4 measured · V4.1–V4.2 diagnostics · V5 design snapshot",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-034",
+      "title": "I want to learn",
+      "description": "Start with displacement and velocity, then read about the model, error, and controls. The textbook is in Chinese and includes on-site reading, exercises, and an offline edition.",
+      "url": "./GENESIS_TEXTBOOK.html",
+      "locale": "en",
+      "kind": "entry",
+      "body": "01I want to learnLearning pathStart with displacement and velocity, then read about the model, error, and controls. The textbook is in Chinese and includes on-site reading, exercises, and an offline edition.1Read the textbook2Do the workbook3Check prerequisitesDone when: you can explain how two frames give displacement, direction, and speed in your own words.Go to textbook and exercises ↓",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-035",
+      "title": "I want to reproduce",
+      "description": "Run the public V4.2 synthetic CPU self-test to check the computation. This does not rescore the exam or reproduce the published aggregate.",
+      "url": "./#reproduce-en",
+      "locale": "en",
+      "kind": "entry",
+      "body": "02I want to reproduceReproduction pathRun the public V4.2 synthetic CPU self-test to check the computation. This does not rescore the exam or reproduce the published aggregate.1Run the CPU self-test2Read the full V4.2 protocol3Return to findings and limitsDone when: all targeted tests pass without skips and the self-test exits 0; stop if any check fails.Go to the CPU self-test ↓",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-036",
+      "title": "I want to read protocols",
+      "description": "Find pinned protocols by version: start with the measured V1–V4, then the V4.1–V4.2 follow-up diagnostics, and keep the V5 design snapshot separate.",
+      "url": "./#research-en",
+      "locale": "en",
+      "kind": "entry",
+      "body": "03I want to read protocolsReview pathFind pinned protocols by version: start with the measured V1–V4, then the V4.1–V4.2 follow-up diagnostics, and keep the V5 design snapshot separate.1Find protocols by version2Start with the V4.2 diagnostic3Compare the experiment indexDone when: you can distinguish measured experiments, follow-up diagnostics, and design snapshots without mixing them.View experiment protocols ↓",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-037",
+      "title": "I want to check the source",
+      "description": "References and the textbook come from a pinned main-branch snapshot; each experiment protocol has its own pinned revision, and GitHub is only kept at the end for source checks.",
+      "url": "./#library-en",
+      "locale": "en",
+      "kind": "entry",
+      "body": "04I want to check the sourceReference pathReferences and the textbook come from a pinned main-branch snapshot; each experiment protocol has its own pinned revision, and GitHub is only kept at the end for source checks.1Open the reference library2Read the project roadmap3Open the site textbookDone when: you can name the pinned revision for what you read and find the matching section in the reader.View reference library ↓",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-038",
+      "title": "Start with a self-test",
+      "description": "Check speed, units, arrays, and error; mark concepts to revisit.",
+      "url": "./reader.html?lang=en#genesis-prerequisites",
+      "locale": "en",
+      "kind": "entry",
+      "body": "00Start with a self-testCheck speed, units, arrays, and error; mark concepts to revisit.Prerequisites (Chinese)",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-039",
+      "title": "From ball motion to Python",
+      "description": "Calculate displacement, direction, and speed from two frames, then check in Python.",
+      "url": "./reader.html?lang=en#start-en",
+      "locale": "en",
+      "kind": "entry",
+      "body": "01–03From ball motion to PythonCalculate displacement, direction, and speed from two frames, then check in Python.Follow the CPU quickstart",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-040",
+      "title": "Turn images into predictions",
+      "description": "Read about tensors, latent representations, gradients, JEPA, and free rollout.",
+      "url": "./GENESIS_TEXTBOOK.html#第-4-章-从像素到世界模型",
+      "locale": "en",
+      "kind": "entry",
+      "body": "04–06Turn images into predictionsRead about tensors, latent representations, gradients, JEPA, and free rollout.Open textbook",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-041",
+      "title": "Read scores, design controls",
+      "description": "Separate failures, abstentions, and baselines before using predictions to choose actions.",
+      "url": "./GENESIS_TEXTBOOK.html#第-7-章-怎样读一张成绩单",
+      "locale": "en",
+      "kind": "entry",
+      "body": "07–10Read scores, design controlsSeparate failures, abstentions, and baselines before using predictions to choose actions.Open textbook",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-042",
+      "title": "Diagnose drift and leakage",
+      "description": "Chapter 11 separates position error from changes in step size. Chapter 12 audits training targets, data splits, and future information.",
+      "url": "./GENESIS_TEXTBOOK.html#第-11-章-球真的减速了吗",
+      "locale": "en",
+      "kind": "entry",
+      "body": "11–12Diagnose drift and leakageChapter 11 separates position error from changes in step size. Chapter 12 audits training targets, data splits, and future information.Open textbook",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-043",
+      "title": "Two-frame prediction",
+      "description": "Test the first step and free rollout separately from identifiable histories.",
+      "url": "./reader.html?lang=en#two-frame-motion",
+      "locale": "en",
+      "kind": "entry",
+      "body": "V1Two-frame predictionMeasuredTest the first step and free rollout separately from identifiable histories.Pinned revision 36de8ebRead V1 protocol (original) →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-044",
+      "title": "One-step vs. two-step supervision",
+      "description": "Pair the supervision settings; real-history reset is not an autonomous score.",
+      "url": "./reader.html?lang=en#motion-v2",
+      "locale": "en",
+      "kind": "entry",
+      "body": "V2One-step vs. two-step supervisionMeasuredPair the supervision settings; real-history reset is not an autonomous score.Pinned revision 55f7718Read V2 protocol (original) →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-045",
+      "title": "Staged training",
+      "description": "Add a staged schedule alongside paired A/B controls; inspect signed step errors.",
+      "url": "./reader.html?lang=en#motion-v3",
+      "locale": "en",
+      "kind": "entry",
+      "body": "V3Staged trainingMeasuredAdd a staged schedule alongside paired A/B controls; inspect signed step errors.Pinned revision 74755aeRead V3 protocol (original) →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-046",
+      "title": "Three-step supervision",
+      "description": "Test motion transitions and sensitivity to readout rounding.",
+      "url": "./reader.html?lang=en#motion-v4",
+      "locale": "en",
+      "kind": "entry",
+      "body": "V4Three-step supervisionMeasuredTest motion transitions and sensitivity to readout rounding.Pinned revision d18dc2bRead V4 protocol (original) →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-047",
+      "title": "Frozen readout diagnostics",
+      "description": "Compare continuous, rounded, and gain controls on public synthetic trajectories without changing V4 scores.",
+      "url": "./reader.html?lang=en#motion-v4-1",
+      "locale": "en",
+      "kind": "entry",
+      "body": "V4.1Frozen readout diagnosticsFollow-up diagnosticCompare continuous, rounded, and gain controls on public synthetic trajectories without changing V4 scores.Pinned revision 61a9bd3Read V4.1 protocol (original) →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-048",
+      "title": "Latents and recurrent state",
+      "description": "Cross-replace features and incoming memory at public rollout cuts; interventions are not autonomous predictions.",
+      "url": "./reader.html?lang=en#motion-v4-2",
+      "locale": "en",
+      "kind": "entry",
+      "body": "V4.2Latents and recurrent stateFollow-up diagnosticCross-replace features and incoming memory at public rollout cuts; interventions are not autonomous predictions.Pinned revision 76bad99Read V4.2 protocol (original) →",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-049",
+      "title": "Project roadmap",
+      "description": "The research sequence from ball prediction to action-conditioned models and planning.",
+      "url": "./reader.html?lang=en#vision-en",
+      "locale": "en",
+      "kind": "entry",
+      "body": "Project roadmapThe research sequence from ball prediction to action-conditioned models and planning.",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-050",
+      "title": "Experiment index",
+      "description": "Separate research questions, experimental setup, and defensible conclusions.",
+      "url": "./reader.html?lang=en#experiments-en",
+      "locale": "en",
+      "kind": "entry",
+      "body": "Experiment indexSeparate research questions, experimental setup, and defensible conclusions.",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-051",
+      "title": "Shared visual model (original)",
+      "description": "Inspect inputs, outputs, latent features, and free rollout.",
+      "url": "./reader.html?lang=en#shared-visual-world-model",
+      "locale": "en",
+      "kind": "entry",
+      "body": "Shared visual model (original)Inspect inputs, outputs, latent features, and free rollout.",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-052",
+      "title": "Physical quantities and units (original)",
+      "description": "Check quantities, units, and where each value comes from.",
+      "url": "./reader.html?lang=en#physics-quantities",
+      "locale": "en",
+      "kind": "entry",
+      "body": "Physical quantities and units (original)Check quantities, units, and where each value comes from.",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-053",
+      "title": "Analytic wall contact (original)",
+      "description": "Use analytical zero-gravity contact as a reference.",
+      "url": "./reader.html?lang=en#exact-wall-contact",
+      "locale": "en",
+      "kind": "entry",
+      "body": "Analytic wall contact (original)Use analytical zero-gravity contact as a reference.",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-054",
+      "title": "Curriculum preflight (original)",
+      "description": "Distinguish smoke checks, preflight, and formal training.",
+      "url": "./reader.html?lang=en#curriculum-preflight",
+      "locale": "en",
+      "kind": "entry",
+      "body": "Curriculum preflight (original)Distinguish smoke checks, preflight, and formal training.",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-055",
+      "title": "Early coordinate experiment and action baselines",
+      "description": "The Experiment 00 coordinate baseline is kept in the experiment index and is not mixed with current visual scores.",
+      "url": "./reader.html?lang=en#experiments-en",
+      "locale": "en",
+      "kind": "entry",
+      "body": "Early coordinate experiment and action baselinesThe Experiment 00 coordinate baseline is kept in the experiment index and is not mixed with current visual scores.",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-056",
+      "title": "Early visual ball training (original)",
+      "description": "Historical notes for the earlier discrete-frame experiment.",
+      "url": "./reader.html?lang=en#ball-visual-training",
+      "locale": "en",
+      "kind": "entry",
+      "body": "Early visual ball training (original)Historical notes for the earlier discrete-frame experiment.",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-057",
+      "title": "Curriculum training protocol (original)",
+      "description": "The structured-condition curriculum and visual learning are distinct experiments.",
+      "url": "./reader.html?lang=en#curriculum-training",
+      "locale": "en",
+      "kind": "entry",
+      "body": "Curriculum training protocol (original)The structured-condition curriculum and visual learning are distinct experiments.",
+      "source": "hub"
+    },
+    {
+      "id": "hub-en-entry-058",
+      "title": "Hidden-state consistency",
+      "description": "The proposal compares three-step supervision with a variant adding a state-consistency loss. This page preserves the pinned design and does not publish formal results.",
+      "url": "./reader.html?lang=en#motion-v5",
+      "locale": "en",
+      "kind": "entry",
+      "body": "V5 / DESIGN SNAPSHOTNo formal resultsHidden-state consistencyThe proposal compares three-step supervision with a variant adding a state-consistency loss. This page preserves the pinned design and does not publish formal results.Pinned revision 08a5506Read the V5 proposal (original) →",
+      "source": "hub"
+    },
+    {
+      "id": "reader-zh-genesis-prerequisites",
+      "title": "入门基础清单",
+      "description": "今天先做一件事。 画一条直线，在上面标出 7、8、9、10 米。球上一秒在 7 米，现在在 8 米。假如模型接着报 8.5、9.5 米，它在哪一秒走慢了？想好答案再往下读。",
+      "url": "./reader.html#genesis-prerequisites",
+      "locale": "zh",
+      "kind": "document",
+      "body": "入门基础清单 Project Genesis 基础知识清单 配套教材《从两张画面到五步推演》 · 站内阅读 · 下载离线 HTML · Markdown 源文 ↗ 先决定你今天想做什么 目标 先掌握 最小成果 看懂 Dot 的报告，决定下轮实验 第 1、2、7、8 章 能说清哪一步失败，缺答影响哪项结论 跟着 Astra 审代码 再读第 3–6 章 能画出真实画面、预测特征和梯度各自的路径 自己设计一次对照实验 再读第 9、10 章和附录 写一张有对照、有预算、有停止条件的实验单 今天先做一件事。 画一条直线，在上面标出 7、8、9、10 米。球上一秒在 7 米，现在在 8 米。假如模型接着报 8.5、9.5 米，它在哪一秒走慢了？想好答案再往下读。 基础知识与掌握标准 每一项以能独立完成右边的任务为准。第一次碰到陌生词，直接翻到相应章节。无需先修完整的大学数学课程。 自查 主题 学到什么程度 教材 □ 四则运算、比例、单位 算出 825/1500，区分米、米/秒和无量纲比例 1、7 □ 代数、坐标、向量 用两帧求速度，用向量投影区分落后与偏航 1、2 □ 图像采样 举出不同真实运动产生相同输入的例子 2 □ Python 看懂列表、切片、循环、函数、字典、assert 和 NaN 3、7 □ 张量与卷积 说出 [16,2,1,64,64] 的五个轴，并找出时间轴 3、4 □ 导数与优化 手算一次平方损失的更新，解释两个目标为何可能拉向不同方向 5 □ 神经网络与 JEPA 解释编码器、状态、预测器、目标编码器、读出器的职责 4–6 □ 基础统计 从逐题误差计算均值、覆盖率和 R，理解 P95 与配对种子 7、8 □ 实验设计 防止同源轨迹泄漏，区分同更新数与同计算量 8、9 □ 工程复现 分清提交、哈希、随机种子、确定性和显存统计的作用 附录 十分钟摸底 每题 1 分。先在纸上写答案，不熟悉 Python 也可以用自然语言解释。 小球在 0.5 秒内前进 1 米，速度大小是多少？ 开头的小球第 2 秒末落后多少？第 2 秒实际走了多少？ 真值 (3,4)，预测 (0,0)。欧氏距离是多少？ 如果两题的输入一模一样，答案却不同，确定性模型能两题都精确答对吗？ 四帧按时间排成 [−1,0,1,2]。Python 切片 [:2] 取哪两帧？ 800 个样本、每批 16 个、40 轮，每批更新一次，共多少次？ 模型在 300 题中答出 294 题。覆盖率多少？按 Genesis 规则能直接报这组平均误差吗？ B 训练最后一批损失大于 A，能断言 B 的第五步更差吗？ 同一轨迹前半段用于训练、后半段用于考试，能测出对全新轨迹家族的泛化吗？ 为什么给第 2 步补真实画面的成绩要单列？ 对答案 2 m/s。2. 落后 0.5 m，第二秒前进 1 m。3. 5 m。4. 不能，确定性映射对相同输入只给一种输出。5. −1 和 0。6. 2,000 次。7. 98%，该组只报覆盖和无效情况。8. 不能，训练目标不同且最后一批没有检验泛化。9. 不能，训练与评测共享来源。10. 真实画面提供了自主推演时拿不到的信息。 选起点。 第 1–4 题出错，从第 1 章开始。第 5–6 题出错，先做第 3 章练习。第 7–10 题出错，重点读第 7–9 章。全部答对可以先试第 10 章的结课作业。 建议的七次学习安排 每次留 25–40 分钟。将答案写在自己的笔记里，不需要新建训练目录。 次数 阅读 本次交付给自己 1 第 1、2 章 手画两条同末帧、相反来向的轨迹 2 第 3 章 独立运行步幅脚本，改一个预测值，先猜结果再验证 3 第 4 章 从纸上的两幅图一路画到预测坐标 4 第 5、6 章 手算一次梯度，指出第二步损失如何影响第一步 5 第 7 章 解释缺答后为什么可能有位置误差却没有步幅 6 第 8、9 章 给 V2 写一条有证据的结论和一条不能断言的结论 7 第 10 章 独立写一页实验计划，对照评分表修改一次 进阶自测 · 读懂 V4.2 和 V5 完成前七次学习后，可以分两次做下面的练习。第一次只用纸笔读第 11 章，第二次读第 12 章，可选用 CPU 验证梯度。没有独立显卡也可以完成。 先试一道题 需要掌握的知识 卡住时回看 预测位置为 0、0.5、1.5 米，第二秒走了多远？ 相邻差分和累计误差 1.2、11.2 100 题答了 90 题，72 题命中。覆盖率、全体命中率、已答命中率分别是多少？ 分母与条件比例 7.1、11.4 换记忆后，一组少命中 29 次，另一组多命中 253 次。还缺什么条件才能解释？ 两因素对照与交互 11.3 预测第五帧，当前输入为第四帧，更新前的状态应处理到哪里？ 循环状态的时间顺序 4.4、11.3 把真实状态 detach 后送入自主路径，能防止泄漏吗？ 前向信息流与反向梯度 5.1、12.1–12.4 最近两帧完全相同但答案相反，继续加参数能区分这对题吗？ 可观测性与历史信息 2.2、12.5 答案。 ① 1 米。② 90%、72%、80%，按项目规则还不能报告全组位置均值。③ 需要说明当前特征来自预测还是真实画面。④ 第三帧。⑤ 不能，detach 只切断梯度。⑥ 在没有其他线索时不能。 完成标准。 不看答案，画出第 5 步前的状态、当前特征和待预测画面。用两种颜色标出考试时可用的信息与训练专用的参照信息。最后用一句话解释为什么 Reset 的高命中率不能计作自主推演成绩。 可以以后再学 想研究力和碰撞时再补微积分、冲量与数值积分。想研究不确定未来时再补概率分布、似然和校准。想研究规划时再补搜索、控制与强化学习。想读大型视觉模型论文时再学注意力、Transformer 和分布式训练。 阅读和纸笔练习无需 GPU。教材里的基础程序只用 Python 标准库，可选实验用 CPU 版 PyTorch。保留原来的训练环境和私有存档即可。",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-start",
+      "title": "CPU 快速入门",
+      "description": "给小球一个向右的推力，下一步它会向右走几格？如果它就在墙边呢？这个练习让一个小型多层感知机（MLP）从坐标和动作记录里学习位移。数据由本地模拟器生成，全程使用 CPU。",
+      "url": "./reader.html#start",
+      "locale": "zh",
+      "kind": "document",
+      "body": "CPU 快速入门 第一次训练 · 小球会落在哪里？ 简体中文 · English 项目首页 · 训练脚本 · 此前两次运行 · 复测指标 · 逐轮损失 · 复测权重 给小球一个向右的推力，下一步它会向右走几格？如果它就在墙边呢？这个练习让一个小型多层感知机（MLP）从坐标和动作记录里学习位移。数据由本地模拟器生成，全程使用 CPU。 先跑一次 默认输出中文。可以在 first_model.py 后加 --lang en 查看英文报告，或用 --lang zh 显式选择中文。训练数据、评测指标和权重格式不受语言设置影响。 在浏览器里运行 创建 Codespace，选可用的最小 CPU 机型。环境就绪后，在仓库根目录打开终端。第一条命令复测仓库里的模型，第二条从头训练一个新模型。 python first_model.py --weights results/first_model/weights.npz --output runs/replay python first_model.py Codespaces 会消耗计算和存储额度。创建前先检查账户额度和预算。用完请停止实例，停止后仍占用存储。保存好需要的代码和结果后，可以删除实例释放空间。 在本机运行 在仓库根目录执行。已安装 uv 时，下面的命令会为练习准备 Python 3.12 和依赖。 uv run --no-project --python 3.12 --with-requirements lesson-requirements.txt python first_model.py 已有合适的 Python 虚拟环境时，也可以用 python3 -m pip install -r lesson-requirements.txt 安装后运行 python3 first_model.py。训练默认把指标、每轮损失和权重写入 runs/first_model/。重复使用同一输出目录会覆盖其中的同名文件。 只想试试已有模型？下面的命令只需 NumPy。它跳过神经网络训练，直接加载复测权重，在相同测试轨迹上重新计算误差。对照用的经验表会从模拟数据重新构建。 uv run --no-project --python 3.12 --with numpy==2.3.5 python first_model.py --weights results/first_model/weights.npz --output runs/replay 查看 runs/replay/evaluation.json，与复测指标中的同名字段对照。权重文件只包含各层权重、偏置和类别数组，读取时禁用了 pickle。 确认新权重可以复现 装好练习依赖后，在仓库根目录运行 python scripts/check_training.py。它会训练一次，再用另一个 Python 进程读取新权重，比较同一测试集上第 1、5、15、30 步的平均误差。如果误差无效或前后不一致，命令会报错。打开 runs/ci/summary.md 查看结果。 可选：PyTorch 预检 默认开发容器和 lesson-requirements.txt 只安装坐标练习依赖，不含 PyTorch。 在 Python 3.12 独立虚拟环境里，下列命令安装与专项 CI 对齐的 CPU 版，并执行课程测速入口的预检（不训练）： python -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 python -m experiments.curriculum_benchmark cpu1 CUDA 环境请按 PyTorch 官方安装说明另行选择适配的构建。 GitHub 的 Arch 检查使用持续更新的用户态镜像和软件包，每次记录镜像摘要与包版本；这验证滚动兼容性，不是固定环境重现。专门的 PyTorch CI 使用 CPU 构建，不证明 CUDA 能实际运行。 看懂训练过程 打开 experiments/ball.py，找到 axis_step 和 episode。模拟器知道球的真实速度，模型只能根据相邻两帧估计位移。 在 first_model.py 里找到 features。三个输入分别是归一化位置、上一步位移和即将执行的动作。横纵轴共享同一网络，每轴的输出是 −3 到 3 的七种位移之一。 查看 training_data。256 条轨迹各有 64 个动作，第一步用于得到第二帧。每条轨迹剩下 63 次可学习的转移，因此共有 256 × 63 × 2 = 32,256 个单轴样本。 在 evaluate 里看球怎样走完 30 步。模型只看前两个真实位置，之后反复使用自己的预测。对 100 条独立测试轨迹分别计算指定步的欧氏距离，再求平均。 云端记录 复测使用 Python 3.12.14 和固定版本的依赖。模型有两个 32 单元的 ReLU 隐藏层，使用 Adam，批量为 256，初始学习率为 0.005，随机种子为 42。耗时仅统计单线程限制下的 fit 调用，未计入启动、生成数据和评测。不同机器的耗时与数值可能不同。 运行 轮数上限 实际轮数 训练秒数 1 步 5 步 15 步 30 步 初试，达到上限时仍未收敛 60 60 5.02 0.0700 0.6039 2.5503 5.7999 提高轮数上限 150 69 5.45 0.1161 0.7994 2.3482 4.0760 复测并导出权重 150 69 5.66 0.1161 0.7994 2.3482 4.0760 实验 00 的动作条件经验表 — — — 0.0100 0.4043 1.9072 3.5956 误差单位为网格距离，越低越好。前两次的数字从终端输出整理，当时没有保存权重。本目录链接的权重和损失曲线来自第三次运行。三次均使用同一随机种子，不能用作跨种子稳定性证据。 值得观察的现象是训练到 69 轮后，单步误差比 60 轮时更大，30 步误差却更小。仅看单步指标会漏掉这个变化。经验表在这组离散数据上仍然领先。这项实验只检验坐标预测，没有测试图像编码、JEPA 或 GPU 显存占用。 动手做三个对照 在装好依赖的虚拟环境中运行以下命令，分别保存输出。 python3 first_model.py --max-iter 60 --output runs/limit60 python3 first_model.py --max-iter 150 --output runs/limit150 python3 first_model.py --seed 7 --output runs/seed7 比较训练轮数。60 轮可能出现收敛警告，记录两组结果，看短期和长期误差如何变化。 比较随机种子。切换种子会同时改变训练数据、测试数据和网络初始化。每次都用当次的经验表作对照。 移除动作信息。把 features 中第三列的 action 换成 np.zeros_like(action)，重新训练到新目录。比较神经网络的第 1 和第 30 步误差。脚本中对照的经验表仍保留动作输入。 再想一想，球反弹后相邻两帧的位移为什么可能不同于当前速度？如果多给一帧历史，你会怎样验证它是否有用？",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-vision",
+      "title": "创世计划路线图",
+      "description": "蓝色智能体在房间左侧，红色方块在右侧。中间有一道墙，门开在下方。收到“把方块推到目标区”的指令后，它提出三种动作序列，分别是直行、沿墙找门、退一步绕开角落。",
+      "url": "./reader.html#vision",
+      "locale": "zh",
+      "kind": "document",
+      "body": "创世计划路线图 创世计划的设计与路线图 简体中文 · English 回到首页 · 实验协议 一次决定 蓝色智能体在房间左侧，红色方块在右侧。中间有一道墙，门开在下方。收到“把方块推到目标区”的指令后，它提出三种动作序列，分别是直行、沿墙找门、退一步绕开角落。 每条序列从同一个内部状态出发。预测器只看候选动作，连续计算未来状态。规划器评估离目标还有多远、是否可能碰撞、预测有多不确定，选出最合适的一条。智能体只执行第一步，看到新画面后再决定。若门突然关了，控制台应能显示预测从哪一步开始失准。 第一次实验把这个问题缩小到一个球。先证明系统能在撞墙前预测反弹，再讨论怎样利用预测完成任务。 模块怎样连接 flowchart TD O[当前画面和上一步动作] --> E[视觉编码器] E --> H[历史状态与工作记忆] H --> A[候选动作生成器] G[目标图像或语言指令] --> A H --> F[动作条件预测器] A --> F F --> P[比较候选未来] G --> P P --> X[执行第一步] A -->|直接行动基线| X X --> O O --> R[真实经验库] R -->|训练与校准| F 组件 输入与输出 第一版选择 感知 图像序列 → 状态特征 64×64 RGB，小型 CNN，128 维潜在状态 工作记忆 前一时刻记忆、动作和新特征 → 当前记忆 先用两帧，再比较 GRU。单帧常常无法辨别运动方向 世界模型 历史状态与一个动作 → 下一状态 共享预测器反复调用。比较只监督终点和同时监督中间步 目标与动作 当前状态、目标 → 若干可执行序列 先用离散短序列，再训练类似 INTACT 的目标条件动作头 规划 候选预测、目标与代价 → 第一个动作 模型预测控制，每步重新观察，记录每次候选评分 结果解释 预测特征 → 可视化坐标 冻结编码器后单独训练线性探针，单独报告探针误差 训练边界。 模拟器的真实位置、速度和碰撞标记只供数据审计、评测和独立探针使用。实验 00 单独开放球心坐标，作为对照。视觉模型可以用真实未来画面生成训练目标。推演过程中只允许使用决策时的历史观测、目标和候选动作。 推演与直觉。 给定相同观察和目标，先比较直接行动与固定预算规划。等不确定性经过校准，再试验让多个预测器的分歧决定是否增加候选数。必须保留直接行动基线，检查规划是否值得额外延迟。 智能体能留下什么 工作记忆保存近期运动线索。让球在遮挡板后移动，比较记忆长度与重现位置误差。 情景记忆保留真实经历，包括时间、场景、动作、预测和实际结果。先用 SQLite 按事件检索，等检索价值可测后再引入向量索引。 长期学习通过抽样回放旧经历更新参数。每学习一类新物体，重测旧物体，观察遗忘。 离线想象从真实经历分叉，尝试当时未执行的动作。合成轨迹记录模型版本和预测长度，与真实观察分开保存。用模拟器复核抽样分支，偏差过大就缩短推演。想象可以辅助策略学习，不能充当真实标签反复训练世界模型。 好奇心实验 在一个房间放可学习的弹簧，另一个房间放持续变化的随机噪声屏幕。只奖励预测误差，智能体可能一直停在屏幕前。 尝试奖励学习进步。用同一组独立探测样本，在一次更新前后分别计算误差，取差值并在多次更新间平滑。探测样本不参与梯度更新，最终测试还要保留另一组场景。记录各房间停留时间和新轨迹预测误差。如果只改变偏好却没有提高预测能力，就没有证据支持这项设计。 观察台 计划使用 FastAPI、WebSocket 和浏览器 Canvas。左侧展示真实回放，右侧从同一帧分叉出多条预测。时间轴可以暂停、单步、切换候选和回看第一次偏差。训练曲线、模型版本、显存和系统内存采样与轨迹共用时间戳。 模型输出潜在特征时，用探针绘制位置和不确定范围。真实画面、解码预测和模拟器反事实回放各自标明来源。事件日志从碰撞、误差和决策记录生成，避免把解释文字误当成可观测的思维过程。 路线图 阶段 最小场景 要验证的行为 0 · 轨迹基线 二维球与四面墙 同一动作序列可重放，滚动预测看不到真实未来 1 · 视觉预测 球、方块、可变初速度 未见轨迹上的碰撞预测优于匀速基线 2 · 目标规划 导航、绕障、推方块 相同决策预算下规划能帮助到达目标 3 · 空间记忆 遮挡和两间房 离开后能找回隐藏物体 4 · 工具使用 箱子、钥匙、门 能先移动箱子取钥匙，再开门 5 · 语言 换色、方向与速度指令 在未见组合上分别测试物体选择与动作方向 6 · 三维 MuJoCo 桌面操作 能处理新视角、深度与接触 7 · 多智能体 两个智能体共同移动物体 更换伙伴后仍能协作，控制共享信息量 研究脉络 参考 借鉴什么 需要重新验证什么 JEPA 在表征空间预测 表征是否保留物体位置和速度 SADL 训练时抑制表征坍塌 小批量下能否保持特征多样性 INTACT-JEPA 从当前状态和目标直接预测动作 采样少量候选对规划是否有益 Roll-JEPA 多次应用共享预测器 将训练时的预测器用于在线规划是否可靠 open_solved_jepa 语言与状态变化对齐 反向指令是否能推广到未见对象 DreamerV3 在学到的模型中想象轨迹 想象策略是否能迁移回真实交互 这些项目提供了不同的研究思路。Genesis 计划通过统一的数据接口和独立消融实验检验它们，尚未验证跨项目权重兼容性。",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-experiments",
+      "title": "实验索引",
+      "description": "状态：已在 CPU 上运行。 代码在 ball.py，默认结果在 baseline.json。只需 Python 标准库。",
+      "url": "./reader.html#experiments",
+      "locale": "zh",
+      "kind": "document",
+      "body": "实验索引 从轨迹基线到视觉预测 简体中文 · English 回到首页 · 设计与路线图 实验 00 · 给出动作能否改善连续预测？ 状态：已在 CPU 上运行。 代码在 ball.py，默认结果在 baseline.json。只需 Python 标准库。 重现 python3 experiments/ball.py --seed 42 --output runs/seed42 diff -u results/baseline.json runs/seed42/baseline.json python3 -m unittest discover -s tests -v 在 Fish 中用以下循环复测其他种子。 for seed in 0 1 2 3 4 python3 experiments/ball.py --seed $seed --output runs/seed$seed end 重复使用同一个输出目录会更新其中的同名报告与图表。原始数据可通过随机种子重新生成。 规则和可见信息 球心位于 64×64 的离散网格，横纵坐标都在 0 至 63 之间。每个方向的随机初速度为每步 −3 至 3 格。每步在两个轴上独立施加 −1、0 或 1 的冲量，更新后每轴速度截在 −3 至 3。超出边界时镜像折回，并反转相应速度。恰好落在边界上不计越界。 训练集 256 条轨迹，每条 64 个动作。测试集 100 条轨迹，每条 31 个动作。给定种子 s，训练和测试随机数流分别使用 2s 和 2s+1。测试时不再更新经验表。两组轨迹来自同一套物理规则，局部状态可以重复。 只观察前两个球心位置。从第二个位置出发，向前滚动 30 步。每个动作作用在同一索引的当前位置上。只有评测器知道隐藏速度、后续真实球心和碰撞时刻。 匀速外推延续最近的位移。无动作经验表用当前位置和上一步位移查询最常见的下一步位移。动作条件经验表在同样的键里加入当前动作。两张表都在横纵轴之间共享统计量，频次相同取先看到的位移，查不到时退回匀速外推。预测不裁剪到边界内，因此误差可超过场地边长。 对每条测试轨迹计算指定步的预测与真实位置的欧氏距离，取平均。碰撞子集只选未来 30 步内至少一次越界反弹的轨迹。 默认运行结果 种子 42，单位为网格距离，越低越好。最后一列包括 89 条发生过反弹的轨迹。 方法 第 1 步 第 5 步 第 15 步 第 30 步 碰撞子集第 30 步 匀速外推 1.14 8.00 34.20 81.64 83.49 无动作经验表 1.23 7.60 27.17 35.43 35.86 动作条件经验表 0.01 0.40 1.91 3.60 4.00 种子 0、1、2、3、4 下，动作条件经验表的第 30 步平均误差依次为 4.5481、6.7463、6.2961、4.9427、5.2903 格。首页示例图取种子 42 的首条碰撞轨迹，恰好预测对了终点，不能代表整体精度。 在这个离散环境中，已知未来准备执行的动作有助于预测。反弹附近，相同的相邻位置可能对应不同的真实速度，滚动预测一旦选错就会累积误差。经验表利用了坐标离散和两轴独立等条件，实验没有测试新物理规则、视觉感知或自主决策能力。 实验 01 · 只给画面，还能预测反弹吗？ 状态：设计中。 先复用实验 00 的轨迹和种子，在网格上渲染小球。再加入方块、遮挡或不同的反弹系数，每次只改一个因素。 本仓库先提供 CPU 视觉数据和配对评测夹具，并未训练视觉模型。复用实验 00 的种子，按完整轨迹先划分训练与公开 DEV，再切片。模型只看两帧 64×64 灰度画面和计划动作；未来帧只用于训练目标，坐标、隐藏速度和反弹标签只用于独立评测。实验 00 的坐标输入成绩是参照，不是视觉模型结果。 固定夹具不用于训练或调参。每对从同一状态和画面出发，只改首个冲量，各支使用独立预测实例。第 1、5 步同时看方向与终点误差。限速抵消动作、相同输入却有不同真值的歧义、该步长两端点相同，均单列，不能算答对或零误差。恰好触边不算反弹。墙边和内区有使用完全相同动作、但真值方向相反的对照；只看动作也能猜对许多墙边样例。这些夹具与像素匀速基线用于检查评测，不证明泛化、训练或规划成功。 训练时编码过去画面。把动作送入共享预测器，反复更新状态，将预测特征与未来画面的编码比较。保留不输入动作的对照组，检查特征方差和位置可读性，防止单靠低训练损失误判成功。 冻结编码器，用单独划分的标注样本拟合位置探针。分别报告真实画面特征的探针误差、滚动预测特征的探针误差。禁止将坐标或探针梯度回传给视觉训练过程。 按完整轨迹及其家族划分数据，并在各评分步长核对有效输入重叠。对同一批场景比较匀速、无动作、单步训练及多步训练。另建未见初速度或反弹系数的测试集检验迁移。 如果 15 步碰撞子集仍输给匀速基线，先排查动作错位、表征坍塌和误差累积，再扩展环境。 公开 DEV（旧 API 名 test）与代码可见的固定夹具只用于诊断，不是盲测最终集。轨迹 ID 和家族 ID 由生成器在切片前分配，派生帧窗保留来源，但不能把 ID 传给模型；评测可用带 ID 的 DEV 标签而非仅按顺序配对。不同随机流不能保证有效输入不同：公开种子 4 的一条一步窗虽然来源不同，输入和目标却完全一致。可用： python -B -m experiments.ball_frames --seed 4 --fail-on-overlap 在默认 1、5 步检查下，这个种子有重叠，故命令应当以 1 退出。逐步长比较两帧与该步长可见动作；连续未来的目标不同也不取消输入重叠。零重叠不等于分布新颖。校准、公开开发集和封存最终集应各自隔离；仓库没有封存最终集。固定配对分墙边（起点距任一边不超过一格）和内区报告入选数、排除原因和终点误差，不能用少数固定例题的分数代替正式验收。 实验 02 · 想象能否改善行动？ 固定起点、目标图、步数上限和动作集合，比较直接控制、随机候选和动作头提议后再规划。规划器只能看模型预测。独立评测器运行模拟器并记录成功率、碰撞数、路径长度、候选数、决策延迟中位数和第 95 百分位数。保留模型预测很高但实际失败的案例。 资源记录协议 神经网络阶段暂定 100 万至 500 万参数、显存峰值 2 GiB 以内、进程树物理内存 4 GiB 以内。这些是设计目标，实验 00 没有测量 GPU。 每次运行保存提交号、种子、设备、驱动、PyTorch 版本、精度、批量、工作进程数和数据规模。区分冷启动与稳定阶段、训练与推理。先跑一个批次，再尝试 100 批次。完整记录显存不足、内存不足和失败时的配置。 记录项 采集方式 框架显存 分阶段清零峰值，结束时同步 CUDA，分别记录 max_memory_allocated 和 max_memory_reserved 整卡显存 记录启动前基线和 nvidia-smi 采样峰值。记录采样间隔，短时尖峰可能遗漏 系统内存 记录训练进程树 PSS、系统 MemAvailable 最低值、交换读写，区分 ZRAM 与磁盘 性能 记录每秒样本数、预热步数、稳定阶段耗时和相同测试集上的误差 在真实数据和设备记录齐备前，不从参数量推断训练显存，也不把单次成功运行当作稳定训练的证明。",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-shared-visual-world-model",
+      "title": "共享视觉世界模型",
+      "description": "这一版不是题卡分类器。输入是一段按时间顺序等间隔采样的过去画面； 可选每个预测步之前的公开动作计划。预测器用同一组参数反复运行， 输出每个未来步的二维潜在特征图，而不是题号、固定选项或直接的物理参数。",
+      "url": "./reader.html#shared-visual-world-model",
+      "locale": "zh",
+      "kind": "document",
+      "body": "共享视觉世界模型 Genesis 可复用视觉预测器 · 实验候选 这一版不是题卡分类器。输入是一段按时间顺序等间隔采样的过去画面； 可选每个预测步之前的公开动作计划。预测器用同一组参数反复运行， 输出每个未来步的二维潜在特征图，而不是题号、固定选项或直接的物理参数。 观测：float32、归一化到 [0,1] 的灰度张量 [B,T,1,64,64]，至少两帧。 步长：同一实验约定的等间隔；这个接口中的未来长度是步数，不是秒。 不混用不同时距或坐标、动作约定。动作分量含义与标准化由独立数据协议明示， 模型不把它硬编码成力、速度或冲量。 动作：如提供，形状 [B,H,2]，第 i 项对应第 i 次未来转移。 不提供和明确给出全零由不同标记表示；不提供不等于无力， 也不是模型已经能可靠推断未知干预。 推理没有未来真值、坐标、样本 ID 或文件名入口。训练目标可以是未来图像 经独立更新、停止梯度的目标编码器得到的特征；未来图像不得送进预测器。 无全局池化；编码在 32×32 网格中保留原图四个子格像素以及学到的通道。 预测的未来潜在图不是已经验收的未来画面，也不是可信的坐标。 人可读坐标需要单独冻结训练好的编码器，并在独立校准集拟合读出器。 这里只运行随机张量的工程合同测试。没有训练、物理出题、坐标读出、 预测精度或性能承诺。历史数字不能写成此模型的成绩。 python -B -m unittest discover -s tests -p 'test_shared_visual*.py' -v 基础 Ubuntu/Arch CPU CI 未安装可选 PyTorch，缺失时会显式跳过本模块测试； 不要把跳过计成模型模块通过。上述命令请在已经安装 PyTorch 的环境执行。 后续验收（不自动启动） 冻结模拟器与物理条件；未来图片只能作为训练目标，离线真值只进评分。 整条轨迹及其同源变体一并划分；任何重叠历史、未来窗口都不跨划分。 单次冻结最终预测器和坐标读出器，报告相同题族下逐时距的空间误差与碰撞子集， 同时对比像素匀速、保持不动、同预算无动作模型；不能用较低训练损失代替通过。 分开报告可能由观测歧义导致的多解；利用同一观测、不同公开动作的对照 检查动作是否真的有用。用真实未来不断纠正历史只作诊断，不算自由推演。 记录近零方差、常量预测、与保持不动对照的差别；单一方差数不证明模型学到运动。 因为前端保留像素，亮度差变化本身就可能使方差非零。 最小使用示例 import torch from experiments.shared_visual_world_model import SpatialWorldModel model = SpatialWorldModel().eval() past = torch.zeros(1, 2, 1, 64, 64) # 工程占位，不是物理轨迹 with torch.no_grad(): predicted_latents = model(past, horizon=5) print(predicted_latents.shape) # [1, 5, 16, 32, 32] 这段会从随机初始化的权重得到合法形状，不能用来解释实际运动。 训练接口是 VisualObjective(model)：其调用分别接收历史和未来目标， 并返回可反传的损失；仅在真实优化器更新之后显式调用 update_target(model)。 Bounded CPU plumbing smoke python -m experiments.train_shared_visual is a no-update preflight. To exercise the shared predictor, its MSE/EMA objective, and saving state on a small generated fixture, explicitly request: python -m experiments.train_shared_visual --execute-smoke --steps 2 --output runs/shared-plumbing This mode uses an independent, in-memory no-contact integer-center fixture from the exact zero-gravity solver, with a 1 m radius raster and declared zero controls. It never opens any held-out data. A checkpoint and loss only verify the compute path; they do not show generalization, collision handling, action-sensitive prediction or learned physics. This is separate from the legacy 8×8 visual CLI; never compare their loss values or reuse their state dictionaries.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-physics-quantities",
+      "title": "物理量、单位与坐标",
+      "description": "实验协议 · 设计与路线图",
+      "url": "./reader.html#physics-quantities",
+      "locale": "zh",
+      "kind": "document",
+      "body": "物理量、单位与坐标 Genesis 物理量与可观测性规范 实验协议 · 设计与路线图 本规范用于设计和审核新实验，不改变已有实验、数据格式或模型接口。每道题必须写明变量、单位、物理假设、观测时间和评分方式；不能用默认值掩盖题目没有给的信息。 1. 物理量怎么记 标量／矢量描述量的类型；固定／变化／分段固定描述它在本题中的行为。两组分类彼此独立。例如，重力加速度可以是恒定矢量，速率可以是随时间变化的标量。「固定」必须注明是整个实验固定、每条轨迹固定，还是仅在一次受力区间内固定。 物理量 类型 SI 单位 最低记录要求 仿真时间 t、时间间隔 Δt、预测时长 标量 s 定义仿真时间零点；标清各帧时刻、预测目标时刻，以及是否等间隔 质量 m、圆盘半径 r 标量 kg、m 分开记录；明确是题设给定还是待估计，固定值不能当学习成果 球心位置 p=(x,y)、位移 Δp 矢量 m 写清原点、轴向、坐标系，以及位置与位移的区别 速度 v=(vx,vy)、速率 |v| 速度为矢量，速率为标量 m/s 速度分量带符号；速率不含方向 加速度 a=(ax,ay)、重力加速度 g 矢量 m/s² 记录工况、方向和适用的时间段；不要混同重力加速度和重力 施加的力、重力、接触力和合力 F 矢量 N 分项记录，注明受力对象、作用区间与方向；合力是各力的矢量和 冲量 J（采用瞬时碰撞模型时） 矢量 N·s 记录事件时刻和碰撞前后状态，不把瞬时速度跳变换成普通有限加速度 摩擦系数 μ、恢复系数 e 无量纲标量 1 如启用，定义所用模型与接触条件；当前无摩擦题不测 μ 场地宽高、墙位置与球心可行域 场景几何 m 墙的位置不是球心能到的位置；有限半径圆盘必须留出 r 的距离 示例约定：左下角为原点，x 向右、y 向上。对于覆盖整个 64 m × 64 m 场地的 64×64 图像，像素中心为 (列+0.5, 63.5−行) m，行列索引均自零开始；这是本示例的比例尺，不是所有 Genesis 实验的统一像素换算。墙位于 0 和 64 m，r=1 m 时球心可行域为 [1,63]² m。 2. 每个量的来源、可见性与输出 实验配置记录完整的假设、尺寸、采样时间、边界、力和参数范围；模拟器真值独立保存，不作为视觉模型的额外输入。 模型输入仅含该题允许的历史画面和公开条件。固定帧间隔可以由题面声明；变间隔必须显式说明时间间隔对模型可见，否则同样两张图可能代表不同速度。本地钟点、文件名和样本角色不是物理时间。若以后有控制动作，说明何时可见，以及它代表力、冲量还是别的量。 状态输出分开列出当前时刻与预测时刻；每个量注明「题设给定／观测估计／按已知规则推导／未知」。预测值带单位和必要的不确定性；未知写成空值并解释原因，不能用零填补。不给速度分布的题不能假定各个未来等概率。 训练与评测区分潜变量预测、用冻结特征拟合的独立读出器、使用物理真值标签的监督基线。真值帧可以作为训练目标，但不能进入前向预测的观测。物理参数已由题设给定时，不把模型复述它算作推断成功。 3. 小球例题与验收 第一小题： t=0 时球心 (32,32)，无重力、推力或摩擦；讨论的区间内不碰墙。不提供初速度。可判断合力和加速度为零，但不能从单张图唯一确定速度、质量或未来位置。若题目要评下一秒，应显式声明预测时长为 1 s。不同合法速度可以对应同一张起始图与不同落点。 后续分题： 两帧、无力： 给出两帧时刻，估计球心、速度和指定时刻的连续落点。若要检验半径，半径须在不同样例中变化；小位移或半径差渲染成同一图像时单独列为歧义，不计成模型瞎猜失败。 三帧、恒加速度： 在时刻已知、无碰撞的条件下检查两段平均速度的变化。非等间隔时，用两段各自的时长求平均速度，再除以两个区间中点的时间差。没有恒加速度假设时，三帧不能唯一确定任意时刻的瞬时加速度。 质量： 在独立实验中施加已知、非零的净力，观察加速度，再检验 m=F/a（只在同轴且加速度非零时用分量比）。用同力不同质量做正控，零力或不同 F、m 但相同 F/m 做不可辨识对照。自由落体在不计阻力时不能单凭轨迹称出质量。 验收按物理量分别报告误差、有效样例数与歧义数，保留单位、原始预测和数据分组。纯像素匀速外推和独立解析解作对照，不把这套规范误读为已有模型通过验收。 4. 参数字典：类型、作用域、来源、可见性分开 每个物理字段有独立的 quantity（量名）、unit、shape（如标量或二维矢量）、frame（坐标系／轴向）、scope 和 time_ref（时刻或有效区间）。scope 分为题目规则、场景配置、对象常量、逐帧状态、事件或控制计划。对象内固定不等于所有对象共用；采样间隔、求解器积分子步和预测时距也不是同一个量。 每条值记录另写三类互相独立的标签： 标签 内容 source（来源） 题设给定、传感器读数、已知公式推导、模型估计、模拟器真值。推导写明依赖条件，估计不覆写真值。 visibility（可见性） 按训练观测、训练目标、推理、独立读出器校准、评分分别授权，并写明从何时可见。默认不开放给模型；模拟器状态和碰撞真值不能混进观测。 status（可知程度） known 已知、estimated 有估计、ambiguous 多解、unknown 未知、not_applicable 不适用。未知值用 null 并写原因；多解可列联合候选或区域，但无证据时不给概率。 零是值，不是空值。停止施力不是速度归零，未启用某项也不是测得它为零。持续力、冲量、直接指定的速度增量分别用 N、N·s、m/s。只有质量已知且相应力或冲量确实适用时才换算；一次接触不要同时按连续接触力和等效冲量重复计入。动力学题中 a=F_net/m 是推导关系，不把 a、合力和质量写成可以随意独立指定的三个真值。 5. 文件边界与输出示例 以下是建议的逻辑分包，不代表现有训练程序已经实现： 题面与配置：题目版本、单位、坐标、给定条件、可见字段白名单。隐藏配置单独保存。 观测包：只放模型可见的过去及当前帧、允许的相对时间和控制计划。禁止从整份记录自动拼接特征；样本归属、绝对系统时钟、种子、轨迹标识和物理真值不进入模型。 预测包：当前状态与未来预测分栏；每条预测明确目标时刻、单位、来源与可知状态。原始输出和显示时的舍入分别保存。 真值、事件和评分包：真状态、已执行动作、碰撞时刻、碰撞前后速度均另外保存。先封存预测，再按内部记录键对齐评分；不得把真值在推理后补写成模型的输入或答案。 原题记录示意，仅整理用户给过的题面，不新增测试时刻、初速度、质量或边界条件： { \"reference\": \"current_frame\", \"current\": { \"center_xy\": {\"status\": \"known\", \"value\": [32, 32], \"source\": \"problem_statement\"}, \"velocity_xy\": {\"status\": \"unknown\", \"value\": null, \"reason\": \"initial velocity not supplied\"}, \"mass\": {\"status\": \"unknown\", \"value\": null, \"reason\": \"no mass measurement\"} }, \"conditions\": {\"gravity\": \"absent\", \"applied_push\": \"absent\", \"friction\": \"absent\"}, \"future\": {\"status\": \"unknown\", \"value\": null, \"reason\": \"no unique trajectory from this observation\"} } 这段只记原题明示信息；center_xy 的单位依所绑定的正式题面，不从数字 32 自行推断。若报告写「没碰墙时加速度为零」，必须标注这是按条件推导，并非单帧识别结果。显示顺序建议为「题设 → 当前 → 未来 → 仍未知」，模型预测与模拟参考不混栏。 6. 验收门槛与训练留档 格式与物理约束：明示单位；拒绝缺失单位、空字段当零、布尔数值、非有限数，以及矢量维度与坐标系不一致。物理时间按同一轨迹递增；拒绝乱序、跨重置、把目标帧错放进输入。长宽、启用的半径、物体质量和采样间隔要求严格为正；零速度、零力以及带符号的分量合法。越界预测保留原值和误差，不静默裁剪。 防泄漏：改变隐藏速度、真值事件、内部 ID 或标注，不得改变模型观测包的字节；真正公开的采样间隔则可以影响输入。训练、开发、校准与最终评测按整条轨迹／同源家族隔离，检查历史及目标帧重叠。评分器可以读真值，预测器不能。 不确定性：把像素量化误差、模型预测误差、统计不确定性分开。按量分别报告误差和有效样本数；不可辨识样例单列。区间同时报覆盖率和宽度；概率要写明依据并在独立数据上检查，未经校准不称为概率保证。 训练参数独立留档：代码、数据、分组与权重摘要、源版本、设备、精度、随机种子、模型参数总数与可训练数、优化器、学习率、批大小、更新步数，以及权重重载结果分别记录。不适用的学习率或训练步数写「不适用」，不得把数值零当成默认。保存原始误差、失败与每个种子的结果，不挑最好成绩替代整体。 变更审批：原题冻结后，补帧、改初速、改物理条件或另出题都要先给出完整题面并获确认。对照实验也须单独编号，展示时不能讲成原题结果。纯记录格式修订不构成新题。",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-exact-wall-contact",
+      "title": "解析墙面接触",
+      "description": "experiments.exact_zero_g 处理一个半径 1 米的圆盘，在 64 米见方的盒子里做零重力、无持续外力、无摩擦的理想弹性运动。每步 0 到 1 秒；速度分量绝对值不超过 6 米/秒。它只接受整数或 Python Fraction，不猜测浮点输入原本想表示的分数。新模块没有替换实验 00，也没有接入现有训练、数据生成或已保存的评分结果。",
+      "url": "./reader.html#exact-wall-contact",
+      "locale": "zh",
+      "kind": "document",
+      "body": "解析墙面接触 精确墙面反弹参考 experiments.exact_zero_g 处理一个半径 1 米的圆盘，在 64 米见方的盒子里做零重力、无持续外力、无摩擦的理想弹性运动。每步 0 到 1 秒；速度分量绝对值不超过 6 米/秒。它只接受整数或 Python Fraction，不猜测浮点输入原本想表示的分数。新模块没有替换实验 00，也没有接入现有训练、数据生成或已保存的评分结果。 每一轴都先算精确触墙时间，把两轴事件按时间排序。恰好在步末撞墙归当前步；输出包含步末球心和每次碰撞的时刻、墙面及碰撞前后速度。同一时刻撞到两面墙只记一次事件，同时翻转两个法向速度分量。截在碰撞点的续步不会重复反弹。静止在边界不是撞击。 独立合成回归检查球心、撞墙时间、墙面与碰撞前后速度。一项关键回归是步内先撞左墙、步末恰好再撞上墙：旧浮点实现可能保住正确球心，却漏掉上墙事件并返回仍朝外的速度。相邻输入也会检查，不能用宽容差把本应分开的事件合并。 不适用于重力、长时间积分、可变半径、摩擦、持续接触或多物体。本模块不用来推定原题没有给出的初速度；它是给定完整物理状态之后才适用的参考解。",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-curriculum-preflight",
+      "title": "课程预检",
+      "description": "This is an experimental supervised model and benchmark. It is not a trained visual JEPA, an exam result, or a measured GPU speedup.",
+      "url": "./reader.html#curriculum-preflight",
+      "locale": "zh",
+      "kind": "document",
+      "body": "课程预检 Curriculum preflight: constant-velocity motion This is an experimental supervised model and benchmark. It is not a trained visual JEPA, an exam result, or a measured GPU speedup. Inputs and scope A 64×64 grayscale raster and five public condition fields: initial velocity known, prediction time known, vx/3, vy/3, and actual time in seconds. Zero in an omitted slot is separate from an explicitly known zero. The renderer is for integer ball centers in a 64 m box with a 1 m radius; x points right and y points up. The model infers current position from the raster centroid, then predicts a displacement. Coordinates used to render synthetic inputs and future labels do not enter the learned model. The 849- and 198,507-parameter variants are fresh initializations; the larger convolutional encoder and head change together, so their comparison is a size/architecture comparison, not an isolated parameter-count experiment. The first three lessons cover missing conditions, declared initial velocity at one second, and omitted versus explicit zero velocity. Lesson 4 varies only time in no-force, no-contact straight-line motion. Report in-range and out-of-range holdouts separately. Keep exam data, keys, file pins, checkpoints and raw results outside Git and out of training inputs. The train-only runner is available. The private exam runner, locked packages and results are not distributed. Scoring Record refusals, invalid outputs and coordinates separately. Check matched unknown/zero pairs for correct judgments; report coordinate accuracy separately. A finite error strictly below 0.5 m clears the coarse screen, but it does not rank precision. Missing or invalid predictions are not counted in the position mean; report their coverage, and compare error deltas only on the same valid question IDs. An always-refuse control can pass a missing-information-only set; include answerable questions and an analytic control using the same public inputs. Use old exams for retention only, not tuning. Performance check Install the optional PyTorch environment. Use the same seed, FP32 model, synthetic batches and number of steps. The public fixture is synthetic: it measures a cached in-memory workload, not file decoding, the private exam, or the actual lesson training pipeline. Run each mode in a fresh process and save the JSON outside Git: python -m experiments.curriculum_benchmark cpu1 python -m experiments.curriculum_benchmark cpu4 python -m experiments.curriculum_benchmark gpu_resident python -m experiments.curriculum_benchmark cpu_gpu These commands are dry runs. Add --execute to run a separate benchmark without saving weights. Both CUDA modes use four CPU threads, and CUDA cannot silently fall back to CPU. The resident mode transfers the initial batch during setup; the CPU+GPU mode assembles cached rasters on the CPU and transfers the batch on every update. Neither mode repeats data generation per batch. Compare the modes serially, with repeats and alternating order. Verify identical initialization hashes across modes. Keep these timings separate: model_and_device_setup_s: initialization, initial fingerprint, model setup and device startup within the run. raster_generation_s, initial_batch_and_transfer_s, setup_s: startup work excluded from steady-state throughput. The setup total also includes optimizer construction. warmup_elapsed_s versus elapsed_s: warmup and synchronized steady-state training. Only the latter is used for samples_per_s. run_wall_s includes setup, warmup, timed steps and post-run collection; cli_module_wall_s additionally includes PyTorch import and module startup. For an external, whole-process measurement (including interpreter startup), time the command from the caller. None of these values measures end-to-end private course execution. CUDA reports include GPU model, compute capability, reported VRAM capacity and driver version when available. Device-level telemetry comes from NVIDIA's management interface, may include unrelated GPU activity, and can have unsupported fields. A sampled maximum is not a measured true peak. Each metric records its own valid sample count; avoid using a metric to compare modes if it has insufficient samples. PyTorch's allocated and reserved VRAM peaks are allocator values for the synchronized timed interval, not total process or card VRAM. Host RSS is the platform-normalized process lifetime peak where supported. GPU sampling can itself affect small timing differences, so report its use and confirm close calls without polling contention. CPU CI checks these contracts, not speed.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-two-frame-motion",
+      "title": "V1 · 双帧视觉运动",
+      "description": "基线 8b23b637de9f22b6cf38e07134c3e0f51388fa51。这是新实验的预注册建议。问题限定为小球在固定采样间隔下的运动方向和落点。第四课的已知速度、解析质心、监督坐标头、旧卷和旧权重都不进入本实验。没有动作、碰撞、重力或新记忆模块。此文不报告模型成绩。",
+      "url": "./reader.html#two-frame-motion",
+      "locale": "zh",
+      "kind": "document",
+      "body": "V1 · 双帧视觉运动 两帧辨向与自由推演 · Two-frame motion 基线 8b23b637de9f22b6cf38e07134c3e0f51388fa51。这是新实验的预注册建议。问题限定为小球在固定采样间隔下的运动方向和落点。第四课的已知速度、解析质心、监督坐标头、旧卷和旧权重都不进入本实验。没有动作、碰撞、重力或新记忆模块。此文不报告模型成绩。 给 Dot 的执行顺序 / Runbook 在包含本补丁的独立工作树中使用同一套 PyTorch 环境，记录 git rev-parse HEAD、干净工作树、GPU、驱动、PyTorch、CUDA、cuDNN 和工作区设置。正式运行前先审定预算和停线。下面是 Arch / fish 命令，启动每一阶段都需要显式执行。私有目录必须不存在，父目录须存在。 set py /home/link/trainvenv/bin/python set root /home/link/genesis-two-frame-v1 $py -B -m unittest discover -s tests -p 'test_shared_visual*.py' -v set pin ($py -B -m experiments.two_frame_motion prepare --root $root) echo $pin 检查测试无跳过，将首次产生的 SHA-256 另存。核对 plan.json 中 train / calibration / evaluation 的窗口数为 1600 / 800 / 800，独特有序输入 3200，独特单帧 3600。只生成一次分区。计划仅记录分区、摘要、版本和预算，按需重建像素。锁定文件可推导样例，应留在本机。若重开终端，恢复原始 pin，禁止用改过的文件重新计算后冒充原锁。 env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.two_frame_motion train --root $root --pin $pin --device cuda $py -B -m experiments.two_frame_motion one --root $root --pin $pin 只在 one/report.json 的 passed 为真后执行下条命令。STOP 返回码为 1，保留报告。每个阶段独占新目录。中断留档，不改卷重试，禁止用评测结果调参。若需修订协议，登记新版本并另备真正未使用的评测族。 $py -B -m experiments.two_frame_motion five --root $root --pin $pin 出题与隔离 / Data 64 m 方箱，半径 1 m，64×64 gray8。左下角为原点，向右、上为正。1 s 一帧。取 4×4 个边长 16 m 的空间块，编号从左下向右逐行递增。先分块，再生成轨迹，再切窗。随机排列行列，用循环对角线每行每列分 2/1/1 块给训练、校准、封存。整块为一个保守的家族，同源、反向、时间重叠都留在块内。无跨块增强。 每块局部末帧中心 C 的两轴均从 {7, 7.5, 8, 8.5, 9} m 枚举。每点取水平或竖直的正、负方向，速率 0.5 或 1 m/s，共 8 条。每条只出一窗，p(h)=C+h·v，h=−1,0,…,5。首帧局部坐标在 [6,10]，全段在 [2,14]。以半米整数索引和有理数运算，逐步与 exact_zero_g.advance 比对，接触即停止。 每块 25 个末帧、200 条轨迹、100 对同末帧反向题。封存共 400 对。另找同早帧且末帧在两侧的 160 对，检查能否只看早帧作弊。二者复用相同样本，不作独立重复实验。 使用 physical_frames.render_exact_frame 和 SI 协议。按有序的两幅实际图像字节检查重复，并检查任意单帧跨区复用、不同位置产生相同像素。任一冲突整批停止，禁止悄悄丢题。gray8 除以 255 转 FP32 在 256 个取值上单射，无其他预处理。模型不接收题号、坐标、方向、文件名和分区信息。 量化反例单列，排除在主分母之外。C=(32,32)，v=(±1/32,0)。两题的历史和第一步真图分别相同，第五步真图不同。第一、五步中心距离分别为 0.0625、0.3125 m。两题等权时，单值预测的平均欧氏误差下界分别为 0.03125、0.15625 m。单独检查输入碰撞，不能因猜不中不可辨的方向扣分。 模型、冻结和读出 / Protocol 只训练默认 SpatialWorldModel，输入 [B,2,1,64,64]，actions=None。训练仅预测一步。VisualObjective 用停止梯度的 EMA 编码器提供 +1 真图目标，MSE、EMA 0.99、方差项权重 0。未来真图不进入在线预测器，EMA 在优化器更新后更新。 种子 1–5 各自随机初始化。每轮全排列，洗牌种子 1000+模型种子。批量 16，20 轮，每种子 2000 次更新，共 10000 次。AdamW，学习率 0.001，权重衰减 0.01，梯度范数上限 5，FP32、严格确定性。只取末次权重，五个模型完成后才评分。训练在指定设备，校准、评分均在 CPU。不得按成绩挑种子。 各种子冻结后仅用校准区 100 张独特末帧及其中心拟合一个平移共享的模板读出器。去掉可逆的四个原始像素通道，仅用余下 12 通道。扣除空背景响应，按相对于 2 m 特征格的 4×4 种半米偏移平均 5×5 局部特征。用卷积找到最小平方距离的平移模板。它只看一幅特征图，不看速度、历史或时距。零信号、并列峰、越界和非有限值记为无效，整项停止，不从分母中删去。读出分辨率为 0.5 m，不支持厘米级声称。 同一读出器分别处理真实未来画面的冻结编码和预测潜变量，分别报告 real 与 model 的绝对位置误差。不相减。真实画面只在预测完成后用于读出诊断。五步加载并复核同一模型与读出器，连续回送自身预测，核对第一步坐标与单步结果一致。 预定判据 / Decision 每种子每步分别报有效数、平均欧氏误差和 P95（m）、方向正确率、两种配对双对率、按真实位移归一化的平均误差 R，并分别给出两档速率的 R。方向要求预测位移在正确轴的有符号投影严格大于垂直分量绝对值，静止和 45° 平局均失败。双对率要求同对两题均正确。 static 保持末帧位置，pixel_cv 用两帧亮区包围盒中点作匀速外推。两者均为外部基线。解析参照用精确起点与速度。此半米格上两帧像素法也可精确，零误差仅作管线自检。 last_only 把末帧复制两次。swap 在同末帧、同轴、同速率对内互换早帧，仍按原目标评分。交换后输入正好是相反题，属于配对诊断。它和双对率相关，不能重复算作独立证据。复制末帧为分布外干预，不能单独证明运动学习。 先要求无无效输出，real、pixel_cv、解析平均误差均为零。否则检查标定、读出或数据管线。每种子同末帧与同早帧双对率都至少 90%，两档速率各自 R ≤ 0.25，总 R 比 static、last_only 和 swap 分别至少低 0.25。若方向好但某档误差过高，检查固定步长猜测。一步不通过就停。 五个种子全过一步后才做五步，所有种子在 h=1…5 每步均需达标。真实帧可读、一步好而后续退化，报告首次失败步及速率，下一轮只比较一步损失和多步自由滚动损失。禁止补真帧计分。 回传每种子各步摘要、最差种子、首个失败步、失败方向和速率分布。仅在本机用 predictions-*.pt 对照窗口顺序检查个例，不传原图、题、答案、权重、逐题输出或分区锁。 解释边界 这些是人为预定的工程目标，未经本机验证。不同块仍有平移等价图案，方向和速率只有八种组合。即使通过，也可能学会相对位移查表。结论限于当前渲染器及已见速度集合的空间迁移，不证明连续速度泛化、普适物理定律或全潜变量质量。",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-motion-v2",
+      "title": "V2 · 一步和两步监督",
+      "description": "基于 V1 的 36de8eb0f424f61471067459242e0b37c2212de5。只验证一件事：保持原有状态传递，用自由滚动两步的损失训练，能否改善第二步慢速预测，并把收益保持到第五步？本页规定实验，未报告成绩。滑动重建、真实补帧、第三步训练都不进入主模型。",
+      "url": "./reader.html#motion-v2",
+      "locale": "zh",
+      "kind": "document",
+      "body": "V2 · 一步和两步监督 两帧运动 V2 · Paired rollout experiment 基于 V1 的 36de8eb0f424f61471067459242e0b37c2212de5。只验证一件事：保持原有状态传递，用自由滚动两步的损失训练，能否改善第二步慢速预测，并把收益保持到第五步？本页规定实验，未报告成绩。滑动重建、真实补帧、第三步训练都不进入主模型。 English summary. Compare one-step (A) and two-step (B) latent supervision at equal optimizer steps, with paired initialization and data order. Both roll forward from two images without teacher forcing. Use the public preflight first. A paired gain and a stable five-step rollout have separate gates. Keep splits, checkpoints, readouts and individual answers local. 现在只做设备验收 / Preflight only 在指定提交的干净工作树中，从项目根目录用 fish 执行。沿用已锁定的 cuBLAS 设置，若原值为 :16:8 则保留它。 set py /home/link/trainvenv/bin/python git rev-parse HEAD git status --short env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v2 preflight --device cuda 回传提交、退出码和 JSON。要求 GPU 型号正确、FP32、确定性开启、8 个家族、1,600 个不同有序输入、两项重叠均为 0、matched_prefix 和 gradients_repeat 均为 true、optimizer_updates 为 0。另在内部断言两步损失等权、第二步梯度能回传、目标端无梯度。任一失败就停，保留报错。默认无参数只执行 CPU 预检。预检不抽签、不读存档、不更新。 开发者可单独运行 CPU 回归。其临时合成样例包含每组两次优化更新，使用另外三个锚点，和上述零更新验收分开。 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -B -m unittest discover -s tests -p 'test_shared_visual*.py' -v 数据和训练 / Protocol motion_v2_data.py 将 V1 的 (8,8) 米家族平移至 {16,32,48}² 去掉 (32,32)。每家族 25 个末帧中心，横纵各从锚点 −1 到 +1 米，间隔 0.5 米。每中心四个轴向、速度 0.5 或 1 m/s。按 p(t)=p(0)+tv 生成 t=−1…5 秒的 64×64 灰度帧，精确求解器逐步核对无接触。无动作、外力或坐标输入。 整个家族含正反向、快慢和相邻窗口一起分配。先私下抽签 4/1/3 家族，再切出训练 800、读出校准 200、评测 600 窗。评测有同末 300 对、同早 120 对。逐帧检查跨家族及 V1 像素无交集，有序输入不重复。顺序摘要依次汇总每帧的 SHA-256 二进制摘要。留出检验绝对位置迁移，平移等价模式仍可复用，不推断亚像素辨速或任意速度泛化。 motion_v2_train.py 沿用 SpatialWorldModel 和 VisualObjective。两臂都搬运四帧，仅前两帧进入预测器。A 预测一步，B 自由预测两步，直接回送特征和状态，梯度不断开。未来帧只进入无梯度 EMA 目标编码器。A 用 L₁，B 用 (L₁+L₂)/2。每批反向、优化和 EMA 更新各一次。 种子 1–5，奇数先 A，偶数先 B，串行。逐对锁定从零初始化的哈希及洗牌序列哈希（1000+种子），优化器和 EMA 各自新建。确定性 FP32，AdamW，学习率 0.001，权衰减 0.01，裁剪 5，EMA 0.99。批量 16，40 轮 × 50 次，每臂每种子 2,000 次更新。只用最终权重。 每次运行 32,000 窗。A/B 的预测和目标各 32,000/64,000 帧，含历史的状态更新 64,000/96,000 次。等更新预算，算力不同。首轮 50 步与后续 1,950 步分列墙时、CUDA 事件耗时及吞吐，另记从初始化到存档的墙时、PyTorch 峰值 allocated/reserved 字节、总墙时和 B/A 时间比。事件耗时不能直接换算 FLOPs。 全部十次训练完成后，各自用同一独立校准区的 25 张不同真实末帧拟合 V1 读出器，只读 12 个学习通道。锁定十套权重和读出器后，CPU 单线程一次评测第 1–5 步。各步共用同一条自由推演，第二步另列 ES，单独用真实第 0、1 帧重做一步。 评分与停线 / Decision rules motion_v2_score.py 按种子和速度报告有效数、覆盖率、平均欧氏距离、P95、半米网格精确命中率及 R（误差除以从第 0 帧起的真实位移，ES 同分母）。单列真实帧读出。逐组缺答时取消该组误差，检查潜变量、模板分数是否有限，以及峰值非正、并列、越界等拒答计数。学习通道 RMSE 和峰值中位数只作诊断。 两臂各步要求完整覆盖，主模型潜变量有限，真实帧读出、像素匀速和解析三项误差为零。两臂每个种子的第一步都须通过 V1。B 的第一步平均误差最多增加 0.01 米，同末与同早双对率各 ≥98%，各最多下降 1 个百分点。前提失败时停止采用 B，后续数据仅供诊断。 至少 4/5 对同时满足第二步 B 慢速 R ≤0.25 且比 A 降 ≥0.10，快速 R ≤0.25 且比 A 最多升 0.03。第五步另需 ≥4/5 对 B 平均欧氏误差更小，五种子均值下降 ≥20%。两道都过才给出 paired_benefit。仅第二步过只记录短程改善。 每臂独立判定 stable。全部五个种子的每一步都须通过 V1，含上述覆盖和零误差对照、两档 R 各 ≤0.25、两类双对率各 ≥90%、总体 R 比静止、重复末帧、互换早帧各低至少 0.25。列出首次失败步。若 A 已稳定且 B 无实质收益，保留 A。若要另试三步，另备评估，不用本卷选超参数。 后续正式阶段 / Only after separate authorization 下列命令供后续分阶段执行。当前设备验收在上方结束。仅在同一干净提交和环境下，使用仓库外全新私有目录。计划和冻结清单的 SHA-256 分别在首次打印时独立保存，输入原值。禁止从变更过的文件重算替代。任意报错先停，不覆盖、不重新抽签。 set root /home/link/genesis-motion-v2-private env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v2 prepare --device cuda --root \"$root\" read -P 'plan.json SHA-256 > ' pin env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v2 train --device cuda --root \"$root\" --pin \"$pin\" --execute-training read -P 'frozen.json SHA-256 > ' frozen $py -B -m experiments.motion_v2 score --root \"$root\" --pin \"$pin\" --frozen-pin \"$frozen\" --execute-scoring score 退出码 0 表示评分完成。结论看 score/report.json 的 verdict。只回传 score/handoff.json 中的逐种子聚合、成本和判定。计划、锁、逐题结果、权重及探针留在本机。摘要可检测意外变化，能读计划的人仍可重建试题。",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-motion-v3",
+      "title": "V3 · 分阶段训练",
+      "description": "基于 V2 的 55f771849916cd49f38e38a48921cedf0c5339da。假设是先练一步，再把第二步的损失权重设为 20%，可能保住第一步辨速能力并改善后续步幅。本协议不包含 V3 正式成绩。",
+      "url": "./reader.html#motion-v3",
+      "locale": "zh",
+      "kind": "document",
+      "body": "V3 · 分阶段训练 视觉运动 V3 · 先练一步，再加入第二步监督 基于 V2 的 55f771849916cd49f38e38a48921cedf0c5339da。假设是先练一步，再把第二步的损失权重设为 20%，可能保住第一步辨速能力并改善后续步幅。本协议不包含 V3 正式成绩。 English summary. A and B reproduce the one- and two-step objectives on a new spatial split. C follows A for 1,000 updates, then weights the two individual losses 80/20 without resetting training state. The primary comparison is C against A. B is a replication control. Confusion rates are exploratory. Run only the public preflight before approval. 当前交接 · 只做 RTX 5060 预检 在锁定提交的干净独立工作树根目录使用 fish。先核对 HEAD 和工作树，错误就停，不回退到 CPU。 set py /home/link/trainvenv/bin/python git rev-parse HEAD git status --short env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v3 preflight --device cuda 回传提交、退出码和 JSON。应为指定 GPU、FP32、确定性开启、8 个家族和 1,600 个有序输入。交叉家族重叠、历史输入帧重叠、优化器更新均为 0。历史未来帧重复 800/1,800，见下文。前缀一致、梯度可复现、第二步有梯度回到第一步，权重算例 1.4。这里只用公开几何和额外的预检锚点。不做正式抽签、训练、评分或读取旧文件。无参数默认 CPU 预检。 开发回归单独运行。单元测试使用额外的临时合成样例，每次只更新两步，和设备零更新预检分开。 python -B -m experiments.motion_v3 preflight --device cpu OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -B -m unittest discover -s tests -p 'test_shared_visual_v3.py' -v 隔离范围 继承 V2 的球、灰度渲染、半米网格、1 秒间隔、无接触和无动作。每个家族围绕锚点取横纵偏移 −1 至 1 米，间隔 0.5 米。四方向 × 两种速率（0.5、1 m/s）× 25 个末帧位置。窗口覆盖 t=−1…5。 候选锚点按米取 {12,28,44} × {20,36,52}，去掉预检点 (28,36)。按整家族私下抽签 4/1/3 后再切窗。训练 800，校准 200 取 25 张独特末帧，考试 600，含同末 300 对及同早 120 对。逐步检查精确物理、输入唯一性、帧字节跨家族互斥，并锁定逐帧 SHA-256 摘要的有序汇总。 V3 各家族之间所有时刻的帧互斥。两张历史输入中的每张都与 V1/V2 公开候选域的所有时刻、V1 亚像素对照和 V2 预检家族互斥。历史输出位置可以重合。V3 公开候选域在第 1–5 步共有 1,800 张不同的目标图，其中 800 张在旧公开域中出现过。这个统计按不同帧计数，不是正式考试题数。V3 从零训练，旧存档不参与任何步骤。 本轮检验新位置上的运动历史。原有速度、方向和局部平移模式仍然存在，不能宣称学会了任意速度或从未见过的物理规律。 配对设计与预算 组 更新 1–1,000 更新 1,001–2,000 每种子目标帧 含历史状态更新次数 A L₁ L₁ 32,000 64,000 B (L₁+L₂)/2 (L₁+L₂)/2 64,000 96,000 C L₁ 0.8L₁+0.2L₂ 48,000 80,000 L₂ 只对应第二步。L₁=1、L₂=3 时 C 后半段为 1.4。保留 V2 的 SpatialWorldModel 和 VisualObjective 的 EMA 目标编码器，辅助方差权重为零。V3 直接计算特征均方误差，省去 V2 的额外方差诊断。测试逐项对照 V2 A/B 损失和梯度。预测器只看两张历史图，第二步回送第一步预测和内部状态，梯度不断开。未来真图只供无梯度目标编码器使用。 种子 1–5，每组从零开始，按 ABC、BCA、CAB、ACB、CBA 串行运行。每个种子锁定同一初始化和洗牌序列（1000+种子），各臂独立 AdamW，学习率 0.001、权衰减 0.01、裁剪 5、EMA 0.99。批量 16，每轮 50 次，共 40 轮。每批更新优化器与 EMA 各一次。C 切换时不重置模型、EMA、优化器和样本顺序。校准前及评分前核对 A 和 C 的中点在线权重与 EMA 哈希。全部 15 次训练共 30,000 次优化更新。 每半程报告各步平均损失、末批损失、墙时、CUDA 事件耗时和吞吐。全程另报 PyTorch 峰值 allocated / reserved、各臂训练循环时间比和总墙时。中点哈希不计入循环计时。同更新数并非同算力，勿将耗时比当作 FLOPs 比。 判定和停止条件 主比较 C 对 A。另列 B 对 A 复核 V2 现象，B 的失败不会改变 C 的判定。两项对比独立复用 V2 判据，事后不得改选主比较。只对最终模型独立校准读出器，全部冻结后单线程 CPU 一次评分，主路径连续走五步，不补真帧。ES 以真实第 0、1 帧重做一步，只用于诊断。 比较双方所有种子各步主模型与原消融完整覆盖、潜变量有限、真实帧读出与像素匀速和解析误差均为零。双方一步通过原线。候选组每种子第一步误差较 A 最多增加 0.01 m，两类方向双对率均至少 98%，下降不超过 1 个百分点。共同前提未过，禁止采用。 第二步至少 4/5 对同时满足慢速 R ≤0.25 且较 A 下降 ≥0.10，快速 R ≤0.25 且较 A 最多增加 0.03。第五步至少 4/5 对平均欧氏误差降低，五种子均值相对 A 至少下降 20%。前提和两项都通过才有 paired_benefit。 stable 单独判定。每个种子的每一步都过原线，包括两档 R ≤0.25、两类双对率 ≥90%、总 R 分别比静止、重复末帧、互换早帧低至少 0.25，覆盖和精确对照满足要求。记录首次失败步。 探索性指标沿用 V2.1。按真实方向投影相邻预测之差，第一步从观测位置量，ES 从真实第 1 步量。正向且无侧移的半米、一米和其他三档互斥。混淆率分母为该速度组全体，快球算成半米、慢球算成一米分别统计。按种子报告第一步和 ES 的 C 减 B，负值表示这类混淆减少，还须检查侧移、停留和总误差。缺答的组不算位置误差，缺少相邻端点不算步幅或混淆率。C 同时改变了时序和权重，不能从胜负单独推断原因。 后续阶段 · 另行授权后分段执行 每步在同一干净提交执行，私有目录放在仓库外，创建前必须不存在。独立保存每次首次打印的 SHA-256。不要重抽、重算锁替代原值、覆盖目录或上传私人存档。任一异常先停。当前只做上方 preflight。 set root /home/link/genesis-motion-v3-private env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v3 prepare --device cuda --root \"$root\" --execute-prepare read -P 'plan.json SHA-256 > ' pin env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v3 train --device cuda --root \"$root\" --pin \"$pin\" --execute-train read -P 'frozen.json SHA-256 > ' frozen $py -B -m experiments.motion_v3 score --root \"$root\" --pin \"$pin\" --frozen-pin \"$frozen\" --execute-score 退出码 0 代表命令完成。正式结果查看 score/handoff.json 的 comparisons.C_vs_A.verdict。仅回传 handoff.json 聚合。独立保存评分时打印的 handoff.json 和 manifest.json 原始哈希。清单覆盖汇总及 15 份预测文件，留在本机。",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-motion-v4",
+      "title": "V4 · 三步监督",
+      "description": "基于 V3 的 74755ae2715678ccf7d679eb0a8e33871902a566。V3.1 的快球在第 2→3 步有 1,299/1,500 次半米与一米互换。V4 检验从第二步挪出一半损失权重给第三步之后，能否提高正确步幅的连续保持率，同时保留首步精度。本页不含 V4 正式成绩。",
+      "url": "./reader.html#motion-v4",
+      "locale": "zh",
+      "kind": "document",
+      "body": "V4 · 三步监督 视觉运动 V4 · 把监督延伸到第三步 基于 V3 的 74755ae2715678ccf7d679eb0a8e33871902a566。V3.1 的快球在第 2→3 步有 1,299/1,500 次半米与一米互换。V4 检验从第二步挪出一半损失权重给第三步之后，能否提高正确步幅的连续保持率，同时保留首步精度。本页不含 V4 正式成绩。 English summary. All arms train one step for 1,000 updates. A stays there, C uses 80/20 and D uses 80/10/10 for the next 1,000 updates. D versus A retains the historical gates. D minus C tests the change in behavior descriptively. A lower switch rate alone can also mean stopping. Use only the public preflight until separate approval. 当前步骤 · 只预检设备 Dot 在指定提交的独立干净工作树根目录用 fish 执行。先核对提交、工作树和 V3 已验收的环境。任一不符就停。无参数时只做 CPU 预检。 set py /home/link/trainvenv/bin/python git rev-parse HEAD git status --short env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v4 preflight --device cuda 回传提交、退出码和 JSON。预期 RTX 5060 Laptop、确定性 FP32，8 个家族，1,600 个唯一输入，inter_family_overlap、historical_input_frames、optimizer_updates 均为 0。目标图重叠见下节。matched_prefix、gradients_repeat、third_to_both 均为 true，weighted_example 为 1.6。预检检查三种训练目标的共同预测前缀、同设备重复梯度、第三步损失到两个早期增量的梯度、目标分支无梯度。只读公开几何，不抽签、不读取私有文件。 开发用 CPU 回归与零更新设备检查分开。测试中的临时三家族合成样例每次只更新两步，分别在训练目标切换前后执行一次。 python -B -m experiments.motion_v4 preflight --device cpu OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -B -m unittest discover -s tests -p 'test_shared_visual_v4.py' -v 数据和适用范围 使用与 V3 相同的无外力、无接触匀速球，四方向，两档速度 0.5 和 1 m/s，间隔 1 s，64×64 灰度。取 {20,36,52} × {12,28,44} 米，去掉预检点 (36,28)。每锚点横纵各取 −1 至 1 米的五个半米格偏移。每家族 25 个末帧位置，200 窗，t=−1…5。私下整家族抽签后再切窗。训练 4 家族 800 窗，校准 1 家族 200 窗取 25 张不同末帧，考试 3 家族 600 窗，含同末 300 对、同早 120 对。 候选域逐窗检查精确求解器、顺序帧哈希、配对、重复有序输入和不同家族之间所有时刻的帧重叠。两张输入图各自与 V1–V3 公开候选域全部时刻、V1 亚像素对照和 V2/V3 预检家族均无交集。五个目标时刻与历史域重合的不同图数依次为 0、160、480、800、800，跨时刻去重共 800/1,800。不要把逐步数量相加或解释为正式试卷重复率。锚点是 V3 锚点的转置，任务保留平移和对称模式，只考新位置上的历史，不能据此声称能外推到新速度。模型全部从零开始。 训练协议 组 第 1–1,000 次 第 1,001–2,000 次 每种子目标帧 含历史的状态更新 A L₁ L₁ 32,000 64,000 C L₁ 0.8L₁ + 0.2L₂ 48,000 80,000 D L₁ 0.8L₁ + 0.1L₂ + 0.1L₃ 64,000 96,000 三组读取同一份五帧剪辑，仅前两帧进入预测器。复用 V3 的 loss_terms 与 phase。Lₕ 是第 h 步单独的特征 MSE。取 L₁、L₂、L₃ 为 1、3、5 时，D 后半程损失为 1.6。未来帧只进入无梯度 EMA 目标编码器。自由回送预测特征和状态，无真实补帧、动作、速度或坐标监督。每个批次重新从两张图开始推演，批内各步梯度连通。 种子 1–5 按 ACD、CDA、DAC、ADC、DCA 串行执行。每个种子锁定同一初始化和洗牌序列（1000+种子）。各组独立 AdamW，学习率 0.001，权衰减 0.01，梯度裁剪 5，EMA 0.99。批量 16，40 轮，每轮 50 次更新，每批反向、优化和 EMA 各一次。切换时不重置优化器、在线模型或 EMA。校准前和评分前检查三组中点的在线参数和 EMA 哈希一致。总预算 15 次训练、30,000 次更新。分半程报损失、吞吐、墙时和 CUDA 事件，另报整次 PyTorch 显存峰值和耗时比。相同更新数不等同于相同算力。 如何判定 先冻结全部 15 个最终模型，各自在同一独立校准区拟合固定读出器。全部锁定后才进行一次单线程 CPU 评分。主路径从两张观测连续走五步，ES 重做第二步仅用于诊断。 正式比较 D 对 A，另列 C 对 A。复用 V3 的正式判据。共同前提包含五种子各步主模型和消融覆盖、有限潜变量、真实帧读出与像素匀速和解析参考零误差、首步过线。候选首步误差最多增加 0.01 m，两类双对率各 ≥98% 且最多下降 1 个百分点。 第二步至少 4/5 对同时满足慢速 R ≤0.25 且比 A 下降 ≥0.10，快速 R ≤0.25 且最多增加 0.03。第五步至少 4/5 对平均误差降低且五种子均值至少下降 20%。全部满足才有 paired_benefit。stable 仍要求五种子逐步通过原线，含两速 R 各 ≤0.25、两类双对率各 ≥90%、总体 R 比静止、重复末帧、互换早帧各低至少 0.25，并满足覆盖和精确对照。报告首次失败步。 直接比较 D 与 C。看 exploratory_D_minus_C 的逐种子位置误差差、两档五步保持率差、完整数差、第三步速度混淆差、四个相邻步换档率差。第二个元素对应第 2→3 步。优先看快球该处换档是否减少，同时检查是否转为停留、侧移、后退、拒答或持续走错档。报告慢球及第 3、5 步的位置代价。D 对 A 过线也不能代替 D 对 C 的证据。监督时域、第二步权重和计算量同时改变，不能单独归因。 单列 model_ok_without_ablations（保留主模型、静止与精确参考条件）、ablation_coverage_ok 和 history_margin_ok（与两种消融的 R 差，无法判断时为 null）。这些字段不改写正式门槛。缺答的组不报选择性误差，配对缺失不补均值。 时间诊断字典 每种子每组按速度输出 trajectories。以观测末帧为起点，后续步幅只用相邻预测之差。V3 的 motion 保留有符号沿向偏差、步幅和绝对侧向误差。四张稀疏转移矩阵依次为 1→2、2→3、3→4、4→5，键如 F05>F10，未出现的格子为 0。每张矩阵总计 300，包含缺失。优先分类 MISS（任一端点缺失）、SIDE（有侧移），再分纯前向 F05、F10、STOP、BACK、OTHER。switches 只合计两个方向的 F05↔︎F10。任一端点缺失时保留计数与 linked，但不报该组 switch_rate。 首个非正确步幅按最早出现的错误或缺失分别记录。此前无错但先缺失的轨迹归入不确定，之后恢复也不追认首错。correct_all_5 是连续五步全对的条数。confirmed_rate 用全组为分母，表示能够确认的比例，单列 complete 和缺失。它和原有稳定门槛是不同指标。 量化敏感性。固定精确起点，对每个坐标的相对位移 xₕ 检查所有区间 [(xₕ−ε)/h, (xₕ+ε)/h] 是否有公共速度，两轴都要有解。ε 取 0、0.25、0.5 米。0.25 对应最近半米舍入的最大单轴偏差，边界平局也算可能。每档报 compatible、incompatible 和共同的 unknown（有缺失）。此检验仅说明存在某个恒定二维速度与输出相容，速度可能是错的。模板读出未必服从最近舍入，不能据此认定内部速度或定位唯一根因。 后续阶段 · 每步另行授权 以下供后续本机操作。当前预检到此停止。私有目录位于仓库外，父目录已存在。所有阶段使用相同干净提交。首次打印的摘要各自独立保存，勿重算新锁替代，错误先停，勿覆盖、重抽或改阈值。 set root /home/link/genesis-motion-v4-private env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v4 prepare --device cuda --root \"$root\" --execute-prepare read -P 'plan.json SHA-256 > ' pin env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v4 train --device cuda --root \"$root\" --pin \"$pin\" --execute-train read -P 'frozen.json SHA-256 > ' frozen $py -B -m experiments.motion_v4 score --root \"$root\" --pin \"$pin\" --frozen-pin \"$frozen\" --execute-score 保存 handoff.json 和 manifest.json 的原始哈希。清单覆盖汇总与 15 份预测。退出码 0 代表执行成功，结论查看 score/handoff.json 中 comparisons.D_vs_A.verdict。只回传聚合，所有私有材料留在本机。",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-motion-v4-1",
+      "title": "V4.1 · 冻结读出诊断",
+      "description": "基于 V4 的 d18dc2b64a41b90a40dc74ea49b23c7a0d9b1a22。这次是事后诊断。只在公开合成轨迹上执行新推理，不重开 V4 考试，不改变 V4 成绩、权重、读出器或训练代码。没有正式训练入口。",
+      "url": "./reader.html#motion-v4-1",
+      "locale": "zh",
+      "kind": "document",
+      "body": "V4.1 · 冻结读出诊断 V4.1 · 预测特征还保留了多少位置和运动信息？ 基于 V4 的 d18dc2b64a41b90a40dc74ea49b23c7a0d9b1a22。这次是事后诊断。只在公开合成轨迹上执行新推理，不重开 V4 考试，不改变 V4 成绩、权重、读出器或训练代码。没有正式训练入口。 English summary. Compare four readouts of each frozen five-step prediction on 200 public clips. A separate bank of real features supports continuous localization. Rounding that same estimate isolates grid effects within this alternative. Doubling the original feature residual tests gain sensitivity. All results are exploratory. Only share the aggregate JSON. Dot 执行顺序 在独立干净工作树里核对诊断 PR 的精确提交，用原 V4 Python 环境。CPU 单线程，确定性开启。以下为 fish 命令。首先只做自检。 set py /home/link/trainvenv/bin/python git rev-parse HEAD git status --short $py -B -m experiments.motion_v41 self-test 要求退出码 0，公开域 200 窗，自检 16 窗，校准 64 张，另有 64 张网格间对照，最大误差 ≤0.125 m，优化器更新与存档读取均为 0。无参数与 self-test 等价。自检通过后，在同一工作树执行以下独立命令。用 V4 当时单独保存的原始 SHA-256，不要从现有存档重算后替代。若路径不同，改为本机实际 V4 根目录。 set root /home/link/genesis-motion-v4-private read -P 'V4 original plan SHA-256 > ' pin read -P 'V4 original frozen SHA-256 > ' frozen set work (mktemp -d ~/genesis-v41.XXXXXXXX) $py -B -m experiments.motion_v41 diagnose --root \"$root\" --plan-pin \"$pin\" --frozen-pin \"$frozen\" --out \"$work/summary.json\" --execute-diagnostic and echo \"$work/summary.json\" 只允许在受信任的本机存档上运行。预先核对基线协议和代码摘要、frozen.json 原始哈希及其中的 plan_pin、15 次运行的配对与中点记录、15 份权重及 15 份原读出器哈希。对验过的内容直接从内存反序列化。不会读取 plan.json、score 目录、考试分区或任何旧逐题结果。校验的是冻结清单与原计划摘要的绑定，未验证磁盘上的计划文件本身。程序不写 V4 根目录。输出须是项目与 V4 存档之外的新文件。 任一异常停止并回报，不改读出阈值，不补跑正式考试。只回传退出码、诊断提交和新 summary.json 聚合，可附首次输出的新摘要。无须传旧哈希、文件路径、原始图片、坐标序列、潜变量、探针或模型。 一次推演，四种测量 所有 A/C/D × 种子 1–5 都跑同一套样例。使用 V4 明确排除的预检家族 (36,28) 米，25 个末帧位置 × 4 个方向 × 2 档速度，共 200 窗，速度组各 100。覆盖 t=−1 到 5 秒。只用几何范围验证与正式候选区分离。它有意保留原实验的平移结构，可能与更早实验出现相似画面，不能当成新的独立考试。 模型只看前两帧。每窗只计算一次五步自由推演，预测结束后才生成对应的未来真实帧作参照。所有读出只用后 12 个学习通道，不看原始像素通道、历史速度、时间或真值。任何读出都不反馈给模型。 字段 计算方法 诊断作用 original 原冻结 V4 模板和拒答规则 与历史算法一致的基准 continuous 独立校准、余弦匹配、局部二次插值 检查能否从同一份特征读出更细位置 rounded 仅将 continuous 的结果取到最近半米，平局取偶数格 在相同读出算法内隔离取整影响 doubled 保持 V4 原模板，只把背景以上的有符号特征残差乘 2 检查拒答对整体幅值的敏感性 real_continuous 连续读出真实未来帧的编码 测量读出本身的误差底线 每个模型独立使用 (10,48) 附近 64 张公开真实渲染帧，在一个 2 m 特征格中每隔 0.25 m 建立 8×8 个背景扣除、单位范数的局部模板。对预测特征图全局搜索余弦峰，再分别用两轴相邻分数拟合抛物线，最多偏移半个细格。非有限值、零范数、非正峰、并列峰和越界不报坐标。没有时间平滑、试卷拟合、梯度优化或针对个别种子选择参数。 另取 (10,18) 附近 64 张真实渲染帧，两轴错开 0.125 m，控制位置和采样相位均与校准不同。控制图与运动真帧的连续读出最大欧氏误差须 ≤0.125 m。原读出和取整后的连续读出必须精确恢复全部运动真帧。任何一项失败就停止，不将不合格的尺子用于解释模型。 如何阅读报告 先看 comparison 的 15 行，重点比较 D 的种子 1 和 3，再复核五个配对种子及 A/C。完整数据在 runs 的 by_speed，分 0.5 和 1.0 两档。每格的 n 是本次公开样例数，不与旧卷分母混用。 快球。看 fast_h3_original_half 和 fast_h3_continuous_on_half。后者仅描述原第三步恰走半米且无侧移的样例。检查实际前向步幅、侧移和相对于正确步幅的向量误差。再看 fast_h2_to_h3 的 mean_change_m，即两次相邻步幅向量之差的平均长度。只有离散读出才计算 0.5↔︎1 米的换档率。连续读出若步幅平滑但只有 0.75 m，仍然低估速度。 慢球。看 slow_h5_on_original_rejects 和 slow_h5_rejected_features。针对原读出拒答样例，分别报告各替代方法的覆盖和能确认在 0.25 m 内的数量。容差仅用于描述。幅值加倍若减少拒答但坐标仍错，不能称为恢复定位。拒答组与原本能答的组分开比较。 逐步特征。p 为预测特征减背景，t 为真实图像编码减背景。norm_ratio 为 ‖p‖/‖t‖，relative_l2 为 ‖p−t‖/‖t‖，cosine_to_truth 为夹角余弦，gain_on_truth 为 (p·t)/‖t‖²。另报两种范数、RMSE、原模板最高和次高分及差距、独立模板最高余弦。原始分数随模型尺度变化，优先在同一模型内部跨步比较。余弦低也可能由球心错位导致，不能单独证明表征消失。 覆盖。缺答时保留计数，不删掉失败样例后计算组均值。位置缺失会影响前后两个相邻步幅。five_steps.confirmed 要求每一步与真实位移向量的距离 ≤0.125 m，分母是全部轨迹，同时列出 complete。对半米网格这等价于每步精确正确。各项统计中 null 或省略字段表示无法计算。只对预定义的原拒答、原半米步幅等子组另作描述，不拼接成总成绩。 仅凭 original 与 continuous 的差异不能归因于舍入，二者的模板、归一化和拒答机制也不同。若 continuous 比 rounded 更稳定且更接近真实步幅，优先研究测量精度。若 doubled 对慢球有用，再查特征幅值漂移。若多种读出均偏慢且发生明显特征偏离，下一轮优先检查状态传递。以上均为线索，不能证明模型内部存在显式速度。 开发者可另行运行 CPU 测试。测试只用公开样例和临时模拟存档。 python -B -m unittest discover -s tests -p 'test_shared_visual_v41.py' -v",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-motion-v4-2",
+      "title": "V4.2 · 内部状态诊断",
+      "description": "基于 V4.1 的 61a9bd35714d7f6ac82a95fff1060e91d277be24。冻结 V4 的 A/C/D 各五个种子，使用相同的 200 个公开窗口。主看 D 慢球 H5，回看 H3、H4 找偏差出现的时刻。快球 H3 和 A/C 各步作对照。每个种子、每档速度各 100 窗。所有结果仅用于解释，V4 判定保持原样。",
+      "url": "./reader.html#motion-v4-2",
+      "locale": "zh",
+      "kind": "document",
+      "body": "V4.2 · 内部状态诊断 V4.2 · 为什么慢球到第五步会减速？ 基于 V4.1 的 61a9bd35714d7f6ac82a95fff1060e91d277be24。冻结 V4 的 A/C/D 各五个种子，使用相同的 200 个公开窗口。主看 D 慢球 H5，回看 H3、H4 找偏差出现的时刻。快球 H3 和 A/C 各步作对照。每个种子、每档速度各 100 窗。所有结果仅用于解释，V4 判定保持原样。 English summary. Cross the current latent (predicted or observed) with the incoming recurrent state (free or replayed from equally long real history). Compare with a two-frame reset. Each intervention branches once from the original rollout. Only PL is autonomous. Use the original pinned V4.1 aggregate to verify PL before reporting any diagnostics. Share only the new aggregate. Dot 执行 在独立干净工作树核对交接指定的完整提交。使用原 V4.1 的 Python 和 PyTorch，CPU 单线程，保持确定性。以下命令用 fish。每段只有在上一段全部通过后才执行。任何错误立即停止并保留报错，不重跑旧实验，不改锁或容差。 set py /home/link/trainvenv/bin/python git rev-parse HEAD git status --short $py -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v and $py -B -m experiments.motion_v42 self-test 要求工作树干净、6 项测试通过且无跳过、自检退出码 0。自检用临时模型，16 窗，64 张网格间对照最大误差 ≤0.125 m，三条路径逐项一致，pl_reference_match 为 true，存档读取和优化更新均为 0。此时没有检查本机训练权重。 随后只执行一次 diagnose。root 按本机实际路径填写。reference 是 V4.1 本机首次输出的原始公开 summary.json，位于 V4 存档之外。三个 SHA-256 均取自各次独立留存的首次记录。不要用现算的摘要替代，也不要把本机目录或旧存档发到 GitHub。 set root /home/link/genesis-motion-v4-private read -P 'Original V4.1 summary.json path > ' reference read -P 'V4 plan SHA-256 > ' pin read -P 'V4 frozen SHA-256 > ' frozen read -P 'V4.1 summary SHA-256 > ' refpin set work (mktemp -d ~/genesis-v42.XXXXXXXX) and $py -B -m experiments.motion_v42 diagnose --root \"$root\" --plan-pin \"$pin\" --frozen-pin \"$frozen\" --reference \"$reference\" --reference-pin \"$refpin\" --out \"$work/summary.json\" --execute-diagnostic and echo \"$work/summary.json\" 先验证 V4 协议、V4.1 汇总摘要、版本及运行顺序。沿用 V4.1 的读取白名单，检查 frozen.json 与原 plan 摘要的绑定及全部 30 个文件哈希，再从同一份内存加载。程序不读 plan.json 本身、考试、旧评分或逐题结果。只在项目和 V4 存档外创建一个新文件。无训练、重评或替换读出器的入口。 要求退出码 0、verified_pairs=15、public_windows=200、pl_reference_match=true，15 × 2 × 3 共 90 格，每格五分支、每分支 100 窗。记录首次输出 SHA-256，回传提交、退出码、新摘要和新聚合文件即可。缺答是诊断结果，不要补值。遇门禁失败只回报失败位置。 在哪一步干预 预测 Hh，h 取 3、4、5。每次从原自由推演独立分叉一次。进入循环单元之前，记忆只处理到 h−2，当前特征来自 h−1。以 H5 为例，先处理到第 3 帧，再让第 4 帧进入一次更新，第 5 帧仅用于测量。 分支 当前特征 更新前的记忆 PL 自由预测 从 −1、0 两帧出发，之后使用自由预测特征 EL 真实编码 同 PL PS 自由预测 从 −1 到 h−2 全部使用真实编码，更新次数与 PL 相同 ES 真实编码 同 PS Reset 真实编码 从零开始只处理真实 h−2 帧 这里的 ES 是等长真实历史。早期实验中称为 ES 的两帧重做在本报告叫 Reset。替换特征时一起换 4 个像素通道和 12 个学习通道，读出仍然只看学习通道。EL、PS、ES、Reset 都使用额外真实信息，不能计入自主成绩。 每批要求 PL 与原始五步 forward、ES 与完整真实前缀的一步 forward、Reset 与最近两帧的一步 forward 在潜变量层逐项相等。另将 PL 两种读出的覆盖、位置和步幅统计与锁定的 V4.1 汇总逐格精确比对。该项只验证可用聚合，不能证明逐题输出相同。真实帧原读出和连续后取整须精确，连续误差上限仍为 0.125 m。 先看位置，再看步幅 首先看 original 的 within_025m 和有效数，再看 continuous 同方向的证据。每个分支的落点都与同一真实目标比较。effects 中 PL_EL 衡量只换当前特征，PL_PS 衡量只换记忆，PL_ES 衡量一起换，ES_Reset 衡量缩短真实历史。EL_ES、PS_ES 复核另一条件下的效果。 对每对分支分别数新增和丢失的有效回答、进入和离开 0.25 m 范围的样例。new_answer_within_025m 专数先前拒答且现在定位正确的样例。未答没有确认命中，不能当作静止。任一端缺答时不计算该格配对平均降幅。完整时 mae_reduction_m 为前减后，正数表示改善。interaction_m 为四格位置 MAE 的 PL−EL−PS+ES。 步幅从本次实际输入特征的同一读出起算。PL/PS 从自由预测点起算，EL/ES/Reset 从真实帧读出点起算。任一端缺答就不报整格平均步幅。不同干预之间不可跨步相减。换真实输入同时纠正了起点，落点改善可能只反映起点修正，需核对步幅向量误差和沿向分量。 inputs 给出自由与等长真实记忆的 RMS 差、真实记忆 RMS，以及输入像素和学习通道各自的 RMS 差。features 给出输出学习特征相对误差、余弦、幅值比和原读出拒答计数。仅凭特征距离不能判断模型内部是否保存速度。 下一轮怎么选 先逐种子列出 D 慢球 H5 的成对命中净变化和覆盖，再核对连续读出及 H3、H4。若至少 4/5 种子原读出净命中增加且覆盖不降，连续读出也支持同方向，再将对应干预列为优先研究方向。若只换当前特征有效，查输入特征漂移。若只换记忆有效，查状态传递。若二者一起才有效，查耦合。若 ES 仍差而 Reset 改善，查历史长度。若多种干预都有效、种子分歧或读出相互矛盾，保留多种解释。这个规则只用于选择下一项实验。交叉组合可能脱离训练分布，公开样例也有平移重复结构，不能据此认定唯一根因或宣布 V4 通过。",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-motion-v5",
+      "title": "V5 · 状态一致性设计快照",
+      "description": "设计草案，尚未锁定。 只比较 D 与 E。实验问题是，在训练时让自主推演的循环状态接近等长真实历史产生的状态，能否让小球在第五步仍保持正确的速度和位置，同时保住第一步精度？",
+      "url": "./reader.html#motion-v5",
+      "locale": "zh",
+      "kind": "document",
+      "body": "V5 · 状态一致性设计快照 Genesis V5 · 隐藏状态一致性训练 设计草案，尚未锁定。 只比较 D 与 E。实验问题是，在训练时让自主推演的循环状态接近等长真实历史产生的状态，能否让小球在第五步仍保持正确的速度和位置，同时保住第一步精度？ English summary. Compare the V4 three-step baseline D with E, which adds a stop-gradient reference for recurrent states after frames 1 and 2. Both arms see only two initial frames at evaluation. Freeze the consistency weight and paired decision thresholds before generating the split. No V5 runs have been performed. 为什么值得做 上一轮状态诊断（提交 76bad99252fee41c712211905fa5296afd9fb531）在公开样例上分别替换当前特征和进入循环单元前的记忆。下表给出 D 组慢球第五步距目标不超过 0.25 m 的数量。分母为 5 个种子 × 每种子 100 窗，拒答不计命中。 分支 干预 原读出 连续读出 PL 自主推演 99/500 88/500 EL 仅换真实当前特征 200/500 168/500 PS 仅用等长真实历史重建记忆 70/500 58/500 ES 两者同时替换 453/500 450/500 Reset 仅用最近两张真实画面重做一步 486/500 500/500 单独纠正记忆反而减少了命中。预测特征与真实历史产生的记忆可能不匹配。V5 要检验训练期间增加约束能否改善二者配合。ES 和 Reset 用了额外观测，不能作为自主成绩。上述计数也不能证明记忆漂移是唯一原因。 配对实验 沿用 V4 的模型、渲染器、固定一秒帧间隔、两档球速和无外力无碰撞场景。模型仅看第 −1、0 帧，自由预测第 1 至 5 帧。不给真实坐标、速度或动作。两组的推理路径完全相同。 设置 D 对照 E 实验 更新 1–1,000 一步预测 同 D 更新 1,001–2,000 三步预测，权重 80/10/10 同 D，另加状态一致性损失 校准与考试 冻结后独立校准，使用原读出规则 同 D 使用 1–5 五个配对种子，每对从相同随机初始化开始，共享训练轨迹、批次顺序、优化器和 EMA 设置。批量 16，共 10 次训练、20,000 次更新。每次均监督 64,000 个预测目标帧。额外记录 E 的参照计算开销，分组报告墙时、CUDA 耗时、吞吐及显存峰值。相同更新次数不保证相同算力。 状态损失与梯度 两条路径都从相同的第 −1、0 帧开始。令 Hₜ 表示处理完时刻 t 的输入特征后、预测 t+1 之前的循环状态。自主路径接收自己的预测特征，保留跨步梯度。参照路径使用同一在线模型和等长真实历史，在无梯度模式下独立重放，得到 Tₜ。禁止把参照状态写回自主路径。 L_D = 0.8 L₁ + 0.1 L₂ + 0.1 L₃ L_state = (MSE(H₁, stopgrad(T₁)) + MSE(H₂, stopgrad(T₂))) / 2 L_E = L_D + λ L_state L₁ 至 L₃ 沿用 V4 的特征预测损失。状态 MSE 对批次、通道和空间元素取均值。T₁ 最多看到真实第 1 帧，T₂ 最多看到真实第 2 帧。第 3 帧只提供预测目标。第 4、5 帧不参与训练。考试时移除整条参照路径。 正式分卷前必须锁定 损失权重。仅用公开合成样例检查两类损失和共享循环层的梯度量级，预先写明 λ 的选择规则与最终值。验证 λ 为零时复现 D、参照路径无梯度、自主路径收到状态梯度、修改更晚真帧不会影响更早状态。 数据隔离。先按轨迹家族划分训练、校准和新封存考试，再切窗。检查有效输入重复、分区帧交集与历史域重叠，分别报告输入和未来目标。冻结分卷规则、评分器和代码摘要。旧卷只保留历史结论。 判定细节。确定 H3 允许的退步幅度、H5 最低改善幅度与跨种子汇总规则，明确任一配对缺项如何阻断通过。不得在看到成绩后补定。 训练中点逐种子核对 D/E 在线与 EMA 权重哈希。任一不一致即暂停。完成训练和独立校准后冻结权重及读出器，再执行一次评分。 如何判断 沿用 V4 的绝对稳定性要求，另外判断 E 对 D 的配对收益。逐种子、逐步、分快慢球报告覆盖、位置 MAE、P95、归一化误差 R、方向双对率与首次失败步。保留真实帧、静止、像素匀速、解析和历史消融对照。 H1 每对平均位置误差允许增加至多 0.01 m。H3 要保留已有能力。H5 至少 4/5 配对种子达到预定改善幅度。 自主预测目标为全覆盖，慢球拒答不得增加。缺答保留完整分母，不在剩余有效样例上报告整组误差，不用缺失配对拼出五种子平均。 辅助报告沿向步幅、侧移、步幅向量误差，以及公开诊断集上逐步状态偏离和状态幅值。平均步幅可能掩盖个体误差。状态距离缩小也可能源于整体幅值下降。 若状态与自主预测均改善，再研究一致性训练。若只有状态距离缩小，先查幅值和运动信息是否保留。首步退化时检查梯度冲突。拒答持续时检查预测特征的空间结构。若两组均不能稳定推演，再评估状态更新架构。 范围 本轮不扩模型，不加外部记忆、遮挡、碰撞、重力、动作或规划。后续出现遮挡或重访任务时，再单独比较最近两帧与额外检索过去观测。检索限当前轨迹，区分观察、推断和预测。两个项目保持独立，不引入聊天插件代码或私人数据。",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-ball-visual-training",
+      "title": "早期小球视觉训练",
+      "description": "Run from the repository root in an isolated Python environment with a PyTorch build for your chosen device. The project does not install it automatically. Existing…",
+      "url": "./reader.html#ball-visual-training",
+      "locale": "zh",
+      "kind": "document",
+      "body": "早期小球视觉训练 Ball visual latent training / 小球视觉潜变量训练 Run from the repository root in an isolated Python environment with a PyTorch build for your chosen device. The project does not install it automatically. Existing coordinate-baseline commands and dependencies are unchanged. 在仓库根目录运行。请在独立 Python 环境中安装适合 CPU 或 CUDA 的 PyTorch；脚本不会自动安装或下载。原有坐标基线不受影响。 # CPU smoke test / CPU 冒烟测试 python -m experiments.train_ball_visual --device cpu --updates 2 --batch-size 2 --output runs/visual-smoke # Bounded CPU fit / 有上限的 CPU 训练 python -m experiments.train_ball_visual --device cpu --output runs/visual-cpu # Optional CUDA smoke test / 可选 CUDA 冒烟测试 env CUDA_VISIBLE_DEVICES=0 python -m experiments.train_ball_visual --device cuda --updates 2 --batch-size 2 --output runs/visual-cuda-smoke CPU is the default. --device cuda never falls back to CPU; if it runs out of device memory, retry with a smaller --batch-size and a new directory. Defaults: seed 42, 100 updates per arm, batch size 24, five steps; CLI caps updates at 100 and batch size at 24. Seeds and same-device deterministic operations target reproducibility in an identical software/hardware environment, not byte-identical CPU/GPU checkpoints across environments. Success means exit code 0 and a new directory with checkpoint.pt (CPU state dictionaries) and receipt.json (written last, with the checkpoint SHA-256, ordered training-window hash, budget, and last minibatch losses). Never reuse the output directory. On failure or interruption, keep any partial directory for inspection and rerun with a fresh output path. 只生成公开模拟器的 TRAIN 轨迹；不读取 DEV、最终集、真值坐标或撞墙标签。 模型仅见两张观测图和动作；未来帧只用于训练目标，不作为滚动预测输入。 无动作对照使用相同初始权重、批次和独立优化器，输入固定为零。 退出码为 0 且目录中有 receipt.json 与 checkpoint.pt 才算训练完成； 中断后使用新目录重试，不覆盖旧产物。 Each arm jointly trains an online encoder and a latent predictor, with a detached EMA encoder providing future-frame targets. A light feature-variance penalty discourages flat features and the receipt reports feature spread; this does not prove the absence of representation collapse. Initialization is seeded and needs no donor checkpoint. The zero-action comparison shares the initialization and minibatches, not trained parameters. Training loss is neither a visual accuracy measurement nor evidence of rebound understanding. No held-out evaluation, speed benchmark, or weight upload is performed. Reload / 重新加载 Load local trusted checkpoints with torch.load(path, weights_only=True, map_location=\"cpu\"). Use build_models(torch, zero_action=(arm == \"zero_action\")), then encoder.load_state_dict(state[arm + \"_encoder\"], strict=True) and head.load_state_dict(state[arm], strict=True), where arm is action or zero_action. The zero-action head ignores supplied actions by construction; state dictionaries store weights, not the constructor's action policy. Normalize two observation frames to float32 in [0,1], encode and reshape to [B,2,16,8,8]. The head expects that context and a [B,5,2] float32 plan, and returns [B,5,16,8,8] latent maps, not pixel coordinates. Provenance boundary This runnable CLI is the legacy, standalone 8×8 latent grid model. Its generated input traces use Exp00 discrete impulse and wall conventions, not the continuous finite-radius solver. The receipt explicitly labels the architecture and physics; it does not report held-out accuracy. It is not the shared 32×32 predictor or a fourth-lesson curriculum model. For a separate wiring-only command using the shared model, see shared model smoke.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-zh-curriculum-training",
+      "title": "课程训练规程",
+      "description": "This is a separate supervised coordinate task, not the latent visual rollout experiment and not proof of physical generalization. Both curriculum sizes see a 64×64 grayscale…",
+      "url": "./reader.html#curriculum-training",
+      "locale": "zh",
+      "kind": "document",
+      "body": "课程训练规程 Supervised curriculum trainer This is a separate supervised coordinate task, not the latent visual rollout experiment and not proof of physical generalization. Both curriculum sizes see a 64×64 grayscale image and the same five public condition fields. A deterministic pixel centroid supplies the current coordinate; the learned network predicts displacement and whether enough information was declared. The default operation reads only the four train files whose names are fixed in the implementation, and checks them against a manifest whose SHA-256 must be supplied separately. Neither private exam inputs nor their answer keys are loaded. Answerable responses in the training key are checked against exact free-flight arithmetic and no-contact bounds. Example and practice groups are checked separately. python -m experiments.train_curriculum --package PATH_TO_PRIVATE_PREP --manifest-sha256 PREVIOUSLY_LOCKED_SHA256 The command above is only a preflight and performs no updates. Use --execute-training --output NEW_IGNORED_RUN_PATH only for an authorized run. --size small|large, --seed 1..5, --device cpu|cuda, and --cpu-threads 1|4 select an arm. CUDA cannot silently fall back to CPU. A run always initializes fresh model weights and a fresh AdamW optimizer. It keeps that optimizer state between in-process example and practice stages. Saved stage files are frozen prediction checkpoints, not optimizer-resume bundles. Execution defaults to lesson 1 only. An operator must explicitly supply --through-lesson N to request uninterrupted progression after lesson 1. This is a schedule selection, not a record of prerequisite exam passes. If there is no approval to advance, stop and score frozen weights externally; this runner never opens an exam or selects weights. A phase has 1,000 full-batch updates by default, with a 1,000-update cap. Earlier center example questions are replayed only in later lessons; no future lesson or old exams are replayed. A batch without valid landing answers trains only the judgment route. For mixed batches, BCE averages over known and unknown groups equally; coordinate loss covers only answerable items. The final receipt records data and code digests and per-stage checkpoint hashes, elapsed time and last losses. No numerical accuracy or GPU timing is established by the synthetic contract tests. Run dedicated, frozen scoring before making results claims; report judgment, position error and coverage separately. For deterministic CUDA, the runner sets CUBLAS_WORKSPACE_CONFIG=:4096:8 before its first CUDA-runtime check if unset, or accepts an explicit :16:8 setting. An invalid setting is rejected. The receipt fingerprints the original CPU initialization regardless of eventual training device. progress.json is replaced atomically after each saved stage. If a run stops before receipt.json is written, trust only checkpoints listed in progress whose hashes independently match; an unlisted file is not a verified stage, and no automatic optimizer resume is supported. Deterministic pooling regression The large encoder maps 64×64 input to 32×32 by pixel unshuffle, then to 16×16 and 8×8 by strided convolutions. Four disjoint 4×4 averages give the same 2×2 bins and 384 features without the adaptive pooling CUDA backward kernel. Recheck this equivalence if the geometry changes. The CPU test compares features and gradients with adaptive pooling. Run the synthetic checks from the repository root with PyTorch installed. The second command requires an NVIDIA CUDA build and device. python -B -m unittest discover -s tests -p 'test_curriculum*.py' -v env GENESIS_TEST_DEVICE=cuda CUBLAS_WORKSPACE_CONFIG=:4096:8 python -B -m unittest discover -s tests -p 'test_curriculum_trainer.py' -k deterministic_curriculum_replay -v Each replay runs both sizes twice in fresh processes using seed 1, one update per stage through lesson 4, and a temporary synthetic package. Check for an executed test with no skips. It compares all saved model tensors exactly between repeats on the same device and software stack. CPU success alone does not verify CUDA. These tests use no private data and give no accuracy results.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-start-en",
+      "title": "CPU Quickstart",
+      "description": "Push a ball to the right. How many cells will it move? What if it is already next to a wall? In this lesson a small multilayer perceptron (MLP) learns displacement from…",
+      "url": "./reader.html?lang=en#start-en",
+      "locale": "en",
+      "kind": "document",
+      "body": "CPU Quickstart First training run · Where will the ball land? 简体中文 · English Home · Training script · Earlier runs · Replay metrics · Loss by epoch · Saved weights Push a ball to the right. How many cells will it move? What if it is already next to a wall? In this lesson a small multilayer perceptron (MLP) learns displacement from coordinates and actions. The simulator generates data locally and the experiment runs on CPU. Run it Use --lang en for an English console report. The default is --lang zh. Language selection leaves the data, metrics and weight format unchanged. In your browser Create a Codespace and select the smallest available CPU machine. After setup, open a terminal at the repository root. The first command tests the archived model. The second trains a new one. python first_model.py --lang en --weights results/first_model/weights.npz --output runs/replay python first_model.py --lang en Codespaces uses compute and storage allowances. Check your quota and budget before creating one. Stop the Codespace when you finish. Storage still counts while stopped. Save your work before deleting the Codespace. On your computer From the repository root, run this command with uv to prepare Python 3.12 and the dependencies. uv run --no-project --python 3.12 --with-requirements lesson-requirements.txt python first_model.py --lang en In an existing Python 3.12 virtual environment, you can instead run python3 -m pip install -r lesson-requirements.txt followed by python3 first_model.py --lang en. The script saves metrics, loss by epoch and weights to runs/first_model/. Reusing the directory overwrites files with the same names. To try the saved network, run the following command. It requires only NumPy. The script loads the weights, rebuilds the baseline table from simulated data and tests both on the same trajectories. uv run --no-project --python 3.12 --with numpy==2.3.5 python first_model.py --lang en --weights results/first_model/weights.npz --output runs/replay Compare runs/replay/evaluation.json with the matching fields in the archived report. The weight file contains numeric arrays for layer weights, biases and class labels. Loading disables pickle. Verify newly saved weights With the lesson dependencies installed, run python scripts/check_training.py from the repository root. It trains once, then loads the new weights in a separate Python process and compares mean errors on the same test set at steps 1, 5, 15 and 30. Invalid or mismatched errors fail the check. Read the results in runs/ci/summary.md. Optional: PyTorch preflight The default dev container and lesson-requirements.txt install only the coordinate lesson dependencies, not PyTorch. In a separate Python 3.12 virtual environment, install the CPU build used by the dedicated CI and run the curriculum benchmark's dry-run entry point (no training): python -m pip install --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 python -m experiments.curriculum_benchmark cpu1 For CUDA environments, select a compatible build using the official PyTorch instructions. The Arch CI job is a rolling userspace compatibility check, not a locked reproduction environment; it records the image digest and package versions. The dedicated PyTorch CI uses the CPU build, not a CUDA runner. Follow one example through the code Find axis_step and episode in experiments/ball.py. The simulator keeps track of velocity. The model observes only the displacement between adjacent positions. Open features in first_model.py. The inputs are normalized position, recent displacement and the next action. Both axes share the network. Each output is one of seven displacements from −3 to 3. Inspect training_data. Each of the 256 trajectories has 64 actions. The first produces the second observation, leaving 63 transitions. Splitting the axes gives 256 × 63 × 2 = 32,256 training samples. In evaluate, the model sees two true positions and feeds its predictions back in for 30 steps. At each reporting horizon, the script computes the Euclidean position error and averages it over 100 independent test trajectories. Recorded CPU runs The rerun used Python 3.12.14 and pinned dependencies. The MLP has two 32-unit ReLU hidden layers. It uses Adam, a batch size of 256, an initial learning rate of 0.005 and seed 42. Timing covers the single-threaded fit call only. Startup, data generation and evaluation are excluded. Times and numeric results may vary by machine. Run Epoch limit Epochs Fit time (s) Step 1 Step 5 Step 15 Step 30 Reached limit before convergence 60 60 5.02 0.0700 0.6039 2.5503 5.7999 Higher epoch limit 150 69 5.45 0.1161 0.7994 2.3482 4.0760 Rerun with exported weights 150 69 5.66 0.1161 0.7994 2.3482 4.0760 Experiment 00 action-conditioned table — — — 0.0100 0.4043 1.9072 3.5956 Errors are in grid cells. Lower is better. The first two records came from terminal output. Only the third run saved weights and a loss curve. All three used the same seed, so they tell us nothing about variation across seeds. Look at the two ends of the table. At epoch 69 the one-step prediction was worse than at epoch 60, yet the 30-step prediction was better. A one-step metric alone would have missed that change. The motion table still leads on this discrete task. These runs measure coordinate prediction only. They do not test image encoders, JEPA or GPU memory use. Try three comparisons Run these commands in your prepared environment. Each uses a separate output directory. python3 first_model.py --lang en --max-iter 60 --output runs/limit60 python3 first_model.py --lang en --max-iter 150 --output runs/limit150 python3 first_model.py --lang en --seed 7 --output runs/seed7 Epoch limit — The 60-epoch run may issue a convergence warning. Compare short and long horizons. Random seed — Changing the seed changes the data and network initialization. Use each run's own table as its baseline. Action information — Replace the third column, action, in features with np.zeros_like(action). Retrain in a new directory and compare errors at steps 1 and 30. The baseline table still receives actions. Why might displacement across a bounce differ from the current velocity? How would you test whether one more observation helps?",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-vision-en",
+      "title": "Project Roadmap",
+      "description": "A blue agent starts on the left side of a room. A red block sits on the right. A wall separates them, with a doorway near the bottom. Asked to push the block into the target…",
+      "url": "./reader.html?lang=en#vision-en",
+      "locale": "en",
+      "kind": "document",
+      "body": "Project Roadmap Project Genesis · Design and roadmap 简体中文 · English Home · Experiment protocols One decision A blue agent starts on the left side of a room. A red block sits on the right. A wall separates them, with a doorway near the bottom. Asked to push the block into the target zone, the agent proposes three sequences. It could go straight, follow the wall to the door or back up to clear a corner. All three predictions start from the same internal state. The predictor advances each trajectory using the proposed actions. The planner weighs remaining distance, collision risk and uncertainty. The agent executes only the first action, observes the room again and replans. If the door suddenly closes, the viewer should show where the prediction first went wrong. We start with a smaller question. Can a model anticipate a ball bouncing before it reaches the wall? If it can, we can test whether this improves decisions. How the components fit together flowchart TD O[Current frame and previous action] --> E[Visual encoder] E --> H[State history and working memory] H --> A[Candidate action generator] G[Goal image or instruction] --> A H --> F[Action-conditioned predictor] A --> F F --> P[Compare predicted futures] G --> P P --> X[Execute the first action] A -->|Direct control baseline| X X --> O O --> R[Observed experience] R -->|Training and calibration| F Component Input → output First experiment Perception Frames → features Small CNN on 64×64 RGB images with a 128-dimensional latent state Working memory Previous memory, action and features → updated memory Start with two frames and compare a GRU. One frame often leaves direction ambiguous World model State history and an action → next state Reuse one predictor. Compare supervision at the endpoint alone with supervision at intermediate steps Action proposals Current state and goal → feasible sequences Start with short discrete sequences, then train a goal-conditioned action head inspired by INTACT Planning Predictions, goal and costs → first action Use model predictive control, observe after every step and log each candidate score Interpretation Predicted features → coordinates Freeze the encoder and train a separate linear probe. Report its error independently What the model can see. Reserve simulator positions, velocities and collision flags for auditing, evaluation and independent probes. Experiment 00 explicitly allows ball coordinates as a baseline. The visual model can use future frames as training targets. During a rollout it can use only observations available at decision time, the goal and candidate actions. When to plan. Compare direct control and planning with a fixed budget using the same observations and goals. After calibrating uncertainty, test whether disagreement among predictors can guide how many candidates to try. Keep the direct baseline to measure the cost of extra decision time. What the agent remembers Working memory retains motion cues. Move the ball behind a screen and measure how memory length affects the predicted position when it reappears. Episodic memory records time, scene, action, prediction and outcome. Start with SQLite event queries. Add vector search only once retrieval has measurable value. Long-term learning updates parameters by replaying earlier experience. After introducing each new object, retest familiar objects to measure forgetting. Offline imagination starts from an observed state and tries actions the agent did not take. Store synthetic trajectories separately with the model version and horizon. Check sampled branches against the simulator and shorten rollouts when they drift. Imagined data can guide a policy. Keep it out of the ground-truth labels for the world model. Curiosity experiment Put a spring with learnable dynamics in one room and a screen displaying random noise in another. Rewarding surprise alone could keep the agent staring at noise. Try rewarding learning progress. Measure error on the same independent probe samples before and after an update and smooth the difference over several updates. Exclude probe samples from training and reserve separate scenes for the final test. Track time in each room and prediction error on fresh trajectories. A change in room preference alone cannot show that the agent learned more. Viewer The planned viewer uses FastAPI, WebSocket and browser Canvas. An observed replay on the left shares a timeline with predicted branches on the right. Pause, step forward, switch candidates or return to the first deviation. Align training curves, model versions and memory samples with trajectory timestamps. For latent predictions, use the probe to plot positions and uncertainty ranges. Label observed frames, decoded predictions and simulator counterfactuals by source. Generate events from measured collisions, errors and decisions so readers can trace each explanation to its evidence. Roadmap Stage Minimal scene Test 0 · Trajectories Ball and four walls Replay actions exactly and withhold future observations 1 · Visual prediction Ball, block and varied starting speeds Beat constant velocity on unseen collisions 2 · Goal-directed planning Navigation, obstacles and pushing Improve goal completion within the same decision budget 3 · Spatial memory Occlusion and two rooms Find a hidden object after leaving the room 4 · Tools Box, key and door Move the box, get the key and unlock the door 5 · Language Color, direction and speed instructions Test object selection and direction separately on unseen combinations 6 · 3D MuJoCo tabletop tasks Handle new viewpoints, depth and contact 7 · Multiple agents Two agents moving one object Change partners and limit shared information to test cooperation Research influences Project Idea Question to test JEPA Predict in representation space Do features retain position and velocity? SADL Prevent representation collapse during training Can small batches maintain feature diversity? INTACT-JEPA Predict actions from state and goal Does sampling a few proposals improve planning? Roll-JEPA Apply a shared predictor repeatedly Can a training-time predictor support reliable online planning? open_solved_jepa Align language with state changes Do opposite instructions transfer to unseen objects? DreamerV3 Imagine trajectories inside a learned model Do imagined policies transfer back to interaction? Genesis will test these ideas through a common data interface and separate ablations. Compatibility between the projects' weights remains unverified.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-experiments-en",
+      "title": "Experiment Index",
+      "description": "Run on CPU. Source code · Archived results. Only the Python standard library is required.",
+      "url": "./reader.html?lang=en#experiments-en",
+      "locale": "en",
+      "kind": "document",
+      "body": "Experiment Index From trajectory baselines to visual prediction 简体中文 · English Home · Design and roadmap Experiment 00 · Do actions improve rollout accuracy? Run on CPU. Source code · Archived results. Only the Python standard library is required. Reproduce the run python3 experiments/ball.py --lang en --seed 42 --output runs/seed42 diff -u results/baseline.json runs/seed42/baseline.json python3 -m unittest discover -s tests -v Use this loop in Fish to try additional seeds. for seed in 0 1 2 3 4 python3 experiments/ball.py --lang en --seed $seed --output runs/seed$seed end Reusing an output directory replaces reports and charts with the same names. The seed lets you regenerate the trajectories. Physics and observation rules The ball center moves on a 64×64 grid with coordinates 0 through 63. Initial velocities range from −3 to 3 cells per step on each axis. Each step adds an independent impulse of −1, 0 or 1 per axis and clips each velocity to [−3, 3]. Crossing a boundary reflects the overshoot and reverses that velocity. Landing exactly on the boundary does not count as crossing. Training uses 256 trajectories with 64 actions each. Testing uses 100 trajectories with 31 actions each. For seed s, training and testing use independent random streams seeded with 2s and 2s+1. The table stays frozen during testing. The physics is identical across splits and local states can repeat. The predictor observes the first two positions and predicts 30 steps from the second. Action t applies at position t. The predictor has no access to hidden velocity, future true positions or collision times. Constant velocity repeats the last displacement. The table without actions selects the most common next displacement given position and previous displacement. The action-conditioned table adds the next action to that key. Both share counts across axes, break ties by first observation and fall back to constant velocity for unseen keys. Predictions may leave the grid, so errors can exceed the length of a side. At each horizon, average the Euclidean distance between predicted and observed positions over test trajectories. The collision subset includes trajectories that cross a boundary at least once in the 30 predicted steps. Default results With seed 42, errors are in grid cells. Lower is better. The final column includes the 89 trajectories with a bounce. Method Step 1 Step 5 Step 15 Step 30 Step 30 with collisions Constant velocity 1.14 8.00 34.20 81.64 83.49 Table without actions 1.23 7.60 27.17 35.43 35.86 Action-conditioned table 0.01 0.40 1.91 3.60 4.00 For seeds 0 through 4, the action-conditioned table averaged 4.5481, 6.7463, 6.2961, 4.9427 and 5.2903 cells of error at step 30. The homepage shows the first collision trajectory for seed 42. Its endpoint happens to be exact, an unusually good result. Knowing the intended actions improves predictions in this environment. Near a bounce, the same two positions can correspond to different velocities. One wrong prediction can compound over time. The table exploits discrete coordinates and independent axes. These results leave transfer to new physics, visual perception and decision making untested. Experiment 01 · Can a model predict bounces from images? Planned. Start with the same trajectories and seeds as Experiment 00 and render the ball on a grid. Add a block, occlusion or a different coefficient of restitution, changing one factor at a time. The current CPU scaffold provides visual inputs and paired diagnostic fixtures, not a trained visual model. Reuse the Experiment 00 seeds and assign complete trajectories to train or public DEV before extracting windows. The predictor receives only two 64×64 grayscale frames and the planned actions. Future frames are training targets; true centers, hidden velocities and bounce labels belong to the evaluator. Archived coordinate-input scores are a reference, not visual-model results. Fixed fixtures are for evaluation, not training or tuning. Each pair starts from the same state and frames and changes only the first impulse, with a fresh predictor for each branch. Report direction and endpoint error at steps 1 and 5. Count separately when clipping cancels the action difference, identical inputs have different outcomes, or endpoints coincide at that horizon. These cases are neither correct predictions nor zero errors. Touching the edge exactly is not a bounce. Wall and interior fixtures can share the same action plans but have opposite directions; an action-only shortcut still gets many wall cases right. These fixtures and the pixel-only constant-velocity baseline audit the evaluation, not generalization, training success or planning. Encode past frames, feed actions into a shared predictor and compare predicted features with encodings of future frames. Include a model without actions. Check feature variance and position decoding alongside training loss to detect collapse. Freeze the encoder and fit a position probe on a separate labeled split. Report probe errors on observed and predicted features separately. Keep coordinates and probe gradients out of visual training. Split by source/family before extracting windows, and audit exact effective inputs at each scoring horizon. Compare constant velocity, a model without actions, one-step training and multi-step training on the same scenes. Test transfer with held-out speeds or restitution values. If constant velocity still wins on the 15-step collision subset, check action alignment, collapse and accumulated error before expanding the environment. The public DEV cohort (legacy API alias: test) and source-visible fixed fixtures are for diagnosis, not blind/final evaluation. Generator-owned source and family identifiers are assigned before windows; transfer them with derivative clips and keep them outside predictor inputs. The keyed DEV label iterator lets evaluators join by source ID. Different RNG lanes do not imply disjoint effective inputs: public seed 4 repeats one one-step input (and target) despite different source identities. Run: python -B -m experiments.ball_frames --seed 4 --fail-on-overlap This intentionally exits 1 at the default 1- and 5-step horizons for seed 4. It reports both context frames plus exactly the actions visible by each horizon; an equal input with a conflicting target is still an overlap. A zero count is not proof of distributional novelty. Keep calibration separate from both public DEV and a sealed final cohort. No sealed final data is included here. The fixed paired scorer reports eligible cases, exclusions, and endpoint error separately for interior and initially wall-adjacent cases; these few pairs are diagnostic and do not establish statistical acceptance. Experiment 02 · Does imagination improve control? Fix initial conditions, goal images, step budgets and available actions. Compare direct control, random candidates and planning with proposals from an action head. The planner can only see model predictions. An independent simulator evaluator records success rate, collisions, path length, candidate count, median decision time and 95th percentile latency. Retain cases where highly rated plans failed. Resource measurements For the visual model we aim for 1–5 million parameters, peak VRAM below 2 GiB and process-tree memory below 4 GiB. These are targets. Experiment 00 measured no GPU usage. Record the commit, seed, device, driver, PyTorch version, precision, batch size, worker count and data size. Separate startup from steady state and training from inference. Try one batch before running 100. Record out-of-memory failures and the configurations that caused them. Measurement Method Framework VRAM Reset peak statistics per stage, synchronize CUDA on completion and report max_memory_allocated and max_memory_reserved separately Whole GPU Record the pre-launch baseline, nvidia-smi peak and sampling interval. Short spikes may be missed Host memory Sample process-tree PSS, minimum MemAvailable and swap activity. Distinguish ZRAM from disk Performance Record samples per second, warmup steps, steady-state time and errors on the same test set Parameter counts alone cannot establish the training memory requirement. Check stability across multiple runs on real devices.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-genesis-prerequisites",
+      "title": "Prerequisites",
+      "description": "Check speed, units, arrays, and error; mark concepts to revisit.",
+      "url": "./reader.html?lang=en#genesis-prerequisites",
+      "locale": "en",
+      "kind": "document",
+      "body": "Prerequisites Start with a self-test Check speed, units, arrays, and error; mark concepts to revisit.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-start",
+      "title": "CPU quickstart",
+      "description": "Push a ball to the right. How many cells will it move? What if it is already next to a wall? In this lesson a small multilayer perceptron (MLP) learns displacement from…",
+      "url": "./reader.html?lang=en#start",
+      "locale": "en",
+      "kind": "document",
+      "body": "CPU quickstart CPU Quickstart Push a ball to the right. How many cells will it move? What if it is already next to a wall? In this lesson a small multilayer perceptron (MLP) learns displacement from…",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-vision",
+      "title": "Project roadmap",
+      "description": "A blue agent starts on the left side of a room. A red block sits on the right. A wall separates them, with a doorway near the bottom. Asked to push the block into the target…",
+      "url": "./reader.html?lang=en#vision",
+      "locale": "en",
+      "kind": "document",
+      "body": "Project roadmap Project Roadmap A blue agent starts on the left side of a room. A red block sits on the right. A wall separates them, with a doorway near the bottom. Asked to push the block into the target…",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-experiments",
+      "title": "Experiment index",
+      "description": "Run on CPU. Source code · Archived results. Only the Python standard library is required.",
+      "url": "./reader.html?lang=en#experiments",
+      "locale": "en",
+      "kind": "document",
+      "body": "Experiment index Experiment Index Run on CPU. Source code · Archived results. Only the Python standard library is required.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-shared-visual-world-model",
+      "title": "Shared visual world model",
+      "description": "Inspect inputs, outputs, latent features, and free rollout.",
+      "url": "./reader.html?lang=en#shared-visual-world-model",
+      "locale": "en",
+      "kind": "document",
+      "body": "Shared visual world model Shared visual model (original) Inspect inputs, outputs, latent features, and free rollout.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-physics-quantities",
+      "title": "Physical quantities and coordinates",
+      "description": "Check quantities, units, and where each value comes from.",
+      "url": "./reader.html?lang=en#physics-quantities",
+      "locale": "en",
+      "kind": "document",
+      "body": "Physical quantities and coordinates Physical quantities and units (original) Check quantities, units, and where each value comes from.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-exact-wall-contact",
+      "title": "Analytic wall contact",
+      "description": "Use analytical zero-gravity contact as a reference.",
+      "url": "./reader.html?lang=en#exact-wall-contact",
+      "locale": "en",
+      "kind": "document",
+      "body": "Analytic wall contact Analytic wall contact (original) Use analytical zero-gravity contact as a reference.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-curriculum-preflight",
+      "title": "Curriculum preflight",
+      "description": "Distinguish smoke checks, preflight, and formal training.",
+      "url": "./reader.html?lang=en#curriculum-preflight",
+      "locale": "en",
+      "kind": "document",
+      "body": "Curriculum preflight Curriculum preflight (original) Distinguish smoke checks, preflight, and formal training.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-two-frame-motion",
+      "title": "V1 · Two-frame motion",
+      "description": "Test the first step and free rollout separately from identifiable histories.",
+      "url": "./reader.html?lang=en#two-frame-motion",
+      "locale": "en",
+      "kind": "document",
+      "body": "V1 · Two-frame motion Two-frame prediction Test the first step and free rollout separately from identifiable histories.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-motion-v2",
+      "title": "V2 · One- and two-step supervision",
+      "description": "Pair the supervision settings; real-history reset is not an autonomous score.",
+      "url": "./reader.html?lang=en#motion-v2",
+      "locale": "en",
+      "kind": "document",
+      "body": "V2 · One- and two-step supervision One-step vs. two-step supervision Pair the supervision settings; real-history reset is not an autonomous score.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-motion-v3",
+      "title": "V3 · Staged training",
+      "description": "Add a staged schedule alongside paired A/B controls; inspect signed step errors.",
+      "url": "./reader.html?lang=en#motion-v3",
+      "locale": "en",
+      "kind": "document",
+      "body": "V3 · Staged training Staged training Add a staged schedule alongside paired A/B controls; inspect signed step errors.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-motion-v4",
+      "title": "V4 · Three-step supervision",
+      "description": "Test motion transitions and sensitivity to readout rounding.",
+      "url": "./reader.html?lang=en#motion-v4",
+      "locale": "en",
+      "kind": "document",
+      "body": "V4 · Three-step supervision Three-step supervision Test motion transitions and sensitivity to readout rounding.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-motion-v4-1",
+      "title": "V4.1 · Readout diagnostics",
+      "description": "Compare continuous, rounded, and gain controls on public synthetic trajectories without changing V4 scores.",
+      "url": "./reader.html?lang=en#motion-v4-1",
+      "locale": "en",
+      "kind": "document",
+      "body": "V4.1 · Readout diagnostics Frozen readout diagnostics Compare continuous, rounded, and gain controls on public synthetic trajectories without changing V4 scores.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-motion-v4-2",
+      "title": "V4.2 · Recurrent-state diagnostics",
+      "description": "Cross-replace features and incoming memory at public rollout cuts; interventions are not autonomous predictions.",
+      "url": "./reader.html?lang=en#motion-v4-2",
+      "locale": "en",
+      "kind": "document",
+      "body": "V4.2 · Recurrent-state diagnostics Latents and recurrent state Cross-replace features and incoming memory at public rollout cuts; interventions are not autonomous predictions.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-motion-v5",
+      "title": "V5 · Consistency design snapshot",
+      "description": "The proposal compares three-step supervision with a variant adding a state-consistency loss. This page preserves the pinned design and does not publish formal results.",
+      "url": "./reader.html?lang=en#motion-v5",
+      "locale": "en",
+      "kind": "document",
+      "body": "V5 · Consistency design snapshot Hidden-state consistency The proposal compares three-step supervision with a variant adding a state-consistency loss. This page preserves the pinned design and does not publish formal results.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-ball-visual-training",
+      "title": "Early visual ball training",
+      "description": "Historical notes for the earlier discrete-frame experiment.",
+      "url": "./reader.html?lang=en#ball-visual-training",
+      "locale": "en",
+      "kind": "document",
+      "body": "Early visual ball training Early visual ball training (original) Historical notes for the earlier discrete-frame experiment.",
+      "source": "reader"
+    },
+    {
+      "id": "reader-en-curriculum-training",
+      "title": "Curriculum training protocol",
+      "description": "The structured-condition curriculum and visual learning are distinct experiments.",
+      "url": "./reader.html?lang=en#curriculum-training",
+      "locale": "en",
+      "kind": "document",
+      "body": "Curriculum training protocol Curriculum training protocol (original) The structured-condition curriculum and visual learning are distinct experiments.",
+      "source": "reader"
+    },
+    {
+      "id": "textbook-zh-document",
+      "title": "从两张画面到五步推演",
+      "description": "Project Genesis · 视觉世界模型入门",
+      "url": "./GENESIS_TEXTBOOK.html",
+      "locale": "zh",
+      "kind": "document",
+      "body": "从两张画面到五步推演 Project Genesis · 视觉世界模型入门 导读 · 先猜一颗球会到哪里 第 1 章 位置、速度和误差 第 2 章 两张图到底告诉了我们什么 第 3 章 把推理写成 Python 第 4 章 从像素到世界模型 第 5 章 模型怎样从错误中学习 第 6 章 JEPA、目标编码器与自由推演 第 7 章 怎样读一张成绩单 第 8 章 案例研读：Genesis 为什么没过第五步 第 9 章 怎样设计能解释结果的下一轮实验 第 10 章 从预测到行动之前的推演 第 11 章 球真的减速了吗？ 第 12 章 训练时可以看答案吗？ 附录 怎样在自己的电脑上继续学 Project Genesis 基础知识清单 Genesis 练习册 · 一颗球的五秒钟",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-en-document",
+      "title": "Genesis textbook (Chinese)",
+      "description": "Chinese textbook with 12 chapters, four exercise stations, and expandable answers.",
+      "url": "./GENESIS_TEXTBOOK.html",
+      "locale": "en",
+      "kind": "document",
+      "body": "Genesis textbook Chinese textbook chapters exercises workbook offline 从两张画面到五步推演 导读 · 先猜一颗球会到哪里 第 1 章 位置、速度和误差 第 2 章 两张图到底告诉了我们什么 第 3 章 把推理写成 Python 第 4 章 从像素到世界模型 第 5 章 模型怎样从错误中学习 第 6 章 JEPA、目标编码器与自由推演 第 7 章 怎样读一张成绩单 第 8 章 案例研读：Genesis 为什么没过第五步 第 9 章 怎样设计能解释结果的下一轮实验 第 10 章 从预测到行动之前的推演 第 11 章 球真的减速了吗？ 第 12 章 训练时可以看答案吗？ 附录 怎样在自己的电脑上继续学 Project Genesis 基础知识清单 Genesis 练习册 · 一颗球的五秒钟",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-导读--先猜一颗球会到哪里",
+      "title": "导读 · 先猜一颗球会到哪里",
+      "description": "把一支笔放在桌面上，拍下一张照片。把笔向右移动十厘米，再拍一张。朋友只看第二张照片，能猜出你刚才向哪个方向移了吗？给他两张照片，他就一定能猜中下一张吗？ 这两个问题之间，隔着一门关于 信息、规律和证据 的课。第一问需要知道观测给了多少信息。第二问还需要假设运动规律继续成立。一个模型即使能在这张桌上答对，也可能只记住了你习惯把笔放在右手边。 本书用…",
+      "url": "./GENESIS_TEXTBOOK.html#%E5%AF%BC%E8%AF%BB--%E5%85%88%E7%8C%9C%E4%B8%80%E9%A2%97%E7%90%83%E4%BC%9A%E5%88%B0%E5%93%AA%E9%87%8C",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "导读 · 先猜一颗球会到哪里 把一支笔放在桌面上，拍下一张照片。把笔向右移动十厘米，再拍一张。朋友只看第二张照片，能猜出你刚才向哪个方向移了吗？给他两张照片，他就一定能猜中下一张吗？ 这两个问题之间，隔着一门关于 信息、规律和证据 的课。第一问需要知道观测给了多少信息。第二问还需要假设运动规律继续成立。一个模型即使能在这张桌上答对，也可能只记住了你习惯把笔放在右手边。 本书用 Project Genesis 的无碰撞小球作为实验室。你将亲手计算一次预测、读懂一次训练、诊断一次失败，最后设计下一次实验。 阅读约定。 标为“例题”的数字只为教学。第 8 章的实测数字来自项目交接报告。代码路径对应 V2 提交 55f7718 。第 9 章保留 V3 实验前的设计视角。第 11 章回顾 V3 到 V4.2，第 12 章用 V5 草案练习审查训练流程。所有练习都可以脱离正式题目和权重完成。 符号 读法 含义 t、h 时刻、向前几步 最后一张观测取 t=0，h 从 1 开始 p、v、Δt 位置、速度、时间间隔 米、米每秒、秒 p̂ 预测位置 帽子表示估计值 x、z、m 画面、特征、内部状态 三种不同的信息载体 L、θ 损失、参数 训练时要减小的量和可以调整的数 每章末尾有一道练习。先盖住答案，写下你认为会发生什么。预测错了，圈出你用错的假设，这就是一次小型实验。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第-1-章-位置速度和误差",
+      "title": "第 1 章 位置、速度和误差",
+      "description": "第 1 章 位置、速度和误差",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC-1-%E7%AB%A0-%E4%BD%8D%E7%BD%AE%E9%80%9F%E5%BA%A6%E5%92%8C%E8%AF%AF%E5%B7%AE",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "第 1 章 位置、速度和误差",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-11-从两个点开始",
+      "title": "1.1 从两个点开始",
+      "description": "在一条向右为正的数轴上，球一秒前在 7 米，现在在 8 米。它在一秒内移动了 1 米。假设它继续匀速直线运动，那么下一秒在 9 米，五秒后在 13 米。 时刻 t −1 0 1 2 3 4 5 位置 p 7 8 9 10 11 12 13 └──观测──┘ └─────────要预测的未来────────┘ 写成公式，只需要两行。 平均速度 v =…",
+      "url": "./GENESIS_TEXTBOOK.html#11-%E4%BB%8E%E4%B8%A4%E4%B8%AA%E7%82%B9%E5%BC%80%E5%A7%8B",
+      "locale": "zh",
+      "kind": "section",
+      "body": "1.1 从两个点开始 在一条向右为正的数轴上，球一秒前在 7 米，现在在 8 米。它在一秒内移动了 1 米。假设它继续匀速直线运动，那么下一秒在 9 米，五秒后在 13 米。 时刻 t −1 0 1 2 3 4 5 位置 p 7 8 9 10 11 12 13 └──观测──┘ └─────────要预测的未来────────┘ 写成公式，只需要两行。 平均速度 v = (p₀ − p₋₁) / Δt。 匀速假设下，pₕ = p₀ + h × Δt × v。 除以 Δt 很重要。假如照片相隔半秒，画面里相同的 1 米位移就意味着 2 m/s。 一步是一次采样间隔。 只有当 Δt = 1 秒时，一步才恰好是一秒。 在二维平面，把横纵坐标分开算。上一帧 (7,4)，末帧 (8,4)，速度 (1,0) m/s。若上一帧改成 (9,4)，末帧依然是 (8,4)，速度就变成 (−1,0) m/s。速度包含方向，速率只取大小。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-12-落后半米是否意味着这一秒走慢了",
+      "title": "1.2 落后半米，是否意味着这一秒走慢了",
+      "description": "例题。 一台预测器依次报出 8.5、9.5、10.5 米。比较两列。 时刻 真实位置 预测位置 预测减真实 这一步预测走了多远 0 8 8（观测） 0 — 1 9 8.5 −0.5 0.5 2 10 9.5 −0.5 1 3 11 10.5 −0.5 1…",
+      "url": "./GENESIS_TEXTBOOK.html#12-%E8%90%BD%E5%90%8E%E5%8D%8A%E7%B1%B3%E6%98%AF%E5%90%A6%E6%84%8F%E5%91%B3%E7%9D%80%E8%BF%99%E4%B8%80%E7%A7%92%E8%B5%B0%E6%85%A2%E4%BA%86",
+      "locale": "zh",
+      "kind": "section",
+      "body": "1.2 落后半米，是否意味着这一秒走慢了 例题。 一台预测器依次报出 8.5、9.5、10.5 米。比较两列。 时刻 真实位置 预测位置 预测减真实 这一步预测走了多远 0 8 8（观测） 0 — 1 9 8.5 −0.5 0.5 2 10 9.5 −0.5 1 3 11 10.5 −0.5 1 第一秒少走了半米，之后每秒的步幅都正确。若只看第三秒的位置，你会知道它落后，却无法确定哪一次更新出了问题。 把位置误差记为 eₕ = p̂ₕ − pₕ，初始观测准确时 e₀ = 0。相邻两个位置误差相减，得到 eₕ − eₕ₋₁ = (p̂ₕ − p̂ₕ₋₁) − (pₕ − pₕ₋₁) = 预测步幅 − 真实步幅 把右边从第一步加到第五步，中间项互相抵消，剩下第五步的位置误差。这个小等式让你可以检查一整张实验表的数字能否互相对上。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-13-在二维里分清落后和偏航",
+      "title": "1.3 在二维里分清落后和偏航",
+      "description": "真实位置 (10,4)，预测 (9.5,4.5)。误差向量是 (−0.5,0.5)，欧氏距离为 √(0.5²+0.5²) ≈ 0.707 米。这个距离永远非负，所以单看它无法知道球落后还是超前。 若球朝右走，误差横向分量 −0.5 代表落后半米，纵向分量 +0.5 代表向上偏半米。朝左走时，解释要反过来。可以用一个始终指向真实运动方向、长度等于 1…",
+      "url": "./GENESIS_TEXTBOOK.html#13-%E5%9C%A8%E4%BA%8C%E7%BB%B4%E9%87%8C%E5%88%86%E6%B8%85%E8%90%BD%E5%90%8E%E5%92%8C%E5%81%8F%E8%88%AA",
+      "locale": "zh",
+      "kind": "section",
+      "body": "1.3 在二维里分清落后和偏航 真实位置 (10,4)，预测 (9.5,4.5)。误差向量是 (−0.5,0.5)，欧氏距离为 √(0.5²+0.5²) ≈ 0.707 米。这个距离永远非负，所以单看它无法知道球落后还是超前。 若球朝右走，误差横向分量 −0.5 代表落后半米，纵向分量 +0.5 代表向上偏半米。朝左走时，解释要反过来。可以用一个始终指向真实运动方向、长度等于 1 的向量 u 统一计算。 把速度向量除以它的长度，得到 u。若真实速度为零，方向无定义，另列静止组。 取垂直方向 n = (−uᵧ,uₓ)。 两向量做点积，就是对应分量相乘再相加。误差 e 沿运动方向的分量为 e·u，侧向偏差大小为 |e·n|。 球朝左时 u=(−1,0)，上例 e·u=+0.5，所以预测落点其实超前了。把向左和向右的题混在一起时，先逐题投影再平均，否则两个方向的误差很容易抵消。 练习 1。 球从 (4,5) 向下运动，每秒 1 米。两秒后模型报 (4.5,3.5)。算真实位置、总误差、沿向偏差和侧向偏差大小。 核对。 真值 (4,3)，e=(0.5,0.5)，总误差约 0.707 米。u=(0,−1)，沿向偏差 −0.5 米，侧向偏差大小 0.5 米。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第-2-章-两张图到底告诉了我们什么",
+      "title": "第 2 章 两张图到底告诉了我们什么",
+      "description": "第 2 章 两张图到底告诉了我们什么",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC-2-%E7%AB%A0-%E4%B8%A4%E5%BC%A0%E5%9B%BE%E5%88%B0%E5%BA%95%E5%91%8A%E8%AF%89%E4%BA%86%E6%88%91%E4%BB%AC%E4%BB%80%E4%B9%88",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "第 2 章 两张图到底告诉了我们什么",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-21-画面里有什么模型又知道什么",
+      "title": "2.1 画面里有什么，模型又知道什么",
+      "description": "模拟器可以精确保存球心和速度。渲染器将物理状态转换成一张 64×64 灰度图。模型看到 4,096 个亮度值，研究者在评分时才拿出球心作比较。训练时给模型坐标会改变任务。 用两道题就能看出历史的作用。每个格子代表 1 米，球心只能放在格子中心。 早一帧 末帧 正确下一帧 甲 · ● · · · · · ● · · · · · ● · 乙 · · · ●…",
+      "url": "./GENESIS_TEXTBOOK.html#21-%E7%94%BB%E9%9D%A2%E9%87%8C%E6%9C%89%E4%BB%80%E4%B9%88%E6%A8%A1%E5%9E%8B%E5%8F%88%E7%9F%A5%E9%81%93%E4%BB%80%E4%B9%88",
+      "locale": "zh",
+      "kind": "section",
+      "body": "2.1 画面里有什么，模型又知道什么 模拟器可以精确保存球心和速度。渲染器将物理状态转换成一张 64×64 灰度图。模型看到 4,096 个亮度值，研究者在评分时才拿出球心作比较。训练时给模型坐标会改变任务。 用两道题就能看出历史的作用。每个格子代表 1 米，球心只能放在格子中心。 早一帧 末帧 正确下一帧 甲 · ● · · · · · ● · · · · · ● · 乙 · · · ● · · · ● · · · ● · · · 若预测器只看末帧，输入相同就只能给出相同的确定性答案。这一对至少错一道。我们要求两道的方向都对，称为 双对率 中的一次成功。同早帧配对再反过来固定早一帧，检查模型有没有只靠第一张图猜答案。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-22-像素量化会让速度消失",
+      "title": "2.2 像素量化会让速度消失",
+      "description": "例题。 假设相机只记录最接近的整数位置。真实世界甲从 7.8 走到 8.0，乙从 8.2 走到 8.0。相机记录的两段历史都是 [8,8]。三秒后，匀速的甲在 8.6，乙在 7.4，记录变成 9 和 7。 同样的两帧对应两个正确未来，任何确定性的单点预测都会遇到限制。若两种未来等可能，用平方距离评分，报 8 的平均平方误差是 1，报 9 的平均平方误差是…",
+      "url": "./GENESIS_TEXTBOOK.html#22-%E5%83%8F%E7%B4%A0%E9%87%8F%E5%8C%96%E4%BC%9A%E8%AE%A9%E9%80%9F%E5%BA%A6%E6%B6%88%E5%A4%B1",
+      "locale": "zh",
+      "kind": "section",
+      "body": "2.2 像素量化会让速度消失 例题。 假设相机只记录最接近的整数位置。真实世界甲从 7.8 走到 8.0，乙从 8.2 走到 8.0。相机记录的两段历史都是 [8,8]。三秒后，匀速的甲在 8.6，乙在 7.4，记录变成 9 和 7。 同样的两帧对应两个正确未来，任何确定性的单点预测都会遇到限制。若两种未来等可能，用平方距离评分，报 8 的平均平方误差是 1，报 9 的平均平方误差是 2。最优的平均答案甚至可能不对应任何一次真实结果。 这里用了简化相机。真实渲染还受球半径、边缘采样和抗锯齿影响。实际判定应比较 完整输入图像的字节 ，不能凭肉眼或仅凭坐标间距断言可区分。 Genesis 把不可区分的亚像素样例单独报告。主卷先验证信息足够时能否做对。将来若要研究歧义，可以增加观测帧、提高分辨率，或让模型输出多个可能未来及概率。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-23-一个厉害而简单的对照",
+      "title": "2.3 一个厉害而简单的对照",
+      "description": "若背景为黑、球的亮度均匀且未被截断，可以用亮度求加权中心。举一行像素的例子。 像素位置 0 1 2 3 亮度 0 1 1 0 中心 = (0×0 + 1×1 + 2×1 + 3×0) / (0+1+1+0) = 1.5。二维时对两个方向分别计算，再按渲染器的比例和方向换成米。连续两帧的中心可直接代入第 1…",
+      "url": "./GENESIS_TEXTBOOK.html#23-%E4%B8%80%E4%B8%AA%E5%8E%89%E5%AE%B3%E8%80%8C%E7%AE%80%E5%8D%95%E7%9A%84%E5%AF%B9%E7%85%A7",
+      "locale": "zh",
+      "kind": "section",
+      "body": "2.3 一个厉害而简单的对照 若背景为黑、球的亮度均匀且未被截断，可以用亮度求加权中心。举一行像素的例子。 像素位置 0 1 2 3 亮度 0 1 1 0 中心 = (0×0 + 1×1 + 2×1 + 3×0) / (0+1+1+0) = 1.5。二维时对两个方向分别计算，再按渲染器的比例和方向换成米。连续两帧的中心可直接代入第 1 章的公式。这就是像素匀速基线的思路。背景发亮、有遮挡、像素坐标向下而物理坐标向上时，都要检查假设。 这个基线和知道精确状态的解析参考解决了不同问题。前者检查能否从图像提取运动，后者检查物理题目是否自洽。两者都为零误差时，我们关心神经网络能否从例子中学到可迁移的规律。零误差已经是下界。 练习 2。 若输入图片完全相同，但两题的帧间隔分别为 1 秒和 2 秒，要预测下一秒的位置，需要补充什么？ 核对。 至少告诉模型观测帧的时间间隔，并明确目标时间。相同位移除以不同时间会给出不同速度。若目标改成“再过一个相同采样间隔”，理想匀速下反而可能得到相同的下一帧。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第-3-章-把推理写成-python",
+      "title": "第 3 章 把推理写成 Python",
+      "description": "第 3 章 把推理写成 Python",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC-3-%E7%AB%A0-%E6%8A%8A%E6%8E%A8%E7%90%86%E5%86%99%E6%88%90-python",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "第 3 章 把推理写成 Python",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-31-第一个能跑的诊断程序",
+      "title": "3.1 第一个能跑的诊断程序",
+      "description": "把下方代码保存为 steps.py ，在文件所在目录用 python3 steps.py 运行。这个程序只使用 Python 自带的功能。可先用纸笔预测输出。 def inspect_steps(start, velocity, predictions, dt=1.0): previous = start for h, current in…",
+      "url": "./GENESIS_TEXTBOOK.html#31-%E7%AC%AC%E4%B8%80%E4%B8%AA%E8%83%BD%E8%B7%91%E7%9A%84%E8%AF%8A%E6%96%AD%E7%A8%8B%E5%BA%8F",
+      "locale": "zh",
+      "kind": "section",
+      "body": "3.1 第一个能跑的诊断程序 把下方代码保存为 steps.py ，在文件所在目录用 python3 steps.py 运行。这个程序只使用 Python 自带的功能。可先用纸笔预测输出。 def inspect_steps(start, velocity, predictions, dt=1.0): previous = start for h, current in enumerate(predictions, start=1): truth = start + h * velocity * dt error = current - truth step = current - previous print(h, truth, current, error, step) previous = current inspect_steps(8.0, 1.0, [8.5, 9.5, 10.5]) 预期各列依次为步号、真值、预测位置、沿向误差和单步前进量。本例只处理向右的运动。 1 9.0 8.5 -0.5 0.5 2 10.0 9.5 -0.5 1.0 3 11.0 10.5 -0.5 1.0 def 把一段计算起名。缩进表示哪些语句属于函数和循环。 enumerate 同时给出序号和当前元素。 previous = current 必须放在计算步幅之后，否则每次都会得到零。 动手改。 把列表换成 [9.0, 9",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-32-从列表到张量",
+      "title": "3.2 从列表到张量",
+      "description": "clip = [\"早一帧\", \"末帧\", \"未来一步\", \"未来两步\"] batch = {\"history\": clip[:2], \"targets\": clip[2:4]} assert len(batch[\"history\"]) == 2 print(batch[\"targets\"]) 列表按顺序存值，字典按名字取值。Python 从 0…",
+      "url": "./GENESIS_TEXTBOOK.html#32-%E4%BB%8E%E5%88%97%E8%A1%A8%E5%88%B0%E5%BC%A0%E9%87%8F",
+      "locale": "zh",
+      "kind": "section",
+      "body": "3.2 从列表到张量 clip = [\"早一帧\", \"末帧\", \"未来一步\", \"未来两步\"] batch = {\"history\": clip[:2], \"targets\": clip[2:4]} assert len(batch[\"history\"]) == 2 print(batch[\"targets\"]) 列表按顺序存值，字典按名字取值。Python 从 0 编号，切片包含左端、不含右端。 assert 在条件不成立时提醒你检查假设。正式程序需要始终生效的检查通常会显式抛出异常。 张量可以理解为有多个编号轴的数表。单张灰度图用 [通道, 高, 宽] 表示，视频增加时间轴，同时处理许多视频再增加批量轴。 张量 形状 含义 训练片段 [16,4,1,64,64] 16 个样本，每个有 4 帧 预测器可见的历史 [16,2,1,64,64] 只取前两帧 B 的目标画面 [16,2,1,64,64] 只取后两帧 B 的预测特征 [16,2,16,32,32] 每个未来时刻有 16 个特征通道 冻结读出坐标 [16,2,2] 每一步有 x、y 两个数 对于张量 x， x[:, :2] 中第一个冒号保留整批样本，第二个切片取时间轴的前两帧。 x[:2] 只取前两个样本，仍然包含未来帧。这种错误可能让模型在训练时提前看到答案。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-33-一批数据有多大",
+      "title": "3.3 一批数据有多大",
+      "description": "FP32 每个数占 4 字节。一批原始训练片段占 16×4×1×64×64×4 = 1,048,576 字节，恰好 1 MiB。训练还要保存中间结果、梯度、优化器状态和目标编码器等。输入大小不能代表训练峰值。 练习 3。 一批有 16 个样本，历史两帧，预测三步，需要几帧片段？PyTorch 该怎样取未来帧？ 核对。 每个样本共 5 帧，形状…",
+      "url": "./GENESIS_TEXTBOOK.html#33-%E4%B8%80%E6%89%B9%E6%95%B0%E6%8D%AE%E6%9C%89%E5%A4%9A%E5%A4%A7",
+      "locale": "zh",
+      "kind": "section",
+      "body": "3.3 一批数据有多大 FP32 每个数占 4 字节。一批原始训练片段占 16×4×1×64×64×4 = 1,048,576 字节，恰好 1 MiB。训练还要保存中间结果、梯度、优化器状态和目标编码器等。输入大小不能代表训练峰值。 练习 3。 一批有 16 个样本，历史两帧，预测三步，需要几帧片段？PyTorch 该怎样取未来帧？ 核对。 每个样本共 5 帧，形状 [16,5,1,64,64]。预测器取 x[:, :2] ，目标端取 x[:, 2:5] 。只有在数据实际包含第五帧时此切片才能取到三个目标，记得检查形状。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第-4-章-从像素到世界模型",
+      "title": "第 4 章 从像素到世界模型",
+      "description": "第 4 章 从像素到世界模型",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC-4-%E7%AB%A0-%E4%BB%8E%E5%83%8F%E7%B4%A0%E5%88%B0%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "第 4 章 从像素到世界模型",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-41-世界模型在预测什么",
+      "title": "4.1 世界模型在预测什么",
+      "description": "把一个系统写成三个问题。眼睛看到了什么？内部需要记住什么？如果经过一段时间，或者施加某个动作，接下来会怎样？ 可以把物理状态记为 s，画面记为 x。模拟器知道 s，渲染器把 s 变为 x。学习系统根据观测历史构造内部表示，再预测未来的表示或观测。若要用它做规划，还需要能比较不同动作造成的后果…",
+      "url": "./GENESIS_TEXTBOOK.html#41-%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B%E5%9C%A8%E9%A2%84%E6%B5%8B%E4%BB%80%E4%B9%88",
+      "locale": "zh",
+      "kind": "section",
+      "body": "4.1 世界模型在预测什么 把一个系统写成三个问题。眼睛看到了什么？内部需要记住什么？如果经过一段时间，或者施加某个动作，接下来会怎样？ 可以把物理状态记为 s，画面记为 x。模拟器知道 s，渲染器把 s 变为 x。学习系统根据观测历史构造内部表示，再预测未来的表示或观测。若要用它做规划，还需要能比较不同动作造成的后果。 在当前实验里，球的位置和速度足以决定未来。单帧位置不能告诉你速度。模型可能利用两帧形成某种运动信息，但只有行为试验才能证明它在什么条件下使用了这种信息。把隐藏通道命名为“速度”不会自动赋予它这个含义。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-42-一层卷积怎样看到边缘",
+      "title": "4.2 一层卷积怎样看到边缘",
+      "description": "把卷积核想成一个小数表，它在图上各位置重复使用同一套权重。先看一维例子，用 [−1,0,1] 处理 [0,0,1] 得到 1，处理 [1,1,1] 得到 0。它响应亮度变化。训练可以把不同的核调成不同的局部探测器。 二维卷积把窗口扩展成小方格，再将不同输入通道的响应加起来。项目的学习层有 4 个输入通道、12 个输出通道，卷积核为…",
+      "url": "./GENESIS_TEXTBOOK.html#42-%E4%B8%80%E5%B1%82%E5%8D%B7%E7%A7%AF%E6%80%8E%E6%A0%B7%E7%9C%8B%E5%88%B0%E8%BE%B9%E7%BC%98",
+      "locale": "zh",
+      "kind": "section",
+      "body": "4.2 一层卷积怎样看到边缘 把卷积核想成一个小数表，它在图上各位置重复使用同一套权重。先看一维例子，用 [−1,0,1] 处理 [0,0,1] 得到 1，处理 [1,1,1] 得到 0。它响应亮度变化。训练可以把不同的核调成不同的局部探测器。 二维卷积把窗口扩展成小方格，再将不同输入通道的响应加起来。项目的学习层有 4 个输入通道、12 个输出通道，卷积核为 3×3。每个输出通道需要 4×3×3 个权重和 1 个偏置，合计 12×37 = 444 个可学习参数。卷积在不同位置共享参数，这是模型能把某处学到的局部模式用于另一处的原因之一。边界和采样对齐仍可能影响输出。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-43-拆开-genesis-的编码器",
+      "title": "4.3 拆开 Genesis 的编码器",
+      "description": "先把一张图中相邻的 2×2 像素重新排到四个通道。这个操作叫 PixelUnshuffle，位置只是换了存放方式。 一小块图像 同一粗网格位置的四个数 a b → [a, b, c, d] c d 因此 1×64×64 变为 4×32×32，像素总数没变。学习层再从这四个通道计算出 12 个新通道。两部分合在一起，得到 16×32×32 的 z…",
+      "url": "./GENESIS_TEXTBOOK.html#43-%E6%8B%86%E5%BC%80-genesis-%E7%9A%84%E7%BC%96%E7%A0%81%E5%99%A8",
+      "locale": "zh",
+      "kind": "section",
+      "body": "4.3 拆开 Genesis 的编码器 先把一张图中相邻的 2×2 像素重新排到四个通道。这个操作叫 PixelUnshuffle，位置只是换了存放方式。 一小块图像 同一粗网格位置的四个数 a b → [a, b, c, d] c d 因此 1×64×64 变为 4×32×32，像素总数没变。学习层再从这四个通道计算出 12 个新通道。两部分合在一起，得到 16×32×32 的 z。 这里有个容易误会的词。 潜变量 指模型内部使用的表示。这个例子的 z 有 16,384 个数，比原图的 4,096 个数还多。空间尺寸变小不代表总信息量或内存必然变小。 V2 的预测训练涉及完整特征。考试时的坐标读出只使用后 12 个学习通道。读出器看不到前四个原始像素通道，但预测网络本身能用它们。这个区别限制了我们对“学到了纯抽象物理”的推断。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-44-内部状态为什么可能出错",
+      "title": "4.4 内部状态为什么可能出错",
+      "description": "用 E 表示编码器，U 表示状态更新，D 表示预测增量的网络。省略批量和无动作标记后，V2 的计算顺序可以写成 z₋₁ = E(早一帧) z₀ = E(末帧) m₋₁ = U(z₋₁, 全零状态) m₀ = U(z₀, m₋₁) ẑ₁ = z₀ + D(m₀) m₁ = U(ẑ₁, m₀) ẑ₂ = ẑ₁ + D(m₁)…",
+      "url": "./GENESIS_TEXTBOOK.html#44-%E5%86%85%E9%83%A8%E7%8A%B6%E6%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%AF%E8%83%BD%E5%87%BA%E9%94%99",
+      "locale": "zh",
+      "kind": "section",
+      "body": "4.4 内部状态为什么可能出错 用 E 表示编码器，U 表示状态更新，D 表示预测增量的网络。省略批量和无动作标记后，V2 的计算顺序可以写成 z₋₁ = E(早一帧) z₀ = E(末帧) m₋₁ = U(z₋₁, 全零状态) m₀ = U(z₀, m₋₁) ẑ₁ = z₀ + D(m₀) m₁ = U(ẑ₁, m₀) ẑ₂ = ẑ₁ + D(m₁) 这里加的是整张特征图的变化量。模型没有显式执行“新位置等于旧位置加上速度与时间间隔的乘积”这条物理公式。网络用门控决定保留多少原状态、写入多少新信息。若旧状态是 2，候选值是 6，门值为 0.25，那么更新值为 0.75×2+0.25×6=3。这是单个数的教学例子，实际网络对整张状态图操作。 第一步预测正确并不能保证第二步正确。第二步同时依赖预测特征和保留下来的状态。读出器只把特征变成两个坐标，很多不同的特征都可能落在同一个坐标上。即便第一步坐标完全一致，它们对下一步的影响仍有可能不同。 练习 4。 两个模型第一步都报 (9,4)，第二步分别报 (10,4) 和 (9,4)。仅凭坐标，能断言第二个模型的状态更新器坏了吗？ 核对。 不能。预测特征、保留状态、后续读出都可能参与了差异。要固定其他条件，再分别替换其中一项进行诊断。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第-5-章-模型怎样从错误中学习",
+      "title": "第 5 章 模型怎样从错误中学习",
+      "description": "第 5 章 模型怎样从错误中学习",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC-5-%E7%AB%A0-%E6%A8%A1%E5%9E%8B%E6%80%8E%E6%A0%B7%E4%BB%8E%E9%94%99%E8%AF%AF%E4%B8%AD%E5%AD%A6%E4%B9%A0",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "第 5 章 模型怎样从错误中学习",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-51-手算一次参数更新",
+      "title": "5.1 手算一次参数更新",
+      "description": "设一个简化模型只学一个系数 w，输入位移 d，预测下一步位移 w×d。训练例子给出 d=1，目标 y=1。我们选择平方损失 L=(w×d−y)²。 当 w=0.5，预测 0.5，损失 0.25。试着把 w 增加 0.01，损失变为 0.2401。两次损失的差除以 0.01，约等于 −0.99。这告诉我们在附近稍微增大 w 会改善结果…",
+      "url": "./GENESIS_TEXTBOOK.html#51-%E6%89%8B%E7%AE%97%E4%B8%80%E6%AC%A1%E5%8F%82%E6%95%B0%E6%9B%B4%E6%96%B0",
+      "locale": "zh",
+      "kind": "section",
+      "body": "5.1 手算一次参数更新 设一个简化模型只学一个系数 w，输入位移 d，预测下一步位移 w×d。训练例子给出 d=1，目标 y=1。我们选择平方损失 L=(w×d−y)²。 当 w=0.5，预测 0.5，损失 0.25。试着把 w 增加 0.01，损失变为 0.2401。两次损失的差除以 0.01，约等于 −0.99。这告诉我们在附近稍微增大 w 会改善结果。 把试探步长不断缩小，就得到导数。将平方展开，或直接使用求导规则，可以得到 dL/dw = 2 × (w×d − y) × d = 2 × (0.5 − 1) × 1 = −1 取学习率 0.1，用梯度下降更新，w 新值 = 0.5 − 0.1×(−1) = 0.6。新损失为 0.16。负梯度意味着这次更新应把参数往上调。许多参数的导数组合起来叫梯度。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-52-在-cpu-上复现",
+      "title": "5.2 在 CPU 上复现",
+      "description": "可选练习，需要已有 PyTorch 环境。保存为 gradient.py 。只创建一个临时标量，无需 GPU 或项目文件。 import torch w = torch.tensor(0.5, requires_grad=True) loss = (w - 1.0).square() loss.backward()…",
+      "url": "./GENESIS_TEXTBOOK.html#52-%E5%9C%A8-cpu-%E4%B8%8A%E5%A4%8D%E7%8E%B0",
+      "locale": "zh",
+      "kind": "section",
+      "body": "5.2 在 CPU 上复现 可选练习，需要已有 PyTorch 环境。保存为 gradient.py 。只创建一个临时标量，无需 GPU 或项目文件。 import torch w = torch.tensor(0.5, requires_grad=True) loss = (w - 1.0).square() loss.backward() print(round(loss.item(), 2), round(w.grad.item(), 2)) with torch.no_grad(): w -= 0.1 * w.grad print(round(w.item(), 2), round((w - 1.0).square().item(), 2)) 应得到两行 0.25 -1.0 和 0.6 0.16 。 backward() 沿计算路径反向计算导数。 no_grad() 表示这次改参数无需构造下一张求导图。真实训练要反复清除旧梯度，否则 PyTorch 默认会把多次反向得到的梯度累加起来。 Genesis 使用 AdamW。它跟踪每个参数过去梯度的变化来调整更新尺度，并单独施加权重衰减。梯度裁剪会限制一次更新前的梯度范数。理解这些操作的顺序，比背完整优化器公式更适合第一次审代码。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-53-两个训练目标为什么可能互相影响",
+      "title": "5.3 两个训练目标为什么可能互相影响",
+      "description": "设同一参数 w 同时影响两个损失。用一个刻意简化的例子观察方向。 L₁ = (w−1)²，单独优化时最喜欢 w=1。 L₂ = (w−0.5)²，单独优化时最喜欢 w=0.5。 当 w=0.75，第一个梯度为 −0.5，第二个为 +0.5。等权平均后的梯度恰好为零。如果给第一项 80% 权重，合成梯度为 −0.3，参数会朝增大的方向移动…",
+      "url": "./GENESIS_TEXTBOOK.html#53-%E4%B8%A4%E4%B8%AA%E8%AE%AD%E7%BB%83%E7%9B%AE%E6%A0%87%E4%B8%BA%E4%BB%80%E4%B9%88%E5%8F%AF%E8%83%BD%E4%BA%92%E7%9B%B8%E5%BD%B1%E5%93%8D",
+      "locale": "zh",
+      "kind": "section",
+      "body": "5.3 两个训练目标为什么可能互相影响 设同一参数 w 同时影响两个损失。用一个刻意简化的例子观察方向。 L₁ = (w−1)²，单独优化时最喜欢 w=1。 L₂ = (w−0.5)²，单独优化时最喜欢 w=0.5。 当 w=0.75，第一个梯度为 −0.5，第二个为 +0.5。等权平均后的梯度恰好为零。如果给第一项 80% 权重，合成梯度为 −0.3，参数会朝增大的方向移动。 这说明共享参数可以产生折中。实际 V2 的两个损失由高维特征计算，不能从最后的坐标表直接断言梯度冲突。如果要验证，可以在同一模型、同一批样本、同一参数集合上分别求两项梯度，再看它们的点积。负值表示这一批在局部有相反倾向。不同批次、层和训练阶段可能不同，单次负值无法解释整场训练。 练习 5。 上例若 w=0.5，等权平均梯度是多少？学习率为 0.1，普通梯度下降后 w 为多少？ 核对。 两项梯度为 −1 和 0，平均 −0.5，更新后为 0.55。课堂上的普通梯度下降和真实 AdamW 的逐步更新值不可直接互换。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第-6-章-jepa目标编码器与自由推演",
+      "title": "第 6 章 JEPA、目标编码器与自由推演",
+      "description": "第 6 章 JEPA、目标编码器与自由推演",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC-6-%E7%AB%A0-jepa%E7%9B%AE%E6%A0%87%E7%BC%96%E7%A0%81%E5%99%A8%E4%B8%8E%E8%87%AA%E7%94%B1%E6%8E%A8%E6%BC%94",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "第 6 章 JEPA、目标编码器与自由推演",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-61-未来画面应该放在哪里",
+      "title": "6.1 未来画面应该放在哪里",
+      "description": "JEPA 是 Joint Embedding Predictive Architecture 的缩写，常译为联合嵌入预测架构。它的一条核心思路是根据已知部分的表示预测目标部分的表示。目标可以是图像的另一块区域，也可以是未来。世界模型描述要解决的预测问题，JEPA 提供一种学习表示和预测的方法。两者并不等同。 Genesis…",
+      "url": "./GENESIS_TEXTBOOK.html#61-%E6%9C%AA%E6%9D%A5%E7%94%BB%E9%9D%A2%E5%BA%94%E8%AF%A5%E6%94%BE%E5%9C%A8%E5%93%AA%E9%87%8C",
+      "locale": "zh",
+      "kind": "section",
+      "body": "6.1 未来画面应该放在哪里 JEPA 是 Joint Embedding Predictive Architecture 的缩写，常译为联合嵌入预测架构。它的一条核心思路是根据已知部分的表示预测目标部分的表示。目标可以是图像的另一块区域，也可以是未来。世界模型描述要解决的预测问题，JEPA 提供一种学习表示和预测的方法。两者并不等同。 Genesis 的视觉实验借用了这个思路，保留了项目自己的小型空间网络和坐标诊断。它不等同于完整复现 INTACT-JEPA。 已观察画面 ─→ 在线编码器 ─→ 状态更新与预测 ─→ 预测特征 ─┐ ├─→ 比较差异 L 未来真画面 ─→ 目标编码器（这条路径不求梯度）─→ 目标特征 ─┘ 训练结束后，冻结模型 独立校准画面 ─→ 拟合读出器并冻结 预测特征 ─→ 冻结读出器 ─→ 预测坐标 ─→ 评分 预测器只接收已观察的两帧和要推演的步数。真实未来提供监督信号。如果把真实第一步特征送回主预测器，第二步就能借助考试时拿不到的信息，评估的问题也变了。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-62-为什么需要一个慢慢变化的目标",
+      "title": "6.2 为什么需要一个慢慢变化的目标",
+      "description": "若预测端和目标端每一步都剧烈改变，学习目标也会快速移动。这里使用指数移动平均 EMA。每次在线模型完成优化后，将目标模型参数更新为 新目标参数 = 0.99 × 旧目标参数 + 0.01 × 新在线参数 假设旧目标参数为 2、在线参数跳到 4，目标参数只移动到 2.02。目标路径不参与反向传播，在线路径仍可学习。EMA…",
+      "url": "./GENESIS_TEXTBOOK.html#62-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81%E4%B8%80%E4%B8%AA%E6%85%A2%E6%85%A2%E5%8F%98%E5%8C%96%E7%9A%84%E7%9B%AE%E6%A0%87",
+      "locale": "zh",
+      "kind": "section",
+      "body": "6.2 为什么需要一个慢慢变化的目标 若预测端和目标端每一步都剧烈改变，学习目标也会快速移动。这里使用指数移动平均 EMA。每次在线模型完成优化后，将目标模型参数更新为 新目标参数 = 0.99 × 旧目标参数 + 0.01 × 新在线参数 假设旧目标参数为 2、在线参数跳到 4，目标参数只移动到 2.02。目标路径不参与反向传播，在线路径仍可学习。EMA 能平滑目标变化，但单靠它无法保证表示有用。若所有输入都被映射成几乎相同的表示，预测差异可能很小，模型却无法区分不同画面。检查不同输入能否被读出和区分仍然必要。 在 Genesis 中，固定的像素重排分支保留了图像差异，同时还要单独检查学习通道。综合损失很低，也可能掩盖球所在的小区域预测不准，因为背景占据了大部分位置。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-63-一步训练和两步训练到底差在哪里",
+      "title": "6.3 一步训练和两步训练到底差在哪里",
+      "description": "L₁ 是第一步预测特征与第一步目标特征的逐元素平方差均值，L₂ 对第二步做同样的计算。两者都没有米这个单位。 条件 A 组 B 组 主模型输入 两张历史图 相同的两张历史图 训练时预测 第 1 步 第 1 步，再从预测继续第 2 步 损失 L₁ (L₁+L₂)/2 每批优化器更新 1 次 1 次 冻结评测 自由走 5 步 自由走 5 步 B…",
+      "url": "./GENESIS_TEXTBOOK.html#63-%E4%B8%80%E6%AD%A5%E8%AE%AD%E7%BB%83%E5%92%8C%E4%B8%A4%E6%AD%A5%E8%AE%AD%E7%BB%83%E5%88%B0%E5%BA%95%E5%B7%AE%E5%9C%A8%E5%93%AA%E9%87%8C",
+      "locale": "zh",
+      "kind": "section",
+      "body": "6.3 一步训练和两步训练到底差在哪里 L₁ 是第一步预测特征与第一步目标特征的逐元素平方差均值，L₂ 对第二步做同样的计算。两者都没有米这个单位。 条件 A 组 B 组 主模型输入 两张历史图 相同的两张历史图 训练时预测 第 1 步 第 1 步，再从预测继续第 2 步 损失 L₁ (L₁+L₂)/2 每批优化器更新 1 次 1 次 冻结评测 自由走 5 步 自由走 5 步 B 的第二步依赖第一步。若用简化关系 ẑ₁=w，ẑ₂=2ẑ₁，目标为 1，第二步损失就是 (2w−1)²。在 w=0.25 时，损失对 w 的导数为 2×(0.5−1)×2=−2。最后那个 2 来自第二步对第一步的依赖，这就是链式法则。 在中间执行 detach() 会截断经过该张量返回的梯度，尽管前向看到的数值完全相同。实际网络还可能有状态路径和共享参数路径。审查多步训练时，要验证梯度沿预期路径到达早期节点。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-64-读出器也会失败",
+      "title": "6.4 读出器也会失败",
+      "description": "读出器像一把需要校准的尺子。V2 先冻结每个模型，用独立校准区的 25 张不同真实末帧构造模板，再用同一个读出器量所有步的预测特征。先测真实图像，确认这把尺在真实特征上有效。 如果预测特征给出的最高模板分数不大于零，读出器拒绝报告坐标。此时可能所有网络数值都很正常。真实帧读出为零误差只说明它能测真实特征，预测特征可能落到不同的范围。仅凭拒答也无法恢复真实落…",
+      "url": "./GENESIS_TEXTBOOK.html#64-%E8%AF%BB%E5%87%BA%E5%99%A8%E4%B9%9F%E4%BC%9A%E5%A4%B1%E8%B4%A5",
+      "locale": "zh",
+      "kind": "section",
+      "body": "6.4 读出器也会失败 读出器像一把需要校准的尺子。V2 先冻结每个模型，用独立校准区的 25 张不同真实末帧构造模板，再用同一个读出器量所有步的预测特征。先测真实图像，确认这把尺在真实特征上有效。 如果预测特征给出的最高模板分数不大于零，读出器拒绝报告坐标。此时可能所有网络数值都很正常。真实帧读出为零误差只说明它能测真实特征，预测特征可能落到不同的范围。仅凭拒答也无法恢复真实落点。 练习 6。 有人想把损失最低的一个种子的读出器套到其他九个模型上，省去校准。有什么问题？ 核对。 独立训练的模型可能以不同通道表示相同信息。应该用同一套校准方法和独立校准数据，为每个冻结模型分别拟合读出器，再跨步固定使用。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第-7-章-怎样读一张成绩单",
+      "title": "第 7 章 怎样读一张成绩单",
+      "description": "第 7 章 怎样读一张成绩单",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC-7-%E7%AB%A0-%E6%80%8E%E6%A0%B7%E8%AF%BB%E4%B8%80%E5%BC%A0%E6%88%90%E7%BB%A9%E5%8D%95",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "第 7 章 怎样读一张成绩单",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-71-先问答了多少题",
+      "title": "7.1 先问答了多少题",
+      "description": "甲在四道题上的距离误差为 [0,0,0,2] 米。乙前三题全对，第四题拒答。若把拒答直接删除，乙均值为零，看起来完胜。可你真正知道的是甲的平均误差为 0.5 米，乙的覆盖率为 75%。那道最难的题恰好消失了。 Genesis…",
+      "url": "./GENESIS_TEXTBOOK.html#71-%E5%85%88%E9%97%AE%E7%AD%94%E4%BA%86%E5%A4%9A%E5%B0%91%E9%A2%98",
+      "locale": "zh",
+      "kind": "section",
+      "body": "7.1 先问答了多少题 甲在四道题上的距离误差为 [0,0,0,2] 米。乙前三题全对，第四题拒答。若把拒答直接删除，乙均值为零，看起来完胜。可你真正知道的是甲的平均误差为 0.5 米，乙的覆盖率为 75%。那道最难的题恰好消失了。 Genesis 要求预先定义的组完整覆盖。若快组答全、慢组缺答，快组仍能报误差，慢组和全体不能报完整均值。若一项消融缺答，也要看正式规则是否将它列入共同前提。不要等看到结果再改变分组。 位置和步幅有不同的有效条件。假如第 2 步缺答，第 3、4 步恢复，第三步的位置可测，但第 2、3 步的步幅都缺少端点。第 4 步才又有相邻的两个坐标。拿第 3 步减第 1 步得到的是两秒总位移。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-72-均值尾部与归一化",
+      "title": "7.2 均值、尾部与归一化",
+      "description": "平均欧氏误差先对每题求二维距离，再求平均。带符号的偏差则可能互相抵消。两题分别超前和落后 1 米，平均偏差为 0，平均距离仍为 1 米。 P95 是第 95 百分位数，用来看较差的那部分表现。若 100 题中 96 题零误差、4 题各错 5 米，P95 仍然可以是 0，平均误差却有 0.2 米。样本少时，不同软件的插值规则也会影响分位数…",
+      "url": "./GENESIS_TEXTBOOK.html#72-%E5%9D%87%E5%80%BC%E5%B0%BE%E9%83%A8%E4%B8%8E%E5%BD%92%E4%B8%80%E5%8C%96",
+      "locale": "zh",
+      "kind": "section",
+      "body": "7.2 均值、尾部与归一化 平均欧氏误差先对每题求二维距离，再求平均。带符号的偏差则可能互相抵消。两题分别超前和落后 1 米，平均偏差为 0，平均距离仍为 1 米。 P95 是第 95 百分位数，用来看较差的那部分表现。若 100 题中 96 题零误差、4 题各错 5 米，P95 仍然可以是 0，平均误差却有 0.2 米。样本少时，不同软件的插值规则也会影响分位数。 同样错半米，快球走了 2 米，慢球走了 1 米。相对于应走距离，两者严重程度不同。项目在非零匀速题上定义 每题 R = 欧氏误差 / (h × 真实速率 × Δt) 总体 R = 所有题的 R 的算术平均 上例两题的 R 为 0.25 和 0.50，总体 R 为 0.375。把两题的误差之和除以路程之和得到约 0.333，这会让快球有更大权重。静止预测一直报末帧位置，在这些非零匀速题上恰好 R=1。若真实速度为零，须另列静止组，不能除以零。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-73-一段能拒绝错误平均的代码",
+      "title": "7.3 一段能拒绝错误平均的代码",
+      "description": "from math import isfinite def summarize(errors): if not errors: raise ValueError(\"需要至少一道题\") valid = sum(isfinite(x) for x in errors) result = {\"valid\": valid, \"n\": len(errors)}…",
+      "url": "./GENESIS_TEXTBOOK.html#73-%E4%B8%80%E6%AE%B5%E8%83%BD%E6%8B%92%E7%BB%9D%E9%94%99%E8%AF%AF%E5%B9%B3%E5%9D%87%E7%9A%84%E4%BB%A3%E7%A0%81",
+      "locale": "zh",
+      "kind": "section",
+      "body": "7.3 一段能拒绝错误平均的代码 from math import isfinite def summarize(errors): if not errors: raise ValueError(\"需要至少一道题\") valid = sum(isfinite(x) for x in errors) result = {\"valid\": valid, \"n\": len(errors)} if valid == len(errors): result[\"mean_m\"] = sum(errors) / len(errors) return result print(summarize([0, 0, 0, 2])) print(summarize([0, 0, 0, float(\"nan\")])) 第二行只有 valid 和 n 。NaN 是未定义数值的一种表示。 isfinite 同时排除 NaN 和无穷大。实际评测还要区分特征非有限、模板无法匹配、分数并列和越界。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-74-确认模型真的使用了历史",
+      "title": "7.4 确认模型真的使用了历史",
+      "description": "先在同末帧、相反来向的题中检查两题方向是否都对，再做两次干预。重复末帧人为去掉运动信息。互换早帧会把运动方向改成相反方向，仍以原题的未来为评分目标。一个跟随新历史的理想模型会向反方向走，同一步上的 R 可以达到 2…",
+      "url": "./GENESIS_TEXTBOOK.html#74-%E7%A1%AE%E8%AE%A4%E6%A8%A1%E5%9E%8B%E7%9C%9F%E7%9A%84%E4%BD%BF%E7%94%A8%E4%BA%86%E5%8E%86%E5%8F%B2",
+      "locale": "zh",
+      "kind": "section",
+      "body": "7.4 确认模型真的使用了历史 先在同末帧、相反来向的题中检查两题方向是否都对，再做两次干预。重复末帧人为去掉运动信息。互换早帧会把运动方向改成相反方向，仍以原题的未来为评分目标。一个跟随新历史的理想模型会向反方向走，同一步上的 R 可以达到 2。 这解释了为什么消融成绩差有时符合预期。但模型拒答不等于它按相反方向走了。重复末帧还可能产生训练中没出现过的静止输入。要同时看覆盖、配对率和主模型误差。 练习 7。 第五步快球落后 1 米且无侧移。相隔 1 秒，快球每秒 1 米。R 是多少？这能说明第五秒只走了 0 米吗？ 核对。 R=1/5=0.2。无法确定第五秒的步幅，还要知道第四秒的位置。第一秒就落后 1 米，后面四步完全正确也能得到这个成绩。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第-8-章-案例研读genesis-为什么没过第五步",
+      "title": "第 8 章 案例研读：Genesis 为什么没过第五步",
+      "description": "第 8 章 案例研读：Genesis 为什么没过第五步",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC-8-%E7%AB%A0-%E6%A1%88%E4%BE%8B%E7%A0%94%E8%AF%BBgenesis-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%B2%A1%E8%BF%87%E7%AC%AC%E4%BA%94%E6%AD%A5",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "第 8 章 案例研读：Genesis 为什么没过第五步",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-81-区分几种可能来源",
+      "title": "8.1 区分几种可能来源",
+      "description": "第四课给出初速度，只改变预测时长。两种架构的外推平均误差为 16.73 厘米和 3.12 厘米，解析公式精确。这只能比较两种架构，无法把改进单独归因于参数数量，也没有检验视觉辨速。 V1 改为两帧视觉输入。五种子平均误差从第一步约 0.001 米变为第二步 0.519 米，第五步 1.889 米。要查第二步，先回看第 4…",
+      "url": "./GENESIS_TEXTBOOK.html#81-%E5%8C%BA%E5%88%86%E5%87%A0%E7%A7%8D%E5%8F%AF%E8%83%BD%E6%9D%A5%E6%BA%90",
+      "locale": "zh",
+      "kind": "section",
+      "body": "8.1 区分几种可能来源 第四课给出初速度，只改变预测时长。两种架构的外推平均误差为 16.73 厘米和 3.12 厘米，解析公式精确。这只能比较两种架构，无法把改进单独归因于参数数量，也没有检验视觉辨速。 V1 改为两帧视觉输入。五种子平均误差从第一步约 0.001 米变为第二步 0.519 米，第五步 1.889 米。要查第二步，先回看第 4 章的计算图。下一次更新同时用到一张特征图和一份内部状态。可以把这两项分别替换。 第二步输入 保留历史状态 从末帧重建状态 预测特征 PL，原始自由推演 PS，检验状态重建 真实特征 EL，检验特征替换 ES，用两张真实帧重新做一步 先固定一项，比较另一项的变化。慢速组中，PL 到 PS 的 R 改善至少 0.15 的种子有 5 个，PL 到 EL 只有 1 个。第二步对保留的历史很敏感。然而把重建办法一路延续到第五步，慢速覆盖最差只有 5.75%。局部改善不足以支持替换整条推演路径。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-82-为什么要重新训练-a",
+      "title": "8.2 为什么要重新训练 A",
+      "description": "V2 重新划分空间家族。每个家族有 25 个末帧位置、四个方向、两档速度，共 200 个窗口。四个家族训练，一个校准，三个考试，分别是 800、200、600 个窗口。校准的 200 个窗口只含 25 张不同末帧。 直接拿 V1 成绩对 V2 的 B，差异同时包括题目、训练集和训练目标。V2 重新训练…",
+      "url": "./GENESIS_TEXTBOOK.html#82-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%A6%81%E9%87%8D%E6%96%B0%E8%AE%AD%E7%BB%83-a",
+      "locale": "zh",
+      "kind": "section",
+      "body": "8.2 为什么要重新训练 A V2 重新划分空间家族。每个家族有 25 个末帧位置、四个方向、两档速度，共 200 个窗口。四个家族训练，一个校准，三个考试，分别是 800、200、600 个窗口。校准的 200 个窗口只含 25 张不同末帧。 直接拿 V1 成绩对 V2 的 B，差异同时包括题目、训练集和训练目标。V2 重新训练 A，配对使用相同的初始化与训练顺序。每个种子先计算同一对的差，再看五个种子的差是否同向。五个模型反复做同一套 600 题，不会产生 3,000 条独立物理轨迹。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-83-把总误差拆成每秒走了多远",
+      "title": "8.3 把总误差拆成每秒走了多远",
+      "description": "以下来自 V2.1 冻结坐标诊断交接。快球真实步幅是 1 米。每个数字是本秒沿真实运动方向前进的平均距离。 组 第 1 秒 第 2 秒 第 3 秒 第 4 秒 第 5 秒 真实历史重做第 2 步 A 一步监督 1.000 0.641 0.582 0.449 0.327 1.000 B 两步监督 0.725 0.824 0.816 0.586 0.541…",
+      "url": "./GENESIS_TEXTBOOK.html#83-%E6%8A%8A%E6%80%BB%E8%AF%AF%E5%B7%AE%E6%8B%86%E6%88%90%E6%AF%8F%E7%A7%92%E8%B5%B0%E4%BA%86%E5%A4%9A%E8%BF%9C",
+      "locale": "zh",
+      "kind": "section",
+      "body": "8.3 把总误差拆成每秒走了多远 以下来自 V2.1 冻结坐标诊断交接。快球真实步幅是 1 米。每个数字是本秒沿真实运动方向前进的平均距离。 组 第 1 秒 第 2 秒 第 3 秒 第 4 秒 第 5 秒 真实历史重做第 2 步 A 一步监督 1.000 0.641 0.582 0.449 0.327 1.000 B 两步监督 0.725 0.824 0.816 0.586 0.541 0.677 把 A 的前五个步幅相加。结果是 2.999 米，距目标 5 米差 2.001 米。B 一共走了 3.492 米，落后 1.508 米。这与第 1 章的误差恒等式一致。 这里得到的是快球平均沿向落后量 ，不能代替全体样本的平均欧氏距离。 B 的第一步快球中，825/1,500 次沿正确方向恰好走了半米，比例为 55%。如果其余 45% 全部走一米，平均值会是 0.55×0.5+0.45×1=0.725 米。但均值相符无法证明剩余样本都走了一米，还要看分档计数。 ES 用真实历史重新预测时，快球仍有 969/1,500 次只走半米。慢球反过来走成一米的情况在第一步和 ES 中各有 15/1,500 次。偏差有明显方向性。即便移除预测历史造成的污染，问题仍可出现。我们观察到了输出行为，仍不知道模型内部是否存在明确的速度档位。 A 的慢球第一步走 0.501 米，第二步走 1.032 米。把这条证据和快球的低估并排看，简单地放",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-84-为什么正式结论依然是失败",
+      "title": "8.4 为什么正式结论依然是失败",
+      "description": "B 五个种子的第一步误差增量都超过了允许的 0.01 米。B 有 3 个种子过单步线，和配对保留条件 0/5 可以同时成立。 第二步、第五步各只有 2 对满足相应的胜出条件，正式要求分别至少 4 对。部分消融也有拒答，因此不能只按主模型误差大小数胜负。 B 主模型共 33…",
+      "url": "./GENESIS_TEXTBOOK.html#84-%E4%B8%BA%E4%BB%80%E4%B9%88%E6%AD%A3%E5%BC%8F%E7%BB%93%E8%AE%BA%E4%BE%9D%E7%84%B6%E6%98%AF%E5%A4%B1%E8%B4%A5",
+      "locale": "zh",
+      "kind": "section",
+      "body": "8.4 为什么正式结论依然是失败 B 五个种子的第一步误差增量都超过了允许的 0.01 米。B 有 3 个种子过单步线，和配对保留条件 0/5 可以同时成立。 第二步、第五步各只有 2 对满足相应的胜出条件，正式要求分别至少 4 对。部分消融也有拒答，因此不能只按主模型误差大小数胜负。 B 主模型共 33 个无效步次，全在慢速组，最高模板分数不大于零。这里按“题目×步次”计数，同一题可能在多步缺答。 A 五个种子第一次失败均在第二步。B 依次为第 3、1、1、4、4 步。两组都没有满足五步稳定要求。 V2.1 使用已保存的坐标做事后诊断。 real 是真实帧的读出值，正式评分时与真值完全一致，诊断才据此反推起点。预测存档缺乏当时的独立文件哈希。当前数据和原报告相符是一致性证据，仍不能证明文件从未变化。 练习 8。 评价这句结论：“B 的快球第五步沿向落后少了约 0.493 米，所以应当采用 B。” 核对。 减法正确，采用结论缺证据。它只覆盖一个速度组、一个时刻和一个方向分量。正式要求还包含第一步保护、慢速、覆盖和逐种子稳定。应保留局部发现，维持正式判定。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第-9-章-怎样设计能解释结果的下一轮实验",
+      "title": "第 9 章 怎样设计能解释结果的下一轮实验",
+      "description": "第 9 章 怎样设计能解释结果的下一轮实验",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC-9-%E7%AB%A0-%E6%80%8E%E6%A0%B7%E8%AE%BE%E8%AE%A1%E8%83%BD%E8%A7%A3%E9%87%8A%E7%BB%93%E6%9E%9C%E7%9A%84%E4%B8%8B%E4%B8%80%E8%BD%AE%E5%AE%9E%E9%AA%8C",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "第 9 章 怎样设计能解释结果的下一轮实验",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-91-先决定哪种证据会让你改变想法",
+      "title": "9.1 先决定哪种证据会让你改变想法",
+      "description": "一个可检验的假设是，过早加入第二步损失可能让快球在第一步就被低估。先学好第一步，再给第二步较小的训练权重，或许能减轻这种折中。这个解释也可能是错的。例如模板读出对某些特征非常敏感，损失下降仍未必改善坐标。 下面保留 V3 当时的课堂设计草案。请先写下判断规则，再到第 11 章核对后来的实测结果。 组 更新 1–1,000 更新 1,001–2,000 A…",
+      "url": "./GENESIS_TEXTBOOK.html#91-%E5%85%88%E5%86%B3%E5%AE%9A%E5%93%AA%E7%A7%8D%E8%AF%81%E6%8D%AE%E4%BC%9A%E8%AE%A9%E4%BD%A0%E6%94%B9%E5%8F%98%E6%83%B3%E6%B3%95",
+      "locale": "zh",
+      "kind": "section",
+      "body": "9.1 先决定哪种证据会让你改变想法 一个可检验的假设是，过早加入第二步损失可能让快球在第一步就被低估。先学好第一步，再给第二步较小的训练权重，或许能减轻这种折中。这个解释也可能是错的。例如模板读出对某些特征非常敏感，损失下降仍未必改善坐标。 下面保留 V3 当时的课堂设计草案。请先写下判断规则，再到第 11 章核对后来的实测结果。 组 更新 1–1,000 更新 1,001–2,000 A L₁ L₁ B 0.5L₁ + 0.5L₂ 0.5L₁ + 0.5L₂ C L₁ 0.8L₁ + 0.2L₂ 注意 L₂ 仅指第二个时刻的误差。若软件先给出两步平均值 M=(L₁+L₂)/2，再写 0.8L₁+0.2M，展开后为 0.9L₁+0.1L₂。第二步的权重被意外减半了。用 L₁=1、L₂=3 手算一次，正确值 1.4，误写得到 1.2。把这个例子做成单元测试，能在动用显卡前发现问题。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-92-你究竟在比较什么",
+      "title": "9.2 你究竟在比较什么",
+      "description": "C 同时改变训练时序和第二阶段的损失权重。如果 C 胜出，可以说组合方案在这组实验里有效。若想进一步区分来源，可设计第四组 D，全程使用 0.8L₁+0.2L₂。D 对 B 检查固定训练时序下改变权重的效果。C 对 D 只改变前半段是否加入第二步损失，但第二步监督总量也随之变化。 若研究问题专门是“相同累计权重下，时间安排是否重要”，可另设一组全程…",
+      "url": "./GENESIS_TEXTBOOK.html#92-%E4%BD%A0%E7%A9%B6%E7%AB%9F%E5%9C%A8%E6%AF%94%E8%BE%83%E4%BB%80%E4%B9%88",
+      "locale": "zh",
+      "kind": "section",
+      "body": "9.2 你究竟在比较什么 C 同时改变训练时序和第二阶段的损失权重。如果 C 胜出，可以说组合方案在这组实验里有效。若想进一步区分来源，可设计第四组 D，全程使用 0.8L₁+0.2L₂。D 对 B 检查固定训练时序下改变权重的效果。C 对 D 只改变前半段是否加入第二步损失，但第二步监督总量也随之变化。 若研究问题专门是“相同累计权重下，时间安排是否重要”，可另设一组全程 0.9L₁+0.1L₂。它和 C 在两千次更新中累计的第二步系数都是 200。相同累计系数仍不等于相同梯度、训练开销或优化器状态。先选好要回答的问题，再决定多跑哪组。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-93-实验账本",
+      "title": "9.3 实验账本",
+      "description": "800 个窗口每批 16 个，每轮 50 次更新。40 轮共 2,000 次，每个种子每臂看到 32,000 个窗口。若一步阶段只计算一步，A、B、C 的目标帧数分别为 32,000、64,000、48,000。即使更新次数相同，三组工作量依然有差别。 还要说明阶段切换时发生了什么。例如 C 在第 1,001…",
+      "url": "./GENESIS_TEXTBOOK.html#93-%E5%AE%9E%E9%AA%8C%E8%B4%A6%E6%9C%AC",
+      "locale": "zh",
+      "kind": "section",
+      "body": "9.3 实验账本 800 个窗口每批 16 个，每轮 50 次更新。40 轮共 2,000 次，每个种子每臂看到 32,000 个窗口。若一步阶段只计算一步，A、B、C 的目标帧数分别为 32,000、64,000、48,000。即使更新次数相同，三组工作量依然有差别。 还要说明阶段切换时发生了什么。例如 C 在第 1,001 步继续使用原有参数、优化器、目标编码器和随机顺序。如果此时重置优化器，实验就又多改了一个因素。固定第一步前缀、检查第二步能反向传播、记录损失各分量，都是验证实现是否符合设计的方法。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-94-封存之前写下停止条件",
+      "title": "9.4 封存之前写下停止条件",
+      "description": "拿 V2 的规则作模板。先检查完整覆盖、真实帧读出与精确基线，再检查第一步。配对的第一步误差最多增加 1 厘米，两类双对率各至少 98%，且各最多下降 1 个百分点。注意从 99% 到 98% 叫下降 1 个百分点。 第二步慢速 R 必须不高于 0.25，且相对 A 至少下降 0.10，快速 R 不高于 0.25 且最多增加 0.03。5 对种子中至少有…",
+      "url": "./GENESIS_TEXTBOOK.html#94-%E5%B0%81%E5%AD%98%E4%B9%8B%E5%89%8D%E5%86%99%E4%B8%8B%E5%81%9C%E6%AD%A2%E6%9D%A1%E4%BB%B6",
+      "locale": "zh",
+      "kind": "section",
+      "body": "9.4 封存之前写下停止条件 拿 V2 的规则作模板。先检查完整覆盖、真实帧读出与精确基线，再检查第一步。配对的第一步误差最多增加 1 厘米，两类双对率各至少 98%，且各最多下降 1 个百分点。注意从 99% 到 98% 叫下降 1 个百分点。 第二步慢速 R 必须不高于 0.25，且相对 A 至少下降 0.10，快速 R 不高于 0.25 且最多增加 0.03。5 对种子中至少有 4 对要同时满足这些条件。第五步另需 4/5 对平均误差下降，且五种子平均至少改善 20%。 稳定性还要逐步复核。每一步的两档 R 各不超过 0.25，两类双对率各至少 90%，总体 R 比静止、重复末帧、互换早帧各低至少 0.25，并满足覆盖和零误差对照要求。报告首次失败步，避免终点恰好恢复掩盖中途失败。 新实验如果要把速度混淆加入正式门槛，先明确分母、容忍幅度、缺答规则与比较对象。否则把它标成探索性诊断。已经用来提出假设的 V2 卷不能再独立验证这个假设。新的空间区域也可能只是旧模式的平移，不能将其宣传为任意运动泛化。 练习 9。 C 的第一步全部恢复，第二步慢速改善，但第五步只有 3 个种子胜过 A。你会怎样写结论？ 核对。 报告第一步和第二步的局部结果，说明第五步未达配对胜出数。稳定性应另查逐步条件，不能从配对胜负推断。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第-10-章-从预测到行动之前的推演",
+      "title": "第 10 章 从预测到行动之前的推演",
+      "description": "第 10 章 从预测到行动之前的推演",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC-10-%E7%AB%A0-%E4%BB%8E%E9%A2%84%E6%B5%8B%E5%88%B0%E8%A1%8C%E5%8A%A8%E4%B9%8B%E5%89%8D%E7%9A%84%E6%8E%A8%E6%BC%94",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "第 10 章 从预测到行动之前的推演",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-101-一张图要配哪一种动作",
+      "title": "10.1 一张图要配哪一种动作",
+      "description": "假设你看到一颗静止的球，想让它在两秒后到达右边 2 米处。先把质量定为 1 千克，忽略摩擦。你能施加一次向右的瞬时冲量，大小为 1 牛顿秒。冲量 J 等于动量变化，所以速度增量 Δv=J/m=1 m/s。 在第 0 秒立即推，球以 1 m/s 走两秒，位移为 2 米。 到第 1 秒才推，前一秒静止，后一秒走 1 米，总位移为 1 米…",
+      "url": "./GENESIS_TEXTBOOK.html#101-%E4%B8%80%E5%BC%A0%E5%9B%BE%E8%A6%81%E9%85%8D%E5%93%AA%E4%B8%80%E7%A7%8D%E5%8A%A8%E4%BD%9C",
+      "locale": "zh",
+      "kind": "section",
+      "body": "10.1 一张图要配哪一种动作 假设你看到一颗静止的球，想让它在两秒后到达右边 2 米处。先把质量定为 1 千克，忽略摩擦。你能施加一次向右的瞬时冲量，大小为 1 牛顿秒。冲量 J 等于动量变化，所以速度增量 Δv=J/m=1 m/s。 在第 0 秒立即推，球以 1 m/s 走两秒，位移为 2 米。 到第 1 秒才推，前一秒静止，后一秒走 1 米，总位移为 1 米。 两次实验的总冲量相同，最后速度也相同。如果只把“向右推 1 牛顿秒”交给模型，它却要预测两种不同的落点，题目就遗漏了施力时间。这与第 2 章的像素歧义有共同之处。信息被省略后，增加模型参数无法恢复每一道题的具体答案。 瞬时冲量也不同于持续施力。若从静止开始，给 1 千克小球持续施加 0.5 牛顿的力两秒，加速度为 0.5 m/s²，末速度为 1 m/s，位移为 0.5×0.5×2²=1 米。要研究这种运动，必须明确定义作用区间和采样时刻。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-102-预测器怎样成为规划器的一部分",
+      "title": "10.2 预测器怎样成为规划器的一部分",
+      "description": "将目标改为 1.2 米。考虑三条候选动作序列，先用精确物理计算，暂不考虑能耗。 动作 两秒后预测位移 距目标的绝对误差 不推 0 m 1.2 m 立刻推 2 m 0.8 m 一秒后推 1 m 0.2 m 规划器可以让预测器分别推演三种未来，计算代价，选择代价最低的序列。这里只有三个候选，“一秒后推”在这三项中最好。若允许任意时刻推，在 0.8…",
+      "url": "./GENESIS_TEXTBOOK.html#102-%E9%A2%84%E6%B5%8B%E5%99%A8%E6%80%8E%E6%A0%B7%E6%88%90%E4%B8%BA%E8%A7%84%E5%88%92%E5%99%A8%E7%9A%84%E4%B8%80%E9%83%A8%E5%88%86",
+      "locale": "zh",
+      "kind": "section",
+      "body": "10.2 预测器怎样成为规划器的一部分 将目标改为 1.2 米。考虑三条候选动作序列，先用精确物理计算，暂不考虑能耗。 动作 两秒后预测位移 距目标的绝对误差 不推 0 m 1.2 m 立刻推 2 m 0.8 m 一秒后推 1 m 0.2 m 规划器可以让预测器分别推演三种未来，计算代价，选择代价最低的序列。这里只有三个候选，“一秒后推”在这三项中最好。若允许任意时刻推，在 0.8 秒时推可以精确到达 1.2 米。 候选动作集合本身就限制了规划能力。 如果学到的预测器系统性低估快球的速度，规划器可能为了补偿不存在的阻力而过早施力。评估规划必须把选出的动作送回独立模拟器，看真实落点离目标多远。只看模型给自己的计划打出的分数会漏掉这类错误。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-103-每次只增加一个难点",
+      "title": "10.3 每次只增加一个难点",
+      "description": "阶段 改变的因素 要新增的检查 稳定匀速 训练时域或损失权重 逐步步幅、覆盖和第一步保留 速度泛化 留出训练未见的速率 先确认渲染后仍可区分 可控动作 给相同历史配不同时间表 交换动作后未来是否按预期改变 接触和反弹 引入一面墙 首次碰撞时刻、穿墙率、反弹方向 规划 让系统选择动作 在独立环境执行，再测目标距离与成本 这是一条建议路线。当前 V2…",
+      "url": "./GENESIS_TEXTBOOK.html#103-%E6%AF%8F%E6%AC%A1%E5%8F%AA%E5%A2%9E%E5%8A%A0%E4%B8%80%E4%B8%AA%E9%9A%BE%E7%82%B9",
+      "locale": "zh",
+      "kind": "section",
+      "body": "10.3 每次只增加一个难点 阶段 改变的因素 要新增的检查 稳定匀速 训练时域或损失权重 逐步步幅、覆盖和第一步保留 速度泛化 留出训练未见的速率 先确认渲染后仍可区分 可控动作 给相同历史配不同时间表 交换动作后未来是否按预期改变 接触和反弹 引入一面墙 首次碰撞时刻、穿墙率、反弹方向 规划 让系统选择动作 在独立环境执行，再测目标距离与成本 这是一条建议路线。当前 V2 的输入中没有动作，即使代码接口预留了动作参数，也没有证据表明模型已经学会比较不同施力方案。 练习 10。 若球一开始已有向右 0.5 m/s 的速度，在 2 秒内分别立即推或等一秒推，其他条件同上，位移相差多少？ 核对。 初速度为两种方案各增加 1 米位移。结果分别为 3 米和 2 米，仍相差 1 米。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-结课作业--写一页能让别人独立执行的实验计划",
+      "title": "结课作业 · 写一页能让别人独立执行的实验计划",
+      "description": "你有五对种子和每次 2,000 次更新的预算。只许新增一个候选方案。目标是减轻快球第一步低估，同时检验第五步有没有受益。先写完自己的方案，再核对下表。 评分项 达到 2 分所需的证据 问题 一句话写出干预、预期变化、哪种结果会推翻判断 对照 写明比较哪两组，锁定模型、数据、初始化、顺序与优化器 隔离 先分整轨迹家族，再切窗。校准、训练、封存评测彼此独立…",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%BB%93%E8%AF%BE%E4%BD%9C%E4%B8%9A--%E5%86%99%E4%B8%80%E9%A1%B5%E8%83%BD%E8%AE%A9%E5%88%AB%E4%BA%BA%E7%8B%AC%E7%AB%8B%E6%89%A7%E8%A1%8C%E7%9A%84%E5%AE%9E%E9%AA%8C%E8%AE%A1%E5%88%92",
+      "locale": "zh",
+      "kind": "section",
+      "body": "结课作业 · 写一页能让别人独立执行的实验计划 你有五对种子和每次 2,000 次更新的预算。只许新增一个候选方案。目标是减轻快球第一步低估，同时检验第五步有没有受益。先写完自己的方案，再核对下表。 评分项 达到 2 分所需的证据 问题 一句话写出干预、预期变化、哪种结果会推翻判断 对照 写明比较哪两组，锁定模型、数据、初始化、顺序与优化器 隔离 先分整轨迹家族，再切窗。校准、训练、封存评测彼此独立 指标 同时报第一步快球混淆、两档 R、第五步距离、无效数和首次失败步 决策 事前写下采用、仅记局部收益、停下检查三种情况 一份可行的作答片段。 我选 B 对 C，检验组合方案能否减少相对于 B 的快球首步低估。五对种子以相同起点串行运行。首步统计正向恰走半米的次数，同时检查侧移和停留，防止错误只是换了类型。第五步要求完整覆盖，并与 B 配对比较。若只减少半米档错误但总误差升高，就拒绝“辨速改善”的判断。这个双组实验没有 A，无法声称恢复到 A 的准确度。若要回答后一个问题，必须调整对照或增加一臂。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第-11-章-球真的减速了吗",
+      "title": "第 11 章 球真的减速了吗？",
+      "description": "假设你每秒拍一张照片。小球的真实坐标依次是 0、1、2 米。模型读出的坐标是 0、0.5、1.5 米。第二秒结束时，小球还落后半米。你会把第二秒评为减速吗？ 先在纸上画两行点。上面标真实位置，下面标预测位置。 竖着比较是位置误差，横着相减是步幅。 第二秒的预测步幅恰好是 1 米。若把全部注意力放在最后一个点，就会错怪第二秒。",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC-11-%E7%AB%A0-%E7%90%83%E7%9C%9F%E7%9A%84%E5%87%8F%E9%80%9F%E4%BA%86%E5%90%97",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "第 11 章 球真的减速了吗？ 假设你每秒拍一张照片。小球的真实坐标依次是 0、1、2 米。模型读出的坐标是 0、0.5、1.5 米。第二秒结束时，小球还落后半米。你会把第二秒评为减速吗？ 先在纸上画两行点。上面标真实位置，下面标预测位置。 竖着比较是位置误差，横着相减是步幅。 第二秒的预测步幅恰好是 1 米。若把全部注意力放在最后一个点，就会错怪第二秒。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-111-把三代实验连起来",
+      "title": "11.1 把三代实验连起来",
+      "description": "第 9 章请你在看到结果前写下判断规则。现在可以打开下面这份回顾。数字来自项目的实验交接记录，版本链接指向实验方法，正式逐题材料保留在本机。 实验 改了什么 哪条证据改变了下一步计划 V3 C 先练一步，再按 80/20 练两步 C 快球首步走成半米的比例降到 0%，第三步仍达 59.4%。于是把监督延长到第三步 V4 D 后半程按 80/10/10…",
+      "url": "./GENESIS_TEXTBOOK.html#111-%E6%8A%8A%E4%B8%89%E4%BB%A3%E5%AE%9E%E9%AA%8C%E8%BF%9E%E8%B5%B7%E6%9D%A5",
+      "locale": "zh",
+      "kind": "section",
+      "body": "11.1 把三代实验连起来 第 9 章请你在看到结果前写下判断规则。现在可以打开下面这份回顾。数字来自项目的实验交接记录，版本链接指向实验方法，正式逐题材料保留在本机。 实验 改了什么 哪条证据改变了下一步计划 V3 C 先练一步，再按 80/20 练两步 C 快球首步走成半米的比例降到 0%，第三步仍达 59.4%。于是把监督延长到第三步 V4 D 后半程按 80/10/10 练三步 快球第二到第三步换档减少，但 D 第五步只有两个种子完整作答。需要检查测量方式 V4.1 固定预测特征，换读出方法 在公开慢球样例上，D 第五步用连续读出平均只前进 0.145 米，正确值为 0.5 米。继续查模型内部 V3、V4 都未通过正式比较。V4.1 和 V4.2 使用公开合成样例解释现象。不要把两套样例拼成一张进步曲线。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-112-把尺子换掉再测一次",
+      "title": "11.2 把尺子换掉，再测一次",
+      "description": "例题。 连续读出的位置是 0、0.8、1.6、2.4 米。把每个位置取到最近的半米，得到 0、1、1.5、2.5 米。原来每步都是 0.8 米，现在看起来依次走了 1、0.5、1 米。 如果你只拿到这串取整数字，能确定小球真的改变过速度吗？上面的构造已经给出了反例。但如果真实步幅是 1 米，连续结果每秒仍少走 0.2 米。平滑和准确是两个问题…",
+      "url": "./GENESIS_TEXTBOOK.html#112-%E6%8A%8A%E5%B0%BA%E5%AD%90%E6%8D%A2%E6%8E%89%E5%86%8D%E6%B5%8B%E4%B8%80%E6%AC%A1",
+      "locale": "zh",
+      "kind": "section",
+      "body": "11.2 把尺子换掉，再测一次 例题。 连续读出的位置是 0、0.8、1.6、2.4 米。把每个位置取到最近的半米，得到 0、1、1.5、2.5 米。原来每步都是 0.8 米，现在看起来依次走了 1、0.5、1 米。 如果你只拿到这串取整数字，能确定小球真的改变过速度吗？上面的构造已经给出了反例。但如果真实步幅是 1 米，连续结果每秒仍少走 0.2 米。平滑和准确是两个问题。 要单独检查取整，先算一次连续坐标，再对这份结果取整。直接比较两种独立读出器时，模板和归一化方法也可能同时改变。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-113-第五步之前模型手里有什么",
+      "title": "11.3 第五步之前，模型手里有什么？",
+      "description": "把循环单元想成一个每秒更新一次的函数。它接收一张特征图和上次留下的状态，更新状态，再预测下一张图。预测第 5 帧之前，先在纸上写出下列时间线。 时刻 −1 0 1 2 3 | 4 | 5 预测第 5 帧 └── 已进入旧状态 ────┘ 当前输入 待预测 第 4 帧只进入一次。若你先把第 4…",
+      "url": "./GENESIS_TEXTBOOK.html#113-%E7%AC%AC%E4%BA%94%E6%AD%A5%E4%B9%8B%E5%89%8D%E6%A8%A1%E5%9E%8B%E6%89%8B%E9%87%8C%E6%9C%89%E4%BB%80%E4%B9%88",
+      "locale": "zh",
+      "kind": "section",
+      "body": "11.3 第五步之前，模型手里有什么？ 把循环单元想成一个每秒更新一次的函数。它接收一张特征图和上次留下的状态，更新状态，再预测下一张图。预测第 5 帧之前，先在纸上写出下列时间线。 时刻 −1 0 1 2 3 | 4 | 5 预测第 5 帧 └── 已进入旧状态 ────┘ 当前输入 待预测 第 4 帧只进入一次。若你先把第 4 帧放进旧状态，又把它当成当前输入，模型就多看了一次。这会破坏下面的对照。 V4.2 在同一个时刻分别替换这两项。表内是 D 组慢球第五步的原读出命中数，位置误差不超过 0.25 米算命中。每格都是同一批 5 个种子各 100 窗。 进入循环单元前的状态 第 4 帧用模型预测 第 4 帧用真实编码 自由推演保留 PL 99 EL 200 等长真实历史重建 PS 70 ES 453 先横着读。状态沿用自由推演时，纠正当前输入多命中 101 次。状态从真实历史重建时，同样的纠正多命中 383 次。 再竖着读。当前输入来自预测时，纠正状态少命中 29 次。当前输入来自真实观察时，纠正状态却多命中 253 次。 同一项干预的效果随另一项条件改变。 两个差值再相减得到 282 次，即 56.4 个百分点。这是命中率上的交互，报告里的 interaction_m 用位置误差计算，单位和符号都要另看。 再试一次，只把真实第 3、4 帧交给从零开始的模型，Reset 命中 486 次。它得到两张新观察，PL 只",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-114-亲手审一次结论",
+      "title": "11.4 亲手审一次结论",
+      "description": "练习一。 PL 在五个种子中分别命中 56、12、4、13、14 次。EL 分别命中 83、40、17、41、19 次。逐对相减。能否据此断定恰好有 101 个原本失败的样例变对？ 练习二。 一颗球应当向右走 0.5 米。两个样例的预测分别向右走 1.5 米、向左走 0.5 米。求平均向前步幅，再求平均步幅向量误差。 核对。 第一题的差为…",
+      "url": "./GENESIS_TEXTBOOK.html#114-%E4%BA%B2%E6%89%8B%E5%AE%A1%E4%B8%80%E6%AC%A1%E7%BB%93%E8%AE%BA",
+      "locale": "zh",
+      "kind": "section",
+      "body": "11.4 亲手审一次结论 练习一。 PL 在五个种子中分别命中 56、12、4、13、14 次。EL 分别命中 83、40、17、41、19 次。逐对相减。能否据此断定恰好有 101 个原本失败的样例变对？ 练习二。 一颗球应当向右走 0.5 米。两个样例的预测分别向右走 1.5 米、向左走 0.5 米。求平均向前步幅，再求平均步幅向量误差。 核对。 第一题的差为 27、28、13、28、5，五对均改善。101 是新增命中减去丢失命中的净值。要知道实际救回几题，还得查逐题配对统计中的 gained_hit 和 lost_hit。五个种子重复使用同一批窗口，500 个计数也不能当作 500 次独立训练。第二题的平均向前步幅为 0.5 米，平均向量误差却是 1 米。先算每题误差再平均，才能避免方向相反的错误互相抵消。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第-12-章-训练时可以看答案吗",
+      "title": "第 12 章 训练时可以看答案吗？",
+      "description": "训练投篮时，教练可以告诉你球偏了多少。比赛时，教练不能在球落地前把落点告诉你。训练世界模型也有两条信息路径。我们要分清哪条路径在生成预测，哪条路径在衡量预测。",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC-12-%E7%AB%A0-%E8%AE%AD%E7%BB%83%E6%97%B6%E5%8F%AF%E4%BB%A5%E7%9C%8B%E7%AD%94%E6%A1%88%E5%90%97",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "第 12 章 训练时可以看答案吗？ 训练投篮时，教练可以告诉你球偏了多少。比赛时，教练不能在球落地前把落点告诉你。训练世界模型也有两条信息路径。我们要分清哪条路径在生成预测，哪条路径在衡量预测。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-121-画出两条路径",
+      "title": "12.1 画出两条路径",
+      "description": "V5 设计草案 提出给 D 组增加一个训练目标，得到 E 组。这里练习审方案，尚无 V5 成绩。 两条路径都从真实的第 −1、0 帧开始。记 H₁ 为自主路径处理完自己预测的第 1 帧后留下的状态，T₁ 为同一模型处理完真实第 1 帧后留下的参照状态。下标表示已经处理完的时刻。 预测内容 自主路径用什么 训练时额外比较什么 第 1 帧 初始两帧…",
+      "url": "./GENESIS_TEXTBOOK.html#121-%E7%94%BB%E5%87%BA%E4%B8%A4%E6%9D%A1%E8%B7%AF%E5%BE%84",
+      "locale": "zh",
+      "kind": "section",
+      "body": "12.1 画出两条路径 V5 设计草案 提出给 D 组增加一个训练目标，得到 E 组。这里练习审方案，尚无 V5 成绩。 两条路径都从真实的第 −1、0 帧开始。记 H₁ 为自主路径处理完自己预测的第 1 帧后留下的状态，T₁ 为同一模型处理完真实第 1 帧后留下的参照状态。下标表示已经处理完的时刻。 预测内容 自主路径用什么 训练时额外比较什么 第 1 帧 初始两帧 两路输入还相同 第 2 帧 预测的第 1 帧与先前状态 H₁ 与 T₁ 第 3 帧 预测的第 2 帧与先前状态 H₂ 与 T₂ T₁ 和 T₂ 只出现在损失计算中。把 T₁ 塞回自主路径会让第二步提前获得真实历史。即使代码写了 detach，这条信息通路仍然存在。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-122-手算一次停止梯度",
+      "title": "12.2 手算一次停止梯度",
+      "description": "把整张状态图暂时缩成一个数。取参数 w=2，自主输出 H=2w，参照输出 T=3w，损失是 (H−T)²。此刻 H=4，T=6，损失是 4。 两边都求导时，损失等于 w²，梯度是 4。 固定这一次算出的参照值 6，损失对 w 的导数是 2×(2w−6)×2，代入得到 −8…",
+      "url": "./GENESIS_TEXTBOOK.html#122-%E6%89%8B%E7%AE%97%E4%B8%80%E6%AC%A1%E5%81%9C%E6%AD%A2%E6%A2%AF%E5%BA%A6",
+      "locale": "zh",
+      "kind": "section",
+      "body": "12.2 手算一次停止梯度 把整张状态图暂时缩成一个数。取参数 w=2，自主输出 H=2w，参照输出 T=3w，损失是 (H−T)²。此刻 H=4，T=6，损失是 4。 两边都求导时，损失等于 w²，梯度是 4。 固定这一次算出的参照值 6，损失对 w 的导数是 2×(2w−6)×2，代入得到 −8。 同样的前向数值，更新方向竟然相反。下一轮参数改变后，参照值会重新计算。停止梯度只固定本次反向传播中的参照端。 下面的例子只依赖 CPU 版 PyTorch，不读取项目数据，也不更新参数。先遮住输出注释，猜两个结果。 import torch for stop in (False, True): w = torch.tensor(2.0, requires_grad=True) h, t = 2 * w, 3 * w if stop: t = t.detach() loss = (h - t).square() loss.backward() print(stop, loss.item(), w.grad.item()) # False 4.0 4.0 # True 4.0 -8.0",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-123-为什么不直接把状态损失压到零",
+      "title": "12.3 为什么不直接把状态损失压到零？",
+      "description": "设两个方向的参照状态分别为 1 和 −1，自主状态分别为 0.8 和 −0.8。状态均方误差是 0.04。假如两路所有数值都缩小到原来的十分之一，误差就降到 0.0004。两路的相对偏差没有改善。极端情况下，每个输入都得到同一个常数状态，距离也能为零。 所以读报告要同时看状态幅值、方向区分能力和自主位置误差。V5 草案里的 λ…",
+      "url": "./GENESIS_TEXTBOOK.html#123-%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E7%9B%B4%E6%8E%A5%E6%8A%8A%E7%8A%B6%E6%80%81%E6%8D%9F%E5%A4%B1%E5%8E%8B%E5%88%B0%E9%9B%B6",
+      "locale": "zh",
+      "kind": "section",
+      "body": "12.3 为什么不直接把状态损失压到零？ 设两个方向的参照状态分别为 1 和 −1，自主状态分别为 0.8 和 −0.8。状态均方误差是 0.04。假如两路所有数值都缩小到原来的十分之一，误差就降到 0.0004。两路的相对偏差没有改善。极端情况下，每个输入都得到同一个常数状态，距离也能为零。 所以读报告要同时看状态幅值、方向区分能力和自主位置误差。V5 草案里的 λ 决定状态损失在总目标中的权重。即使两项损失数值相近，它们对共享参数产生的梯度也可能相差很大。要在公开样例上检查梯度，再冻结选择规则。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-124-给自己出一道泄漏测试",
+      "title": "12.4 给自己出一道泄漏测试",
+      "description": "固定模型和最初两张画面，只把训练样例的真实第 2 帧换成另一张。先写下预测，再展开答案。 自主预测的第 1 至 5 帧应当怎样变化？ 参照状态 T₁、T₂ 和训练损失哪些允许改变？ 如果检查只比较最终损失，漏掉了什么？ 核对。 在相同确定性环境、参数尚未更新时，自主预测应逐项相同。T₁ 必须不变。T₂ 和涉及第 2…",
+      "url": "./GENESIS_TEXTBOOK.html#124-%E7%BB%99%E8%87%AA%E5%B7%B1%E5%87%BA%E4%B8%80%E9%81%93%E6%B3%84%E6%BC%8F%E6%B5%8B%E8%AF%95",
+      "locale": "zh",
+      "kind": "section",
+      "body": "12.4 给自己出一道泄漏测试 固定模型和最初两张画面，只把训练样例的真实第 2 帧换成另一张。先写下预测，再展开答案。 自主预测的第 1 至 5 帧应当怎样变化？ 参照状态 T₁、T₂ 和训练损失哪些允许改变？ 如果检查只比较最终损失，漏掉了什么？ 核对。 在相同确定性环境、参数尚未更新时，自主预测应逐项相同。T₁ 必须不变。T₂ 和涉及第 2 帧的目标损失可以变化。总损失变化本来就合理，单看它无法检查答案是否流进了预测路径。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-125-哪些问题需要更早的观察",
+      "title": "12.5 哪些问题需要更早的观察？",
+      "description": "两段视频最后两帧都只有同一个封闭盒子。较早的一段能看到球进入盒内，另一段能看到球从盒后经过。假设两种情况等量出现，末两帧像素逐字节相同，且没有文件名、顺序等额外线索。仅凭这两帧判断球是否在盒内，最优平均正确率是多少？ 答案是 50%…",
+      "url": "./GENESIS_TEXTBOOK.html#125-%E5%93%AA%E4%BA%9B%E9%97%AE%E9%A2%98%E9%9C%80%E8%A6%81%E6%9B%B4%E6%97%A9%E7%9A%84%E8%A7%82%E5%AF%9F",
+      "locale": "zh",
+      "kind": "section",
+      "body": "12.5 哪些问题需要更早的观察？ 两段视频最后两帧都只有同一个封闭盒子。较早的一段能看到球进入盒内，另一段能看到球从盒后经过。假设两种情况等量出现，末两帧像素逐字节相同，且没有文件名、顺序等额外线索。仅凭这两帧判断球是否在盒内，最优平均正确率是多少？ 答案是 50%。 对相同输入给出同一个判断，每对只能答对一题。随机猜测也不能提高期望正确率。若允许回看早先亲眼见过的画面，输入信息才发生改变。 这是一道未来实验设计题。检索时只允许查看同一轨迹、当前时刻之前的实际观测。单独保存推断和预测，避免把猜测当作新证据。再加一个打乱历史的对照，检查提升是否来自正确片段。V5 仍只比较 D 和 E。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-附录-怎样在自己的电脑上继续学",
+      "title": "附录 怎样在自己的电脑上继续学",
+      "description": "附录 怎样在自己的电脑上继续学",
+      "url": "./GENESIS_TEXTBOOK.html#%E9%99%84%E5%BD%95-%E6%80%8E%E6%A0%B7%E5%9C%A8%E8%87%AA%E5%B7%B1%E7%9A%84%E7%94%B5%E8%84%91%E4%B8%8A%E7%BB%A7%E7%BB%AD%E5%AD%A6",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "附录 怎样在自己的电脑上继续学",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-a-从哪几个文件开始读",
+      "title": "A. 从哪几个文件开始读",
+      "description": "下列链接固定到 V2 提交，方便与书中示例逐行对照。分支上的实验版本可能与默认分支不同。 想弄清的问题 打开文件后搜索 同一末帧怎样配不同方向 motion_pairs.py 的 windows 状态如何保留 shared_visual_world_model.py 的 _update 、 forward 未来帧交给了谁…",
+      "url": "./GENESIS_TEXTBOOK.html#a-%E4%BB%8E%E5%93%AA%E5%87%A0%E4%B8%AA%E6%96%87%E4%BB%B6%E5%BC%80%E5%A7%8B%E8%AF%BB",
+      "locale": "zh",
+      "kind": "section",
+      "body": "A. 从哪几个文件开始读 下列链接固定到 V2 提交，方便与书中示例逐行对照。分支上的实验版本可能与默认分支不同。 想弄清的问题 打开文件后搜索 同一末帧怎样配不同方向 motion_pairs.py 的 windows 状态如何保留 shared_visual_world_model.py 的 _update 、 forward 未来帧交给了谁 shared_visual_objective.py 的 z_target A 和 B 怎样切片 motion_v2_train.py 的 training_loss 为什么只赢两对 motion_v2_score.py 的 pair_decision 、 verdict 第一次读代码只追一个变量。用纸写下它在哪里创建、形状是什么、下一次被谁读取。例如沿着 future_frames 查下去，确认它没有进入在线预测器。第二次再追损失和梯度。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-b-arch-linux-上的最小练习",
+      "title": "B. Arch Linux 上的最小练习",
+      "description": "用文本编辑器把第 3 章第一段程序保存到个人练习目录。以下命令适用于 fish，从该目录执行，前两行检查环境。第 5 章的可选练习只需要能导入 PyTorch 的解释器。 python3 --version pwd python3 steps.py 若提示找不到文件，检查当前目录和文件名。若出现 ModuleNotFoundError: torch…",
+      "url": "./GENESIS_TEXTBOOK.html#b-arch-linux-%E4%B8%8A%E7%9A%84%E6%9C%80%E5%B0%8F%E7%BB%83%E4%B9%A0",
+      "locale": "zh",
+      "kind": "section",
+      "body": "B. Arch Linux 上的最小练习 用文本编辑器把第 3 章第一段程序保存到个人练习目录。以下命令适用于 fish，从该目录执行，前两行检查环境。第 5 章的可选练习只需要能导入 PyTorch 的解释器。 python3 --version pwd python3 steps.py 若提示找不到文件，检查当前目录和文件名。若出现 ModuleNotFoundError: torch ，说明当前解释器没有找到 PyTorch。可以跳过可选练习，或者使用电脑上已经安装 PyTorch 的虚拟环境解释器执行 gradient.py 。无需重装显卡驱动或改动 ComfyUI 环境。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-c-复现实验时分清五件事",
+      "title": "C. 复现实验时分清五件事",
+      "description": "记录 能帮你核对的事情 单靠它无法保证的事情 Git 提交 追踪的源文件版本 没有本地修改或私有数据变化 随机种子 指定随机序列的起点 两次执行调用随机数的顺序一致 确定性设置 约束支持范围内的计算路径 跨软件版本、硬件完全一致 事先独立保存的 SHA-256 当前文件与当时记录是否一致 文件内容科学正确、事后补存可证明历史 冻结评测计划…",
+      "url": "./GENESIS_TEXTBOOK.html#c-%E5%A4%8D%E7%8E%B0%E5%AE%9E%E9%AA%8C%E6%97%B6%E5%88%86%E6%B8%85%E4%BA%94%E4%BB%B6%E4%BA%8B",
+      "locale": "zh",
+      "kind": "section",
+      "body": "C. 复现实验时分清五件事 记录 能帮你核对的事情 单靠它无法保证的事情 Git 提交 追踪的源文件版本 没有本地修改或私有数据变化 随机种子 指定随机序列的起点 两次执行调用随机数的顺序一致 确定性设置 约束支持范围内的计算路径 跨软件版本、硬件完全一致 事先独立保存的 SHA-256 当前文件与当时记录是否一致 文件内容科学正确、事后补存可证明历史 冻结评测计划 数据划分、预算、门槛事先明确 留出数据涵盖真实世界所有场景",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-d-显存内存和训练时间",
+      "title": "D. 显存、内存和训练时间",
+      "description": "独立显卡显存存放在 GPU 上计算的数据。系统内存还要容纳操作系统、浏览器、CPU 张量和数据加载进程。zram 用压缩换取有效内存，磁盘 swap 提供更慢的后备空间。两者都不会扩大独立显卡的物理显存容量。 PyTorch 的 allocated 表示张量等正在使用的分配量，reserved…",
+      "url": "./GENESIS_TEXTBOOK.html#d-%E6%98%BE%E5%AD%98%E5%86%85%E5%AD%98%E5%92%8C%E8%AE%AD%E7%BB%83%E6%97%B6%E9%97%B4",
+      "locale": "zh",
+      "kind": "section",
+      "body": "D. 显存、内存和训练时间 独立显卡显存存放在 GPU 上计算的数据。系统内存还要容纳操作系统、浏览器、CPU 张量和数据加载进程。zram 用压缩换取有效内存，磁盘 swap 提供更慢的后备空间。两者都不会扩大独立显卡的物理显存容量。 PyTorch 的 allocated 表示张量等正在使用的分配量，reserved 表示缓存分配器管理的总量。两者有包含关系，不能相加，也不等于整卡总占用。项目报告中 A 的两个峰值为 26.39 和 56 MiB，B 为 32.58 和 58 MiB，只描述该小模型和当时配置。 V2 的稳态吞吐约为每秒 6,244 和 5,128 个窗口。做同样数量的窗口，B 所需时间相对 A 约为 6,244/5,128≈1.22 倍。吞吐下降约 18%，时间增加约 22%，两个百分数采用的分母不同。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-e-下一本读什么",
+      "title": "E. 下一本读什么",
+      "description": "Python 官方中文教程 ：优先看控制流、数据结构和异常。 PyTorch 入门教程 ：先读 Tensors 和 Automatic Differentiation，再读 Optimization Loop。 《动手学深度学习》中文版 ：补线性代数、自动微分和卷积神经网络。 I-JEPA 原论文…",
+      "url": "./GENESIS_TEXTBOOK.html#e-%E4%B8%8B%E4%B8%80%E6%9C%AC%E8%AF%BB%E4%BB%80%E4%B9%88",
+      "locale": "zh",
+      "kind": "section",
+      "body": "E. 下一本读什么 Python 官方中文教程 ：优先看控制流、数据结构和异常。 PyTorch 入门教程 ：先读 Tensors 和 Automatic Differentiation，再读 Optimization Loop。 《动手学深度学习》中文版 ：补线性代数、自动微分和卷积神经网络。 I-JEPA 原论文 ：先找上下文编码器、预测器和目标编码器，再比较图像区域预测与本书时间预测的区别。 合上教材，回到第一页那支笔。现在你应该会先问两张照片相隔多久、拍摄后有没有人继续推动它、哪些未来从这些观测根本无法区分。能问清这些问题，就能开始设计自己的世界模型实验。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-project-genesis-基础知识清单",
+      "title": "Project Genesis 基础知识清单",
+      "description": "Project Genesis 基础知识清单",
+      "url": "./GENESIS_TEXTBOOK.html#project-genesis-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E6%B8%85%E5%8D%95",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "Project Genesis 基础知识清单",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-先决定你今天想做什么",
+      "title": "先决定你今天想做什么",
+      "description": "目标 先掌握 最小成果 看懂 Dot 的报告，决定下轮实验 第 1、2、7、8 章 能说清哪一步失败，缺答影响哪项结论 跟着 Astra 审代码 再读第 3–6 章 能画出真实画面、预测特征和梯度各自的路径 自己设计一次对照实验 再读第 9、10 章和附录 写一张有对照、有预算、有停止条件的实验单 今天先做一件事。 画一条直线，在上面标出…",
+      "url": "./GENESIS_TEXTBOOK.html#%E5%85%88%E5%86%B3%E5%AE%9A%E4%BD%A0%E4%BB%8A%E5%A4%A9%E6%83%B3%E5%81%9A%E4%BB%80%E4%B9%88",
+      "locale": "zh",
+      "kind": "section",
+      "body": "先决定你今天想做什么 目标 先掌握 最小成果 看懂 Dot 的报告，决定下轮实验 第 1、2、7、8 章 能说清哪一步失败，缺答影响哪项结论 跟着 Astra 审代码 再读第 3–6 章 能画出真实画面、预测特征和梯度各自的路径 自己设计一次对照实验 再读第 9、10 章和附录 写一张有对照、有预算、有停止条件的实验单 今天先做一件事。 画一条直线，在上面标出 7、8、9、10 米。球上一秒在 7 米，现在在 8 米。假如模型接着报 8.5、9.5 米，它在哪一秒走慢了？想好答案再往下读。 第一秒只走了 0.5 米，第二秒走了 1 米。若分不清位置和步幅，先做练习册第一站。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-基础知识与掌握标准",
+      "title": "基础知识与掌握标准",
+      "description": "每一项以能独立完成右边的任务为准。第一次碰到陌生词，直接翻到相应章节。无需先修完整的大学数学课程。 自查 主题 学到什么程度 教材 □ 四则运算、比例、单位 算出 825/1500，区分米、米/秒和无量纲比例 1、7 □ 代数、坐标、向量 用两帧求速度，用向量投影区分落后与偏航 1、2 □ 图像采样 举出不同真实运动产生相同输入的例子 2 □…",
+      "url": "./GENESIS_TEXTBOOK.html#%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E4%B8%8E%E6%8E%8C%E6%8F%A1%E6%A0%87%E5%87%86",
+      "locale": "zh",
+      "kind": "section",
+      "body": "基础知识与掌握标准 每一项以能独立完成右边的任务为准。第一次碰到陌生词，直接翻到相应章节。无需先修完整的大学数学课程。 自查 主题 学到什么程度 教材 □ 四则运算、比例、单位 算出 825/1500，区分米、米/秒和无量纲比例 1、7 □ 代数、坐标、向量 用两帧求速度，用向量投影区分落后与偏航 1、2 □ 图像采样 举出不同真实运动产生相同输入的例子 2 □ Python 看懂列表、切片、循环、函数、字典、assert 和 NaN 3、7 □ 张量与卷积 说出 [16,2,1,64,64] 的五个轴，并找出时间轴 3、4 □ 导数与优化 手算一次平方损失的更新，解释两个目标为何可能拉向不同方向 5 □ 神经网络与 JEPA 解释编码器、状态、预测器、目标编码器、读出器的职责 4–6 □ 基础统计 从逐题误差计算均值、覆盖率和 R，理解 P95 与配对种子 7、8 □ 实验设计 防止同源轨迹泄漏，区分同更新数与同计算量 8、9 □ 循环状态与读出 画出预测第五帧时使用的历史，区分恢复回答与恢复定位 11 □ 梯度与信息泄漏 用反例说明停止梯度后哪些真实信息仍能进入预测 12 □ 工程复现 分清提交、哈希、随机种子、确定性和显存统计的作用 附录",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-十分钟摸底",
+      "title": "十分钟摸底",
+      "description": "每题 1 分。先在纸上写答案，不熟悉 Python 也可以用自然语言解释。 小球在 0.5 秒内前进 1 米，速度大小是多少？ 开头的小球第 2 秒末落后多少？第 2 秒实际走了多少？ 真值 (3,4)，预测 (0,0)。欧氏距离是多少？ 如果两题的输入一模一样，答案却不同，确定性模型能两题都精确答对吗？ 四帧按时间排成…",
+      "url": "./GENESIS_TEXTBOOK.html#%E5%8D%81%E5%88%86%E9%92%9F%E6%91%B8%E5%BA%95",
+      "locale": "zh",
+      "kind": "section",
+      "body": "十分钟摸底 每题 1 分。先在纸上写答案，不熟悉 Python 也可以用自然语言解释。 小球在 0.5 秒内前进 1 米，速度大小是多少？ 开头的小球第 2 秒末落后多少？第 2 秒实际走了多少？ 真值 (3,4)，预测 (0,0)。欧氏距离是多少？ 如果两题的输入一模一样，答案却不同，确定性模型能两题都精确答对吗？ 四帧按时间排成 [−1,0,1,2]。Python 切片 [:2] 取哪两帧？ 800 个样本、每批 16 个、40 轮，每批更新一次，共多少次？ 模型在 300 题中答出 294 题。覆盖率多少？按 Genesis 规则能直接报这组平均误差吗？ B 训练最后一批损失大于 A，能断言 B 的第五步更差吗？ 同一轨迹前半段用于训练、后半段用于考试，能测出对全新轨迹家族的泛化吗？ 为什么给第 2 步补真实画面的成绩要单列？",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-对答案",
+      "title": "对答案",
+      "description": "2 m/s。2. 落后 0.5 m，第二秒前进 1 m。3. 5 m。4. 不能，确定性映射对相同输入只给一种输出。5. −1 和 0。6. 2,000 次。7. 98%，该组只报覆盖和无效情况。8. 不能，训练目标不同且最后一批没有检验泛化。9. 不能，训练与评测共享来源。10. 真实画面提供了自主推演时拿不到的信息。 选起点。 第 1–4…",
+      "url": "./GENESIS_TEXTBOOK.html#%E5%AF%B9%E7%AD%94%E6%A1%88",
+      "locale": "zh",
+      "kind": "section",
+      "body": "对答案 2 m/s。2. 落后 0.5 m，第二秒前进 1 m。3. 5 m。4. 不能，确定性映射对相同输入只给一种输出。5. −1 和 0。6. 2,000 次。7. 98%，该组只报覆盖和无效情况。8. 不能，训练目标不同且最后一批没有检验泛化。9. 不能，训练与评测共享来源。10. 真实画面提供了自主推演时拿不到的信息。 选起点。 第 1–4 题出错，从第 1 章开始。第 5–6 题出错，先做第 3 章练习。第 7–10 题出错，重点读第 7–9 章。全部答对可以先试第 10 章的结课作业。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-建议的七次学习安排",
+      "title": "建议的七次学习安排",
+      "description": "每次留 25–40 分钟。将答案写在自己的笔记里，不需要新建训练目录。 次数 阅读 本次交付给自己 1 第 1、2 章 手画两条同末帧、相反来向的轨迹 2 第 3 章 独立运行步幅脚本，改一个预测值，先猜结果再验证 3 第 4 章 从纸上的两幅图一路画到预测坐标 4 第 5、6 章 手算一次梯度，指出第二步损失如何影响第一步 5 第 7 章…",
+      "url": "./GENESIS_TEXTBOOK.html#%E5%BB%BA%E8%AE%AE%E7%9A%84%E4%B8%83%E6%AC%A1%E5%AD%A6%E4%B9%A0%E5%AE%89%E6%8E%92",
+      "locale": "zh",
+      "kind": "section",
+      "body": "建议的七次学习安排 每次留 25–40 分钟。将答案写在自己的笔记里，不需要新建训练目录。 次数 阅读 本次交付给自己 1 第 1、2 章 手画两条同末帧、相反来向的轨迹 2 第 3 章 独立运行步幅脚本，改一个预测值，先猜结果再验证 3 第 4 章 从纸上的两幅图一路画到预测坐标 4 第 5、6 章 手算一次梯度，指出第二步损失如何影响第一步 5 第 7 章 解释缺答后为什么可能有位置误差却没有步幅 6 第 8、9 章 给 V2 写一条有证据的结论和一条不能断言的结论 7 第 10 章 独立写一页实验计划，对照评分表修改一次",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-进阶自测--读懂-v42-和-v5",
+      "title": "进阶自测 · 读懂 V4.2 和 V5",
+      "description": "完成前七次学习后，可以分两次做下面的练习。第一次只用纸笔读第 11 章，第二次读第 12 章，可选用 CPU 验证梯度。没有独立显卡也可以完成。 先试一道题 需要掌握的知识 卡住时回看 预测位置为 0、0.5、1.5 米，第二秒走了多远？ 相邻差分和累计误差 1.2、11.2 100 题答了 90 题，72…",
+      "url": "./GENESIS_TEXTBOOK.html#%E8%BF%9B%E9%98%B6%E8%87%AA%E6%B5%8B--%E8%AF%BB%E6%87%82-v42-%E5%92%8C-v5",
+      "locale": "zh",
+      "kind": "section",
+      "body": "进阶自测 · 读懂 V4.2 和 V5 完成前七次学习后，可以分两次做下面的练习。第一次只用纸笔读第 11 章，第二次读第 12 章，可选用 CPU 验证梯度。没有独立显卡也可以完成。 先试一道题 需要掌握的知识 卡住时回看 预测位置为 0、0.5、1.5 米，第二秒走了多远？ 相邻差分和累计误差 1.2、11.2 100 题答了 90 题，72 题命中。覆盖率、全体命中率、已答命中率分别是多少？ 分母与条件比例 7.1、11.4 换记忆后，一组少命中 29 次，另一组多命中 253 次。还缺什么条件才能解释？ 两因素对照与交互 11.3 预测第五帧，当前输入为第四帧，更新前的状态应处理到哪里？ 循环状态的时间顺序 4.4、11.3 把真实状态 detach 后送入自主路径，能防止泄漏吗？ 前向信息流与反向梯度 5.1、12.1–12.4 最近两帧完全相同但答案相反，继续加参数能区分这对题吗？ 可观测性与历史信息 2.2、12.5 答案。 ① 1 米。② 90%、72%、80%，按项目规则还不能报告全组位置均值。③ 需要说明当前特征来自预测还是真实画面。④ 第三帧。⑤ 不能，detach 只切断梯度。⑥ 在没有其他线索时不能。 完成标准。 不看答案，画出第 5 步前的状态、当前特征和待预测画面。用两种颜色标出考试时可用的信息与训练专用的参照信息。最后用一句话解释为什么 Reset 的高命中率不能计作自主推演成绩。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-可以以后再学",
+      "title": "可以以后再学",
+      "description": "想研究力和碰撞时再补微积分、冲量与数值积分。想研究不确定未来时再补概率分布、似然和校准。想研究规划时再补搜索、控制与强化学习。想读大型视觉模型论文时再学注意力、Transformer 和分布式训练。 阅读和纸笔练习无需 GPU。教材里的基础程序只用 Python 标准库，可选实验用 CPU 版 PyTorch。保留原来的训练环境和私有存档即可。",
+      "url": "./GENESIS_TEXTBOOK.html#%E5%8F%AF%E4%BB%A5%E4%BB%A5%E5%90%8E%E5%86%8D%E5%AD%A6",
+      "locale": "zh",
+      "kind": "section",
+      "body": "可以以后再学 想研究力和碰撞时再补微积分、冲量与数值积分。想研究不确定未来时再补概率分布、似然和校准。想研究规划时再补搜索、控制与强化学习。想读大型视觉模型论文时再学注意力、Transformer 和分布式训练。 阅读和纸笔练习无需 GPU。教材里的基础程序只用 Python 标准库，可选实验用 CPU 版 PyTorch。保留原来的训练环境和私有存档即可。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-genesis-练习册--一颗球的五秒钟",
+      "title": "Genesis 练习册 · 一颗球的五秒钟",
+      "description": "拿一张纸，画出五个时间格，先写预测再对答案。所有数字都是课堂构造的例题。可选代码只用 Python 3 标准库。每道题下面的答案可以展开。",
+      "url": "./GENESIS_TEXTBOOK.html#genesis-%E7%BB%83%E4%B9%A0%E5%86%8C--%E4%B8%80%E9%A2%97%E7%90%83%E7%9A%84%E4%BA%94%E7%A7%92%E9%92%9F",
+      "locale": "zh",
+      "kind": "chapter",
+      "body": "Genesis 练习册 · 一颗球的五秒钟 拿一张纸，画出五个时间格，先写预测再对答案。所有数字都是课堂构造的例题。可选代码只用 Python 3 标准库。每道题下面的答案可以展开。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第一站--哪一秒出了错",
+      "title": "第一站 · 哪一秒出了错",
+      "description": "对应第 1、3、7 章。小球从左向右匀速运动，帧间隔 1 秒。观测时刻 −1 和 0 的坐标分别为 7 米、8 米。表中只看水平坐标。 时刻（秒） 0 1 2 3 4 5 真实位置（米） 8 9 10 11 12 13 模型位置（米） 8 8.5 9.5 缺答 11.5 13 分别列出五个预测时刻的位置绝对误差、五个时间段的有向步幅。缺答先留空…",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC%E4%B8%80%E7%AB%99--%E5%93%AA%E4%B8%80%E7%A7%92%E5%87%BA%E4%BA%86%E9%94%99",
+      "locale": "zh",
+      "kind": "section",
+      "body": "第一站 · 哪一秒出了错 对应第 1、3、7 章。小球从左向右匀速运动，帧间隔 1 秒。观测时刻 −1 和 0 的坐标分别为 7 米、8 米。表中只看水平坐标。 时刻（秒） 0 1 2 3 4 5 真实位置（米） 8 9 10 11 12 13 模型位置（米） 8 8.5 9.5 缺答 11.5 13 分别列出五个预测时刻的位置绝对误差、五个时间段的有向步幅。缺答先留空。 位置覆盖率和步幅覆盖率分别是多少？最后位置正确能说明每秒都走得正确吗？ 如果用 10.5 米补上空格，会悄悄引入什么假设？ 核对计算 误差依次为 0.5、0.5、未知、0.5、0 米。步幅依次为 0.5、1、未知、未知、1.5 米。位置覆盖 4/5，步幅覆盖 3/5。第 5 秒多走了半米，恰好补回此前的落后。 补成 10.5 米假设中间两秒均匀前进。另一个同样符合端点的过程是先停一秒再走两米。保留缺答才能看见这个不确定性。 可选验证。 在 Python 里运行这段代码，然后只把 None 改成 9.5，再预测哪两个步幅会改变。 x = [8, 8.5, 9.5, None, 11.5, 13] step = [None if None in (a, b) else b - a for a, b in zip(x, x[1:])] error = [None if p is None else abs(p - (8 + t)) for t,",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第二站--换了读出器救回几题",
+      "title": "第二站 · 换了读出器，救回几题",
+      "description": "对应第 6、7、11 章。下面每列都是同一题，数字为位置误差，单位米。误差 ≤0.25 米算命中。 方法 甲 乙 丙 丁 戊 己 原读出 缺答 缺答 0 0.5 0 0.5 新读出 0.2 1.2 0.4 0.25 0.1 0.5 抄下这句话，填入五个数。新增回答 __ 题，其中命中 __ 题。全部样例中新增命中 __ 题，丢失命中 __ 题，净增加…",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC%E4%BA%8C%E7%AB%99--%E6%8D%A2%E4%BA%86%E8%AF%BB%E5%87%BA%E5%99%A8%E6%95%91%E5%9B%9E%E5%87%A0%E9%A2%98",
+      "locale": "zh",
+      "kind": "section",
+      "body": "第二站 · 换了读出器，救回几题 对应第 6、7、11 章。下面每列都是同一题，数字为位置误差，单位米。误差 ≤0.25 米算命中。 方法 甲 乙 丙 丁 戊 己 原读出 缺答 缺答 0 0.5 0 0.5 新读出 0.2 1.2 0.4 0.25 0.1 0.5 抄下这句话，填入五个数。新增回答 __ 题，其中命中 __ 题。全部样例中新增命中 __ 题，丢失命中 __ 题，净增加 __ 题。 核对配对关系 依次填 2、1、2、1、1。甲、乙恢复输出，只有甲恢复定位。甲、丁进入命中范围，丙退出。丁恰好在边界上也算命中。原读出有缺答，按项目规则不计算两组整卷 MAE 的差值。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第三站--记忆和当前画面怎样配对",
+      "title": "第三站 · 记忆和当前画面怎样配对",
+      "description": "对应第 11 章。每格是同一组 100 题的命中数。沿行更换画面，沿列更换记忆。 历史记忆 预测画面 真实画面 自由推演 20 45 真实历史重建 15 90 当前画面固定为预测时，换记忆的净效果是多少？画面固定为真实时呢？ 同学提出“把真实记忆接回去，模型就能自主答对 90 题”。请指出两个错误。 若有一个种子改善 40 题，其余四个种子各退步 1…",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC%E4%B8%89%E7%AB%99--%E8%AE%B0%E5%BF%86%E5%92%8C%E5%BD%93%E5%89%8D%E7%94%BB%E9%9D%A2%E6%80%8E%E6%A0%B7%E9%85%8D%E5%AF%B9",
+      "locale": "zh",
+      "kind": "section",
+      "body": "第三站 · 记忆和当前画面怎样配对 对应第 11 章。每格是同一组 100 题的命中数。沿行更换画面，沿列更换记忆。 历史记忆 预测画面 真实画面 自由推演 20 45 真实历史重建 15 90 当前画面固定为预测时，换记忆的净效果是多少？画面固定为真实时呢？ 同学提出“把真实记忆接回去，模型就能自主答对 90 题”。请指出两个错误。 若有一个种子改善 40 题，其余四个种子各退步 1 题，平均改善和胜出种子数分别是多少？ 核对推论 换记忆的效果分别为 −5 和 +45 个百分点，两者相差 50 个百分点。90 题那一格同时换了画面和记忆。取得真实历史还使用了自主推演时拿不到的观测。只换记忆对应 15 题。 五个种子平均改善 (40−4)/5 = 7.2 题，胜出种子仅 1/5。报告平均值时同时列出配对方向，能看出收益是否依赖某一次初始化。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-第四站--审查一条训练路径",
+      "title": "第四站 · 审查一条训练路径",
+      "description": "对应第 5、12 章。下面是故意写错的伪代码。模型只允许看到最初两帧。real_1 是第一张未来真实画面的编码，pred_1 是模型自己预测的第一张特征图。 teacher_1 = update(real_1, memory_0).detach() student_1 = update(pred_1, memory_0) pred_2 = pred_1…",
+      "url": "./GENESIS_TEXTBOOK.html#%E7%AC%AC%E5%9B%9B%E7%AB%99--%E5%AE%A1%E6%9F%A5%E4%B8%80%E6%9D%A1%E8%AE%AD%E7%BB%83%E8%B7%AF%E5%BE%84",
+      "locale": "zh",
+      "kind": "section",
+      "body": "第四站 · 审查一条训练路径 对应第 5、12 章。下面是故意写错的伪代码。模型只允许看到最初两帧。real_1 是第一张未来真实画面的编码，pred_1 是模型自己预测的第一张特征图。 teacher_1 = update(real_1, memory_0).detach() student_1 = update(pred_1, memory_0) pred_2 = pred_1 + predict_delta(teacher_1) loss = visual_loss(pred_2, target_2) + weight * mse(student_1, teacher_1) 只改一行，堵住真实画面流进第二步预测的路径。再设计一个不用训练的测试。写清固定什么、改变什么、哪些输出必须相同。 核对修复和测试 把第三行改为 pred_2 = pred_1 + predict_delta(student_1) 。保留最后一行的参照目标。detach 阻止梯度传回参照端，前向计算仍能使用其数值。 固定权重、初始两帧、初始状态和确定性设置，关闭参数更新。只改变 real_1，比较两次的 pred_1、student_1 和 pred_2，它们应逐项相同。先确认 teacher_1 确实发生变化，否则这个扰动缺少辨别力。再对照检查错误版本能否被测出。一次通过不能排除所有泄漏路径。",
+      "source": "textbook"
+    },
+    {
+      "id": "textbook-zh-交卷前",
+      "title": "交卷前",
+      "description": "用三句话写你的结论，每句都带一个能核对的事实。 我观察到什么？写出分母、单位和缺答。 哪个对照改变了我的判断？写清两组之间只换了什么。 什么仍然未知？提出一个能够区分两种解释的最小实验。",
+      "url": "./GENESIS_TEXTBOOK.html#%E4%BA%A4%E5%8D%B7%E5%89%8D",
+      "locale": "zh",
+      "kind": "section",
+      "body": "交卷前 用三句话写你的结论，每句都带一个能核对的事实。 我观察到什么？写出分母、单位和缺答。 哪个对照改变了我的判断？写清两组之间只换了什么。 什么仍然未知？提出一个能够区分两种解释的最小实验。",
+      "source": "textbook"
+    }
+  ]
+}

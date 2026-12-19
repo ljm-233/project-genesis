@@ -1,14 +1,82 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-:root{--pg-ink:var(--theme-text);--pg-sub:var(--theme-muted);--pg-accent:var(--theme-accent);--pg-edge:var(--theme-line);--pg-hover:var(--theme-wash)}
+:root{
+ --pg-ink:var(--theme-text);--pg-sub:var(--theme-muted);--pg-accent:var(--theme-accent);
+ --pg-edge:var(--theme-line);--pg-hover:var(--theme-wash);
+ /* Motion tokens: shared durations, easing, distance and press scale.
+    Every transition/animation in this file references these tokens so the
+    reduced-motion overrides below can neutralise all of them in one place.
+    Motion policy (single source of truth; every stylesheet must follow it):
+    theme.js writes data-motion="full"|"reduce" from the explicit setting, so
+    data-motion="full" overrides the OS prefers-reduced-motion: reduce. Without
+    data-motion (no JS) the OS media query decides. Reduce rules are therefore
+    scoped to :root[data-motion="reduce"] and to
+    @media (prefers-reduced-motion: reduce) under :root:not([data-motion="full"]). */
+ --pg-motion-fast:120ms;
+ --pg-motion-base:190ms;
+ --pg-motion-slow:280ms;
+ --pg-motion-ease:cubic-bezier(.2,.72,.25,1);
+ --pg-motion-shift:.55rem;
+ --pg-motion-lift:-.14rem;
+ --pg-motion-press:.985;
+ --pg-focus-width:2px;
+}
+html{scroll-behavior:smooth}
+:root[data-motion="full"],
+:root:not([data-motion="reduce"]):has(body[data-motion="full"]){scroll-behavior:smooth!important}
+
+:root[data-motion="reduce"],
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]){
+ --pg-motion-fast:1ms;--pg-motion-base:1ms;--pg-motion-slow:1ms;
+ --pg-motion-shift:0px;--pg-motion-lift:0px;--pg-motion-press:1;
+ scroll-behavior:auto!important;
+}
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) *,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) *::before,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) *::after{
+ animation:none!important;transition:none!important;scroll-behavior:auto!important;
+}
+:root[data-motion="reduce"] :is(a:not([class*="skip"]),button:not([class*="skip"]),summary):active,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) :is(a:not([class*="skip"]),button:not([class*="skip"]),summary):active,
+:root[data-motion="reduce"] :is(.flow-path a:hover i,.demo-transport button:active,.demo-controls button:active,.demo-checkpoints button:active,.sandbox button:enabled:not([aria-disabled="true"]):active),
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) :is(.flow-path a:hover i,.demo-transport button:active,.demo-controls button:active,.demo-checkpoints button:active,.sandbox button:enabled:not([aria-disabled="true"]):active){
+ transform:none!important;
+}
+@media (prefers-reduced-motion:reduce){
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])){
+  --pg-motion-fast:1ms;--pg-motion-base:1ms;--pg-motion-slow:1ms;
+  --pg-motion-shift:0px;--pg-motion-lift:0px;--pg-motion-press:1;
+  scroll-behavior:auto!important;
+ }
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) *,
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) *::before,
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) *::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important;
+ }
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) :is(a:not([class*="skip"]),button:not([class*="skip"]),summary):active,
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) :is(.flow-path a:hover i,.demo-transport button:active,.demo-controls button:active,.demo-checkpoints button:active,.sandbox button:enabled:not([aria-disabled="true"]):active){
+  transform:none!important;
+ }
+}
+@supports selector(details::details-content){
+ :root[data-motion="reduce"] *::details-content,
+ :root:not([data-motion="full"]):has(body[data-motion="reduce"]) *::details-content{transition:none!important}
+ @media (prefers-reduced-motion:reduce){
+  :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) *::details-content{transition:none!important}
+ }
+}
 .pg-header{position:sticky;top:0;z-index:30;background:var(--theme-surface);border-bottom:1px solid var(--pg-edge)}
 .pg-shell{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.1rem;width:min(72rem,calc(100% - 2rem));margin-inline:auto;min-height:3.7rem}
 .pg-header a{color:var(--pg-sub);font:650 .82rem/1.3 system-ui,sans-serif;text-decoration:none;overflow-wrap:normal}
-.pg-header a:hover,.pg-header a:focus-visible{color:var(--pg-accent)}.pg-header a:focus-visible{outline:2px solid var(--pg-accent);outline-offset:2px}
+.pg-header a:hover,.pg-header a:focus-visible{color:var(--pg-accent)}.pg-header a:focus-visible{outline:var(--pg-focus-width) solid var(--pg-accent);outline-offset:2px}
 .pg-header .pg-logo{display:inline-flex;gap:.55rem;align-items:center;font-weight:850;letter-spacing:.035em;white-space:nowrap;color:var(--pg-ink)}
 .pg-mark{width:1.62rem;aspect-ratio:1;display:grid;place-items:center;border-radius:.44rem;background:var(--pg-accent);color:var(--theme-on-accent);font:bold .83rem system-ui}
 .pg-nav,.pg-tools{display:flex;align-items:center;gap:.2rem;padding:0;margin:0;flex-wrap:wrap}
-.pg-nav a,.pg-tools a{display:flex;align-items:center;justify-content:center;min-height:2.75rem;min-width:2.75rem;padding:.34rem .65rem;border-radius:.46rem;transition:background-color 160ms ease,color 160ms ease}
-.pg-nav a:hover,.pg-tools a:hover,.pg-nav a[aria-current="page"]{background:var(--pg-hover);color:var(--pg-accent)}
+.pg-nav a,.pg-tools a{display:flex;align-items:center;justify-content:center;min-height:2.75rem;min-width:2.75rem;padding:.34rem .65rem;border-radius:.46rem;transition:background-color var(--pg-motion-base) var(--pg-motion-ease),color var(--pg-motion-base) var(--pg-motion-ease),transform var(--pg-motion-fast) var(--pg-motion-ease)}
+.pg-nav a:hover,.pg-tools a:hover,.pg-nav a:focus-visible,.pg-tools a:focus-visible,.pg-nav a[aria-current="page"]{background:var(--pg-hover);color:var(--pg-accent)}
+.pg-nav a:active,.pg-tools a:active{transform:translateY(1px)}
 .pg-header .pg-strong{background:var(--pg-accent);color:var(--theme-on-accent);padding-inline:.75rem}.pg-header .pg-strong:hover{background:var(--theme-accent-strong);color:var(--theme-on-accent)}
 .pg-header .pg-nav[data-nav-lang=en],.pg-header [data-lang-to=zh]{display:none}
 :root[data-locale=en] .pg-header .pg-nav[data-nav-lang=zh],:root[data-locale=en] .pg-header [data-lang-to=en],
@@ -18,41 +86,120 @@
 :root:has(main [lang=en]:target,main [lang=en] :target,main[lang=en]:target,main[lang=en] :target) .pg-header .pg-nav[data-nav-lang=en]{display:flex}
 :root[data-locale=en] .pg-header [data-lang-to=zh],
 :root:has(main [lang=en]:target,main [lang=en] :target,main[lang=en]:target,main[lang=en] :target) .pg-header [data-lang-to=zh]{display:flex}
-:root:has(.pg-header) [id]{scroll-margin-top:4.5rem}
-@media(max-width:45rem){.pg-shell{width:calc(100% - 1.15rem);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .25rem;padding-top:.24rem}.pg-nav{grid-area:2 / 1 / auto / -1;justify-content:flex-start;border-top:1px solid var(--theme-wash);padding-block:.14rem}.pg-nav a{min-height:2.75rem;min-width:2.75rem;padding-inline:clamp(.42rem,1.8vw,.68rem);font-size:clamp(.71rem,3.2vw,.83rem)}.pg-tools{grid-area:1/2}.pg-header .pg-tools .pg-strong{display:none}:root:has(.pg-header) [id]{scroll-margin-top:5.8rem}}
-/* Animate live content rather than a full-page snapshot: the header and
-   links stay interactive even when the next click arrives mid-transition. */
-@media(prefers-reduced-motion:no-preference){
- html{scroll-behavior:smooth}
- .pg-header~main{animation:pg-arrival 220ms cubic-bezier(.2,.72,.25,1)}
- @keyframes pg-arrival{from{opacity:.76}}
- @media(max-width:45rem){
-  .pg-header~main{animation-duration:165ms}
-  @keyframes pg-arrival{from{opacity:.84}}
+@media(max-width:45rem){.pg-shell{width:calc(100% - 1.15rem);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .25rem;padding-top:.24rem}.pg-nav{grid-area:2 / 1 / auto / -1;justify-content:flex-start;border-top:1px solid var(--theme-wash);padding-block:.14rem}.pg-nav a{min-height:2.75rem;min-width:2.75rem;padding-inline:clamp(.42rem,1.8vw,.68rem);font-size:clamp(.71rem,3.2vw,.83rem)}.pg-tools{grid-area:1/2}.pg-header .pg-tools .pg-strong{display:none}}
+
+/* Unified, restrained interaction feedback. Only compositor-friendly
+   properties (opacity/transform) move; colour/border/shadow changes never
+   alter layout. Page-specific rules keep their own higher-specificity looks. */
+:where(a:not([class*="skip"]),button:not([class*="skip"]),summary,[role="button"]){
+ transition:
+  color var(--pg-motion-base) var(--pg-motion-ease),
+  background-color var(--pg-motion-base) var(--pg-motion-ease),
+  border-color var(--pg-motion-base) var(--pg-motion-ease),
+  box-shadow var(--pg-motion-base) var(--pg-motion-ease),
+  text-decoration-color var(--pg-motion-base) var(--pg-motion-ease),
+  opacity var(--pg-motion-base) var(--pg-motion-ease),
+  transform var(--pg-motion-fast) var(--pg-motion-ease);
+}
+/* Zero-specificity keyboard focus fallback: pages without a custom outline
+   still get a visible focus ring, while page-specific focus styles win. */
+:where(a,button,summary,[role="button"]):where(:focus-visible){
+ outline:var(--pg-focus-width) solid var(--pg-accent);outline-offset:2px;
+}
+:where(.home-cta,.home-routes a,.button,.action,.action-main,.research-primary,.doc-read-link,
+ .primary,.secondary,.lab-jump,.reader-search-clear,.doc-tabs a,.search-more,
+ .pg-header .pg-strong,.pg-foot-nav a){
+ transition:
+  color var(--pg-motion-base) var(--pg-motion-ease),
+  background-color var(--pg-motion-base) var(--pg-motion-ease),
+  border-color var(--pg-motion-base) var(--pg-motion-ease),
+  box-shadow var(--pg-motion-base) var(--pg-motion-ease),
+  transform var(--pg-motion-fast) var(--pg-motion-ease);
+}
+:where(summary){
+ transition:color var(--pg-motion-base) var(--pg-motion-ease),background-color var(--pg-motion-base) var(--pg-motion-ease),transform var(--pg-motion-fast) var(--pg-motion-ease);
+}
+@media(hover:hover){
+ :where(summary):hover{color:var(--pg-accent)}
+}
+:where(summary):active{transform:translateY(1px)}
+:where(.home-cta,.home-routes a,.button,.action,.action-main,.research-primary,.doc-read-link,
+ .primary,.secondary,.lab-jump,.reader-search-clear,.doc-tabs a,.search-more,
+ .pg-header .pg-strong,.pg-foot-nav a):active{transform:translateY(1px)}
+:where(button:not(:disabled):not([aria-disabled="true"])):active{transform:scale(var(--pg-motion-press))}
+
+/* Cards and grouped panels: lift only on hover-capable pointers, plus
+   focus-within parity for keyboard and a gentle press state. */
+:where(.cards > article,.home-routes > li,.home-evidence,.lab-card,.research-entry,
+ .research-note,.proposal,.finding-graph,.book){
+ transition:
+  transform var(--pg-motion-base) var(--pg-motion-ease),
+  border-color var(--pg-motion-base) var(--pg-motion-ease),
+  box-shadow var(--pg-motion-base) var(--pg-motion-ease),
+  background-color var(--pg-motion-base) var(--pg-motion-ease);
+}
+@media(hover:hover){
+ :where(.cards > article,.home-routes > li,.home-evidence,.lab-card,.research-entry,
+  .research-note,.proposal,.finding-graph,.book):hover{
+   transform:translateY(var(--pg-motion-lift));
+   border-color:color-mix(in srgb,var(--pg-accent) 52%,var(--pg-edge));
+   box-shadow:0 .55rem 1.3rem -.85rem var(--pg-edge);
  }
 }
+:where(.cards > article,.home-routes > li,.home-evidence,.lab-card,.research-entry,
+ .research-note,.proposal,.finding-graph,.book):focus-within{
+ border-color:var(--pg-accent);
+}
+
+/* Page reveal enhancement: the base state is fully visible. Only when the
+   script has confirmed motion is allowed does .pg-motion-ready exist, and
+   only then are below-the-fold targets briefly offset until observed. */
+:root.pg-motion-ready .pg-reveal{opacity:0;transform:translate3d(0,var(--pg-motion-shift),0)}
+:root.pg-motion-ready .pg-reveal.pg-reveal-in{
+ opacity:1;transform:none;
+ transition:opacity var(--pg-motion-slow) var(--pg-motion-ease),transform var(--pg-motion-slow) var(--pg-motion-ease);
+}
+@media (prefers-reduced-motion:reduce){
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])).pg-motion-ready .pg-reveal{opacity:1!important;transform:none!important;transition:none!important}
+}
+:root[data-motion="reduce"] .pg-reveal,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) .pg-reveal{
+ opacity:1!important;transform:none!important;transition:none!important;
+}
+
+/* Animate live content rather than a full-page snapshot: the header and
+   links stay interactive even when the next click arrives mid-transition.
+   Base motion is on; the unified reduce blocks above turn it off.
+   data-motion="full" keeps it on even when the OS requests reduced motion. */
+.pg-header~main{animation:pg-arrival 220ms cubic-bezier(.2,.72,.25,1)}
+@keyframes pg-arrival{from{opacity:.76}}
+@media(max-width:45rem){
+ .pg-header~main{animation-duration:165ms}
+ @keyframes pg-arrival{from{opacity:.84}}
+}
+:root[data-motion="reduce"] .pg-header~main,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) .pg-header~main{animation:none!important}
 
 /* Keep native details/summary behavior; enhance only in supporting browsers. */
 @supports selector(details::details-content) and (interpolate-size:allow-keywords){
- @media screen and (prefers-reduced-motion:no-preference){
+ @media screen{
   :is(.toc-mobile,.reader-navigation,.in-page,.finding-method,.lab-limits)::details-content{
    interpolate-size:allow-keywords;block-size:0;overflow:clip;opacity:0;
-   transition:block-size 200ms cubic-bezier(.2,.72,.25,1),opacity 150ms ease,content-visibility 200ms allow-discrete;
+   transition:block-size var(--pg-motion-base) var(--pg-motion-ease),opacity var(--pg-motion-base) ease,content-visibility var(--pg-motion-base) allow-discrete;
   }
   :is(.toc-mobile,.reader-navigation,.in-page,.finding-method,.lab-limits)[open]::details-content{block-size:auto;opacity:1}
  }
 }
-@media(prefers-reduced-motion:reduce){
- html{scroll-behavior:auto!important}
- .pg-header a,.flow-play,.flow-path a,.flow-path a i,.cta{transition:none!important}
- .flow-path a:hover i{transform:none}
+:root[data-motion="reduce"] :is(.toc-mobile,.reader-navigation,.in-page,.finding-method,.lab-limits)::details-content,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) :is(.toc-mobile,.reader-navigation,.in-page,.finding-method,.lab-limits)::details-content{
+ transition:none!important;
 }
 .pg-footer{border-top:1px solid var(--pg-edge);background:var(--theme-page);color:var(--pg-sub);margin-top:2.2rem}
 .pg-footer .pg-shell{padding:1.4rem 0;min-height:5rem}
 .pg-footer strong,.pg-footer span{display:block;color:var(--pg-ink);font-size:.73rem;letter-spacing:.06em}
 .pg-footer span{color:var(--pg-sub);font-weight:480;letter-spacing:0;margin-top:.3rem}
 .pg-foot-nav{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font-size:.79rem}
-.pg-foot-nav a{color:var(--pg-sub);text-underline-offset:.22em}
+.pg-foot-nav a{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--pg-sub);text-underline-offset:.22em}
 .pg-foot-nav a:hover,.pg-foot-nav a:focus-visible{color:var(--pg-accent)}
 .pg-footer .pg-foot-nav[lang=en],:root[data-locale=en] .pg-footer .pg-foot-nav[lang=zh-CN],:root:has(main [lang=en]:target,main [lang=en] :target,main[lang=en]:target,main[lang=en] :target) .pg-footer .pg-foot-nav[lang=zh-CN]{display:none}
 :root[data-locale=en] .pg-footer .pg-foot-nav[lang=en],:root:has(main [lang=en]:target,main [lang=en] :target,main[lang=en]:target,main[lang=en] :target) .pg-footer .pg-foot-nav[lang=en]{display:flex}
@@ -67,4 +214,31 @@ body>a.skip:focus,body>a.demo-skip:focus,main a.research-skip:focus{z-index:40}
 @media(max-width:45rem){
  :root:has(.pg-header) [id]{scroll-margin-top:calc(var(--pg-header-height, 86px) + .55rem)}
  .pg-nav a,.pg-tools a{min-height:2.75rem}
+}
+@media (prefers-contrast: more){
+ :root{--pg-edge:var(--theme-control-line)}
+ .pg-header{border-bottom-color:var(--theme-control-line)}
+ .pg-header a,.pg-foot-nav a{color:var(--theme-text);text-decoration-thickness:.14em}
+ .pg-header a:hover,.pg-header a:focus-visible,
+ .pg-foot-nav a:hover,.pg-foot-nav a:focus-visible{color:var(--theme-accent-strong)}
+ .pg-nav a[aria-current="page"]{color:var(--theme-accent-strong);text-decoration:underline;text-decoration-thickness:.12em}
+ .pg-nav a:focus-visible,.pg-tools a:focus-visible,
+ .pg-foot-nav a:focus-visible{outline:3px solid var(--theme-control-line);outline-offset:2px}
+ .pg-footer{border-top-color:var(--theme-control-line)}
+ .pg-footer span{color:var(--theme-muted)}
+ :where(a:not([class*="skip"])){text-decoration-thickness:.14em;text-decoration-color:currentColor}
+ :where(.cards > article,.home-routes > li,.home-evidence,.lab-card,.research-entry,
+  .research-note,.proposal,.finding-graph,.book){border-color:var(--theme-control-line)}
+ :where(.cards > article,.home-routes > li,.home-evidence,.lab-card,.research-entry,
+  .research-note,.proposal,.finding-graph,.book):focus-within{border-color:var(--theme-accent-strong)}
+ :where(table) :is(th,td){border-color:var(--theme-control-line)}
+ :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){border-color:var(--theme-control-line)}
+ :where(input,select,textarea){accent-color:var(--theme-accent-strong)}
+}
+@media(forced-colors:active){
+ .pg-nav a[aria-current="page"]{border:1px solid Highlight}
+ .pg-header .pg-strong{border:1px solid ButtonText}
+ .pg-mark{border:1px solid CanvasText}
+ .pg-header a:focus-visible,.pg-foot-nav a:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+ .pg-reveal{opacity:1!important;transform:none!important}
 }
