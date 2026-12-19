@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import {simulate} from './physics.mjs?v=scene2';
-import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperimentText,csvTimes} from './scenario.mjs?v=import1';
+import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperimentText,csvTimes,isUnderflow} from './scenario.mjs?v=import2';
 
 const initial={...DEFAULTS,x:32,y:32,vx:-3,vy:0,ax:0,ay:0,duration:5,walls:false};
 const presets={
@@ -21,6 +21,8 @@ let A,B,time,rate,vector,preset;
 let raf=0,running=false,started=0,from=0,lastDraw=-1,invalid=false;
 const clampTime=t=>Math.min(A.duration,Math.max(0,t));
 let invalidReason='';
+// A pending file read must not overwrite a newer explicit local edit.
+let editGeneration=0;
 let unfinished=null; // Local form values only; never serialized to a shared link.
 const traces=new WeakMap();
 function checkRun(c){
@@ -220,7 +222,7 @@ function frame(now) {
 }
 function seek(value) {
  if(invalid || !Number.isFinite(value))return;
- stop(false);time=clampTime(value);
+ ++editGeneration;stop(false);time=clampTime(value);
  for(const p of controls)draw(p,time);
  updateButtons();persist();
 }
@@ -232,7 +234,6 @@ function toggle() {
  running=true;from=time;started=performance.now();lastDraw=-1;
  updateButtons();raf=requestAnimationFrame(frame);
 }
-let importGeneration=0;
 for(const p of controls){
  const k=p.keys,listen=(key,fn)=>q(p.root,key).addEventListener('click',fn);
  q(p.root,'ready').hidden=false;
@@ -249,14 +250,19 @@ for(const p of controls){
   const x=(world.x/64)*scaleUnit,y=((64-world.y)/64)*scaleUnit;
   if(x<0||x>A.width||y<0||y>A.height){k.feedback.textContent=tr(p,'这个点不在 A 场地。可用坐标输入设置图外起点。','That point is outside Arena A. Enter coordinates for an outside start.');return;}
   stop(false);
-  try{A=checkRun({...A,x,y});time=0;preset=null;invalid=false;invalidReason='';unfinished=null;refresh(true);persist();}
+  try{A=checkRun({...A,x,y});++editGeneration;time=0;preset=null;invalid=false;invalidReason='';unfinished=null;refresh(true);persist();}
   catch(e){k.feedback.textContent=tr(p,'这个起点不能应用，原场景未改。','This starting point cannot be applied. The scene is unchanged.');}
  });
  p.form.addEventListener('input',e=>{
   if(!e.target.name)return;
-  stop(false);
+  ++editGeneration;stop(false);
   try {
-   const next=checkRun({...Object.fromEntries(fields.map(key=>[key,p.form.elements[key].valueAsNumber])),walls:p.form.elements.walls.checked});
+   const values=Object.fromEntries(fields.map(key=>{
+    const field=p.form.elements[key],n=field.valueAsNumber;
+    if(isUnderflow(n,field.value))throw new Error(key);
+    return [key,n];
+   }));
+   const next=checkRun({...values,walls:p.form.elements.walls.checked});
    A=next;invalid=false;invalidReason='';unfinished=null;k.feedback.textContent='';
    preset=Object.keys(presets).find(key=>pack(presets[key])===pack(A))??null;
    time=clampTime(time);refresh(false);persist();
@@ -269,12 +275,12 @@ for(const p of controls){
  const file=q(p.root,'import');
  file.addEventListener('change',async()=>{
   const pick=file.files[0];if(!pick)return;
-  const generation=++importGeneration;
+  const generation=++editGeneration;
   file.value=''; // Allow reselecting the same file while a read is pending.
   try{
    if(pick.size>1048576)throw new Error('shape');
    const raw=await pick.text();
-   if(generation!==importGeneration)return;
+   if(generation!==editGeneration)return;
    const next=decodeExperimentText(raw);
    checkRun(next.A);if(next.B)checkRun(next.B);
    stop(false);A=next.A;B=next.B;time=next.view.t_s;rate=next.view.rate;vector=next.view.showVelocity;
@@ -282,28 +288,28 @@ for(const p of controls){
    k.feedback.textContent=next.B?tr(p,'已导入场景及对照。','Scene and comparison imported.'):
     tr(p,'已导入实验场景；文件未包含 B 对照。','Scene imported. The file did not include comparison B.');
   }catch(e){
-   if(generation===importGeneration)k.feedback.textContent=tr(p,'导入失败，原场景未改。请选择有效的实验 JSON。','Import failed. The current scene is unchanged. Choose a valid experiment JSON.');
+   if(generation===editGeneration)k.feedback.textContent=tr(p,'导入失败，原场景未改。请选择有效的实验 JSON。','Import failed. The current scene is unchanged. Choose a valid experiment JSON.');
   }
  });
  p.root.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
-  stop(false);A={...presets[btn.dataset.preset]};preset=btn.dataset.preset;time=0;invalid=false;invalidReason='';unfinished=null;refresh(true);persist();
+  ++editGeneration;stop(false);A={...presets[btn.dataset.preset]};preset=btn.dataset.preset;time=0;invalid=false;invalidReason='';unfinished=null;refresh(true);persist();
  }));
  k['time-range'].addEventListener('input',()=>seek(k['time-range'].valueAsNumber));
  k.rate.addEventListener('change',()=>{
-  rate=Number(k.rate.value);
+  ++editGeneration;rate=Number(k.rate.value);
   if(running){from=time;started=performance.now();}
   for(const o of controls)o.keys.rate.value=String(rate);
   persist();
  });
  k['show-vector'].addEventListener('change',()=>{
-  vector=k['show-vector'].checked;
+  ++editGeneration;vector=k['show-vector'].checked;
   for(const o of controls){o.keys['show-vector'].checked=vector;if(!running)draw(o,time);}
   if(running)lastDraw=-1;
   persist();
  });
  listen('play',toggle);listen('back',()=>{if(time>0)seek(time-stepTime());});listen('forward',()=>{if(time<A.duration)seek(time+stepTime());});listen('rewind',()=>{if(time>0)seek(0);});
- listen('pin',()=>{if(invalid)return;stop(false);B={...A};refresh(false);persist();k.feedback.textContent=tr(p,'已固定当前条件。现在修改 A 做对照。','Setup pinned. Change A to compare.');});
- listen('clear',()=>{if(invalid)return;stop(false);B=null;refresh(false);persist();k.feedback.textContent=tr(p,'已移除 B。','B removed.');});
+ listen('pin',()=>{if(invalid)return;++editGeneration;stop(false);B={...A};refresh(false);persist();k.feedback.textContent=tr(p,'已固定当前条件。现在修改 A 做对照。','Setup pinned. Change A to compare.');});
+ listen('clear',()=>{if(invalid)return;++editGeneration;stop(false);B=null;refresh(false);persist();k.feedback.textContent=tr(p,'已移除 B。','B removed.');});
  listen('share',async()=>{
   if(invalid)return;
   stop();const href=persist();k['share-fallback'].hidden=true;

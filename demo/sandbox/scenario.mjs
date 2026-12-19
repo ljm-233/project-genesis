@@ -3,7 +3,7 @@ export const LEGACY=['x','y','vx','vy','ax','ay','duration','walls'];
 export const DEFAULTS=Object.freeze({width:64,height:64,radius:1,mass:1,fx:0,fy:0,forceStart:0,forceEnd:0});
 export const FIELDS=[...LEGACY,...Object.keys(DEFAULTS)];
 const numberPattern=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
-const isUnderflow=(n,raw)=>n===0&&/[1-9]/.test(raw.split(/[eE]/,1)[0]);
+export const isUnderflow=(n,raw)=>n===0&&/[1-9]/.test(raw.split(/[eE]/,1)[0]);
 export function checkScenario(input) {
  if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('shape');
  const s={};
