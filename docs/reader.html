@@ -2742,7 +2742,7 @@ requirement. Check stability across multiple runs on real devices.</p>
 <script>
 (() => {
  const rail=document.querySelector('.reader-navigation');
- const en=document.documentElement.dataset.readerLocale==='en';
+ let en=document.documentElement.dataset.readerLocale==='en';
  const switches=[...document.querySelectorAll('[data-reader-switch]')];
  const textbookLinks=[...document.querySelectorAll('a[href="./GENESIS_TEXTBOOK.html"]:not([download])')];
  const originalNotice=document.createElement('p');
@@ -2802,7 +2802,22 @@ requirement. Check stability across multiple runs on real devices.</p>
   void rail.offsetHeight;
   rail.removeAttribute('data-fragment-layout');
  };
+ const updateLocale=()=>{
+  const preference=new URL(location.href).searchParams.get('lang');
+  const next=preference==='en'||(preference!=='zh'&&/^#(?:start|vision|experiments)-en(?:$|--)/.test(location.hash));
+  en=next;
+  const root=document.documentElement;
+  const locale=en?'en':'zh';
+  if(root.dataset.readerLocale!==locale)root.dataset.readerLocale=locale;
+  const lang=en?'en':'zh-CN';
+  if(root.lang!==lang)root.lang=lang;
+  if(readerFilter)readerFilter.placeholder=en?'Search titles, sections and text':'搜索标题、章节与正文';
+  if(pageTocTitle)pageTocTitle.textContent=en?'On this page':'本页目录';
+  for(const nav of document.querySelectorAll('.doc-pager'))nav.setAttribute('aria-label',en?'Document navigation':'文档导航');
+  if(readerFilter&&readerFilter.value.trim())runSearch();
+ };
  const sync=()=>{
+  updateLocale();
   const doc=openDocument();
   renderPageToc(doc);
   if(!doc)setRailOpen(true);
@@ -2836,10 +2851,21 @@ requirement. Check stability across multiple runs on real devices.</p>
  };
  // Only real in-page link activation should refocus after a hash change.
  let linkFragment;
+ const sameDocumentHash=href=>{
+  if(!href)return '';
+  let url;
+  try{url=new URL(href,location.href);}catch{return '';}
+  if(url.origin!==location.origin||url.pathname!==location.pathname||url.search!==location.search||!url.hash)return '';
+  return url.hash;
+ };
  document.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-  const link=event.target.closest('a[href^="#"]');
-  if(link?.hash&&link.hash!==location.hash)linkFragment=link.hash;
+  const link=event.target.closest?.('a[href]');
+  if(!link)return;
+  const hash=sameDocumentHash(link.getAttribute('href'));
+  if(!hash)return;
+  if(hash!==location.hash)linkFragment=hash;
+  else requestAnimationFrame(alignFragment);
  });
  addEventListener('hashchange',()=>{
   const fromLink=linkFragment===location.hash;

@@ -207,6 +207,8 @@ nav#index a{color:var(--doc-quiet)}
   --doc-stroke: var(--theme-control-line);
   --doc-accent: var(--theme-accent-strong);
   --doc-quiet: var(--theme-muted);
+  --pg-accent: var(--theme-accent-strong);
+  --pg-edge: var(--theme-control-line);
  }
  a{text-decoration-thickness:.14em;text-decoration-color:currentColor}
  a,strong{color:var(--teal)}
@@ -216,9 +218,10 @@ nav#index a{color:var(--doc-quiet)}
  p:has(>strong:first-child){border-left-color:var(--teal)}
  pre{border-color:var(--theme-control-line);border-left-color:var(--teal)}
  code{background:var(--theme-wash)}
- .book-site,.doc-tabs{border-color:var(--theme-control-line)}
- .book-brand,.book-site a,.book-site [aria-current],.doc-tabs a{color:var(--theme-text)}
- .book-site [aria-current],.doc-tabs a[aria-current=page]{color:var(--teal);box-shadow:inset 0 0 0 1px var(--theme-control-line)}
+ #book-site,.doc-tabs{border-color:var(--theme-control-line)}
+ #book-site .pg-header{border-bottom-color:var(--theme-control-line)}
+ .pg-logo,#book-site a,#book-site [aria-current],.doc-tabs a{color:var(--theme-text)}
+ #book-site [aria-current],.doc-tabs a[aria-current=page]{color:var(--teal);box-shadow:inset 0 0 0 1px var(--theme-control-line)}
  .doc-tabs a:hover{color:var(--teal)}
  .doc-book-title,.doc-reader-title,.book-layout>main>header{border-bottom-color:var(--theme-control-line)}
  .book-layout>main{border-color:var(--theme-control-line)}
@@ -240,6 +243,12 @@ nav#index a{color:var(--doc-quiet)}
  .heading-anchor{color:CanvasText;text-decoration-color:CanvasText}
  .heading-anchor:hover,.heading-anchor:focus-visible{color:LinkText;background:none;text-decoration:underline}
  .heading-anchor:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+ .pg-theme-toggle{border:1px solid ButtonText;box-sizing:border-box;color:ButtonText}
+ .pg-theme-toggle:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+ #book-site [aria-current]{border:1px solid Highlight}
+ .pg-header .pg-strong,.book-skip{border:1px solid ButtonText}
+ .pg-mark{border:1px solid CanvasText}
+ .pg-header a:focus-visible,.doc-tabs a:focus-visible,#textbook-content summary:focus-visible{outline:2px solid Highlight;outline-offset:2px}
 }
 @media print{.heading-anchor{color:inherit;text-decoration:none}}
 /* Keep the print body rules effective after the later screen body layout rule. */
