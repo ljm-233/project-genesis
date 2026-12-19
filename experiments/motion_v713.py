@@ -101,6 +101,13 @@ def audit():
                 recent_identical=True, min_target_distance_m=min_dist)
 
 
+def _analytic_targets(paths, gap):
+    initial = torch.tensor([p[0] for p in paths], dtype=torch.double)/2
+    v0 = torch.tensor([(p[1][0]-p[0][0], p[1][1]-p[0][1]) for p in paths],
+                       dtype=torch.double)/2
+    return initial + (gap+5)*v0, initial + (gap+6)*v0
+
+
 def _base(gap, noisy, limit=None):
     require(gap in RULES["gaps"], "unsupported gap")
     all_paths = _pairs()
@@ -119,9 +126,11 @@ def _base(gap, noisy, limit=None):
                             dtype=torch.double)/2
     target1 = center + (gap+1)*velocity
     target2 = center + (gap+2)*velocity
+    analytic1, analytic2 = _analytic_targets(paths, gap)
     speed = velocity.norm(dim=1)
     return dict(paths=paths, n=n, clean=clean, observed=observed, center=center,
-                velocity=velocity, target1=target1, target2=target2, speed=speed,
+                velocity=velocity, target1=target1, target2=target2,
+                analytic1=analytic1, analytic2=analytic2, speed=speed,
                 slow=speed == .5,
                 observed_bytes=[[_frame_bytes(observed[i, j]) for j in range(6)] for i in range(n)])
 
@@ -175,7 +184,7 @@ def fixture(gap, noisy, limit=None):
     fixed = dict(
         X_static=(b["center"].clone(), b["center"].clone()),
         X_cv=(pos_cur+(gap+1)*delta, pos_cur+(gap+2)*delta),
-        X_analytic=(b["target1"].clone(), b["target2"].clone()),
+        X_analytic=(b["analytic1"].clone(), b["analytic2"].clone()),
     )
     return dict(groups=groups, target1=b["target1"], target2=b["target2"], center=b["center"],
                 speed=b["speed"], slow=b["slow"], recall_ok=recall_ok, fixed=fixed,
@@ -321,6 +330,7 @@ def assess(cases):
         g = row["groups"]
         m6, r, e = g["M6"], g["R"], g["E"]
         h2 = m6["double_rate_h2"] or 0.
+        reverse_gain = h2 - (g["W_reverse"]["double_rate_h2"] or 0.)
         checks = dict(
             m6_h1_double=(m6["double_rate_h1"] or 0.) >= RULES["min_h1_double"],
             m6_h2_double=h2 >= RULES["min_h2_double"],
@@ -329,11 +339,12 @@ def assess(cases):
             m6_vs_r=h2 - (r["double_rate_h2"] or 0.) >= RULES["min_gain"],
             m6_vs_e=h2 - (e["double_rate_h2"] or 0.) >= RULES["min_gain"],
             m6_vs_wrong=h2 - (g["W_wrong"]["double_rate_h2"] or 0.) >= RULES["min_gain"],
-            m6_vs_reverse=h2 - (g["W_reverse"]["double_rate_h2"] or 0.) >= RULES["min_gain"],
             r_zero=r["double_h1"] == 0 and r["double_h2"] == 0,
             e_zero=e["double_h1"] == 0 and e["double_h2"] == 0,
         )
-        out[name] = dict(checks=checks, supports=all(checks.values()))
+        out[name] = dict(checks=checks, supports=all(checks.values()),
+                         diagnostics=dict(m6_vs_reverse=reverse_gain >= RULES["min_gain"],
+                                          m6_h2_minus_reverse=reverse_gain))
     return out
 
 

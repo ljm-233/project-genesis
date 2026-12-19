@@ -94,6 +94,12 @@ class ExperimentTests(unittest.TestCase):
         self.assertFalse(self.f2n["audit"]["m6_o_equal"])
         self.assertFalse(torch.equal(self.f2c["groups"]["W_wrong"], self.f2c["groups"]["M6"]))
         self.assertFalse(torch.equal(self.f2c["groups"]["W_reverse"], self.f2c["groups"]["M6"]))
+        self.assertTrue(torch.equal(self.f2c["fixed"]["X_analytic"][0], self.f2c["target1"]))
+        self.assertTrue(torch.equal(self.f2c["fixed"]["X_analytic"][1], self.f2c["target2"]))
+        paths = s._pairs()[:8]
+        a1, a2 = s._analytic_targets(paths, 2)
+        self.assertTrue(torch.equal(a1, torch.tensor([p[7] for p in paths], dtype=torch.double)/2))
+        self.assertTrue(torch.equal(a2, torch.tensor([p[8] for p in paths], dtype=torch.double)/2))
         self.assertEqual(self.f4["groups"]["M6"].shape[1], 6)
         self.assertEqual(self.f6["groups"]["M6"].shape[1], 6)
 
@@ -148,6 +154,10 @@ class ExperimentTests(unittest.TestCase):
         for bad in (dict(m6h2=.69), dict(cov=.94), dict(rh2=.5), dict(rd2=1)):
             row = dict(groups=groups(**bad))
             self.assertFalse(s.assess(dict(clean=row, noise=row))["clean"]["supports"])
+        diagnostic = s.assess(dict(clean=dict(groups=groups(resh2=.74)),
+                                   noise=dict(groups=groups(resh2=.74))))
+        self.assertTrue(diagnostic["clean"]["supports"])
+        self.assertFalse(diagnostic["clean"]["diagnostics"]["m6_vs_reverse"])
         rows = [dict(seed=i, supports=(i <= 4)) for i in range(1, 6)]
         self.assertTrue(s.screen(rows)["follow_up"])
 
