@@ -2719,6 +2719,12 @@ requirement. Check stability across multiple runs on real devices.</p>
  originalNotice.lang='en';
  originalNotice.className='reader-source-language';
  originalNotice.textContent='Original-language document. No separate English edition is provided.';
+ const translatedNotice=document.createElement('p');
+ translatedNotice.lang='en';
+ translatedNotice.className='reader-source-language';
+ const englishEditionLink=document.createElement('a');
+ englishEditionLink.textContent='Read the English edition';
+ translatedNotice.append('This is the Chinese edition. ',englishEditionLink,'.');
  const compact=matchMedia('(max-width:43rem)');
  const guides=rail.querySelector('.reader-guides');
  let previous;
@@ -2744,8 +2750,18 @@ requirement. Check stability across multiple runs on real devices.</p>
   else if(compact.matches&&doc!==previous)rail.open=false;
   previous=doc;
   document.title=(doc?.querySelector('h1')?.textContent ?? (en?'Project documentation':'站内文档'))+' · Project Genesis';
-  if(en&&doc&&doc.lang!=='en')doc.querySelector('header').append(originalNotice);
-  else originalNotice.remove();
+  if(en&&doc&&doc.lang!=='en'){
+   const sibling=document.getElementById(doc.id+'-en');
+   const hasEnglish=sibling?.matches('article.document[lang="en"]');
+   const notice=hasEnglish?translatedNotice:originalNotice;
+   (hasEnglish?originalNotice:translatedNotice).remove();
+   if(hasEnglish)englishEditionLink.href='#'+sibling.id;
+   const header=doc.querySelector('header');
+   if(notice.parentElement!==header)header.append(notice);
+  }else{
+   originalNotice.remove();
+   translatedNotice.remove();
+  }
   for(const link of switches){
    const next=new URL(location.href);
    next.searchParams.set('lang',link.dataset.readerSwitch);
