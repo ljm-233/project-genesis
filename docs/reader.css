@@ -2,7 +2,7 @@
 :root{--ink:var(--theme-text);--muted:var(--theme-muted);--line:var(--theme-line);--paper:var(--theme-page);--surface:var(--theme-surface);--accent:var(--theme-accent);--wash:var(--theme-wash);font:16px/1.7 system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}
 a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{text-decoration-thickness:2px}a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.skip{position:absolute;top:.4rem;left:.4rem;z-index:3;transform:translateY(-180%);background:var(--theme-surface);padding:.4rem .75rem}.skip:focus{transform:none}
+.skip{position:absolute;top:.4rem;left:.4rem;z-index:3;transform:translateY(-180%);background:var(--theme-surface);padding:.4rem .75rem}.skip:focus{position:fixed;z-index:31;transform:none}
 .bar{position:sticky;z-index:2;top:0;background:var(--surface);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.2rem 1.4rem;padding:.35rem max(1rem,calc((100vw - 75rem)/2))}
 .bar a{text-decoration:none;display:inline-flex;min-height:2.65rem;align-items:center}.bar a:hover{text-decoration:underline}.bar nav{display:flex;flex-wrap:wrap;gap:0 1rem}.brand{color:var(--ink);font-size:.82rem;letter-spacing:.12em;font-weight:750}
 main{width:min(calc(100% - 2rem),75rem);margin:1.35rem auto 4rem;display:grid;grid-template-columns:minmax(12rem,15rem) minmax(0,1fr);gap:1.6rem;align-items:start}
@@ -21,12 +21,6 @@ main{width:min(calc(100% - 2rem),75rem);margin:1.35rem auto 4rem;display:grid;gr
 .in-page{background:var(--paper);border:1px solid var(--line);border-radius:.7rem;padding:.2rem .85rem;margin-top:1rem}
 .in-page summary{cursor:pointer;min-height:2.75rem;align-content:center;font-weight:650}
 .in-page ul{margin-top:0}
-@view-transition { navigation: auto }
-::view-transition-old(root){animation:reader-out 145ms ease-out both}
-::view-transition-new(root){animation:reader-in 220ms ease-out both}
-@keyframes reader-out{to{opacity:0}}
-@keyframes reader-in{from{opacity:0;transform:translateY(4px)}}
-@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 body{background:var(--theme-page)}
 main{width:var(--doc-frame);grid-template-columns:var(--doc-rail) minmax(0,1fr);gap:var(--doc-gap);margin-top:1rem}
 .contents{top:4.6rem;background:none;border:0;border-inline-end:1px solid var(--doc-stroke);border-radius:0;padding:.35rem .95rem .5rem 0}
