@@ -151,7 +151,7 @@ body{margin:0;background:var(--theme-page);color:var(--theme-text);font:1rem/1.5
 .lab-modes{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:1rem}
 .lab-modes a{display:inline-flex;align-items:center;min-height:2.45rem;color:var(--theme-muted);font-size:.84rem;font-weight:730;text-decoration:none;border:1px solid var(--theme-line);border-radius:999px;padding:.3rem .7rem;background:var(--theme-surface)}
 .lab-modes a[aria-current]{background:var(--theme-wash);border-color:var(--theme-line);color:var(--theme-accent-strong)}
-.lab-skip{position:absolute;top:.5rem;left:.5rem;z-index:35;background:var(--theme-surface);padding:.45rem .7rem;transform:translateY(-180%)}.lab-skip:focus{transform:none}
+.lab-skip{position:absolute;top:.5rem;left:.5rem;z-index:35;background:var(--theme-surface);padding:.45rem .7rem;transform:translateY(-180%)}.lab-skip:focus{position:fixed;transform:none}
 .lab-plot{background:#101a2e;max-height:33rem;border-color:#23385d}
 .lab-plot .lab-field-bg{fill:#101a2e}
 .lab-plot .lab-gridline{stroke:#2d3c59;stroke-width:.13}

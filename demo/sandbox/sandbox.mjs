@@ -397,6 +397,17 @@ function restore(){
  for(const p of controls){p.keys['share-fallback'].hidden=true;p.keys.feedback.textContent='';}
  refresh(true);updateReturn();
 }
+// Jump to the controls without restoring the older view time from the URL.
+for(const link of document.querySelectorAll('.lab-skip')){
+ link.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  const editor=document.getElementById(link.hash.slice(1));
+  if(!editor||!editor.getClientRects().length)return;
+  event.preventDefault();
+  editor.focus({preventScroll:true});
+  editor.scrollIntoView({block:'start',behavior:'instant'});
+ });
+}
 addEventListener('popstate',restore);
 addEventListener('hashchange',restore);
 addEventListener('pageshow',event=>{if(event.persisted)restore();});
