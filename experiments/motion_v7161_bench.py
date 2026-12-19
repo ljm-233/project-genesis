@@ -44,18 +44,31 @@ REPO = Path(__file__).resolve().parents[1]
 VERSION = "genesis-motion-v7.1.6.1"
 BASE = "a7b48bcb55640857a1f32ad91935c8427513c7b7"
 EVAL_IDS = (0, 1, 2)
+FIXTURE_TRAIN_IDS = (4, 5, 6, 7)
 TRAIN_ANCHOR = data.ANCHORS[4]
 CALIBRATION_ANCHOR = data.ANCHORS[3]
-FIXTURE_WINDOWS = 16
-FIXTURE_UPDATES = 1
+FIXTURE_MODEL = dict(latent_channels=8, hidden_channels=8)
+FIXTURE_WEIGHTS = {"name": "F1-one-step", "weights": [1.]}
+FIXTURE_WINDOWS = 800
+FIXTURE_UPDATES = 2000
+FIXTURE_NOISE_START = 3*FIXTURE_UPDATES//4
+FIXTURE_NOISE_RULE = (
+    "A clear all updates; B gets deterministic positive last-frame noise on "
+    "half of windows in each batch during the last quarter of updates; same "
+    "initialization, schedule, optimizer and probes"
+)
 TRANSFER_BATCH = 24
 ATOL, RTOL = 1e-5, 1e-4
+ADEQUACY = dict(min_hits=1, min_misses=1, min_double_pairs=1, min_rejections=1,
+                per_main_condition=True)
 PROFILES = {
     "public": dict(paths=600, seeds=tuple(SEEDS), arms=("A", "B")),
     "smoke": dict(paths=32, seeds=tuple(SEEDS), arms=("A", "B")),
     "test": dict(paths=8, seeds=(1,), arms=("A", "B")),
 }
-PROMOTION = dict(min_speedup=1.5, max_vram_fraction=.70, required_fast_pairs=3)
+PROMOTION = dict(min_speedup=1.5, max_vram_fraction=.70, required_fast_pairs=3,
+                 required_profile="public", required_paths=600,
+                 required_seeds=5, required_rounds=3)
 BOUNDARY = dict(radius_m=.25, pairs=300, questions=600, net_gains=(14, 15, 16),
                 control_losses=(5, 6, 7), coverages=(569, 570, 571),
                 coverage_drops=(5, 6, 7))
@@ -125,9 +138,11 @@ def protocol() -> dict:
         commit=_git_head(),
         sources=_source_hashes(),
         fixture=dict(
-            train_anchor=list(TRAIN_ANCHOR), calibration_anchor=list(CALIBRATION_ANCHOR),
+            train_anchors=list(FIXTURE_TRAIN_IDS), calibration_anchor=list(CALIBRATION_ANCHOR),
             evaluation_ids=list(EVAL_IDS), train_windows=FIXTURE_WINDOWS,
-            fixture_updates=FIXTURE_UPDATES, weights=FIXTURE_WEIGHTS,
+            fixture_updates=FIXTURE_UPDATES, model=dict(FIXTURE_MODEL),
+            weights=FIXTURE_WEIGHTS, noise_rule=FIXTURE_NOISE_RULE,
+            noise_start_update=FIXTURE_NOISE_START, adequacy=ADEQUACY,
             public_only=True,
             public_source="motion_v716_data public anchors/families; no formal split or archive",
         ),
@@ -153,40 +168,78 @@ def protocol() -> dict:
     )
 
 
-FIXTURE_WEIGHTS = {"name": "F6-second-stage", "weights": train.WEIGHTS[1]}
+def _fresh_fixture_model(seed: int) -> torch.nn.Module:
+    torch.manual_seed(seed)
+    return v1.SpatialWorldModel(latent_channels=FIXTURE_MODEL["latent_channels"],
+                                hidden_channels=FIXTURE_MODEL["hidden_channels"])
+
+
+def _model_from_config(config: dict) -> torch.nn.Module:
+    require(set(config) == {"latent_channels", "hidden_channels"},
+            "bad model config")
+    return v1.SpatialWorldModel(latent_channels=config["latent_channels"],
+                                hidden_channels=config["hidden_channels"])
+
+
+def _fixture_order(seed: int, windows: int, updates: int) -> list[torch.Tensor]:
+    if not updates:
+        return []
+    batches_per_epoch = windows // BATCH
+    require(batches_per_epoch > 0 and windows % BATCH == 0, "fixture batch layout")
+    epochs = (updates + batches_per_epoch - 1) // batches_per_epoch
+    return schedule(seed, windows, epochs)
 
 
 def _tiny_train(seed: int, arm: str, x: torch.Tensor, order: list[torch.Tensor],
-                mask: torch.Tensor, maps: torch.Tensor) -> torch.nn.Module:
-    model = engine.fresh(seed)
-    obj = f6.v1.VisualObjective(model, ema_decay=engine.EMA)
+                mask: torch.Tensor, maps: torch.Tensor, device: str,
+                updates: int) -> torch.nn.Module:
+    model = _fresh_fixture_model(seed).to(device)
+    obj = f6.v1.VisualObjective(model, ema_decay=engine.EMA).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=engine.LR, weight_decay=engine.DECAY)
-    for index, ids in enumerate(order):
-        batch = x[ids].clone()
-        if arm == "B" and index == len(order)-1:
-            batch, *_ = train._noisy_batch(batch, ids, mask, maps)
-        opt.zero_grad(set_to_none=True)
-        loss, _, _ = f6.loss_terms(model, obj, batch, train.K, FIXTURE_WEIGHTS["weights"])
-        require(torch.isfinite(loss), "nonfinite fixture loss")
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), engine.CLIP, error_if_nonfinite=True)
-        opt.step()
-        obj.update_target(model)
-    return model.eval().requires_grad_(False)
+    noise_start = int(updates*3//4)
+    done = 0
+    for epoch in order:
+        for ids in epoch.split(BATCH):
+            if done >= updates:
+                break
+            batch = x[ids].to(device)
+            if arm == "B" and done >= noise_start:
+                batch, *_ = train._noisy_batch(batch, ids, mask, maps)
+            opt.zero_grad(set_to_none=True)
+            loss, _, _ = f6.loss_terms(model, obj, batch, train.K,
+                                       FIXTURE_WEIGHTS["weights"])
+            require(torch.isfinite(loss), "nonfinite fixture loss")
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), engine.CLIP,
+                                           error_if_nonfinite=True)
+            opt.step()
+            obj.update_target(model)
+            done += 1
+        if done >= updates:
+            break
+    require(done == updates, "wrong fixture update count")
+    return model.cpu().eval().requires_grad_(False)
 
 
-def build_fixture(root: Path, updates: int = FIXTURE_UPDATES) -> dict:
-    """Create a one-shot public synthetic fixture and return its manifest pin."""
+def build_fixture(root: Path, updates: int | None = None, device: str = "cpu") -> dict:
+    """Create a one-shot public synthetic fixture and return its manifest pin.
+
+    The official budget is locked by ``protocol``.  Tests may explicitly build a
+    smaller public fixture; ``benchmark`` refuses a non-official budget.
+    """
+    updates = FIXTURE_UPDATES if updates is None else updates
     require(isinstance(root, Path) and not root.exists() and not root.is_symlink()
             and root.parent.is_dir() and not root.resolve().is_relative_to(REPO),
             "use a new fixture directory outside the repository")
-    require(isinstance(updates, int) and 0 <= updates <= 8, "bad fixture update budget")
-    # Keep a valid cuBLAS workspace setting even if CPU optimizer setup probes CUDA
-    # lazily; a later CUDA child still configures deterministic execution explicitly.
-    if os.environ.get("CUBLAS_WORKSPACE_CONFIG") is None and not torch.cuda.is_initialized():
-        os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
-    engine.configure("cpu")
-    train_paths = list(data.family(*TRAIN_ANCHOR))[:FIXTURE_WINDOWS]
+    require(type(updates) is int and 1 <= updates <= FIXTURE_UPDATES,
+            "bad fixture update budget")
+    require(device in ("cpu", "cuda"), "bad fixture training device")
+    env = engine.configure(device)
+    if device == "cuda":
+        require(torch.cuda.is_available(), "CUDA unavailable; no CPU fallback")
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+    train_paths = data.paths_for(list(FIXTURE_TRAIN_IDS))
     require(len(train_paths) == FIXTURE_WINDOWS, "fixture training path inventory")
     x = train.bank(train_paths)
     calib_paths = list(data.family(*CALIBRATION_ANCHOR))
@@ -199,13 +252,12 @@ def build_fixture(root: Path, updates: int = FIXTURE_UPDATES) -> dict:
     (root/"probes").mkdir(mode=0o700)
     weights, probes, states = {}, {}, {}
     for seed in SEEDS:
-        order = schedule(seed, FIXTURE_WINDOWS, updates) if updates else []
-        mask = train.noise_masks(seed, FIXTURE_WINDOWS)[0]
-        maps = train.noise_bank(seed, train.HALF_EPOCHS, FIXTURE_WINDOWS//2)
+        order = _fixture_order(seed, len(x), updates)
+        mask = train.noise_masks(seed, len(x))[0]
+        maps = train.noise_bank(seed, train.HALF_EPOCHS, len(x)//2)
         pair = {}
         for arm in ("A", "B"):
-            model = _tiny_train(seed, arm, x, order, mask, maps) if updates else \
-                engine.fresh(seed).eval().requires_grad_(False)
+            model = _tiny_train(seed, arm, x, order, mask, maps, device, updates)
             name = f"{seed}-{arm}.pt"
             path = root/"weights"/name
             with path.open("xb") as stream:
@@ -219,12 +271,17 @@ def build_fixture(root: Path, updates: int = FIXTURE_UPDATES) -> dict:
             probes[name] = _file_digest(probe_path)
             states[name] = initialization_sha(model)
             pair[arm] = states[name]
+    proto = deepcopy(protocol())
+    proto["fixture"]["fixture_updates"] = updates
+    proto["fixture"]["training_device"] = device
     manifest = dict(
         version=VERSION, kind="public_synthetic_fixture", public=True,
-        base=BASE, commit=_git_head(), protocol=protocol(),
-        train=dict(anchor=list(TRAIN_ANCHOR), windows=FIXTURE_WINDOWS,
+        base=BASE, commit=_git_head(), protocol=proto,
+        train=dict(anchors=list(FIXTURE_TRAIN_IDS), windows=len(train_paths),
                    updates=updates, weights=FIXTURE_WEIGHTS,
-                   paths_sha256=data.ordered_hash(train_paths)),
+                   model=dict(FIXTURE_MODEL), noise_rule=FIXTURE_NOISE_RULE,
+                   noise_start_update=int(updates*3//4), device=device,
+                   environment=env, paths_sha256=data.ordered_hash(train_paths)),
         calibration=dict(anchor=list(CALIBRATION_ANCHOR), paths=len(calib_paths),
                          distinct_t0=25),
         evaluation=dict(ids=list(EVAL_IDS), paths=len(eval_paths),
@@ -271,8 +328,19 @@ def load_fixture(root: Path, pin: str) -> dict:
     require(manifest.get("commit") == current["commit"], "fixture commit mismatch")
     require(manifest.get("protocol", {}).get("sources") == current["sources"],
             "fixture source digest mismatch")
-    require(manifest.get("train", {}).get("updates") == current["fixture"]["fixture_updates"],
+    train_meta = manifest.get("train", {})
+    require(train_meta.get("model") == current["fixture"]["model"],
+            "fixture model mismatch")
+    require(train_meta.get("weights") == current["fixture"]["weights"],
+            "fixture weights mismatch")
+    require(train_meta.get("anchors") == current["fixture"]["train_anchors"],
+            "fixture train anchors mismatch")
+    require(train_meta.get("updates") ==
+            manifest.get("protocol", {}).get("fixture", {}).get("fixture_updates"),
             "fixture update budget mismatch")
+    require(isinstance(train_meta.get("updates"), int)
+            and 1 <= train_meta["updates"] <= FIXTURE_UPDATES,
+            "bad fixture update budget")
     expected = {f"{s}-{a}.pt" for s in SEEDS for a in ("A", "B")}
     _inventory(root/"weights", expected)
     _inventory(root/"probes", expected)
@@ -282,7 +350,7 @@ def load_fixture(root: Path, pin: str) -> dict:
         require(_file_digest(wp) == manifest["weights"][name], "weight SHA mismatch "+name)
         require(_file_digest(pp) == manifest["probes"][name], "probe SHA mismatch "+name)
         state = torch.load(wp, map_location="cpu", weights_only=True)
-        model = v1.SpatialWorldModel()
+        model = _model_from_config(train_meta["model"])
         model.load_state_dict(state, strict=True)
         require(initialization_sha(model) == manifest["states"][name],
                 "state digest mismatch "+name)
@@ -311,19 +379,64 @@ def public_base(profile: str) -> dict:
     return base_case
 
 
+def chunked_rollout(sequence, batch: int, horizon: int, compute) -> tuple[list, list]:
+    """Run ``compute`` per batch and concatenate in original order (tail included)."""
+    require(isinstance(batch, int) and batch > 0, "bad rollout batch")
+    require(len(sequence) > 0, "empty rollout sequence")
+    forecasts = [[] for _ in range(horizon)]
+    states = [[] for _ in range(horizon)]
+    for start in range(0, len(sequence), batch):
+        f, s = compute(sequence[start:start+batch])
+        require(len(f) == len(s) == horizon, "wrong chunk rollout horizon")
+        for h in range(horizon):
+            forecasts[h].append(f[h])
+            states[h].append(s[h])
+    return ([torch.cat(part, 0) for part in forecasts],
+            [torch.cat(part, 0) for part in states])
+
+
 class CudaRolloutProxy:
-    """CUDA-only encode/update/predict_delta; returns CPU tensors to CPU scoring."""
+    """CUDA batch rollout; returns CPU tensors to the unchanged CPU scorer."""
 
     def __init__(self, cpu_model: torch.nn.Module, batch: int = TRANSFER_BATCH):
         require(torch.cuda.is_available(), "CUDA unavailable; no CPU fallback")
         self.batch = int(batch)
+        require(self.batch > 0, "bad transfer batch")
         self.model = cpu_model.to("cuda").eval().requires_grad_(False)
         self.hidden_channels = self.model.hidden_channels
         self.latent_channels = self.model.latent_channels
         self.FEATURE_SIDE = self.model.FEATURE_SIDE
         self.stats = dict(calls=0, transfer_in_s=0., transfer_out_s=0.,
                           encode_s=0., update_s=0., predict_delta_s=0.,
+                          rollout_compute_s=0., rollout_calls=0.,
                           cuda_sync_s=0.)
+
+    @torch.inference_mode()
+    def rollout_full(self, sequence: torch.Tensor, horizon: int | None = None) -> tuple[list, list]:
+        """Keep one batch's features/states on device through all eight steps."""
+        self._check_cpu_tensor(sequence)
+        horizon = score.RULES["horizon"] if horizon is None else horizon
+        require(horizon > 0, "bad rollout horizon")
+
+        def compute(chunk):
+            t0 = perf_counter()
+            gpu = chunk.to("cuda")
+            self.stats["transfer_in_s"] += perf_counter()-t0
+            t1 = perf_counter()
+            f, s = prev.rollout_horizon(self.model, gpu, horizon)
+            t2 = perf_counter()
+            self.stats["rollout_compute_s"] += t2-t1
+            torch.cuda.synchronize()
+            self.stats["cuda_sync_s"] += perf_counter()-t2
+            t3 = perf_counter()
+            out_f = [x.cpu() for x in f]
+            out_s = [x.cpu() for x in s]
+            self.stats["transfer_out_s"] += perf_counter()-t3
+            self.stats["rollout_calls"] += 1
+            self.stats["calls"] += 1
+            return out_f, out_s
+
+        return chunked_rollout(sequence, self.batch, horizon, compute)
 
     def _chunks(self, tensor: torch.Tensor):
         n = len(tensor)
@@ -338,7 +451,7 @@ class CudaRolloutProxy:
 
     def _encode(self, frames: torch.Tensor) -> torch.Tensor:
         self._check_cpu_tensor(frames)
-        outs = []
+        gpu_outs = []
         for chunk in self._chunks(frames):
             t0 = perf_counter()
             gpu = chunk.to("cuda")
@@ -346,14 +459,15 @@ class CudaRolloutProxy:
             t1 = perf_counter()
             with torch.inference_mode():
                 y = self.model.encode_frame(gpu)
-            t2 = perf_counter()
-            torch.cuda.synchronize()
-            self.stats["cuda_sync_s"] += perf_counter()-t2
-            self.stats["encode_s"] += t2-t1
-            t3 = perf_counter()
-            outs.append(y.cpu())
-            self.stats["transfer_out_s"] += perf_counter()-t3
+            self.stats["encode_s"] += perf_counter()-t1
+            gpu_outs.append(y)
             self.stats["calls"] += 1
+        t2 = perf_counter()
+        torch.cuda.synchronize()
+        self.stats["cuda_sync_s"] += perf_counter()-t2
+        t3 = perf_counter()
+        outs = [y.cpu() for y in gpu_outs]
+        self.stats["transfer_out_s"] += perf_counter()-t3
         return torch.cat(outs, 0)
 
     def encode_frame(self, frames: torch.Tensor) -> torch.Tensor:
@@ -364,7 +478,7 @@ class CudaRolloutProxy:
         self._check_cpu_tensor(latent)
         self._check_cpu_tensor(memory)
         require(action is None, "V7.1.6 scoring has no planned actions")
-        outs = []
+        gpu_outs = []
         for lc, mc in zip(self._chunks(latent), self._chunks(memory), strict=True):
             t0 = perf_counter()
             lg, mg = lc.to("cuda"), mc.to("cuda")
@@ -372,19 +486,20 @@ class CudaRolloutProxy:
             t1 = perf_counter()
             with torch.inference_mode():
                 y = self.model._update(lg, mg, None)
-            t2 = perf_counter()
-            torch.cuda.synchronize()
-            self.stats["cuda_sync_s"] += perf_counter()-t2
-            self.stats["update_s"] += t2-t1
-            t3 = perf_counter()
-            outs.append(y.cpu())
-            self.stats["transfer_out_s"] += perf_counter()-t3
+            self.stats["update_s"] += perf_counter()-t1
+            gpu_outs.append(y)
             self.stats["calls"] += 1
+        t2 = perf_counter()
+        torch.cuda.synchronize()
+        self.stats["cuda_sync_s"] += perf_counter()-t2
+        t3 = perf_counter()
+        outs = [y.cpu() for y in gpu_outs]
+        self.stats["transfer_out_s"] += perf_counter()-t3
         return torch.cat(outs, 0)
 
     def predict_delta(self, memory: torch.Tensor) -> torch.Tensor:
         self._check_cpu_tensor(memory)
-        outs = []
+        gpu_outs = []
         for chunk in self._chunks(memory):
             t0 = perf_counter()
             gpu = chunk.to("cuda")
@@ -392,14 +507,15 @@ class CudaRolloutProxy:
             t1 = perf_counter()
             with torch.inference_mode():
                 y = self.model.predict_delta(gpu)
-            t2 = perf_counter()
-            torch.cuda.synchronize()
-            self.stats["cuda_sync_s"] += perf_counter()-t2
-            self.stats["predict_delta_s"] += t2-t1
-            t3 = perf_counter()
-            outs.append(y.cpu())
-            self.stats["transfer_out_s"] += perf_counter()-t3
+            self.stats["predict_delta_s"] += perf_counter()-t1
+            gpu_outs.append(y)
             self.stats["calls"] += 1
+        t2 = perf_counter()
+        torch.cuda.synchronize()
+        self.stats["cuda_sync_s"] += perf_counter()-t2
+        t3 = perf_counter()
+        outs = [y.cpu() for y in gpu_outs]
+        self.stats["transfer_out_s"] += perf_counter()-t3
         return torch.cat(outs, 0)
 
 
@@ -474,7 +590,10 @@ def rollout_and_record(model, probe, base_case, observed, reference_states=None,
                        start_from_truth=False):
     """Exact copy of motion_v716_score.rollout_and_summary plus raw flags/timing."""
     t0 = perf_counter()
-    forecasts, states = prev.rollout_full(model, observed)
+    if hasattr(model, "rollout_full"):
+        forecasts, states = model.rollout_full(observed)
+    else:
+        forecasts, states = prev.rollout_full(model, observed)
     rollout_s = perf_counter()-t0
     t1 = perf_counter()
     energy = readout.template_energy(probe)
@@ -1232,6 +1351,114 @@ def _environment_snapshot() -> dict:
     return info
 
 
+def _median(values: list[float]) -> float:
+    require(values, "empty timing list")
+    s = sorted(values)
+    return s[len(s)//2] if len(s) % 2 else (s[len(s)//2-1]+s[len(s)//2])/2
+
+
+def natural_adequacy(result: dict) -> dict:
+    """Check that natural public samples exercise hit, miss, double and reject."""
+    conditions = ("clear", "noisy")
+    counts = {c: dict(total=0, valid=0, hits=0, misses=0,
+                      double_pairs=0, rejections=0) for c in conditions}
+    for seed_row in result.get("seeds", {}).values():
+        for arm_name in ("A", "B"):
+            arm = seed_row.get("arms", {}).get(arm_name)
+            if arm is None:
+                continue
+            for cond in conditions:
+                metrics = arm["main"][cond]
+                for h in range(1, score.RULES["horizon"]+1):
+                    block = metrics[str(h)]
+                    n = int(block["n"])
+                    valid = max(0, min(n, int(round(block["coverage"]*n))))
+                    hits = max(0, min(valid, int(round(block["hit_rate"]*n))))
+                    row = counts[cond]
+                    row["total"] += n
+                    row["valid"] += valid
+                    row["hits"] += hits
+                    row["misses"] += valid-hits
+                    row["double_pairs"] += int(block["double_count"])
+                    row["rejections"] += n-valid
+    checks = {}
+    for key, threshold in (("hits", ADEQUACY["min_hits"]),
+                           ("misses", ADEQUACY["min_misses"]),
+                           ("double_pairs", ADEQUACY["min_double_pairs"]),
+                           ("rejections", ADEQUACY["min_rejections"])):
+        checks[key] = sum(counts[c][key] for c in conditions) >= threshold
+        if ADEQUACY["per_main_condition"]:
+            checks[key+"_clear"] = counts["clear"][key] >= threshold
+            checks[key+"_noisy"] = counts["noisy"][key] >= threshold
+    return dict(checks=checks, all_passed=all(checks.values()),
+                counts=counts, thresholds=dict(ADEQUACY))
+
+
+def promotion_decision(profile: str, profile_meta: dict, correctness_ok: bool,
+                       boundary_ok: bool, adequacy: dict, pairs: list,
+                       resources: dict, smoke_ok: bool, warmups: dict) -> dict:
+    """Only a complete official public three-round run may receive promotion."""
+    official = (
+        profile == "public"
+        and profile_meta.get("paths") == PROMOTION["required_paths"]
+        and tuple(profile_meta.get("seeds", ())) == tuple(SEEDS)
+        and tuple(profile_meta.get("arms", ())) == ("A", "B")
+        and isinstance(pairs, list) and len(pairs) == PROMOTION["required_rounds"]
+        and all("cpu_wall_s" in p and "gpu_wall_s" in p and p["gpu_wall_s"] > 0
+                for p in pairs)
+        and bool(smoke_ok) and set(warmups) == {"cpu", "cuda"}
+    )
+    if not official:
+        return dict(eligible=False, suggested=False,
+                    reasons=["incomplete_or_non_public_profile"],
+                    rules=PROMOTION)
+    reasons = []
+    if not correctness_ok:
+        reasons.append("correctness_or_environment")
+    if not boundary_ok:
+        reasons.append("boundary")
+    if not (isinstance(adequacy, dict) and adequacy.get("all_passed")):
+        reasons.append("natural_adequacy")
+    speedups = [p["cpu_wall_s"]/p["gpu_wall_s"] for p in pairs]
+    all_faster = all(p["gpu_wall_s"] < p["cpu_wall_s"] for p in pairs)
+    med = _median(speedups)
+    vram = resources.get("vram_fraction")
+    if not all_faster:
+        reasons.append("not_all_pairs_gpu_faster")
+    if med < PROMOTION["min_speedup"]:
+        reasons.append("median_speedup_below_threshold")
+    if vram is None or vram > PROMOTION["max_vram_fraction"]:
+        reasons.append("vram_above_threshold")
+    return dict(eligible=True, suggested=not reasons, reasons=reasons,
+                rules=PROMOTION, median_speedup=med,
+                all_pairs_gpu_faster=all_faster, vram_fraction=vram,
+                natural_adequacy_ok=bool(adequacy.get("all_passed"))
+                if isinstance(adequacy, dict) else False)
+
+
+def _pair_timed_runs(timed: list[dict]) -> list[dict]:
+    """Pair the three alternating rounds by their explicit round id, not list order."""
+    paired = {}
+    for run in timed:
+        pair = run.get("pair")
+        device = run.get("device")
+        require(pair in (1, 2, 3) and device in ("cpu", "cuda"),
+                "bad benchmark round metadata")
+        require(device not in paired.setdefault(pair, {}),
+                "duplicate device in benchmark round")
+        paired[pair][device] = run
+    require(set(paired) == {1, 2, 3}
+            and all(set(v) == {"cpu", "cuda"} for v in paired.values()),
+            "incomplete benchmark round pairing")
+    rounds = []
+    for pair in (1, 2, 3):
+        cpu, gpu = paired[pair]["cpu"], paired[pair]["cuda"]
+        order = sorted([cpu, gpu], key=lambda r: r.get("pos", 0))
+        rounds.append(dict(pair=pair, cpu=cpu, gpu=gpu,
+                           order="->".join(r["device"] for r in order)))
+    return rounds
+
+
 def _condition_diff_counts(comparison: dict) -> dict:
     counts = {}
     first = {}
@@ -1268,6 +1495,11 @@ def benchmark(fixture_root: Path, fixture_pin: str, root: Path, profile: str = "
             and root.parent.is_dir() and not root.resolve().is_relative_to(REPO),
             "use a new benchmark directory outside the repository")
     fixture = load_fixture(fixture_root, fixture_pin)  # verify before writing plan
+    current = protocol()
+    require(fixture["manifest"]["train"]["updates"] ==
+            current["fixture"]["fixture_updates"], "official fixture budget required")
+    require(fixture["manifest"]["train"]["model"] ==
+            current["fixture"]["model"], "official fixture model required")
     paths = public_paths(profile)
     input_hashes = (fixture["manifest"]["evaluation"]["path_hashes"]
                     if profile == "public" else data.hashes(paths))
@@ -1313,47 +1545,36 @@ def benchmark(fixture_root: Path, fixture_pin: str, root: Path, profile: str = "
                              out, logs, f"pair{index}-{pos}-{device}")
             run["pair"] = index; run["pos"] = pos
             timed.append(run)
-    cpu_runs = [r for r in timed if r["device"] == "cpu"]
-    gpu_runs = [r for r in timed if r["device"] == "cuda"]
+    rounds = _pair_timed_runs(timed)
+    cpu_runs = [r["cpu"] for r in rounds]
+    gpu_runs = [r["gpu"] for r in rounds]
     require(len(cpu_runs) == len(gpu_runs) == 3, "expected three CPU/GPU pairs")
     comparisons = []
-    for i, g in enumerate(gpu_runs):
-        comparisons.append(dict(kind="cross", cpu_index=i, gpu_index=i,
-                                **_compare_runs(cpu_runs[0], g)))
-    for i in (1, 2):
-        comparisons.append(dict(kind="cpu_repeat", cpu_index=i,
-                                **_compare_runs(cpu_runs[0], cpu_runs[i])))
-    for i in (1, 2):
-        comparisons.append(dict(kind="gpu_repeat", gpu_index=i,
-                                **_compare_runs(gpu_runs[0], gpu_runs[i])))
+    for round_ in rounds:
+        comparisons.append(dict(kind="cross", pair=round_["pair"],
+                                **_compare_runs(round_["cpu"], round_["gpu"])))
+    for round_ in rounds[1:]:
+        comparisons.append(dict(kind="cpu_repeat", pair=round_["pair"],
+                                **_compare_runs(rounds[0]["cpu"], round_["cpu"])))
+        comparisons.append(dict(kind="gpu_repeat", pair=round_["pair"],
+                                **_compare_runs(rounds[0]["gpu"], round_["gpu"])))
     correctness_ok = (all(c["ok"] for c in comparisons)
                       and all(all(a["ok"] for a in r["result"]["aggregation"].values())
                               for r in timed))
     boundary = boundary_checks()
-    # timing pairs preserve the alternation order; each pair has one CPU and one GPU.
     pairs = []
-    for pair_no in (1, 2, 3):
-        pair_runs = [r for r in timed if r["pair"] == pair_no]
-        cpu = next(r for r in pair_runs if r["device"] == "cpu")
-        gpu = next(r for r in pair_runs if r["device"] == "cuda")
-        pairs.append(dict(pair=pair_no, order="cpu->cuda" if pair_runs[0]["device"] == "cpu"
-                          else "cuda->cpu", cpu_wall_s=cpu["wall_s"],
-                          gpu_wall_s=gpu["wall_s"],
+    for round_ in rounds:
+        cpu, gpu = round_["cpu"], round_["gpu"]
+        pairs.append(dict(pair=round_["pair"], order=round_["order"],
+                          cpu_wall_s=cpu["wall_s"], gpu_wall_s=gpu["wall_s"],
                           speedup=cpu["wall_s"]/gpu["wall_s"]))
     cpu_vals = [p["cpu_wall_s"] for p in pairs]
     gpu_vals = [p["gpu_wall_s"] for p in pairs]
     speedups = [p["speedup"] for p in pairs]
-    def median(vals):
-        s = sorted(vals)
-        return s[len(s)//2] if len(s) % 2 else (s[len(s)//2-1]+s[len(s)//2])/2
     gpu_peak_res = max(r["result"]["peak_reserved_bytes"] or 0 for r in gpu_runs)
     device_total = gpu_runs[0]["result"]["device_total_bytes"] or 0
     vram_fraction = gpu_peak_res/device_total if device_total else None
     all_faster = all(g < c for c, g in zip(cpu_vals, gpu_vals, strict=True))
-    promotion = (correctness_ok and boundary["all_passed"] and all_faster
-                 and median(speedups) >= PROMOTION["min_speedup"]
-                 and vram_fraction is not None
-                 and vram_fraction <= PROMOTION["max_vram_fraction"])
     resources = dict(
         cuda_peak_allocated_bytes=max(r["result"]["peak_allocated_bytes"] or 0
                                       for r in gpu_runs),
@@ -1368,11 +1589,11 @@ def benchmark(fixture_root: Path, fixture_pin: str, root: Path, profile: str = "
     )
     condition_counts = {}
     checked_conditions = 0
-    for i, c in enumerate(comparisons):
+    for c in comparisons:
         if c["kind"] == "cross":
             counts = _condition_diff_counts(c)
             if counts:
-                condition_counts[f"gpu{i}"] = counts
+                condition_counts[f"pair{c['pair']}"] = counts
             checked_conditions = max(checked_conditions, len(c["raw"]["per_condition"]))
     env_lock = plan["environment_lock"]
     env_ok = True
@@ -1382,6 +1603,14 @@ def benchmark(fixture_root: Path, fixture_pin: str, root: Path, profile: str = "
             env_ok &= str(actual.get("gpu")) == str(env_lock.get("gpu", "").split(",")[0])
         env_ok &= str(actual.get("torch")) == str(env_lock.get("torch"))
     correctness_ok = correctness_ok and env_ok
+    adequacy = natural_adequacy(timed[0]["result"])
+    adequacy["all_runs_passed"] = all(
+        natural_adequacy(r["result"])["all_passed"] for r in timed)
+    adequacy["all_passed"] = bool(adequacy["all_passed"] and adequacy["all_runs_passed"])
+    smoke_ok = bool(smoke.get("comparison", {}).get("ok", False))
+    promotion = promotion_decision(
+        profile, PROFILES[profile], correctness_ok, boundary["all_passed"],
+        adequacy, pairs, resources, smoke_ok, warmups)
     checklist = dict(
         rules=score.RULES, items=list(score.CHECKLIST),
         per_seed={str(s): timed[0]["result"]["seeds"][str(s)]["comparison"]["checks"]
@@ -1395,15 +1624,16 @@ def benchmark(fixture_root: Path, fixture_pin: str, root: Path, profile: str = "
     summary = dict(
         version=VERSION, commit=protocol()["commit"], fixture_pin=fixture_pin,
         plan_pin=plan_pin, profile=profile, boundary=boundary,
+        natural_adequacy=adequacy,
         smoke=dict(ran=bool(smoke),
                    timings={k: smoke[k]["wall_s"] for k in ("cpu", "cuda")
                             if k in smoke},
-                   ok=smoke.get("comparison", {}).get("ok", False)),
+                   ok=smoke_ok),
         warmup_s=warmups,
         correctness=dict(ok=correctness_ok,
                          environment_ok=env_ok,
-                         comparisons=[dict(kind=c["kind"], ok=c["ok"],
-                                           summary_ok=c["summary_ok"],
+                         comparisons=[dict(kind=c["kind"], pair=c.get("pair"),
+                                           ok=c["ok"], summary_ok=c["summary_ok"],
                                            raw_discrete=c["raw"]["discrete_differences"],
                                            first_divergence=c["raw"]["first_divergence"])
                                       for c in comparisons],
@@ -1414,11 +1644,11 @@ def benchmark(fixture_root: Path, fixture_pin: str, root: Path, profile: str = "
         checklist=checklist, timing=dict(pairs=pairs, first_cpu_s=cpu_vals[0],
                                          first_gpu_s=gpu_vals[0],
                                          cpu_values_s=cpu_vals, gpu_values_s=gpu_vals,
-                                         median_cpu_s=median(cpu_vals),
-                                         median_gpu_s=median(gpu_vals),
-                                         median_speedup=median(speedups),
+                                         median_cpu_s=_median(cpu_vals),
+                                         median_gpu_s=_median(gpu_vals),
+                                         median_speedup=_median(speedups),
                                          all_pairs_gpu_faster=all_faster),
-        resources=resources, promotion=dict(suggested=promotion, rules=PROMOTION),
+        resources=resources, promotion=promotion,
         optimizer_updates=0, archive_reads=0,
     )
     summary_pin = _write_locked(root/"summary.json", summary)
@@ -1441,6 +1671,7 @@ def main(argv=None):
     fix = sub.add_parser("fixture", allow_abbrev=False)
     fix.add_argument("--root", type=Path, required=True)
     fix.add_argument("--updates", type=int, default=FIXTURE_UPDATES)
+    fix.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     child = sub.add_parser("_child", allow_abbrev=False)
     child.add_argument("--fixture", type=Path, required=True)
     child.add_argument("--pin", required=True)
@@ -1457,7 +1688,7 @@ def main(argv=None):
     bounds = sub.add_parser("boundary-check", allow_abbrev=False)
     args = parser.parse_args(argv)
     if args.stage == "fixture":
-        print(json.dumps(build_fixture(args.root, args.updates), indent=2,
+        print(json.dumps(build_fixture(args.root, args.updates, args.device), indent=2,
                          allow_nan=False, default=_json_default))
     elif args.stage == "_child":
         print(json.dumps(score_fixture(args.fixture, args.pin, args.device,
