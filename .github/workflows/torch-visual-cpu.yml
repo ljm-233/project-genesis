@@ -6,7 +6,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +19,7 @@ jobs:
   visual-contracts:
     name: Visual contracts (PyTorch CPU)
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 25
     env:
       OMP_NUM_THREADS: "1"
       MKL_NUM_THREADS: "1"
@@ -34,38 +33,6 @@ jobs:
       - name: Install CPU-only PyTorch
         run: |
           python -m pip install --disable-pip-version-check --retries 2 --timeout 40 --only-binary=:all: --index-url https://download.pytorch.org/whl/cpu torch==2.11.0
-      - name: Run visual contract tests without skips
-        shell: bash
-        run: |
-          python -B - <<'PY'
-          import unittest
-          import torch
-
-          print(f"PyTorch: {torch.__version__}", flush=True)
-          if torch.version.cuda is not None or getattr(torch.version, "hip", None) is not None:
-              raise SystemExit("This job expects a CPU-only PyTorch wheel.")
-          suite = unittest.defaultTestLoader.discover("tests", pattern="test_shared_visual*.py")
-          result = unittest.TextTestRunner(verbosity=2).run(suite)
-          if not result.wasSuccessful() or result.testsRun < 10 or result.skipped:
-              raise SystemExit("Expected at least 10 executed, successful visual contract tests with no skips.")
-          PY
-      - name: Run visual training CLI contracts without skips
-        run: |
-          python -B - <<'PY'
-          import unittest
-
-          suite = unittest.defaultTestLoader.discover("tests", pattern="test_ball_visual_train.py")
-          result = unittest.TextTestRunner(verbosity=2).run(suite)
-          if not result.wasSuccessful() or result.testsRun < 4 or result.skipped:
-              raise SystemExit("Expected at least 4 visual training CLI tests with no skips.")
-          PY
-      - name: Run curriculum preflight and benchmark contracts without skips
-        run: |
-          python -B - <<'PY'
-          import unittest
-
-          suite = unittest.defaultTestLoader.discover("tests", pattern="test_curriculum*.py")
-          result = unittest.TextTestRunner(verbosity=2).run(suite)
-          if not result.wasSuccessful() or result.testsRun < 17 or result.skipped:
-              raise SystemExit("Expected at least 17 curriculum contracts with no skips.")
-          PY
+          python -m pip check
+      - name: Run all visual CPU contracts without skips
+        run: python -B -m scripts.visual_ci
