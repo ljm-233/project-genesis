@@ -131,3 +131,17 @@ body .docs-search-dialog .docs-search-input:focus-visible,
  body .docs-search-dialog .docs-search-mark{background:Highlight;color:HighlightText}
 }
 @media print{body .docs-search-dialog,.pg-header .docs-search-trigger{display:none!important}}
+
+/* Heading self-links: plain links progressively enhanced with hover/focus affordance. */
+.heading-anchor{color:inherit;text-decoration:none;text-decoration-thickness:.1em;text-underline-offset:.18em;overflow-wrap:anywhere}
+.heading-anchor:hover,.heading-anchor:focus-visible{color:inherit;text-decoration:underline}
+.heading-anchor:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-contrast: more){
+ .heading-anchor{text-decoration:underline;text-decoration-thickness:.14em;text-decoration-color:currentColor}
+}
+@media (forced-colors: active){
+ .heading-anchor{color:CanvasText;text-decoration-color:CanvasText}
+ .heading-anchor:hover,.heading-anchor:focus-visible{color:LinkText;text-decoration:underline}
+ .heading-anchor:focus-visible{outline:2px solid Highlight;outline-offset:3px}
+}
+@media print{.heading-anchor{color:inherit;text-decoration:none}}

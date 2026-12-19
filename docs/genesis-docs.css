@@ -157,6 +157,13 @@ h1 { font-size: clamp(1.5rem, 3.25vw, 2.65rem); line-height: 1.1; letter-spacing
 .reproduce > p { line-height: 1.55; font-size: .91rem; }
 .reproduce pre { overflow: auto; padding: .9rem 1rem; border: 1px solid var(--theme-control-line); border-radius: .45rem; background: var(--theme-panel); color: var(--text); }
 .reproduce pre:focus-visible, .toc-mobile summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+.reproduce .check-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; margin: .5rem 0 0; padding: 0; }
+.reproduce .check-facts > div { min-width: 0; padding: .62rem .72rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--panel); }
+.reproduce .check-facts dt { color: var(--muted); font-size: .74rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.reproduce .check-facts dd { margin: .2rem 0 0; color: var(--text); font-size: .96rem; font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; }
+.reproduce .check-note { margin-top: .55rem; color: var(--muted); font-size: .82rem; }
+@media (max-width: 57rem) { .reproduce .check-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 32rem) { .reproduce .check-facts { grid-template-columns: minmax(0, 1fr); } }
 .reproduce .follow { display: flex; flex-wrap: wrap; gap: .55rem 1.3rem; margin-top: 1rem; }
 .page-footer { border-top: 1px solid var(--line); padding: 1rem clamp(1.1rem, 4vw, 3.2rem); }
 @media (min-width: 43.001rem) {
@@ -211,7 +218,7 @@ h1 { font-size: clamp(1.5rem, 3.25vw, 2.65rem); line-height: 1.1; letter-spacing
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.toc a,.search-results a{transition:none!important}}
 @media(forced-colors:active){
  .search input,.search-more,.command-bar button,.action,.doc-read-link,.skip{border-color:ButtonText}
- .search-results,.toc-mobile,.side,.content,.languages{border-color:CanvasText}
+ .search-results,.toc-mobile,.side,.content,.languages,.reproduce .check-facts > div{border-color:CanvasText}
  .action-main,.languages [aria-current]{border:1px solid Highlight}
  .search-more:focus-visible,.command-bar button:focus-visible,.search input:focus-visible{outline:2px solid Highlight}
 }

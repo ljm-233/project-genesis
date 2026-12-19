@@ -17,12 +17,12 @@ html{scroll-behavior:auto}
 <nav class="doc-tabs" data-reader-ui="zh" lang="zh-CN" aria-label="文档导航"><a href="./#docs-zh">文档中心</a><a href="./GENESIS_TEXTBOOK.html">教材</a><a href="./reader.html" aria-current="page">协议与参考</a><a href="./#reproduce-zh">CPU 自检</a></nav>
 <nav class="doc-tabs" data-reader-ui="en" lang="en" aria-label="Documentation navigation"><a href="./#docs-en">Docs home</a><a href="./GENESIS_TEXTBOOK.html">Textbook (Chinese)</a><a href="?lang=en" aria-current="page">Protocols &amp; reference</a><a href="./#reproduce-en">CPU self-test</a></nav>
 <main id="reader"><aside class="contents" id="contents"><div class="reader-search"><label for="reader-filter"><span data-reader-ui="zh" lang="zh-CN">搜索标题、章节与正文</span><span data-reader-ui="en" lang="en">Search titles, sections and text</span></label><div class="reader-search-row"><input id="reader-filter" type="search" autocomplete="off" placeholder="标题关键词 / title keywords"><button class="reader-search-clear" id="reader-filter-clear" type="button" hidden><span data-reader-ui="zh" lang="zh-CN">清空</span><span data-reader-ui="en" lang="en">Clear</span></button></div><p class="reader-search-status" id="reader-filter-status" role="status"></p><div class="reader-results" id="reader-results" hidden><p class="reader-results-label"><span data-reader-ui="zh" lang="zh-CN">内容匹配</span><span data-reader-ui="en" lang="en">Content matches</span></p><ul class="reader-results-list" id="reader-results-list"></ul><p class="reader-results-empty" id="reader-results-empty" hidden><span data-reader-ui="zh" lang="zh-CN">没有匹配的文档或章节</span><span data-reader-ui="en" lang="en">No matching documents or sections</span></p></div></div><details class="reader-navigation" open><summary><span data-reader-ui="zh" lang="zh-CN">文档目录</span><span data-reader-ui="en" lang="en">Document index</span></summary><details open><summary><span data-reader-ui="zh" lang="zh-CN">实验协议 / Protocols</span><span data-reader-ui="en" lang="en">Protocols</span></summary><ul><li><a href="#two-frame-motion"><span data-reader-ui="zh" lang="zh-CN">V1 · 双帧视觉运动</span><span data-reader-ui="en" lang="en">V1 · Two-frame motion (original)</span></a></li><li><a href="#motion-v2"><span data-reader-ui="zh" lang="zh-CN">V2 · 一步和两步监督</span><span data-reader-ui="en" lang="en">V2 · One- and two-step supervision (original)</span></a></li><li><a href="#motion-v3"><span data-reader-ui="zh" lang="zh-CN">V3 · 分阶段训练</span><span data-reader-ui="en" lang="en">V3 · Staged training (original)</span></a></li><li><a href="#motion-v4"><span data-reader-ui="zh" lang="zh-CN">V4 · 三步监督</span><span data-reader-ui="en" lang="en">V4 · Three-step supervision (original)</span></a></li><li><a href="#motion-v4-1"><span data-reader-ui="zh" lang="zh-CN">V4.1 · 冻结读出诊断</span><span data-reader-ui="en" lang="en">V4.1 · Readout diagnostics (original)</span></a></li><li><a href="#motion-v4-2"><span data-reader-ui="zh" lang="zh-CN">V4.2 · 内部状态诊断</span><span data-reader-ui="en" lang="en">V4.2 · Recurrent-state diagnostics (original)</span></a></li><li><a href="#motion-v5"><span data-reader-ui="zh" lang="zh-CN">V5 · 状态一致性设计快照</span><span data-reader-ui="en" lang="en">V5 · Consistency design snapshot (original)</span></a></li></ul></details><details class="reader-guides" open><summary><span data-reader-ui="zh" lang="zh-CN">入门与参考 / Guides</span><span data-reader-ui="en" lang="en">Guides</span></summary><ul><li><a href="#genesis-prerequisites"><span data-reader-ui="zh" lang="zh-CN">入门基础清单</span><span data-reader-ui="en" lang="en">Prerequisites (original)</span></a></li><li><a href="#start"><span data-reader-ui="zh" lang="zh-CN">CPU 快速入门</span><span data-reader-ui="en" lang="en">CPU quickstart (original)</span></a></li><li><a href="#vision"><span data-reader-ui="zh" lang="zh-CN">创世计划路线图</span><span data-reader-ui="en" lang="en">Project roadmap (original)</span></a></li><li><a href="#experiments"><span data-reader-ui="zh" lang="zh-CN">实验索引</span><span data-reader-ui="en" lang="en">Experiment index (original)</span></a></li><li><a href="#shared-visual-world-model"><span data-reader-ui="zh" lang="zh-CN">共享视觉世界模型</span><span data-reader-ui="en" lang="en">Shared visual world model (original)</span></a></li><li><a href="#physics-quantities"><span data-reader-ui="zh" lang="zh-CN">物理量、单位与坐标</span><span data-reader-ui="en" lang="en">Physical quantities and coordinates (original)</span></a></li><li><a href="#exact-wall-contact"><span data-reader-ui="zh" lang="zh-CN">解析墙面接触</span><span data-reader-ui="en" lang="en">Analytic wall contact (original)</span></a></li><li><a href="#curriculum-preflight"><span data-reader-ui="zh" lang="zh-CN">课程预检</span><span data-reader-ui="en" lang="en">Curriculum preflight (original)</span></a></li><li><a href="#ball-visual-training"><span data-reader-ui="zh" lang="zh-CN">早期小球视觉训练</span><span data-reader-ui="en" lang="en">Early visual ball training (original)</span></a></li><li><a href="#curriculum-training"><span data-reader-ui="zh" lang="zh-CN">课程训练规程</span><span data-reader-ui="en" lang="en">Curriculum training protocol (original)</span></a></li><li><a href="#start-en">CPU Quickstart</a></li><li><a href="#vision-en">Project Roadmap</a></li><li><a href="#experiments-en">Experiment Index</a></li></ul></details></details></aside>
-<div class="pane"><section class="intro"><p class="crumb">PROJECT GENESIS / DOCUMENTATION</p><h1><span data-reader-ui="zh" lang="zh-CN">站内文档</span><span data-reader-ui="en" lang="en">Project documentation</span></h1><p data-reader-ui="zh">选择一项在这里阅读。资料来自固定提交；GitHub 只保留在文章末尾供核对原文。</p><p data-reader-ui="en" lang="en">Choose a document to read here. Source-language text and revision links are preserved.</p></section><article class="document" id="genesis-prerequisites" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>入门基础清单</h1><p>docs/GENESIS_PREREQUISITES.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#genesis-prerequisites--project-genesis-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E6%B8%85%E5%8D%95">Project Genesis 基础知识清单</a></li><li><a href="#genesis-prerequisites--%E5%85%88%E5%86%B3%E5%AE%9A%E4%BD%A0%E4%BB%8A%E5%A4%A9%E6%83%B3%E5%81%9A%E4%BB%80%E4%B9%88">先决定你今天想做什么</a></li><li><a href="#genesis-prerequisites--%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E4%B8%8E%E6%8E%8C%E6%8F%A1%E6%A0%87%E5%87%86">基础知识与掌握标准</a></li><li><a href="#genesis-prerequisites--%E5%8D%81%E5%88%86%E9%92%9F%E6%91%B8%E5%BA%95">十分钟摸底</a></li><li><a href="#genesis-prerequisites--%E5%AF%B9%E7%AD%94%E6%A1%88">对答案</a></li><li><a href="#genesis-prerequisites--%E5%BB%BA%E8%AE%AE%E7%9A%84%E4%B8%83%E6%AC%A1%E5%AD%A6%E4%B9%A0%E5%AE%89%E6%8E%92">建议的七次学习安排</a></li><li><a href="#genesis-prerequisites--%E8%BF%9B%E9%98%B6%E8%87%AA%E6%B5%8B--%E8%AF%BB%E6%87%82-v42-%E5%92%8C-v5">进阶自测 · 读懂 V4.2 和 V5</a></li><li><a href="#genesis-prerequisites--%E5%8F%AF%E4%BB%A5%E4%BB%A5%E5%90%8E%E5%86%8D%E5%AD%A6">可以以后再学</a></li></ul></details><div class="reading"><h2 id="genesis-prerequisites--project-genesis-基础知识清单">Project Genesis 基础知识清单</h2>
+<div class="pane"><section class="intro"><p class="crumb">PROJECT GENESIS / DOCUMENTATION</p><h1><span data-reader-ui="zh" lang="zh-CN">站内文档</span><span data-reader-ui="en" lang="en">Project documentation</span></h1><p data-reader-ui="zh">选择一项在这里阅读。资料来自固定提交；GitHub 只保留在文章末尾供核对原文。</p><p data-reader-ui="en" lang="en">Choose a document to read here. Source-language text and revision links are preserved.</p></section><article class="document" id="genesis-prerequisites" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>入门基础清单</h1><p>docs/GENESIS_PREREQUISITES.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#genesis-prerequisites--project-genesis-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E6%B8%85%E5%8D%95">Project Genesis 基础知识清单</a></li><li><a href="#genesis-prerequisites--%E5%85%88%E5%86%B3%E5%AE%9A%E4%BD%A0%E4%BB%8A%E5%A4%A9%E6%83%B3%E5%81%9A%E4%BB%80%E4%B9%88">先决定你今天想做什么</a></li><li><a href="#genesis-prerequisites--%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E4%B8%8E%E6%8E%8C%E6%8F%A1%E6%A0%87%E5%87%86">基础知识与掌握标准</a></li><li><a href="#genesis-prerequisites--%E5%8D%81%E5%88%86%E9%92%9F%E6%91%B8%E5%BA%95">十分钟摸底</a></li><li><a href="#genesis-prerequisites--%E5%AF%B9%E7%AD%94%E6%A1%88">对答案</a></li><li><a href="#genesis-prerequisites--%E5%BB%BA%E8%AE%AE%E7%9A%84%E4%B8%83%E6%AC%A1%E5%AD%A6%E4%B9%A0%E5%AE%89%E6%8E%92">建议的七次学习安排</a></li><li><a href="#genesis-prerequisites--%E8%BF%9B%E9%98%B6%E8%87%AA%E6%B5%8B--%E8%AF%BB%E6%87%82-v42-%E5%92%8C-v5">进阶自测 · 读懂 V4.2 和 V5</a></li><li><a href="#genesis-prerequisites--%E5%8F%AF%E4%BB%A5%E4%BB%A5%E5%90%8E%E5%86%8D%E5%AD%A6">可以以后再学</a></li></ul></details><div class="reading"><h2 id="genesis-prerequisites--project-genesis-基础知识清单"><a class="heading-anchor" href="#genesis-prerequisites--project-genesis-%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E6%B8%85%E5%8D%95">Project Genesis 基础知识清单</a></h2>
 <p>配套教材《从两张画面到五步推演》 · <a
 href="./GENESIS_TEXTBOOK.html">站内阅读</a> · <a
 href="./GENESIS_TEXTBOOK.html" download>下载离线 HTML</a> · <a
 href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/GENESIS_TEXTBOOK.md">Markdown 源文 ↗</a></p>
-<h2 id="genesis-prerequisites--先决定你今天想做什么">先决定你今天想做什么</h2>
+<h2 id="genesis-prerequisites--先决定你今天想做什么"><a class="heading-anchor" href="#genesis-prerequisites--%E5%85%88%E5%86%B3%E5%AE%9A%E4%BD%A0%E4%BB%8A%E5%A4%A9%E6%83%B3%E5%81%9A%E4%BB%80%E4%B9%88">先决定你今天想做什么</a></h2>
 <table>
 <thead>
 <tr class="header">
@@ -52,7 +52,7 @@ href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea3
 <p><strong>今天先做一件事。</strong> 画一条直线，在上面标出 7、8、9、10
 米。球上一秒在 7 米，现在在 8 米。假如模型接着报 8.5、9.5
 米，它在哪一秒走慢了？想好答案再往下读。</p>
-<h2 id="genesis-prerequisites--基础知识与掌握标准">基础知识与掌握标准</h2>
+<h2 id="genesis-prerequisites--基础知识与掌握标准"><a class="heading-anchor" href="#genesis-prerequisites--%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86%E4%B8%8E%E6%8E%8C%E6%8F%A1%E6%A0%87%E5%87%86">基础知识与掌握标准</a></h2>
 <p>每一项以能独立完成右边的任务为准。第一次碰到陌生词，直接翻到相应章节。无需先修完整的大学数学课程。</p>
 <table>
 <thead>
@@ -126,7 +126,7 @@ href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea3
 </tr>
 </tbody>
 </table>
-<h2 id="genesis-prerequisites--十分钟摸底">十分钟摸底</h2>
+<h2 id="genesis-prerequisites--十分钟摸底"><a class="heading-anchor" href="#genesis-prerequisites--%E5%8D%81%E5%88%86%E9%92%9F%E6%91%B8%E5%BA%95">十分钟摸底</a></h2>
 <p>每题 1 分。先在纸上写答案，不熟悉 Python 也可以用自然语言解释。</p>
 <ol type="1">
 <li>小球在 0.5 秒内前进 1 米，速度大小是多少？</li>
@@ -141,7 +141,7 @@ href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea3
 <li>同一轨迹前半段用于训练、后半段用于考试，能测出对全新轨迹家族的泛化吗？</li>
 <li>为什么给第 2 步补真实画面的成绩要单列？</li>
 </ol>
-<h3 id="genesis-prerequisites--对答案">对答案</h3>
+<h3 id="genesis-prerequisites--对答案"><a class="heading-anchor" href="#genesis-prerequisites--%E5%AF%B9%E7%AD%94%E6%A1%88">对答案</a></h3>
 <ol type="1">
 <li>2 m/s。2. 落后 0.5 m，第二秒前进 1 m。3. 5 m。4.
 不能，确定性映射对相同输入只给一种输出。5. −1 和 0。6. 2,000 次。7.
@@ -153,7 +153,7 @@ href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea3
 <p><strong>选起点。</strong> 第 1–4 题出错，从第 1 章开始。第 5–6
 题出错，先做第 3 章练习。第 7–10 题出错，重点读第 7–9
 章。全部答对可以先试第 10 章的结课作业。</p>
-<h2 id="genesis-prerequisites--建议的七次学习安排">建议的七次学习安排</h2>
+<h2 id="genesis-prerequisites--建议的七次学习安排"><a class="heading-anchor" href="#genesis-prerequisites--%E5%BB%BA%E8%AE%AE%E7%9A%84%E4%B8%83%E6%AC%A1%E5%AD%A6%E4%B9%A0%E5%AE%89%E6%8E%92">建议的七次学习安排</a></h2>
 <p>每次留 25–40 分钟。将答案写在自己的笔记里，不需要新建训练目录。</p>
 <table>
 <thead>
@@ -201,7 +201,7 @@ href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea3
 </tr>
 </tbody>
 </table>
-<h2 id="genesis-prerequisites--进阶自测--读懂-v42-和-v5">进阶自测 · 读懂 V4.2 和 V5</h2>
+<h2 id="genesis-prerequisites--进阶自测--读懂-v42-和-v5"><a class="heading-anchor" href="#genesis-prerequisites--%E8%BF%9B%E9%98%B6%E8%87%AA%E6%B5%8B--%E8%AF%BB%E6%87%82-v42-%E5%92%8C-v5">进阶自测 · 读懂 V4.2 和 V5</a></h2>
 <p>完成前七次学习后，可以分两次做下面的练习。第一次只用纸笔读第 11
 章，第二次读第 12 章，可选用 CPU 验证梯度。没有独立显卡也可以完成。</p>
 <table>
@@ -254,14 +254,14 @@ href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea3
 <p><strong>完成标准。</strong> 不看答案，画出第 5
 步前的状态、当前特征和待预测画面。用两种颜色标出考试时可用的信息与训练专用的参照信息。最后用一句话解释为什么
 Reset 的高命中率不能计作自主推演成绩。</p>
-<h2 id="genesis-prerequisites--可以以后再学">可以以后再学</h2>
+<h2 id="genesis-prerequisites--可以以后再学"><a class="heading-anchor" href="#genesis-prerequisites--%E5%8F%AF%E4%BB%A5%E4%BB%A5%E5%90%8E%E5%86%8D%E5%AD%A6">可以以后再学</a></h2>
 <p>想研究力和碰撞时再补微积分、冲量与数值积分。想研究不确定未来时再补概率分布、似然和校准。想研究规划时再补搜索、控制与强化学习。想读大型视觉模型论文时再学注意力、Transformer
 和分布式训练。</p>
 <p>阅读和纸笔练习无需 GPU。教材里的基础程序只用 Python
 标准库，可选实验用 CPU 版
 PyTorch。保留原来的训练环境和私有存档即可。</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/GENESIS_PREREQUISITES.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
-<article class="document" id="start" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>CPU 快速入门</h1><p>START.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#start--%E7%AC%AC%E4%B8%80%E6%AC%A1%E8%AE%AD%E7%BB%83--%E5%B0%8F%E7%90%83%E4%BC%9A%E8%90%BD%E5%9C%A8%E5%93%AA%E9%87%8C">第一次训练 · 小球会落在哪里？</a></li><li><a href="#start--%E5%85%88%E8%B7%91%E4%B8%80%E6%AC%A1">先跑一次</a></li><li><a href="#start--%E5%9C%A8%E6%B5%8F%E8%A7%88%E5%99%A8%E9%87%8C%E8%BF%90%E8%A1%8C">在浏览器里运行</a></li><li><a href="#start--%E5%9C%A8%E6%9C%AC%E6%9C%BA%E8%BF%90%E8%A1%8C">在本机运行</a></li><li><a href="#start--%E7%A1%AE%E8%AE%A4%E6%96%B0%E6%9D%83%E9%87%8D%E5%8F%AF%E4%BB%A5%E5%A4%8D%E7%8E%B0">确认新权重可以复现</a></li><li><a href="#start--%E5%8F%AF%E9%80%89pytorch-%E9%A2%84%E6%A3%80">可选：PyTorch 预检</a></li><li><a href="#start--%E7%9C%8B%E6%87%82%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B">看懂训练过程</a></li><li><a href="#start--%E4%BA%91%E7%AB%AF%E8%AE%B0%E5%BD%95">云端记录</a></li><li><a href="#start--%E5%8A%A8%E6%89%8B%E5%81%9A%E4%B8%89%E4%B8%AA%E5%AF%B9%E7%85%A7">动手做三个对照</a></li></ul></details><div class="reading"><h2 id="start--第一次训练--小球会落在哪里">第一次训练 · 小球会落在哪里？</h2>
+<article class="document" id="start" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>CPU 快速入门</h1><p>START.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#start--%E7%AC%AC%E4%B8%80%E6%AC%A1%E8%AE%AD%E7%BB%83--%E5%B0%8F%E7%90%83%E4%BC%9A%E8%90%BD%E5%9C%A8%E5%93%AA%E9%87%8C">第一次训练 · 小球会落在哪里？</a></li><li><a href="#start--%E5%85%88%E8%B7%91%E4%B8%80%E6%AC%A1">先跑一次</a></li><li><a href="#start--%E5%9C%A8%E6%B5%8F%E8%A7%88%E5%99%A8%E9%87%8C%E8%BF%90%E8%A1%8C">在浏览器里运行</a></li><li><a href="#start--%E5%9C%A8%E6%9C%AC%E6%9C%BA%E8%BF%90%E8%A1%8C">在本机运行</a></li><li><a href="#start--%E7%A1%AE%E8%AE%A4%E6%96%B0%E6%9D%83%E9%87%8D%E5%8F%AF%E4%BB%A5%E5%A4%8D%E7%8E%B0">确认新权重可以复现</a></li><li><a href="#start--%E5%8F%AF%E9%80%89pytorch-%E9%A2%84%E6%A3%80">可选：PyTorch 预检</a></li><li><a href="#start--%E7%9C%8B%E6%87%82%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B">看懂训练过程</a></li><li><a href="#start--%E4%BA%91%E7%AB%AF%E8%AE%B0%E5%BD%95">云端记录</a></li><li><a href="#start--%E5%8A%A8%E6%89%8B%E5%81%9A%E4%B8%89%E4%B8%AA%E5%AF%B9%E7%85%A7">动手做三个对照</a></li></ul></details><div class="reading"><h2 id="start--第一次训练--小球会落在哪里"><a class="heading-anchor" href="#start--%E7%AC%AC%E4%B8%80%E6%AC%A1%E8%AE%AD%E7%BB%83--%E5%B0%8F%E7%90%83%E4%BC%9A%E8%90%BD%E5%9C%A8%E5%93%AA%E9%87%8C">第一次训练 · 小球会落在哪里？</a></h2>
 <p><strong>简体中文</strong> · <a href="#start-en">English</a></p>
 <p><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/README.md">项目首页</a> · <a
 href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/first_model.py">训练脚本</a> · <a
@@ -271,11 +271,11 @@ href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea3
 href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/results/first_model/weights.npz">复测权重</a></p>
 <p>给小球一个向右的推力，下一步它会向右走几格？如果它就在墙边呢？这个练习让一个小型多层感知机（MLP）从坐标和动作记录里学习位移。数据由本地模拟器生成，全程使用
 CPU。</p>
-<h2 id="start--先跑一次">先跑一次</h2>
+<h2 id="start--先跑一次"><a class="heading-anchor" href="#start--%E5%85%88%E8%B7%91%E4%B8%80%E6%AC%A1">先跑一次</a></h2>
 <p>默认输出中文。可以在 <code>first_model.py</code> 后加
 <code>--lang en</code> 查看英文报告，或用 <code>--lang zh</code>
 显式选择中文。训练数据、评测指标和权重格式不受语言设置影响。</p>
-<h3 id="start--在浏览器里运行">在浏览器里运行</h3>
+<h3 id="start--在浏览器里运行"><a class="heading-anchor" href="#start--%E5%9C%A8%E6%B5%8F%E8%A7%88%E5%99%A8%E9%87%8C%E8%BF%90%E8%A1%8C">在浏览器里运行</a></h3>
 <p><a href="https://codespaces.new/ljm-233/project-genesis">创建
 Codespace</a>，选可用的最小 CPU
 机型。环境就绪后，在仓库根目录打开终端。第一条命令复测仓库里的模型，第二条从头训练一个新模型。</p>
@@ -283,7 +283,7 @@ Codespace</a>，选可用的最小 CPU
 python first_model.py</code></pre>
 <p>Codespaces 会消耗<a
 href="https://docs.github.com/zh/billing/concepts/product-billing/github-codespaces">计算和存储额度</a>。创建前先检查账户额度和预算。用完请停止实例，停止后仍占用存储。保存好需要的代码和结果后，可以删除实例释放空间。</p>
-<h3 id="start--在本机运行">在本机运行</h3>
+<h3 id="start--在本机运行"><a class="heading-anchor" href="#start--%E5%9C%A8%E6%9C%AC%E6%9C%BA%E8%BF%90%E8%A1%8C">在本机运行</a></h3>
 <p>在仓库根目录执行。已安装 <a href="https://docs.astral.sh/uv/">uv</a>
 时，下面的命令会为练习准备 Python 3.12 和依赖。</p>
 <pre class="sh"><code>uv run --no-project --python 3.12 --with-requirements lesson-requirements.txt python first_model.py</code></pre>
@@ -298,13 +298,13 @@ NumPy。它跳过神经网络训练，直接加载复测权重，在相同测试
 <p>查看 <code>runs/replay/evaluation.json</code>，与<a
 href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/results/first_model/metrics.json">复测指标</a>中的同名字段对照。权重文件只包含各层权重、偏置和类别数组，读取时禁用了
 pickle。</p>
-<h3 id="start--确认新权重可以复现">确认新权重可以复现</h3>
+<h3 id="start--确认新权重可以复现"><a class="heading-anchor" href="#start--%E7%A1%AE%E8%AE%A4%E6%96%B0%E6%9D%83%E9%87%8D%E5%8F%AF%E4%BB%A5%E5%A4%8D%E7%8E%B0">确认新权重可以复现</a></h3>
 <p>装好练习依赖后，在仓库根目录运行
 <code>python scripts/check_training.py</code>。它会训练一次，再用另一个
 Python 进程读取新权重，比较同一测试集上第 1、5、15、30
 步的平均误差。如果误差无效或前后不一致，命令会报错。打开
 <code>runs/ci/summary.md</code> 查看结果。</p>
-<h3 id="start--可选pytorch-预检">可选：PyTorch 预检</h3>
+<h3 id="start--可选pytorch-预检"><a class="heading-anchor" href="#start--%E5%8F%AF%E9%80%89pytorch-%E9%A2%84%E6%A3%80">可选：PyTorch 预检</a></h3>
 <p>默认开发容器和 <code>lesson-requirements.txt</code>
 只安装坐标练习依赖，不含 PyTorch。 在 Python 3.12
 独立虚拟环境里，下列命令安装与专项 CI 对齐的 CPU
@@ -316,7 +316,7 @@ href="https://pytorch.org/get-started/locally/">PyTorch
 官方安装说明</a>另行选择适配的构建。 GitHub 的 Arch
 检查使用持续更新的用户态镜像和软件包，每次记录镜像摘要与包版本；这验证滚动兼容性，不是固定环境重现。专门的
 PyTorch CI 使用 CPU 构建，不证明 CUDA 能实际运行。</p>
-<h2 id="start--看懂训练过程">看懂训练过程</h2>
+<h2 id="start--看懂训练过程"><a class="heading-anchor" href="#start--%E7%9C%8B%E6%87%82%E8%AE%AD%E7%BB%83%E8%BF%87%E7%A8%8B">看懂训练过程</a></h2>
 <ol type="1">
 <li>打开 <a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/experiments/ball.py">experiments/ball.py</a>，找到
 <code>axis_step</code> 和
@@ -331,7 +331,7 @@ PyTorch CI 使用 CPU 构建，不证明 CUDA 能实际运行。</p>
 步。模型只看前两个真实位置，之后反复使用自己的预测。对 100
 条独立测试轨迹分别计算指定步的欧氏距离，再求平均。</li>
 </ol>
-<h2 id="start--云端记录">云端记录</h2>
+<h2 id="start--云端记录"><a class="heading-anchor" href="#start--%E4%BA%91%E7%AB%AF%E8%AE%B0%E5%BD%95">云端记录</a></h2>
 <p>复测使用 Python 3.12.14 和<a
 href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/lesson-requirements.txt">固定版本的依赖</a>。模型有两个 32 单元的
 ReLU 隐藏层，使用 Adam，批量为 256，初始学习率为 0.005，随机种子为
@@ -398,7 +398,7 @@ ReLU 隐藏层，使用 Adam，批量为 256，初始学习率为 0.005，随机
 轮时更大，30
 步误差却更小。仅看单步指标会漏掉这个变化。经验表在这组离散数据上仍然领先。这项实验只检验坐标预测，没有测试图像编码、JEPA
 或 GPU 显存占用。</p>
-<h2 id="start--动手做三个对照">动手做三个对照</h2>
+<h2 id="start--动手做三个对照"><a class="heading-anchor" href="#start--%E5%8A%A8%E6%89%8B%E5%81%9A%E4%B8%89%E4%B8%AA%E5%AF%B9%E7%85%A7">动手做三个对照</a></h2>
 <p>在装好依赖的虚拟环境中运行以下命令，分别保存输出。</p>
 <pre class="sh"><code>python3 first_model.py --max-iter 60 --output runs/limit60
 python3 first_model.py --max-iter 150 --output runs/limit150
@@ -414,15 +414,15 @@ python3 first_model.py --seed 7 --output runs/seed7</code></pre>
 </ul>
 <p>再想一想，球反弹后相邻两帧的位移为什么可能不同于当前速度？如果多给一帧历史，你会怎样验证它是否有用？</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/START.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
-<article class="document" id="vision" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>创世计划路线图</h1><p>docs/vision.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#vision--%E5%88%9B%E4%B8%96%E8%AE%A1%E5%88%92%E7%9A%84%E8%AE%BE%E8%AE%A1%E4%B8%8E%E8%B7%AF%E7%BA%BF%E5%9B%BE">创世计划的设计与路线图</a></li><li><a href="#vision--%E4%B8%80%E6%AC%A1%E5%86%B3%E5%AE%9A">一次决定</a></li><li><a href="#vision--%E6%A8%A1%E5%9D%97%E6%80%8E%E6%A0%B7%E8%BF%9E%E6%8E%A5">模块怎样连接</a></li><li><a href="#vision--%E6%99%BA%E8%83%BD%E4%BD%93%E8%83%BD%E7%95%99%E4%B8%8B%E4%BB%80%E4%B9%88">智能体能留下什么</a></li><li><a href="#vision--%E5%A5%BD%E5%A5%87%E5%BF%83%E5%AE%9E%E9%AA%8C">好奇心实验</a></li><li><a href="#vision--%E8%A7%82%E5%AF%9F%E5%8F%B0">观察台</a></li><li><a href="#vision--%E8%B7%AF%E7%BA%BF%E5%9B%BE">路线图</a></li><li><a href="#vision--%E7%A0%94%E7%A9%B6%E8%84%89%E7%BB%9C">研究脉络</a></li></ul></details><div class="reading"><h2 id="vision--创世计划的设计与路线图">创世计划的设计与路线图</h2>
+<article class="document" id="vision" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>创世计划路线图</h1><p>docs/vision.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#vision--%E5%88%9B%E4%B8%96%E8%AE%A1%E5%88%92%E7%9A%84%E8%AE%BE%E8%AE%A1%E4%B8%8E%E8%B7%AF%E7%BA%BF%E5%9B%BE">创世计划的设计与路线图</a></li><li><a href="#vision--%E4%B8%80%E6%AC%A1%E5%86%B3%E5%AE%9A">一次决定</a></li><li><a href="#vision--%E6%A8%A1%E5%9D%97%E6%80%8E%E6%A0%B7%E8%BF%9E%E6%8E%A5">模块怎样连接</a></li><li><a href="#vision--%E6%99%BA%E8%83%BD%E4%BD%93%E8%83%BD%E7%95%99%E4%B8%8B%E4%BB%80%E4%B9%88">智能体能留下什么</a></li><li><a href="#vision--%E5%A5%BD%E5%A5%87%E5%BF%83%E5%AE%9E%E9%AA%8C">好奇心实验</a></li><li><a href="#vision--%E8%A7%82%E5%AF%9F%E5%8F%B0">观察台</a></li><li><a href="#vision--%E8%B7%AF%E7%BA%BF%E5%9B%BE">路线图</a></li><li><a href="#vision--%E7%A0%94%E7%A9%B6%E8%84%89%E7%BB%9C">研究脉络</a></li></ul></details><div class="reading"><h2 id="vision--创世计划的设计与路线图"><a class="heading-anchor" href="#vision--%E5%88%9B%E4%B8%96%E8%AE%A1%E5%88%92%E7%9A%84%E8%AE%BE%E8%AE%A1%E4%B8%8E%E8%B7%AF%E7%BA%BF%E5%9B%BE">创世计划的设计与路线图</a></h2>
 <p><strong>简体中文</strong> · <a href="#vision-en">English</a></p>
 <p><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/README.md">回到首页</a> · <a
 href="#experiments">实验协议</a></p>
-<h2 id="vision--一次决定">一次决定</h2>
+<h2 id="vision--一次决定"><a class="heading-anchor" href="#vision--%E4%B8%80%E6%AC%A1%E5%86%B3%E5%AE%9A">一次决定</a></h2>
 <p>蓝色智能体在房间左侧，红色方块在右侧。中间有一道墙，门开在下方。收到“把方块推到目标区”的指令后，它提出三种动作序列，分别是直行、沿墙找门、退一步绕开角落。</p>
 <p>每条序列从同一个内部状态出发。预测器只看候选动作，连续计算未来状态。规划器评估离目标还有多远、是否可能碰撞、预测有多不确定，选出最合适的一条。智能体只执行第一步，看到新画面后再决定。若门突然关了，控制台应能显示预测从哪一步开始失准。</p>
 <p>第一次实验把这个问题缩小到一个球。先证明系统能在撞墙前预测反弹，再讨论怎样利用预测完成任务。</p>
-<h2 id="vision--模块怎样连接">模块怎样连接</h2>
+<h2 id="vision--模块怎样连接"><a class="heading-anchor" href="#vision--%E6%A8%A1%E5%9D%97%E6%80%8E%E6%A0%B7%E8%BF%9E%E6%8E%A5">模块怎样连接</a></h2>
 <pre class="mermaid"><code>flowchart TD
     O[当前画面和上一步动作] --&gt; E[视觉编码器]
     E --&gt; H[历史状态与工作记忆]
@@ -484,7 +484,7 @@ href="#experiments">实验协议</a></p>
 单独开放球心坐标，作为对照。视觉模型可以用真实未来画面生成训练目标。推演过程中只允许使用决策时的历史观测、目标和候选动作。</p>
 <p><strong>推演与直觉。</strong>
 给定相同观察和目标，先比较直接行动与固定预算规划。等不确定性经过校准，再试验让多个预测器的分歧决定是否增加候选数。必须保留直接行动基线，检查规划是否值得额外延迟。</p>
-<h2 id="vision--智能体能留下什么">智能体能留下什么</h2>
+<h2 id="vision--智能体能留下什么"><a class="heading-anchor" href="#vision--%E6%99%BA%E8%83%BD%E4%BD%93%E8%83%BD%E7%95%99%E4%B8%8B%E4%BB%80%E4%B9%88">智能体能留下什么</a></h2>
 <ul>
 <li><strong>工作记忆</strong>保存近期运动线索。让球在遮挡板后移动，比较记忆长度与重现位置误差。</li>
 <li><strong>情景记忆</strong>保留真实经历，包括时间、场景、动作、预测和实际结果。先用
@@ -492,14 +492,14 @@ SQLite 按事件检索，等检索价值可测后再引入向量索引。</li>
 <li><strong>长期学习</strong>通过抽样回放旧经历更新参数。每学习一类新物体，重测旧物体，观察遗忘。</li>
 <li><strong>离线想象</strong>从真实经历分叉，尝试当时未执行的动作。合成轨迹记录模型版本和预测长度，与真实观察分开保存。用模拟器复核抽样分支，偏差过大就缩短推演。想象可以辅助策略学习，不能充当真实标签反复训练世界模型。</li>
 </ul>
-<h2 id="vision--好奇心实验">好奇心实验</h2>
+<h2 id="vision--好奇心实验"><a class="heading-anchor" href="#vision--%E5%A5%BD%E5%A5%87%E5%BF%83%E5%AE%9E%E9%AA%8C">好奇心实验</a></h2>
 <p>在一个房间放可学习的弹簧，另一个房间放持续变化的随机噪声屏幕。只奖励预测误差，智能体可能一直停在屏幕前。</p>
 <p>尝试奖励学习进步。用同一组独立探测样本，在一次更新前后分别计算误差，取差值并在多次更新间平滑。探测样本不参与梯度更新，最终测试还要保留另一组场景。记录各房间停留时间和新轨迹预测误差。如果只改变偏好却没有提高预测能力，就没有证据支持这项设计。</p>
-<h2 id="vision--观察台">观察台</h2>
+<h2 id="vision--观察台"><a class="heading-anchor" href="#vision--%E8%A7%82%E5%AF%9F%E5%8F%B0">观察台</a></h2>
 <p>计划使用 FastAPI、WebSocket 和浏览器
 Canvas。左侧展示真实回放，右侧从同一帧分叉出多条预测。时间轴可以暂停、单步、切换候选和回看第一次偏差。训练曲线、模型版本、显存和系统内存采样与轨迹共用时间戳。</p>
 <p>模型输出潜在特征时，用探针绘制位置和不确定范围。真实画面、解码预测和模拟器反事实回放各自标明来源。事件日志从碰撞、误差和决策记录生成，避免把解释文字误当成可观测的思维过程。</p>
-<h2 id="vision--路线图">路线图</h2>
+<h2 id="vision--路线图"><a class="heading-anchor" href="#vision--%E8%B7%AF%E7%BA%BF%E5%9B%BE">路线图</a></h2>
 <table>
 <thead>
 <tr class="header">
@@ -551,7 +551,7 @@ Canvas。左侧展示真实回放，右侧从同一帧分叉出多条预测。�
 </tr>
 </tbody>
 </table>
-<h2 id="vision--研究脉络">研究脉络</h2>
+<h2 id="vision--研究脉络"><a class="heading-anchor" href="#vision--%E7%A0%94%E7%A9%B6%E8%84%89%E7%BB%9C">研究脉络</a></h2>
 <table>
 <thead>
 <tr class="header">
@@ -599,18 +599,18 @@ href="https://github.com/vanwayplus/open_solved_jepa">open_solved_jepa</a></td>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/vision.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
 <article class="document" id="experiments" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>实验索引</h1><p>docs/experiments.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#experiments--%E4%BB%8E%E8%BD%A8%E8%BF%B9%E5%9F%BA%E7%BA%BF%E5%88%B0%E8%A7%86%E8%A7%89%E9%A2%84%E6%B5%8B">从轨迹基线到视觉预测</a></li><li><a href="#experiments--%E5%AE%9E%E9%AA%8C-00--%E7%BB%99%E5%87%BA%E5%8A%A8%E4%BD%9C%E8%83%BD%E5%90%A6%E6%94%B9%E5%96%84%E8%BF%9E%E7%BB%AD%E9%A2%84%E6%B5%8B">实验 00 ·
 给出动作能否改善连续预测？</a></li><li><a href="#experiments--%E9%87%8D%E7%8E%B0">重现</a></li><li><a href="#experiments--%E8%A7%84%E5%88%99%E5%92%8C%E5%8F%AF%E8%A7%81%E4%BF%A1%E6%81%AF">规则和可见信息</a></li><li><a href="#experiments--%E9%BB%98%E8%AE%A4%E8%BF%90%E8%A1%8C%E7%BB%93%E6%9E%9C">默认运行结果</a></li><li><a href="#experiments--%E5%AE%9E%E9%AA%8C-01--%E5%8F%AA%E7%BB%99%E7%94%BB%E9%9D%A2%E8%BF%98%E8%83%BD%E9%A2%84%E6%B5%8B%E5%8F%8D%E5%BC%B9%E5%90%97">实验 01 ·
-只给画面，还能预测反弹吗？</a></li><li><a href="#experiments--%E5%AE%9E%E9%AA%8C-02--%E6%83%B3%E8%B1%A1%E8%83%BD%E5%90%A6%E6%94%B9%E5%96%84%E8%A1%8C%E5%8A%A8">实验 02 · 想象能否改善行动？</a></li><li><a href="#experiments--%E8%B5%84%E6%BA%90%E8%AE%B0%E5%BD%95%E5%8D%8F%E8%AE%AE">资源记录协议</a></li></ul></details><div class="reading"><h2 id="experiments--从轨迹基线到视觉预测">从轨迹基线到视觉预测</h2>
+只给画面，还能预测反弹吗？</a></li><li><a href="#experiments--%E5%AE%9E%E9%AA%8C-02--%E6%83%B3%E8%B1%A1%E8%83%BD%E5%90%A6%E6%94%B9%E5%96%84%E8%A1%8C%E5%8A%A8">实验 02 · 想象能否改善行动？</a></li><li><a href="#experiments--%E8%B5%84%E6%BA%90%E8%AE%B0%E5%BD%95%E5%8D%8F%E8%AE%AE">资源记录协议</a></li></ul></details><div class="reading"><h2 id="experiments--从轨迹基线到视觉预测"><a class="heading-anchor" href="#experiments--%E4%BB%8E%E8%BD%A8%E8%BF%B9%E5%9F%BA%E7%BA%BF%E5%88%B0%E8%A7%86%E8%A7%89%E9%A2%84%E6%B5%8B">从轨迹基线到视觉预测</a></h2>
 <p><strong>简体中文</strong> · <a
 href="#experiments-en">English</a></p>
 <p><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/README.md">回到首页</a> · <a
 href="#vision">设计与路线图</a></p>
-<h2 id="experiments--实验-00--给出动作能否改善连续预测">实验 00 ·
-给出动作能否改善连续预测？</h2>
+<h2 id="experiments--实验-00--给出动作能否改善连续预测"><a class="heading-anchor" href="#experiments--%E5%AE%9E%E9%AA%8C-00--%E7%BB%99%E5%87%BA%E5%8A%A8%E4%BD%9C%E8%83%BD%E5%90%A6%E6%94%B9%E5%96%84%E8%BF%9E%E7%BB%AD%E9%A2%84%E6%B5%8B">实验 00 ·
+给出动作能否改善连续预测？</a></h2>
 <p><strong>状态：已在 CPU 上运行。</strong> 代码在 <a
 href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/experiments/ball.py">ball.py</a>，默认结果在 <a
 href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/results/baseline.json">baseline.json</a>。只需 Python
 标准库。</p>
-<h3 id="experiments--重现">重现</h3>
+<h3 id="experiments--重现"><a class="heading-anchor" href="#experiments--%E9%87%8D%E7%8E%B0">重现</a></h3>
 <pre class="bash"><code>python3 experiments/ball.py --seed 42 --output runs/seed42
 diff -u results/baseline.json runs/seed42/baseline.json
 python3 -m unittest discover -s tests -v</code></pre>
@@ -619,7 +619,7 @@ python3 -m unittest discover -s tests -v</code></pre>
     python3 experiments/ball.py --seed $seed --output runs/seed$seed
 end</code></pre>
 <p>重复使用同一个输出目录会更新其中的同名报告与图表。原始数据可通过随机种子重新生成。</p>
-<h3 id="experiments--规则和可见信息">规则和可见信息</h3>
+<h3 id="experiments--规则和可见信息"><a class="heading-anchor" href="#experiments--%E8%A7%84%E5%88%99%E5%92%8C%E5%8F%AF%E8%A7%81%E4%BF%A1%E6%81%AF">规则和可见信息</a></h3>
 <ol type="1">
 <li>球心位于 64×64 的离散网格，横纵坐标都在 0 至 63
 之间。每个方向的随机初速度为每步 −3 至 3 格。每步在两个轴上独立施加
@@ -634,7 +634,7 @@ end</code></pre>
 <li>对每条测试轨迹计算指定步的预测与真实位置的欧氏距离，取平均。碰撞子集只选未来
 30 步内至少一次越界反弹的轨迹。</li>
 </ol>
-<h3 id="experiments--默认运行结果">默认运行结果</h3>
+<h3 id="experiments--默认运行结果"><a class="heading-anchor" href="#experiments--%E9%BB%98%E8%AE%A4%E8%BF%90%E8%A1%8C%E7%BB%93%E6%9E%9C">默认运行结果</a></h3>
 <p>种子 42，单位为网格距离，越低越好。最后一列包括 89
 条发生过反弹的轨迹。</p>
 <table>
@@ -679,8 +679,8 @@ end</code></pre>
 4.5481、6.7463、6.2961、4.9427、5.2903 格。首页示例图取种子 42
 的首条碰撞轨迹，恰好预测对了终点，不能代表整体精度。</p>
 <p>在这个离散环境中，已知未来准备执行的动作有助于预测。反弹附近，相同的相邻位置可能对应不同的真实速度，滚动预测一旦选错就会累积误差。经验表利用了坐标离散和两轴独立等条件，实验没有测试新物理规则、视觉感知或自主决策能力。</p>
-<h2 id="experiments--实验-01--只给画面还能预测反弹吗">实验 01 ·
-只给画面，还能预测反弹吗？</h2>
+<h2 id="experiments--实验-01--只给画面还能预测反弹吗"><a class="heading-anchor" href="#experiments--%E5%AE%9E%E9%AA%8C-01--%E5%8F%AA%E7%BB%99%E7%94%BB%E9%9D%A2%E8%BF%98%E8%83%BD%E9%A2%84%E6%B5%8B%E5%8F%8D%E5%BC%B9%E5%90%97">实验 01 ·
+只给画面，还能预测反弹吗？</a></h2>
 <p><strong>状态：设计中。</strong> 先复用实验 00
 的轨迹和种子，在网格上渲染小球。再加入方块、遮挡或不同的反弹系数，每次只改一个因素。</p>
 <p>本仓库先提供 CPU 视觉数据和配对评测夹具，并未训练视觉模型。复用实验
@@ -706,10 +706,10 @@ ID 和家族 ID 由生成器在切片前分配，派生帧窗保留来源，但�
 <pre class="sh"><code>python -B -m experiments.ball_frames --seed 4 --fail-on-overlap</code></pre>
 <p>在默认 1、5 步检查下，这个种子有重叠，故命令应当以 1
 退出。逐步长比较两帧与该步长可见动作；连续未来的目标不同也不取消输入重叠。零重叠不等于分布新颖。校准、公开开发集和封存最终集应各自隔离；仓库没有封存最终集。固定配对分墙边（起点距任一边不超过一格）和内区报告入选数、排除原因和终点误差，不能用少数固定例题的分数代替正式验收。</p>
-<h2 id="experiments--实验-02--想象能否改善行动">实验 02 · 想象能否改善行动？</h2>
+<h2 id="experiments--实验-02--想象能否改善行动"><a class="heading-anchor" href="#experiments--%E5%AE%9E%E9%AA%8C-02--%E6%83%B3%E8%B1%A1%E8%83%BD%E5%90%A6%E6%94%B9%E5%96%84%E8%A1%8C%E5%8A%A8">实验 02 · 想象能否改善行动？</a></h2>
 <p>固定起点、目标图、步数上限和动作集合，比较直接控制、随机候选和动作头提议后再规划。规划器只能看模型预测。独立评测器运行模拟器并记录成功率、碰撞数、路径长度、候选数、决策延迟中位数和第
 95 百分位数。保留模型预测很高但实际失败的案例。</p>
-<h2 id="experiments--资源记录协议">资源记录协议</h2>
+<h2 id="experiments--资源记录协议"><a class="heading-anchor" href="#experiments--%E8%B5%84%E6%BA%90%E8%AE%B0%E5%BD%95%E5%8D%8F%E8%AE%AE">资源记录协议</a></h2>
 <p>神经网络阶段暂定 100 万至 500 万参数、显存峰值 2 GiB
 以内、进程树物理内存 4 GiB 以内。<strong>这些是设计目标，实验 00
 没有测量 GPU。</strong></p>
@@ -748,8 +748,8 @@ max_memory_reserved</td>
 <p>在真实数据和设备记录齐备前，不从参数量推断训练显存，也不把单次成功运行当作稳定训练的证明。</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/experiments.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
 <article class="document" id="shared-visual-world-model" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>共享视觉世界模型</h1><p>docs/shared-visual-world-model.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#shared-visual-world-model--genesis-%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A7%86%E8%A7%89%E9%A2%84%E6%B5%8B%E5%99%A8--%E5%AE%9E%E9%AA%8C%E5%80%99%E9%80%89">Genesis 可复用视觉预测器 ·
-实验候选</a></li><li><a href="#shared-visual-world-model--%E5%90%8E%E7%BB%AD%E9%AA%8C%E6%94%B6%E4%B8%8D%E8%87%AA%E5%8A%A8%E5%90%AF%E5%8A%A8">后续验收（不自动启动）</a></li><li><a href="#shared-visual-world-model--%E6%9C%80%E5%B0%8F%E4%BD%BF%E7%94%A8%E7%A4%BA%E4%BE%8B">最小使用示例</a></li><li><a href="#shared-visual-world-model--bounded-cpu-plumbing-smoke">Bounded CPU plumbing smoke</a></li></ul></details><div class="reading"><h2 id="shared-visual-world-model--genesis-可复用视觉预测器--实验候选">Genesis 可复用视觉预测器 ·
-实验候选</h2>
+实验候选</a></li><li><a href="#shared-visual-world-model--%E5%90%8E%E7%BB%AD%E9%AA%8C%E6%94%B6%E4%B8%8D%E8%87%AA%E5%8A%A8%E5%90%AF%E5%8A%A8">后续验收（不自动启动）</a></li><li><a href="#shared-visual-world-model--%E6%9C%80%E5%B0%8F%E4%BD%BF%E7%94%A8%E7%A4%BA%E4%BE%8B">最小使用示例</a></li><li><a href="#shared-visual-world-model--bounded-cpu-plumbing-smoke">Bounded CPU plumbing smoke</a></li></ul></details><div class="reading"><h2 id="shared-visual-world-model--genesis-可复用视觉预测器--实验候选"><a class="heading-anchor" href="#shared-visual-world-model--genesis-%E5%8F%AF%E5%A4%8D%E7%94%A8%E8%A7%86%E8%A7%89%E9%A2%84%E6%B5%8B%E5%99%A8--%E5%AE%9E%E9%AA%8C%E5%80%99%E9%80%89">Genesis 可复用视觉预测器 ·
+实验候选</a></h2>
 <p>这一版不是题卡分类器。输入是一段按时间顺序等间隔采样的过去画面；
 可选每个预测步之前的公开动作计划。预测器用同一组参数反复运行，
 输出每个未来步的二维潜在特征图，而不是题号、固定选项或直接的物理参数。</p>
@@ -775,7 +775,7 @@ max_memory_reserved</td>
 PyTorch，缺失时会显式跳过本模块测试；
 不要把跳过计成模型模块通过。上述命令请在已经安装 PyTorch
 的环境执行。</p>
-<h2 id="shared-visual-world-model--后续验收不自动启动">后续验收（不自动启动）</h2>
+<h2 id="shared-visual-world-model--后续验收不自动启动"><a class="heading-anchor" href="#shared-visual-world-model--%E5%90%8E%E7%BB%AD%E9%AA%8C%E6%94%B6%E4%B8%8D%E8%87%AA%E5%8A%A8%E5%90%AF%E5%8A%A8">后续验收（不自动启动）</a></h2>
 <ol type="1">
 <li>冻结模拟器与物理条件；未来图片只能作为训练目标，离线真值只进评分。
 整条轨迹及其同源变体一并划分；任何重叠历史、未来窗口都不跨划分。</li>
@@ -786,7 +786,7 @@ PyTorch，缺失时会显式跳过本模块测试；
 <li>记录近零方差、常量预测、与保持不动对照的差别；单一方差数不证明模型学到运动。
 因为前端保留像素，亮度差变化本身就可能使方差非零。</li>
 </ol>
-<h2 id="shared-visual-world-model--最小使用示例">最小使用示例</h2>
+<h2 id="shared-visual-world-model--最小使用示例"><a class="heading-anchor" href="#shared-visual-world-model--%E6%9C%80%E5%B0%8F%E4%BD%BF%E7%94%A8%E7%A4%BA%E4%BE%8B">最小使用示例</a></h2>
 <pre class="python"><code>import torch
 from experiments.shared_visual_world_model import SpatialWorldModel
 
@@ -800,7 +800,7 @@ print(predicted_latents.shape)  # [1, 5, 16, 32, 32]</code></pre>
 <code>VisualObjective(model)</code>：其调用分别接收历史和未来目标，
 并返回可反传的损失；仅在真实优化器更新之后显式调用
 <code>update_target(model)</code>。</p>
-<h2 id="shared-visual-world-model--bounded-cpu-plumbing-smoke">Bounded CPU plumbing smoke</h2>
+<h2 id="shared-visual-world-model--bounded-cpu-plumbing-smoke"><a class="heading-anchor" href="#shared-visual-world-model--bounded-cpu-plumbing-smoke">Bounded CPU plumbing smoke</a></h2>
 <p><code>python -m experiments.train_shared_visual</code> is a no-update
 preflight. To exercise the shared predictor, its MSE/EMA objective, and
 saving state on a small generated fixture, explicitly request:</p>
@@ -814,11 +814,11 @@ is separate from the legacy 8×8 visual CLI; never compare their loss
 values or reuse their state dictionaries.</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/shared-visual-world-model.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
 <article class="document" id="physics-quantities" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>物理量、单位与坐标</h1><p>docs/physics-quantities.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#physics-quantities--genesis-%E7%89%A9%E7%90%86%E9%87%8F%E4%B8%8E%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7%E8%A7%84%E8%8C%83">Genesis 物理量与可观测性规范</a></li><li><a href="#physics-quantities--1-%E7%89%A9%E7%90%86%E9%87%8F%E6%80%8E%E4%B9%88%E8%AE%B0">1. 物理量怎么记</a></li><li><a href="#physics-quantities--2-%E6%AF%8F%E4%B8%AA%E9%87%8F%E7%9A%84%E6%9D%A5%E6%BA%90%E5%8F%AF%E8%A7%81%E6%80%A7%E4%B8%8E%E8%BE%93%E5%87%BA">2. 每个量的来源、可见性与输出</a></li><li><a href="#physics-quantities--3-%E5%B0%8F%E7%90%83%E4%BE%8B%E9%A2%98%E4%B8%8E%E9%AA%8C%E6%94%B6">3. 小球例题与验收</a></li><li><a href="#physics-quantities--4-%E5%8F%82%E6%95%B0%E5%AD%97%E5%85%B8%E7%B1%BB%E5%9E%8B%E4%BD%9C%E7%94%A8%E5%9F%9F%E6%9D%A5%E6%BA%90%E5%8F%AF%E8%A7%81%E6%80%A7%E5%88%86%E5%BC%80">4.
-参数字典：类型、作用域、来源、可见性分开</a></li><li><a href="#physics-quantities--5-%E6%96%87%E4%BB%B6%E8%BE%B9%E7%95%8C%E4%B8%8E%E8%BE%93%E5%87%BA%E7%A4%BA%E4%BE%8B">5. 文件边界与输出示例</a></li><li><a href="#physics-quantities--6-%E9%AA%8C%E6%94%B6%E9%97%A8%E6%A7%9B%E4%B8%8E%E8%AE%AD%E7%BB%83%E7%95%99%E6%A1%A3">6. 验收门槛与训练留档</a></li></ul></details><div class="reading"><h2 id="physics-quantities--genesis-物理量与可观测性规范">Genesis 物理量与可观测性规范</h2>
+参数字典：类型、作用域、来源、可见性分开</a></li><li><a href="#physics-quantities--5-%E6%96%87%E4%BB%B6%E8%BE%B9%E7%95%8C%E4%B8%8E%E8%BE%93%E5%87%BA%E7%A4%BA%E4%BE%8B">5. 文件边界与输出示例</a></li><li><a href="#physics-quantities--6-%E9%AA%8C%E6%94%B6%E9%97%A8%E6%A7%9B%E4%B8%8E%E8%AE%AD%E7%BB%83%E7%95%99%E6%A1%A3">6. 验收门槛与训练留档</a></li></ul></details><div class="reading"><h2 id="physics-quantities--genesis-物理量与可观测性规范"><a class="heading-anchor" href="#physics-quantities--genesis-%E7%89%A9%E7%90%86%E9%87%8F%E4%B8%8E%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7%E8%A7%84%E8%8C%83">Genesis 物理量与可观测性规范</a></h2>
 <p><a href="#experiments">实验协议</a> · <a
 href="#vision">设计与路线图</a></p>
 <p>本规范用于设计和审核新实验，不改变已有实验、数据格式或模型接口。每道题必须写明变量、单位、物理假设、观测时间和评分方式；不能用默认值掩盖题目没有给的信息。</p>
-<h2 id="physics-quantities--1-物理量怎么记">1. 物理量怎么记</h2>
+<h2 id="physics-quantities--1-物理量怎么记"><a class="heading-anchor" href="#physics-quantities--1-%E7%89%A9%E7%90%86%E9%87%8F%E6%80%8E%E4%B9%88%E8%AE%B0">1. 物理量怎么记</a></h2>
 <p><strong>标量／矢量</strong>描述量的类型；<strong>固定／变化／分段固定</strong>描述它在本题中的行为。两组分类彼此独立。例如，重力加速度可以是恒定矢量，速率可以是随时间变化的标量。「固定」必须注明是整个实验固定、每条轨迹固定，还是仅在一次受力区间内固定。</p>
 <table>
 <thead>
@@ -891,14 +891,14 @@ href="#vision">设计与路线图</a></p>
 m，行列索引均自零开始；这是本示例的比例尺，不是所有 Genesis
 实验的统一像素换算。墙位于 0 和 64 m，r=1 m 时球心可行域为 [1,63]²
 m。</p>
-<h2 id="physics-quantities--2-每个量的来源可见性与输出">2. 每个量的来源、可见性与输出</h2>
+<h2 id="physics-quantities--2-每个量的来源可见性与输出"><a class="heading-anchor" href="#physics-quantities--2-%E6%AF%8F%E4%B8%AA%E9%87%8F%E7%9A%84%E6%9D%A5%E6%BA%90%E5%8F%AF%E8%A7%81%E6%80%A7%E4%B8%8E%E8%BE%93%E5%87%BA">2. 每个量的来源、可见性与输出</a></h2>
 <ul>
 <li><strong>实验配置</strong>记录完整的假设、尺寸、采样时间、边界、力和参数范围；<strong>模拟器真值</strong>独立保存，不作为视觉模型的额外输入。</li>
 <li><strong>模型输入</strong>仅含该题允许的历史画面和公开条件。固定帧间隔可以由题面声明；变间隔必须显式说明时间间隔对模型可见，否则同样两张图可能代表不同速度。本地钟点、文件名和样本角色不是物理时间。若以后有控制动作，说明何时可见，以及它代表力、冲量还是别的量。</li>
 <li><strong>状态输出</strong>分开列出当前时刻与预测时刻；每个量注明「题设给定／观测估计／按已知规则推导／未知」。预测值带单位和必要的不确定性；未知写成空值并解释原因，不能用零填补。不给速度分布的题不能假定各个未来等概率。</li>
 <li><strong>训练与评测</strong>区分潜变量预测、用冻结特征拟合的独立读出器、使用物理真值标签的监督基线。真值帧可以作为训练目标，但不能进入前向预测的观测。物理参数已由题设给定时，不把模型复述它算作推断成功。</li>
 </ul>
-<h2 id="physics-quantities--3-小球例题与验收">3. 小球例题与验收</h2>
+<h2 id="physics-quantities--3-小球例题与验收"><a class="heading-anchor" href="#physics-quantities--3-%E5%B0%8F%E7%90%83%E4%BE%8B%E9%A2%98%E4%B8%8E%E9%AA%8C%E6%94%B6">3. 小球例题与验收</a></h2>
 <p><strong>第一小题：</strong> t=0 时球心
 (32,32)，无重力、推力或摩擦；讨论的区间内不碰墙。不提供初速度。可判断合力和加速度为零，但不能从单张图唯一确定速度、质量或未来位置。若题目要评下一秒，应显式声明预测时长为
 1 s。不同合法速度可以对应同一张起始图与不同落点。</p>
@@ -915,8 +915,8 @@ F、m 但相同 F/m
 做不可辨识对照。自由落体在不计阻力时不能单凭轨迹称出质量。</li>
 </ol>
 <p>验收按物理量分别报告误差、有效样例数与歧义数，保留单位、原始预测和数据分组。纯像素匀速外推和独立解析解作对照，不把这套规范误读为已有模型通过验收。</p>
-<h2 id="physics-quantities--4-参数字典类型作用域来源可见性分开">4.
-参数字典：类型、作用域、来源、可见性分开</h2>
+<h2 id="physics-quantities--4-参数字典类型作用域来源可见性分开"><a class="heading-anchor" href="#physics-quantities--4-%E5%8F%82%E6%95%B0%E5%AD%97%E5%85%B8%E7%B1%BB%E5%9E%8B%E4%BD%9C%E7%94%A8%E5%9F%9F%E6%9D%A5%E6%BA%90%E5%8F%AF%E8%A7%81%E6%80%A7%E5%88%86%E5%BC%80">4.
+参数字典：类型、作用域、来源、可见性分开</a></h2>
 <p>每个物理字段有独立的
 <code>quantity</code>（量名）、<code>unit</code>、<code>shape</code>（如标量或二维矢量）、<code>frame</code>（坐标系／轴向）、<code>scope</code>
 和 <code>time_ref</code>（时刻或有效区间）。<code>scope</code>
@@ -951,7 +951,7 @@ F、m 但相同 F/m
 N、N·s、m/s。只有质量已知且相应力或冲量确实适用时才换算；一次接触不要同时按连续接触力和等效冲量重复计入。动力学题中
 a=F_net/m 是推导关系，不把
 a、合力和质量写成可以随意独立指定的三个真值。</p>
-<h2 id="physics-quantities--5-文件边界与输出示例">5. 文件边界与输出示例</h2>
+<h2 id="physics-quantities--5-文件边界与输出示例"><a class="heading-anchor" href="#physics-quantities--5-%E6%96%87%E4%BB%B6%E8%BE%B9%E7%95%8C%E4%B8%8E%E8%BE%93%E5%87%BA%E7%A4%BA%E4%BE%8B">5. 文件边界与输出示例</a></h2>
 <p>以下是建议的逻辑分包，不代表现有训练程序已经实现：</p>
 <ul>
 <li><strong>题面与配置</strong>：题目版本、单位、坐标、给定条件、可见字段白名单。隐藏配置单独保存。</li>
@@ -974,7 +974,7 @@ a、合力和质量写成可以随意独立指定的三个真值。</p>
 的单位依所绑定的正式题面，不从数字 32
 自行推断。若报告写「没碰墙时加速度为零」，必须标注这是按条件推导，并非单帧识别结果。显示顺序建议为「题设
 → 当前 → 未来 → 仍未知」，模型预测与模拟参考不混栏。</p>
-<h2 id="physics-quantities--6-验收门槛与训练留档">6. 验收门槛与训练留档</h2>
+<h2 id="physics-quantities--6-验收门槛与训练留档"><a class="heading-anchor" href="#physics-quantities--6-%E9%AA%8C%E6%94%B6%E9%97%A8%E6%A7%9B%E4%B8%8E%E8%AE%AD%E7%BB%83%E7%95%99%E6%A1%A3">6. 验收门槛与训练留档</a></h2>
 <ul>
 <li><strong>格式与物理约束</strong>：明示单位；拒绝缺失单位、空字段当零、布尔数值、非有限数，以及矢量维度与坐标系不一致。物理时间按同一轨迹递增；拒绝乱序、跨重置、把目标帧错放进输入。长宽、启用的半径、物体质量和采样间隔要求严格为正；零速度、零力以及带符号的分量合法。越界预测保留原值和误差，不静默裁剪。</li>
 <li><strong>防泄漏</strong>：改变隐藏速度、真值事件、内部 ID
@@ -984,7 +984,7 @@ a、合力和质量写成可以随意独立指定的三个真值。</p>
 <li><strong>变更审批</strong>：原题冻结后，补帧、改初速、改物理条件或另出题都要先给出完整题面并获确认。对照实验也须单独编号，展示时不能讲成原题结果。纯记录格式修订不构成新题。</li>
 </ul>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/physics-quantities.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
-<article class="document" id="exact-wall-contact" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>解析墙面接触</h1><p>docs/exact-wall-contact.md</p></header><div class="reading"><h2 id="exact-wall-contact--精确墙面反弹参考">精确墙面反弹参考</h2>
+<article class="document" id="exact-wall-contact" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>解析墙面接触</h1><p>docs/exact-wall-contact.md</p></header><div class="reading"><h2 id="exact-wall-contact--精确墙面反弹参考"><a class="heading-anchor" href="#exact-wall-contact--%E7%B2%BE%E7%A1%AE%E5%A2%99%E9%9D%A2%E5%8F%8D%E5%BC%B9%E5%8F%82%E8%80%83">精确墙面反弹参考</a></h2>
 <p><code>experiments.exact_zero_g</code> 处理一个半径 1 米的圆盘，在 64
 米见方的盒子里做零重力、无持续外力、无摩擦的理想弹性运动。每步 0 到 1
 秒；速度分量绝对值不超过 6 米/秒。它只接受整数或 Python
@@ -995,11 +995,11 @@ a、合力和质量写成可以随意独立指定的三个真值。</p>
 <p>不适用于重力、长时间积分、可变半径、摩擦、持续接触或多物体。本模块不用来推定原题没有给出的初速度；它是给定完整物理状态之后才适用的参考解。</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/exact-wall-contact.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
 <article class="document" id="curriculum-preflight" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>课程预检</h1><p>docs/curriculum-preflight.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#curriculum-preflight--curriculum-preflight-constant-velocity-motion">Curriculum
-preflight: constant-velocity motion</a></li><li><a href="#curriculum-preflight--inputs-and-scope">Inputs and scope</a></li><li><a href="#curriculum-preflight--scoring">Scoring</a></li><li><a href="#curriculum-preflight--performance-check">Performance check</a></li></ul></details><div class="reading"><h2 id="curriculum-preflight--curriculum-preflight-constant-velocity-motion">Curriculum
-preflight: constant-velocity motion</h2>
+preflight: constant-velocity motion</a></li><li><a href="#curriculum-preflight--inputs-and-scope">Inputs and scope</a></li><li><a href="#curriculum-preflight--scoring">Scoring</a></li><li><a href="#curriculum-preflight--performance-check">Performance check</a></li></ul></details><div class="reading"><h2 id="curriculum-preflight--curriculum-preflight-constant-velocity-motion"><a class="heading-anchor" href="#curriculum-preflight--curriculum-preflight-constant-velocity-motion">Curriculum
+preflight: constant-velocity motion</a></h2>
 <p>This is an experimental supervised model and benchmark. It is not a
 trained visual JEPA, an exam result, or a measured GPU speedup.</p>
-<h2 id="curriculum-preflight--inputs-and-scope">Inputs and scope</h2>
+<h2 id="curriculum-preflight--inputs-and-scope"><a class="heading-anchor" href="#curriculum-preflight--inputs-and-scope">Inputs and scope</a></h2>
 <p>A 64×64 grayscale raster and five public condition fields: initial
 velocity known, prediction time known, vx/3, vy/3, and actual time in
 seconds. Zero in an omitted slot is separate from an explicitly known
@@ -1019,7 +1019,7 @@ keys, file pins, checkpoints and raw results outside Git and out of
 training inputs. The <a href="#curriculum-training">train-only
 runner</a> is available. The private exam runner, locked packages and
 results are not distributed.</p>
-<h2 id="curriculum-preflight--scoring">Scoring</h2>
+<h2 id="curriculum-preflight--scoring"><a class="heading-anchor" href="#curriculum-preflight--scoring">Scoring</a></h2>
 <p>Record refusals, invalid outputs and coordinates separately. Check
 matched unknown/zero pairs for correct judgments; report coordinate
 accuracy separately. A finite error strictly below 0.5 m clears the
@@ -1029,7 +1029,7 @@ and compare error deltas only on the same valid question IDs. An
 always-refuse control can pass a missing-information-only set; include
 answerable questions and an analytic control using the same public
 inputs. Use old exams for retention only, not tuning.</p>
-<h2 id="curriculum-preflight--performance-check">Performance check</h2>
+<h2 id="curriculum-preflight--performance-check"><a class="heading-anchor" href="#curriculum-preflight--performance-check">Performance check</a></h2>
 <p>Install the <a
 href="#start-en--optional-pytorch-preflight">optional PyTorch
 environment</a>. Use the same seed, FP32 model, synthetic batches and
@@ -1081,11 +1081,11 @@ differences, so report its use and confirm close calls without polling
 contention. CPU CI checks these contracts, not speed.</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/curriculum-preflight.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
 <article class="document" id="two-frame-motion" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>36de8eb</code></p><h1>V1 · 双帧视觉运动</h1><p>docs/two-frame-motion.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#two-frame-motion--%E4%B8%A4%E5%B8%A7%E8%BE%A8%E5%90%91%E4%B8%8E%E8%87%AA%E7%94%B1%E6%8E%A8%E6%BC%94--two-frame-motion">两帧辨向与自由推演 ·
-Two-frame motion</a></li><li><a href="#two-frame-motion--%E7%BB%99-dot-%E7%9A%84%E6%89%A7%E8%A1%8C%E9%A1%BA%E5%BA%8F--runbook">给 Dot 的执行顺序 / Runbook</a></li><li><a href="#two-frame-motion--%E5%87%BA%E9%A2%98%E4%B8%8E%E9%9A%94%E7%A6%BB--data">出题与隔离 / Data</a></li><li><a href="#two-frame-motion--%E6%A8%A1%E5%9E%8B%E5%86%BB%E7%BB%93%E5%92%8C%E8%AF%BB%E5%87%BA--protocol">模型、冻结和读出 / Protocol</a></li><li><a href="#two-frame-motion--%E9%A2%84%E5%AE%9A%E5%88%A4%E6%8D%AE--decision">预定判据 / Decision</a></li></ul></details><div class="reading"><h2 id="two-frame-motion--两帧辨向与自由推演--two-frame-motion">两帧辨向与自由推演 ·
-Two-frame motion</h2>
+Two-frame motion</a></li><li><a href="#two-frame-motion--%E7%BB%99-dot-%E7%9A%84%E6%89%A7%E8%A1%8C%E9%A1%BA%E5%BA%8F--runbook">给 Dot 的执行顺序 / Runbook</a></li><li><a href="#two-frame-motion--%E5%87%BA%E9%A2%98%E4%B8%8E%E9%9A%94%E7%A6%BB--data">出题与隔离 / Data</a></li><li><a href="#two-frame-motion--%E6%A8%A1%E5%9E%8B%E5%86%BB%E7%BB%93%E5%92%8C%E8%AF%BB%E5%87%BA--protocol">模型、冻结和读出 / Protocol</a></li><li><a href="#two-frame-motion--%E9%A2%84%E5%AE%9A%E5%88%A4%E6%8D%AE--decision">预定判据 / Decision</a></li></ul></details><div class="reading"><h2 id="two-frame-motion--两帧辨向与自由推演--two-frame-motion"><a class="heading-anchor" href="#two-frame-motion--%E4%B8%A4%E5%B8%A7%E8%BE%A8%E5%90%91%E4%B8%8E%E8%87%AA%E7%94%B1%E6%8E%A8%E6%BC%94--two-frame-motion">两帧辨向与自由推演 ·
+Two-frame motion</a></h2>
 <p>基线
 <code>8b23b637de9f22b6cf38e07134c3e0f51388fa51</code>。这是新实验的预注册建议。问题限定为小球在固定采样间隔下的运动方向和落点。第四课的已知速度、解析质心、监督坐标头、旧卷和旧权重都不进入本实验。没有动作、碰撞、重力或新记忆模块。此文不报告模型成绩。</p>
-<h2 id="two-frame-motion--给-dot-的执行顺序--runbook">给 Dot 的执行顺序 / Runbook</h2>
+<h2 id="two-frame-motion--给-dot-的执行顺序--runbook"><a class="heading-anchor" href="#two-frame-motion--%E7%BB%99-dot-%E7%9A%84%E6%89%A7%E8%A1%8C%E9%A1%BA%E5%BA%8F--runbook">给 Dot 的执行顺序 / Runbook</a></h2>
 <p>在包含本补丁的独立工作树中使用同一套 PyTorch 环境，记录
 <code>git rev-parse HEAD</code>、干净工作树、GPU、驱动、PyTorch、CUDA、cuDNN
 和工作区设置。正式运行前先审定预算和停线。下面是 Arch / fish
@@ -1106,7 +1106,7 @@ $py -B -m experiments.two_frame_motion one --root $root --pin $pin</code></pre>
 为真后执行下条命令。STOP 返回码为
 1，保留报告。每个阶段独占新目录。中断留档，不改卷重试，禁止用评测结果调参。若需修订协议，登记新版本并另备真正未使用的评测族。</p>
 <pre class="fish"><code>$py -B -m experiments.two_frame_motion five --root $root --pin $pin</code></pre>
-<h2 id="two-frame-motion--出题与隔离--data">出题与隔离 / Data</h2>
+<h2 id="two-frame-motion--出题与隔离--data"><a class="heading-anchor" href="#two-frame-motion--%E5%87%BA%E9%A2%98%E4%B8%8E%E9%9A%94%E7%A6%BB--data">出题与隔离 / Data</a></h2>
 <ul>
 <li>64 m 方箱，半径 1 m，64×64 gray8。左下角为原点，向右、上为正。1 s
 一帧。取 4×4 个边长 16 m
@@ -1130,7 +1130,7 @@ $py -B -m experiments.two_frame_motion one --root $root --pin $pin</code></pre>
 0.03125、0.15625
 m。单独检查输入碰撞，不能因猜不中不可辨的方向扣分。</li>
 </ul>
-<h2 id="two-frame-motion--模型冻结和读出--protocol">模型、冻结和读出 / Protocol</h2>
+<h2 id="two-frame-motion--模型冻结和读出--protocol"><a class="heading-anchor" href="#two-frame-motion--%E6%A8%A1%E5%9E%8B%E5%86%BB%E7%BB%93%E5%92%8C%E8%AF%BB%E5%87%BA--protocol">模型、冻结和读出 / Protocol</a></h2>
 <ol type="1">
 <li>只训练默认 SpatialWorldModel，输入
 [B,2,1,64,64]，actions=None。训练仅预测一步。VisualObjective
@@ -1150,7 +1150,7 @@ CPU。不得按成绩挑种子。</li>
 与 model
 的绝对位置误差。不相减。真实画面只在预测完成后用于读出诊断。五步加载并复核同一模型与读出器，连续回送自身预测，核对第一步坐标与单步结果一致。</li>
 </ol>
-<h2 id="two-frame-motion--预定判据--decision">预定判据 / Decision</h2>
+<h2 id="two-frame-motion--预定判据--decision"><a class="heading-anchor" href="#two-frame-motion--%E9%A2%84%E5%AE%9A%E5%88%A4%E6%8D%AE--decision">预定判据 / Decision</a></h2>
 <p>每种子每步分别报有效数、平均欧氏误差和
 P95（m）、方向正确率、两种配对双对率、按真实位移归一化的平均误差
 R，并分别给出两档速率的
@@ -1175,8 +1175,8 @@ predictions-*.pt
 <article class="document" id="motion-v2" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>55f7718</code></p><h1>V2 · 一步和两步监督</h1><p>docs/motion-v2.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#motion-v2--%E4%B8%A4%E5%B8%A7%E8%BF%90%E5%8A%A8-v2--paired-rollout-experiment">两帧运动 V2 · Paired
 rollout experiment</a></li><li><a href="#motion-v2--%E7%8E%B0%E5%9C%A8%E5%8F%AA%E5%81%9A%E8%AE%BE%E5%A4%87%E9%AA%8C%E6%94%B6--preflight-only">现在只做设备验收 / Preflight
 only</a></li><li><a href="#motion-v2--%E6%95%B0%E6%8D%AE%E5%92%8C%E8%AE%AD%E7%BB%83--protocol">数据和训练 / Protocol</a></li><li><a href="#motion-v2--%E8%AF%84%E5%88%86%E4%B8%8E%E5%81%9C%E7%BA%BF--decision-rules">评分与停线 / Decision rules</a></li><li><a href="#motion-v2--%E5%90%8E%E7%BB%AD%E6%AD%A3%E5%BC%8F%E9%98%B6%E6%AE%B5--only-after-separate-authorization">后续正式阶段 /
-Only after separate authorization</a></li></ul></details><div class="reading"><h2 id="motion-v2--两帧运动-v2--paired-rollout-experiment">两帧运动 V2 · Paired
-rollout experiment</h2>
+Only after separate authorization</a></li></ul></details><div class="reading"><h2 id="motion-v2--两帧运动-v2--paired-rollout-experiment"><a class="heading-anchor" href="#motion-v2--%E4%B8%A4%E5%B8%A7%E8%BF%90%E5%8A%A8-v2--paired-rollout-experiment">两帧运动 V2 · Paired
+rollout experiment</a></h2>
 <p>基于 <a href="#two-frame-motion">V1</a> 的
 <code>36de8eb0f424f61471067459242e0b37c2212de5</code>。只验证一件事：保持原有状态传递，用自由滚动两步的损失训练，能否改善第二步慢速预测，并把收益保持到第五步？本页规定实验，未报告成绩。滑动重建、真实补帧、第三步训练都不进入主模型。</p>
 <p><strong>English summary.</strong> Compare one-step (A) and two-step
@@ -1185,8 +1185,8 @@ initialization and data order. Both roll forward from two images without
 teacher forcing. Use the public preflight first. A paired gain and a
 stable five-step rollout have separate gates. Keep splits, checkpoints,
 readouts and individual answers local.</p>
-<h2 id="motion-v2--现在只做设备验收--preflight-only">现在只做设备验收 / Preflight
-only</h2>
+<h2 id="motion-v2--现在只做设备验收--preflight-only"><a class="heading-anchor" href="#motion-v2--%E7%8E%B0%E5%9C%A8%E5%8F%AA%E5%81%9A%E8%AE%BE%E5%A4%87%E9%AA%8C%E6%94%B6--preflight-only">现在只做设备验收 / Preflight
+only</a></h2>
 <p>在指定提交的干净工作树中，从项目根目录用 fish 执行。沿用已锁定的
 cuBLAS 设置，若原值为 <code>:16:8</code> 则保留它。</p>
 <pre class="fish"><code>set py /home/link/trainvenv/bin/python
@@ -1202,7 +1202,7 @@ CPU 预检。预检不抽签、不读存档、不更新。</p>
 <p>开发者可单独运行 CPU
 回归。其临时合成样例包含每组两次优化更新，使用另外三个锚点，和上述零更新验收分开。</p>
 <pre class="sh"><code>OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -B -m unittest discover -s tests -p &#39;test_shared_visual*.py&#39; -v</code></pre>
-<h2 id="motion-v2--数据和训练--protocol">数据和训练 / Protocol</h2>
+<h2 id="motion-v2--数据和训练--protocol"><a class="heading-anchor" href="#motion-v2--%E6%95%B0%E6%8D%AE%E5%92%8C%E8%AE%AD%E7%BB%83--protocol">数据和训练 / Protocol</a></h2>
 <ul>
 <li><code>motion_v2_data.py</code> 将 V1 的 (8,8) 米家族平移至
 {16,32,48}² 去掉 (32,32)。每家族 25 个末帧中心，横纵各从锚点 −1 到 +1
@@ -1235,7 +1235,7 @@ FLOPs。</li>
 1–5 步。各步共用同一条自由推演，第二步另列 ES，单独用真实第 0、1
 帧重做一步。</li>
 </ul>
-<h2 id="motion-v2--评分与停线--decision-rules">评分与停线 / Decision rules</h2>
+<h2 id="motion-v2--评分与停线--decision-rules"><a class="heading-anchor" href="#motion-v2--%E8%AF%84%E5%88%86%E4%B8%8E%E5%81%9C%E7%BA%BF--decision-rules">评分与停线 / Decision rules</a></h2>
 <p><code>motion_v2_score.py</code>
 按种子和速度报告有效数、覆盖率、平均欧氏距离、P95、半米网格精确命中率及
 R（误差除以从第 0 帧起的真实位移，ES
@@ -1255,8 +1255,8 @@ V1，含上述覆盖和零误差对照、两档 R 各 ≤0.25、两类双对率�
 比静止、重复末帧、互换早帧各低至少 0.25。列出首次失败步。若 A 已稳定且 B
 无实质收益，保留 A。若要另试三步，另备评估，不用本卷选超参数。</li>
 </ol>
-<h2 id="motion-v2--后续正式阶段--only-after-separate-authorization">后续正式阶段 /
-Only after separate authorization</h2>
+<h2 id="motion-v2--后续正式阶段--only-after-separate-authorization"><a class="heading-anchor" href="#motion-v2--%E5%90%8E%E7%BB%AD%E6%AD%A3%E5%BC%8F%E9%98%B6%E6%AE%B5--only-after-separate-authorization">后续正式阶段 /
+Only after separate authorization</a></h2>
 <p>下列命令供后续分阶段执行。当前设备验收在上方结束。仅在同一干净提交和环境下，使用仓库外全新私有目录。计划和冻结清单的
 SHA-256
 分别在首次打印时独立保存，输入原值。禁止从变更过的文件重算替代。任意报错先停，不覆盖、不重新抽签。</p>
@@ -1272,8 +1272,8 @@ $py -B -m experiments.motion_v2 score --root &quot;$root&quot; --pin &quot;$pin&
 中的逐种子聚合、成本和判定。计划、锁、逐题结果、权重及探针留在本机。摘要可检测意外变化，能读计划的人仍可重建试题。</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/55f771849916cd49f38e38a48921cedf0c5339da/docs/motion-v2.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
 <article class="document" id="motion-v3" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>74755ae</code></p><h1>V3 · 分阶段训练</h1><p>docs/motion-v3.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#motion-v3--%E8%A7%86%E8%A7%89%E8%BF%90%E5%8A%A8-v3--%E5%85%88%E7%BB%83%E4%B8%80%E6%AD%A5%E5%86%8D%E5%8A%A0%E5%85%A5%E7%AC%AC%E4%BA%8C%E6%AD%A5%E7%9B%91%E7%9D%A3">视觉运动 V3 ·
-先练一步，再加入第二步监督</a></li><li><a href="#motion-v3--%E5%BD%93%E5%89%8D%E4%BA%A4%E6%8E%A5--%E5%8F%AA%E5%81%9A-rtx-5060-%E9%A2%84%E6%A3%80">当前交接 · 只做 RTX 5060 预检</a></li><li><a href="#motion-v3--%E9%9A%94%E7%A6%BB%E8%8C%83%E5%9B%B4">隔离范围</a></li><li><a href="#motion-v3--%E9%85%8D%E5%AF%B9%E8%AE%BE%E8%AE%A1%E4%B8%8E%E9%A2%84%E7%AE%97">配对设计与预算</a></li><li><a href="#motion-v3--%E5%88%A4%E5%AE%9A%E5%92%8C%E5%81%9C%E6%AD%A2%E6%9D%A1%E4%BB%B6">判定和停止条件</a></li><li><a href="#motion-v3--%E5%90%8E%E7%BB%AD%E9%98%B6%E6%AE%B5--%E5%8F%A6%E8%A1%8C%E6%8E%88%E6%9D%83%E5%90%8E%E5%88%86%E6%AE%B5%E6%89%A7%E8%A1%8C">后续阶段 · 另行授权后分段执行</a></li></ul></details><div class="reading"><h2 id="motion-v3--视觉运动-v3--先练一步再加入第二步监督">视觉运动 V3 ·
-先练一步，再加入第二步监督</h2>
+先练一步，再加入第二步监督</a></li><li><a href="#motion-v3--%E5%BD%93%E5%89%8D%E4%BA%A4%E6%8E%A5--%E5%8F%AA%E5%81%9A-rtx-5060-%E9%A2%84%E6%A3%80">当前交接 · 只做 RTX 5060 预检</a></li><li><a href="#motion-v3--%E9%9A%94%E7%A6%BB%E8%8C%83%E5%9B%B4">隔离范围</a></li><li><a href="#motion-v3--%E9%85%8D%E5%AF%B9%E8%AE%BE%E8%AE%A1%E4%B8%8E%E9%A2%84%E7%AE%97">配对设计与预算</a></li><li><a href="#motion-v3--%E5%88%A4%E5%AE%9A%E5%92%8C%E5%81%9C%E6%AD%A2%E6%9D%A1%E4%BB%B6">判定和停止条件</a></li><li><a href="#motion-v3--%E5%90%8E%E7%BB%AD%E9%98%B6%E6%AE%B5--%E5%8F%A6%E8%A1%8C%E6%8E%88%E6%9D%83%E5%90%8E%E5%88%86%E6%AE%B5%E6%89%A7%E8%A1%8C">后续阶段 · 另行授权后分段执行</a></li></ul></details><div class="reading"><h2 id="motion-v3--视觉运动-v3--先练一步再加入第二步监督"><a class="heading-anchor" href="#motion-v3--%E8%A7%86%E8%A7%89%E8%BF%90%E5%8A%A8-v3--%E5%85%88%E7%BB%83%E4%B8%80%E6%AD%A5%E5%86%8D%E5%8A%A0%E5%85%A5%E7%AC%AC%E4%BA%8C%E6%AD%A5%E7%9B%91%E7%9D%A3">视觉运动 V3 ·
+先练一步，再加入第二步监督</a></h2>
 <p>基于 <a href="#motion-v2">V2</a> 的
 <code>55f771849916cd49f38e38a48921cedf0c5339da</code>。假设是先练一步，再把第二步的损失权重设为
 20%，可能保住第一步辨速能力并改善后续步幅。本协议不包含 V3
@@ -1284,7 +1284,7 @@ updates, then weights the two individual losses 80/20 without resetting
 training state. The primary comparison is C against A. B is a
 replication control. Confusion rates are exploratory. Run only the
 public preflight before approval.</p>
-<h2 id="motion-v3--当前交接--只做-rtx-5060-预检">当前交接 · 只做 RTX 5060 预检</h2>
+<h2 id="motion-v3--当前交接--只做-rtx-5060-预检"><a class="heading-anchor" href="#motion-v3--%E5%BD%93%E5%89%8D%E4%BA%A4%E6%8E%A5--%E5%8F%AA%E5%81%9A-rtx-5060-%E9%A2%84%E6%A3%80">当前交接 · 只做 RTX 5060 预检</a></h2>
 <p>在锁定提交的干净独立工作树根目录使用 fish。先核对 HEAD
 和工作树，错误就停，不回退到 CPU。</p>
 <pre class="fish"><code>set py /home/link/trainvenv/bin/python
@@ -1300,7 +1300,7 @@ CPU 预检。</p>
 <p>开发回归单独运行。单元测试使用额外的临时合成样例，每次只更新两步，和设备零更新预检分开。</p>
 <pre class="sh"><code>python -B -m experiments.motion_v3 preflight --device cpu
 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -B -m unittest discover -s tests -p &#39;test_shared_visual_v3.py&#39; -v</code></pre>
-<h2 id="motion-v3--隔离范围">隔离范围</h2>
+<h2 id="motion-v3--隔离范围"><a class="heading-anchor" href="#motion-v3--%E9%9A%94%E7%A6%BB%E8%8C%83%E5%9B%B4">隔离范围</a></h2>
 <ul>
 <li>继承 V2 的球、灰度渲染、半米网格、1
 秒间隔、无接触和无动作。每个家族围绕锚点取横纵偏移 −1 至 1 米，间隔 0.5
@@ -1319,7 +1319,7 @@ t=−1…5。</li>
 从零训练，旧存档不参与任何步骤。</li>
 <li>本轮检验新位置上的运动历史。原有速度、方向和局部平移模式仍然存在，不能宣称学会了任意速度或从未见过的物理规律。</li>
 </ul>
-<h2 id="motion-v3--配对设计与预算">配对设计与预算</h2>
+<h2 id="motion-v3--配对设计与预算"><a class="heading-anchor" href="#motion-v3--%E9%85%8D%E5%AF%B9%E8%AE%BE%E8%AE%A1%E4%B8%8E%E9%A2%84%E7%AE%97">配对设计与预算</a></h2>
 <table>
 <thead>
 <tr class="header">
@@ -1369,7 +1369,7 @@ AdamW，学习率 0.001、权衰减 0.01、裁剪 5、EMA 0.99。批量 16，每
 PyTorch 峰值 allocated /
 reserved、各臂训练循环时间比和总墙时。中点哈希不计入循环计时。同更新数并非同算力，勿将耗时比当作
 FLOPs 比。</p>
-<h2 id="motion-v3--判定和停止条件">判定和停止条件</h2>
+<h2 id="motion-v3--判定和停止条件"><a class="heading-anchor" href="#motion-v3--%E5%88%A4%E5%AE%9A%E5%92%8C%E5%81%9C%E6%AD%A2%E6%9D%A1%E4%BB%B6">判定和停止条件</a></h2>
 <p>主比较 <strong>C 对 A</strong>。另列 B 对 A 复核 V2 现象，B
 的失败不会改变 C 的判定。两项对比独立复用 V2
 判据，事后不得改选主比较。只对最终模型独立校准读出器，全部冻结后单线程
@@ -1393,7 +1393,7 @@ ES 的 C 减
 B，负值表示这类混淆减少，还须检查侧移、停留和总误差。缺答的组不算位置误差，缺少相邻端点不算步幅或混淆率。C
 同时改变了时序和权重，不能从胜负单独推断原因。</li>
 </ol>
-<h2 id="motion-v3--后续阶段--另行授权后分段执行">后续阶段 · 另行授权后分段执行</h2>
+<h2 id="motion-v3--后续阶段--另行授权后分段执行"><a class="heading-anchor" href="#motion-v3--%E5%90%8E%E7%BB%AD%E9%98%B6%E6%AE%B5--%E5%8F%A6%E8%A1%8C%E6%8E%88%E6%9D%83%E5%90%8E%E5%88%86%E6%AE%B5%E6%89%A7%E8%A1%8C">后续阶段 · 另行授权后分段执行</a></h2>
 <p>每步在同一干净提交执行，私有目录放在仓库外，创建前必须不存在。独立保存每次首次打印的
 SHA-256。不要重抽、重算锁替代原值、覆盖目录或上传私人存档。任一异常先停。当前只做上方
 preflight。</p>
@@ -1409,8 +1409,8 @@ comparisons.C_vs_A.verdict。仅回传 handoff.json
 原始哈希。清单覆盖汇总及 15 份预测文件，留在本机。</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/74755ae2715678ccf7d679eb0a8e33871902a566/docs/motion-v3.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
 <article class="document" id="motion-v4" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d18dc2b</code></p><h1>V4 · 三步监督</h1><p>docs/motion-v4.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#motion-v4--%E8%A7%86%E8%A7%89%E8%BF%90%E5%8A%A8-v4--%E6%8A%8A%E7%9B%91%E7%9D%A3%E5%BB%B6%E4%BC%B8%E5%88%B0%E7%AC%AC%E4%B8%89%E6%AD%A5">视觉运动 V4 ·
-把监督延伸到第三步</a></li><li><a href="#motion-v4--%E5%BD%93%E5%89%8D%E6%AD%A5%E9%AA%A4--%E5%8F%AA%E9%A2%84%E6%A3%80%E8%AE%BE%E5%A4%87">当前步骤 · 只预检设备</a></li><li><a href="#motion-v4--%E6%95%B0%E6%8D%AE%E5%92%8C%E9%80%82%E7%94%A8%E8%8C%83%E5%9B%B4">数据和适用范围</a></li><li><a href="#motion-v4--%E8%AE%AD%E7%BB%83%E5%8D%8F%E8%AE%AE">训练协议</a></li><li><a href="#motion-v4--%E5%A6%82%E4%BD%95%E5%88%A4%E5%AE%9A">如何判定</a></li><li><a href="#motion-v4--%E6%97%B6%E9%97%B4%E8%AF%8A%E6%96%AD%E5%AD%97%E5%85%B8">时间诊断字典</a></li><li><a href="#motion-v4--%E5%90%8E%E7%BB%AD%E9%98%B6%E6%AE%B5--%E6%AF%8F%E6%AD%A5%E5%8F%A6%E8%A1%8C%E6%8E%88%E6%9D%83">后续阶段 · 每步另行授权</a></li></ul></details><div class="reading"><h2 id="motion-v4--视觉运动-v4--把监督延伸到第三步">视觉运动 V4 ·
-把监督延伸到第三步</h2>
+把监督延伸到第三步</a></li><li><a href="#motion-v4--%E5%BD%93%E5%89%8D%E6%AD%A5%E9%AA%A4--%E5%8F%AA%E9%A2%84%E6%A3%80%E8%AE%BE%E5%A4%87">当前步骤 · 只预检设备</a></li><li><a href="#motion-v4--%E6%95%B0%E6%8D%AE%E5%92%8C%E9%80%82%E7%94%A8%E8%8C%83%E5%9B%B4">数据和适用范围</a></li><li><a href="#motion-v4--%E8%AE%AD%E7%BB%83%E5%8D%8F%E8%AE%AE">训练协议</a></li><li><a href="#motion-v4--%E5%A6%82%E4%BD%95%E5%88%A4%E5%AE%9A">如何判定</a></li><li><a href="#motion-v4--%E6%97%B6%E9%97%B4%E8%AF%8A%E6%96%AD%E5%AD%97%E5%85%B8">时间诊断字典</a></li><li><a href="#motion-v4--%E5%90%8E%E7%BB%AD%E9%98%B6%E6%AE%B5--%E6%AF%8F%E6%AD%A5%E5%8F%A6%E8%A1%8C%E6%8E%88%E6%9D%83">后续阶段 · 每步另行授权</a></li></ul></details><div class="reading"><h2 id="motion-v4--视觉运动-v4--把监督延伸到第三步"><a class="heading-anchor" href="#motion-v4--%E8%A7%86%E8%A7%89%E8%BF%90%E5%8A%A8-v4--%E6%8A%8A%E7%9B%91%E7%9D%A3%E5%BB%B6%E4%BC%B8%E5%88%B0%E7%AC%AC%E4%B8%89%E6%AD%A5">视觉运动 V4 ·
+把监督延伸到第三步</a></h2>
 <p>基于 <a href="#motion-v3">V3</a> 的
 <code>74755ae2715678ccf7d679eb0a8e33871902a566</code>。V3.1 的快球在第
 2→3 步有 1,299/1,500 次半米与一米互换。V4
@@ -1422,7 +1422,7 @@ updates. A stays there, C uses 80/20 and D uses 80/10/10 for the next
 the change in behavior descriptively. A lower switch rate alone can also
 mean stopping. Use only the public preflight until separate
 approval.</p>
-<h2 id="motion-v4--当前步骤--只预检设备">当前步骤 · 只预检设备</h2>
+<h2 id="motion-v4--当前步骤--只预检设备"><a class="heading-anchor" href="#motion-v4--%E5%BD%93%E5%89%8D%E6%AD%A5%E9%AA%A4--%E5%8F%AA%E9%A2%84%E6%A3%80%E8%AE%BE%E5%A4%87">当前步骤 · 只预检设备</a></h2>
 <p>Dot 在指定提交的独立干净工作树根目录用 fish
 执行。先核对提交、工作树和 V3 已验收的环境。任一不符就停。无参数时只做
 CPU 预检。</p>
@@ -1441,7 +1441,7 @@ env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v4 preflight --
 回归与零更新设备检查分开。测试中的临时三家族合成样例每次只更新两步，分别在训练目标切换前后执行一次。</p>
 <pre class="sh"><code>python -B -m experiments.motion_v4 preflight --device cpu
 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -B -m unittest discover -s tests -p &#39;test_shared_visual_v4.py&#39; -v</code></pre>
-<h2 id="motion-v4--数据和适用范围">数据和适用范围</h2>
+<h2 id="motion-v4--数据和适用范围"><a class="heading-anchor" href="#motion-v4--%E6%95%B0%E6%8D%AE%E5%92%8C%E9%80%82%E7%94%A8%E8%8C%83%E5%9B%B4">数据和适用范围</a></h2>
 <p>使用与 V3 相同的无外力、无接触匀速球，四方向，两档速度 0.5 和 1
 m/s，间隔 1 s，64×64 灰度。取 {20,36,52} × {12,28,44} 米，去掉预检点
 (36,28)。每锚点横纵各取 −1 至 1 米的五个半米格偏移。每家族 25
@@ -1454,7 +1454,7 @@ V1–V3 公开候选域全部时刻、V1 亚像素对照和 V2/V3
 0、160、480、800、800，跨时刻去重共
 800/1,800。不要把逐步数量相加或解释为正式试卷重复率。锚点是 V3
 锚点的转置，任务保留平移和对称模式，只考新位置上的历史，不能据此声称能外推到新速度。模型全部从零开始。</p>
-<h2 id="motion-v4--训练协议">训练协议</h2>
+<h2 id="motion-v4--训练协议"><a class="heading-anchor" href="#motion-v4--%E8%AE%AD%E7%BB%83%E5%8D%8F%E8%AE%AE">训练协议</a></h2>
 <table>
 <thead>
 <tr class="header">
@@ -1501,7 +1501,7 @@ AdamW，学习率 0.001，权衰减 0.01，梯度裁剪 5，EMA 0.99。批量 16
 EMA。校准前和评分前检查三组中点的在线参数和 EMA 哈希一致。总预算 15
 次训练、30,000 次更新。分半程报损失、吞吐、墙时和 CUDA 事件，另报整次
 PyTorch 显存峰值和耗时比。相同更新数不等同于相同算力。</p>
-<h2 id="motion-v4--如何判定">如何判定</h2>
+<h2 id="motion-v4--如何判定"><a class="heading-anchor" href="#motion-v4--%E5%A6%82%E4%BD%95%E5%88%A4%E5%AE%9A">如何判定</a></h2>
 <p>先冻结全部 15
 个最终模型，各自在同一独立校准区拟合固定读出器。全部锁定后才进行一次单线程
 CPU 评分。主路径从两张观测连续走五步，ES 重做第二步仅用于诊断。</p>
@@ -1527,7 +1527,7 @@ model_ok_without_ablations（保留主模型、静止与精确参考条件）、
 和 history_margin_ok（与两种消融的 R 差，无法判断时为
 null）。这些字段不改写正式门槛。缺答的组不报选择性误差，配对缺失不补均值。</li>
 </ol>
-<h2 id="motion-v4--时间诊断字典">时间诊断字典</h2>
+<h2 id="motion-v4--时间诊断字典"><a class="heading-anchor" href="#motion-v4--%E6%97%B6%E9%97%B4%E8%AF%8A%E6%96%AD%E5%AD%97%E5%85%B8">时间诊断字典</a></h2>
 <p>每种子每组按速度输出
 trajectories。以观测末帧为起点，后续步幅只用相邻预测之差。V3 的 motion
 保留有符号沿向偏差、步幅和绝对侧向误差。四张稀疏转移矩阵依次为
@@ -1545,7 +1545,7 @@ F05↔︎F10。任一端点缺失时保留计数与 linked，但不报该组 swi
 对应最近半米舍入的最大单轴偏差，边界平局也算可能。每档报
 compatible、incompatible 和共同的
 unknown（有缺失）。此检验仅说明存在某个恒定二维速度与输出相容，速度可能是错的。模板读出未必服从最近舍入，不能据此认定内部速度或定位唯一根因。</p>
-<h2 id="motion-v4--后续阶段--每步另行授权">后续阶段 · 每步另行授权</h2>
+<h2 id="motion-v4--后续阶段--每步另行授权"><a class="heading-anchor" href="#motion-v4--%E5%90%8E%E7%BB%AD%E9%98%B6%E6%AE%B5--%E6%AF%8F%E6%AD%A5%E5%8F%A6%E8%A1%8C%E6%8E%88%E6%9D%83">后续阶段 · 每步另行授权</a></h2>
 <p>以下供后续本机操作。当前预检到此停止。私有目录位于仓库外，父目录已存在。所有阶段使用相同干净提交。首次打印的摘要各自独立保存，勿重算新锁替代，错误先停，勿覆盖、重抽或改阈值。</p>
 <pre class="fish"><code>set root /home/link/genesis-motion-v4-private
 env CUBLAS_WORKSPACE_CONFIG=:4096:8 $py -B -m experiments.motion_v4 prepare --device cuda --root &quot;$root&quot; --execute-prepare</code></pre>
@@ -1558,8 +1558,8 @@ $py -B -m experiments.motion_v4 score --root &quot;$root&quot; --pin &quot;$pin&
 comparisons.D_vs_A.verdict。只回传聚合，所有私有材料留在本机。</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/d18dc2b64a41b90a40dc74ea49b23c7a0d9b1a22/docs/motion-v4.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
 <article class="document" id="motion-v4-1" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>61a9bd3</code></p><h1>V4.1 · 冻结读出诊断</h1><p>docs/motion-v4-1.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#motion-v4-1--v41--%E9%A2%84%E6%B5%8B%E7%89%B9%E5%BE%81%E8%BF%98%E4%BF%9D%E7%95%99%E4%BA%86%E5%A4%9A%E5%B0%91%E4%BD%8D%E7%BD%AE%E5%92%8C%E8%BF%90%E5%8A%A8%E4%BF%A1%E6%81%AF">V4.1 ·
-预测特征还保留了多少位置和运动信息？</a></li><li><a href="#motion-v4-1--dot-%E6%89%A7%E8%A1%8C%E9%A1%BA%E5%BA%8F">Dot 执行顺序</a></li><li><a href="#motion-v4-1--%E4%B8%80%E6%AC%A1%E6%8E%A8%E6%BC%94%E5%9B%9B%E7%A7%8D%E6%B5%8B%E9%87%8F">一次推演，四种测量</a></li><li><a href="#motion-v4-1--%E5%A6%82%E4%BD%95%E9%98%85%E8%AF%BB%E6%8A%A5%E5%91%8A">如何阅读报告</a></li></ul></details><div class="reading"><h2 id="motion-v4-1--v41--预测特征还保留了多少位置和运动信息">V4.1 ·
-预测特征还保留了多少位置和运动信息？</h2>
+预测特征还保留了多少位置和运动信息？</a></li><li><a href="#motion-v4-1--dot-%E6%89%A7%E8%A1%8C%E9%A1%BA%E5%BA%8F">Dot 执行顺序</a></li><li><a href="#motion-v4-1--%E4%B8%80%E6%AC%A1%E6%8E%A8%E6%BC%94%E5%9B%9B%E7%A7%8D%E6%B5%8B%E9%87%8F">一次推演，四种测量</a></li><li><a href="#motion-v4-1--%E5%A6%82%E4%BD%95%E9%98%85%E8%AF%BB%E6%8A%A5%E5%91%8A">如何阅读报告</a></li></ul></details><div class="reading"><h2 id="motion-v4-1--v41--预测特征还保留了多少位置和运动信息"><a class="heading-anchor" href="#motion-v4-1--v41--%E9%A2%84%E6%B5%8B%E7%89%B9%E5%BE%81%E8%BF%98%E4%BF%9D%E7%95%99%E4%BA%86%E5%A4%9A%E5%B0%91%E4%BD%8D%E7%BD%AE%E5%92%8C%E8%BF%90%E5%8A%A8%E4%BF%A1%E6%81%AF">V4.1 ·
+预测特征还保留了多少位置和运动信息？</a></h2>
 <p>基于 <a href="#motion-v4">V4</a> 的
 <code>d18dc2b64a41b90a40dc74ea49b23c7a0d9b1a22</code>。这次是事后诊断。只在公开合成轨迹上执行新推理，不重开
 V4 考试，不改变 V4 成绩、权重、读出器或训练代码。没有正式训练入口。</p>
@@ -1569,7 +1569,7 @@ features supports continuous localization. Rounding that same estimate
 isolates grid effects within this alternative. Doubling the original
 feature residual tests gain sensitivity. All results are exploratory.
 Only share the aggregate JSON.</p>
-<h2 id="motion-v4-1--dot-执行顺序">Dot 执行顺序</h2>
+<h2 id="motion-v4-1--dot-执行顺序"><a class="heading-anchor" href="#motion-v4-1--dot-%E6%89%A7%E8%A1%8C%E9%A1%BA%E5%BA%8F">Dot 执行顺序</a></h2>
 <p>在独立干净工作树里核对诊断 PR 的精确提交，用原 V4 Python 环境。CPU
 单线程，确定性开启。以下为 fish 命令。首先只做自检。</p>
 <pre class="fish"><code>set py /home/link/trainvenv/bin/python
@@ -1597,7 +1597,7 @@ V4 根目录。输出须是项目与 V4 存档之外的新文件。</p>
 <p>任一异常停止并回报，不改读出阈值，不补跑正式考试。只回传退出码、诊断提交和新
 summary.json
 聚合，可附首次输出的新摘要。无须传旧哈希、文件路径、原始图片、坐标序列、潜变量、探针或模型。</p>
-<h2 id="motion-v4-1--一次推演四种测量">一次推演，四种测量</h2>
+<h2 id="motion-v4-1--一次推演四种测量"><a class="heading-anchor" href="#motion-v4-1--%E4%B8%80%E6%AC%A1%E6%8E%A8%E6%BC%94%E5%9B%9B%E7%A7%8D%E6%B5%8B%E9%87%8F">一次推演，四种测量</a></h2>
 <p>所有 A/C/D × 种子 1–5 都跑同一套样例。使用 V4 明确排除的预检家族
 (36,28) 米，25 个末帧位置 × 4 个方向 × 2 档速度，共 200 窗，速度组各
 100。覆盖 t=−1 到 5
@@ -1648,7 +1648,7 @@ summary.json
 m，控制位置和采样相位均与校准不同。控制图与运动真帧的连续读出最大欧氏误差须
 ≤0.125
 m。原读出和取整后的连续读出必须精确恢复全部运动真帧。任何一项失败就停止，不将不合格的尺子用于解释模型。</p>
-<h2 id="motion-v4-1--如何阅读报告">如何阅读报告</h2>
+<h2 id="motion-v4-1--如何阅读报告"><a class="heading-anchor" href="#motion-v4-1--%E5%A6%82%E4%BD%95%E9%98%85%E8%AF%BB%E6%8A%A5%E5%91%8A">如何阅读报告</a></h2>
 <p>先看 comparison 的 15 行，重点比较 D 的种子 1 和
 3，再复核五个配对种子及 A/C。完整数据在 runs 的 by_speed，分 0.5 和 1.0
 两档。每格的 n 是本次公开样例数，不与旧卷分母混用。</p>
@@ -1679,8 +1679,8 @@ complete。对半米网格这等价于每步精确正确。各项统计中 null
 <pre class="sh"><code>python -B -m unittest discover -s tests -p &#39;test_shared_visual_v41.py&#39; -v</code></pre>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/61a9bd35714d7f6ac82a95fff1060e91d277be24/docs/motion-v4-1.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
 <article class="document" id="motion-v4-2" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>76bad99</code></p><h1>V4.2 · 内部状态诊断</h1><p>docs/motion-v4-2.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#motion-v4-2--v42--%E4%B8%BA%E4%BB%80%E4%B9%88%E6%85%A2%E7%90%83%E5%88%B0%E7%AC%AC%E4%BA%94%E6%AD%A5%E4%BC%9A%E5%87%8F%E9%80%9F">V4.2 ·
-为什么慢球到第五步会减速？</a></li><li><a href="#motion-v4-2--dot-%E6%89%A7%E8%A1%8C">Dot 执行</a></li><li><a href="#motion-v4-2--%E5%9C%A8%E5%93%AA%E4%B8%80%E6%AD%A5%E5%B9%B2%E9%A2%84">在哪一步干预</a></li><li><a href="#motion-v4-2--%E5%85%88%E7%9C%8B%E4%BD%8D%E7%BD%AE%E5%86%8D%E7%9C%8B%E6%AD%A5%E5%B9%85">先看位置，再看步幅</a></li><li><a href="#motion-v4-2--%E4%B8%8B%E4%B8%80%E8%BD%AE%E6%80%8E%E4%B9%88%E9%80%89">下一轮怎么选</a></li></ul></details><div class="reading"><h2 id="motion-v4-2--v42--为什么慢球到第五步会减速">V4.2 ·
-为什么慢球到第五步会减速？</h2>
+为什么慢球到第五步会减速？</a></li><li><a href="#motion-v4-2--dot-%E6%89%A7%E8%A1%8C">Dot 执行</a></li><li><a href="#motion-v4-2--%E5%9C%A8%E5%93%AA%E4%B8%80%E6%AD%A5%E5%B9%B2%E9%A2%84">在哪一步干预</a></li><li><a href="#motion-v4-2--%E5%85%88%E7%9C%8B%E4%BD%8D%E7%BD%AE%E5%86%8D%E7%9C%8B%E6%AD%A5%E5%B9%85">先看位置，再看步幅</a></li><li><a href="#motion-v4-2--%E4%B8%8B%E4%B8%80%E8%BD%AE%E6%80%8E%E4%B9%88%E9%80%89">下一轮怎么选</a></li></ul></details><div class="reading"><h2 id="motion-v4-2--v42--为什么慢球到第五步会减速"><a class="heading-anchor" href="#motion-v4-2--v42--%E4%B8%BA%E4%BB%80%E4%B9%88%E6%85%A2%E7%90%83%E5%88%B0%E7%AC%AC%E4%BA%94%E6%AD%A5%E4%BC%9A%E5%87%8F%E9%80%9F">V4.2 ·
+为什么慢球到第五步会减速？</a></h2>
 <p>基于 <a href="#motion-v4-1">V4.1</a> 的
 <code>61a9bd35714d7f6ac82a95fff1060e91d277be24</code>。冻结 V4 的 A/C/D
 各五个种子，使用相同的 200 个公开窗口。主看 D 慢球 H5，回看 H3、H4
@@ -1692,7 +1692,7 @@ equally long real history). Compare with a two-frame reset. Each
 intervention branches once from the original rollout. Only PL is
 autonomous. Use the original pinned V4.1 aggregate to verify PL before
 reporting any diagnostics. Share only the new aggregate.</p>
-<h2 id="motion-v4-2--dot-执行">Dot 执行</h2>
+<h2 id="motion-v4-2--dot-执行"><a class="heading-anchor" href="#motion-v4-2--dot-%E6%89%A7%E8%A1%8C">Dot 执行</a></h2>
 <p>在独立干净工作树核对交接指定的完整提交。使用原 V4.1 的 Python 和
 PyTorch，CPU 单线程，保持确定性。以下命令用
 fish。每段只有在上一段全部通过后才执行。任何错误立即停止并保留报错，不重跑旧实验，不改锁或容差。</p>
@@ -1726,7 +1726,7 @@ and echo &quot;$work/summary.json&quot;</code></pre>
 0、verified_pairs=15、public_windows=200、pl_reference_match=true，15 ×
 2 × 3 共 90 格，每格五分支、每分支 100 窗。记录首次输出
 SHA-256，回传提交、退出码、新摘要和新聚合文件即可。缺答是诊断结果，不要补值。遇门禁失败只回报失败位置。</p>
-<h2 id="motion-v4-2--在哪一步干预">在哪一步干预</h2>
+<h2 id="motion-v4-2--在哪一步干预"><a class="heading-anchor" href="#motion-v4-2--%E5%9C%A8%E5%93%AA%E4%B8%80%E6%AD%A5%E5%B9%B2%E9%A2%84">在哪一步干预</a></h2>
 <p>预测 Hh，h 取
 3、4、5。每次从原自由推演独立分叉一次。进入循环单元之前，记忆只处理到
 h−2，当前特征来自 h−1。以 H5 为例，先处理到第 3 帧，再让第 4
@@ -1776,7 +1776,7 @@ forward、Reset 与最近两帧的一步 forward 在潜变量层逐项相等。�
 两种读出的覆盖、位置和步幅统计与锁定的 V4.1
 汇总逐格精确比对。该项只验证可用聚合，不能证明逐题输出相同。真实帧原读出和连续后取整须精确，连续误差上限仍为
 0.125 m。</p>
-<h2 id="motion-v4-2--先看位置再看步幅">先看位置，再看步幅</h2>
+<h2 id="motion-v4-2--先看位置再看步幅"><a class="heading-anchor" href="#motion-v4-2--%E5%85%88%E7%9C%8B%E4%BD%8D%E7%BD%AE%E5%86%8D%E7%9C%8B%E6%AD%A5%E5%B9%85">先看位置，再看步幅</a></h2>
 <ul>
 <li>首先看 original 的 within_025m 和有效数，再看 continuous
 同方向的证据。每个分支的落点都与同一真实目标比较。effects 中 PL_EL
@@ -1794,7 +1794,7 @@ PL−EL−PS+ES。</li>
 RMS，以及输入像素和学习通道各自的 RMS 差。features
 给出输出学习特征相对误差、余弦、幅值比和原读出拒答计数。仅凭特征距离不能判断模型内部是否保存速度。</li>
 </ul>
-<h2 id="motion-v4-2--下一轮怎么选">下一轮怎么选</h2>
+<h2 id="motion-v4-2--下一轮怎么选"><a class="heading-anchor" href="#motion-v4-2--%E4%B8%8B%E4%B8%80%E8%BD%AE%E6%80%8E%E4%B9%88%E9%80%89">下一轮怎么选</a></h2>
 <p>先逐种子列出 D 慢球 H5 的成对命中净变化和覆盖，再核对连续读出及
 H3、H4。若至少 4/5
 种子原读出净命中增加且覆盖不降，连续读出也支持同方向，再将对应干预列为优先研究方向。若只换当前特征有效，查输入特征漂移。若只换记忆有效，查状态传递。若二者一起才有效，查耦合。若
@@ -1803,8 +1803,8 @@ ES 仍差而 Reset
 V4 通过。</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/76bad99252fee41c712211905fa5296afd9fb531/docs/motion-v4-2.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
 <article class="document" id="motion-v5" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>08a5506</code></p><h1>V5 · 状态一致性设计快照</h1><p>docs/motion-v5.md</p><p>以下原文反映固定提交当时的状态，本页不发布 V5 正式结果。<br><span lang="en">The original text describes the pinned revision at the time. No formal V5 results are published here.</span></p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#motion-v5--genesis-v5--%E9%9A%90%E8%97%8F%E7%8A%B6%E6%80%81%E4%B8%80%E8%87%B4%E6%80%A7%E8%AE%AD%E7%BB%83">Genesis V5 ·
-隐藏状态一致性训练</a></li><li><a href="#motion-v5--%E4%B8%BA%E4%BB%80%E4%B9%88%E5%80%BC%E5%BE%97%E5%81%9A">为什么值得做</a></li><li><a href="#motion-v5--%E9%85%8D%E5%AF%B9%E5%AE%9E%E9%AA%8C">配对实验</a></li><li><a href="#motion-v5--%E7%8A%B6%E6%80%81%E6%8D%9F%E5%A4%B1%E4%B8%8E%E6%A2%AF%E5%BA%A6">状态损失与梯度</a></li><li><a href="#motion-v5--%E6%AD%A3%E5%BC%8F%E5%88%86%E5%8D%B7%E5%89%8D%E5%BF%85%E9%A1%BB%E9%94%81%E5%AE%9A">正式分卷前必须锁定</a></li><li><a href="#motion-v5--%E5%A6%82%E4%BD%95%E5%88%A4%E6%96%AD">如何判断</a></li><li><a href="#motion-v5--%E8%8C%83%E5%9B%B4">范围</a></li></ul></details><div class="reading"><h2 id="motion-v5--genesis-v5--隐藏状态一致性训练">Genesis V5 ·
-隐藏状态一致性训练</h2>
+隐藏状态一致性训练</a></li><li><a href="#motion-v5--%E4%B8%BA%E4%BB%80%E4%B9%88%E5%80%BC%E5%BE%97%E5%81%9A">为什么值得做</a></li><li><a href="#motion-v5--%E9%85%8D%E5%AF%B9%E5%AE%9E%E9%AA%8C">配对实验</a></li><li><a href="#motion-v5--%E7%8A%B6%E6%80%81%E6%8D%9F%E5%A4%B1%E4%B8%8E%E6%A2%AF%E5%BA%A6">状态损失与梯度</a></li><li><a href="#motion-v5--%E6%AD%A3%E5%BC%8F%E5%88%86%E5%8D%B7%E5%89%8D%E5%BF%85%E9%A1%BB%E9%94%81%E5%AE%9A">正式分卷前必须锁定</a></li><li><a href="#motion-v5--%E5%A6%82%E4%BD%95%E5%88%A4%E6%96%AD">如何判断</a></li><li><a href="#motion-v5--%E8%8C%83%E5%9B%B4">范围</a></li></ul></details><div class="reading"><h2 id="motion-v5--genesis-v5--隐藏状态一致性训练"><a class="heading-anchor" href="#motion-v5--genesis-v5--%E9%9A%90%E8%97%8F%E7%8A%B6%E6%80%81%E4%B8%80%E8%87%B4%E6%80%A7%E8%AE%AD%E7%BB%83">Genesis V5 ·
+隐藏状态一致性训练</a></h2>
 <p><strong>设计草案，尚未锁定。</strong> 只比较 D 与
 E。实验问题是，在训练时让自主推演的循环状态接近等长真实历史产生的状态，能否让小球在第五步仍保持正确的速度和位置，同时保住第一步精度？</p>
 <p><strong>English summary.</strong> Compare the V4 three-step baseline
@@ -1812,7 +1812,7 @@ D with E, which adds a stop-gradient reference for recurrent states
 after frames 1 and 2. Both arms see only two initial frames at
 evaluation. Freeze the consistency weight and paired decision thresholds
 before generating the split. No V5 runs have been performed.</p>
-<h2 id="motion-v5--为什么值得做">为什么值得做</h2>
+<h2 id="motion-v5--为什么值得做"><a class="heading-anchor" href="#motion-v5--%E4%B8%BA%E4%BB%80%E4%B9%88%E5%80%BC%E5%BE%97%E5%81%9A">为什么值得做</a></h2>
 <p><a href="#motion-v4-2">上一轮状态诊断</a>（提交
 <code>76bad99252fee41c712211905fa5296afd9fb531</code>）在公开样例上分别替换当前特征和进入循环单元前的记忆。下表给出
 D 组慢球第五步距目标不超过 0.25 m 的数量。分母为 5 个种子 × 每种子 100
@@ -1862,7 +1862,7 @@ D 组慢球第五步距目标不超过 0.25 m 的数量。分母为 5 个种子 
 <p>单独纠正记忆反而减少了命中。预测特征与真实历史产生的记忆可能不匹配。V5
 要检验训练期间增加约束能否改善二者配合。ES 和 Reset
 用了额外观测，不能作为自主成绩。上述计数也不能证明记忆漂移是唯一原因。</p>
-<h2 id="motion-v5--配对实验">配对实验</h2>
+<h2 id="motion-v5--配对实验"><a class="heading-anchor" href="#motion-v5--%E9%85%8D%E5%AF%B9%E5%AE%9E%E9%AA%8C">配对实验</a></h2>
 <p>沿用 <a href="#motion-v4">V4</a>
 的模型、渲染器、固定一秒帧间隔、两档球速和无外力无碰撞场景。模型仅看第
 −1、0 帧，自由预测第 1 至 5
@@ -1898,7 +1898,7 @@ D 组慢球第五步距目标不超过 0.25 m 的数量。分母为 5 个种子 
 EMA 设置。批量 16，共 10 次训练、20,000 次更新。每次均监督 64,000
 个预测目标帧。额外记录 E 的参照计算开销，分组报告墙时、CUDA
 耗时、吞吐及显存峰值。相同更新次数不保证相同算力。</p>
-<h2 id="motion-v5--状态损失与梯度">状态损失与梯度</h2>
+<h2 id="motion-v5--状态损失与梯度"><a class="heading-anchor" href="#motion-v5--%E7%8A%B6%E6%80%81%E6%8D%9F%E5%A4%B1%E4%B8%8E%E6%A2%AF%E5%BA%A6">状态损失与梯度</a></h2>
 <p>两条路径都从相同的第 −1、0 帧开始。令 Hₜ 表示处理完时刻 t
 的输入特征后、预测 t+1
 之前的循环状态。自主路径接收自己的预测特征，保留跨步梯度。参照路径使用同一在线模型和等长真实历史，在无梯度模式下独立重放，得到
@@ -1910,7 +1910,7 @@ L_E     = L_D + λ L_state</code></pre>
 对批次、通道和空间元素取均值。T₁ 最多看到真实第 1 帧，T₂ 最多看到真实第
 2 帧。第 3 帧只提供预测目标。第 4、5
 帧不参与训练。考试时移除整条参照路径。</p>
-<h2 id="motion-v5--正式分卷前必须锁定">正式分卷前必须锁定</h2>
+<h2 id="motion-v5--正式分卷前必须锁定"><a class="heading-anchor" href="#motion-v5--%E6%AD%A3%E5%BC%8F%E5%88%86%E5%8D%B7%E5%89%8D%E5%BF%85%E9%A1%BB%E9%94%81%E5%AE%9A">正式分卷前必须锁定</a></h2>
 <ol type="1">
 <li><strong>损失权重</strong>。仅用公开合成样例检查两类损失和共享循环层的梯度量级，预先写明
 λ 的选择规则与最终值。验证 λ 为零时复现
@@ -1921,7 +1921,7 @@ D、参照路径无梯度、自主路径收到状态梯度、修改更晚真帧�
 </ol>
 <p>训练中点逐种子核对 D/E 在线与 EMA
 权重哈希。任一不一致即暂停。完成训练和独立校准后冻结权重及读出器，再执行一次评分。</p>
-<h2 id="motion-v5--如何判断">如何判断</h2>
+<h2 id="motion-v5--如何判断"><a class="heading-anchor" href="#motion-v5--%E5%A6%82%E4%BD%95%E5%88%A4%E6%96%AD">如何判断</a></h2>
 <p>沿用 V4 的绝对稳定性要求，另外判断 E 对 D
 的配对收益。逐种子、逐步、分快慢球报告覆盖、位置 MAE、P95、归一化误差
 R、方向双对率与首次失败步。保留真实帧、静止、像素匀速、解析和历史消融对照。</p>
@@ -1932,12 +1932,12 @@ R、方向双对率与首次失败步。保留真实帧、静止、像素匀速�
 <li>辅助报告沿向步幅、侧移、步幅向量误差，以及公开诊断集上逐步状态偏离和状态幅值。平均步幅可能掩盖个体误差。状态距离缩小也可能源于整体幅值下降。</li>
 </ul>
 <p>若状态与自主预测均改善，再研究一致性训练。若只有状态距离缩小，先查幅值和运动信息是否保留。首步退化时检查梯度冲突。拒答持续时检查预测特征的空间结构。若两组均不能稳定推演，再评估状态更新架构。</p>
-<h2 id="motion-v5--范围">范围</h2>
+<h2 id="motion-v5--范围"><a class="heading-anchor" href="#motion-v5--%E8%8C%83%E5%9B%B4">范围</a></h2>
 <p>本轮不扩模型，不加外部记忆、遮挡、碰撞、重力、动作或规划。后续出现遮挡或重访任务时，再单独比较最近两帧与额外检索过去观测。检索限当前轨迹，区分观察、推断和预测。两个项目保持独立，不引入聊天插件代码或私人数据。</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
 <article class="document" id="ball-visual-training" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>早期小球视觉训练</h1><p>docs/ball-visual-training.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#ball-visual-training--ball-visual-latent-training--%E5%B0%8F%E7%90%83%E8%A7%86%E8%A7%89%E6%BD%9C%E5%8F%98%E9%87%8F%E8%AE%AD%E7%BB%83">Ball visual
-latent training / 小球视觉潜变量训练</a></li><li><a href="#ball-visual-training--reload--%E9%87%8D%E6%96%B0%E5%8A%A0%E8%BD%BD">Reload / 重新加载</a></li><li><a href="#ball-visual-training--provenance-boundary">Provenance boundary</a></li></ul></details><div class="reading"><h2 id="ball-visual-training--ball-visual-latent-training--小球视觉潜变量训练">Ball visual
-latent training / 小球视觉潜变量训练</h2>
+latent training / 小球视觉潜变量训练</a></li><li><a href="#ball-visual-training--reload--%E9%87%8D%E6%96%B0%E5%8A%A0%E8%BD%BD">Reload / 重新加载</a></li><li><a href="#ball-visual-training--provenance-boundary">Provenance boundary</a></li></ul></details><div class="reading"><h2 id="ball-visual-training--ball-visual-latent-training--小球视觉潜变量训练"><a class="heading-anchor" href="#ball-visual-training--ball-visual-latent-training--%E5%B0%8F%E7%90%83%E8%A7%86%E8%A7%89%E6%BD%9C%E5%8F%98%E9%87%8F%E8%AE%AD%E7%BB%83">Ball visual
+latent training / 小球视觉潜变量训练</a></h2>
 <p>Run from the repository root in an isolated Python environment with a
 PyTorch build for your chosen device. The project does not install it
 automatically. Existing coordinate-baseline commands and dependencies
@@ -1981,7 +1981,7 @@ checkpoint. The zero-action comparison shares the initialization and
 minibatches, not trained parameters. Training loss is neither a visual
 accuracy measurement nor evidence of rebound understanding. No held-out
 evaluation, speed benchmark, or weight upload is performed.</p>
-<h2 id="ball-visual-training--reload--重新加载">Reload / 重新加载</h2>
+<h2 id="ball-visual-training--reload--重新加载"><a class="heading-anchor" href="#ball-visual-training--reload--%E9%87%8D%E6%96%B0%E5%8A%A0%E8%BD%BD">Reload / 重新加载</a></h2>
 <p>Load local trusted checkpoints with
 <code>torch.load(path, weights_only=True, map_location="cpu")</code>.
 Use
@@ -1996,7 +1996,7 @@ Normalize two observation frames to float32 in [0,1], encode and reshape
 to <code>[B,2,16,8,8]</code>. The head expects that context and a
 <code>[B,5,2]</code> float32 plan, and returns <code>[B,5,16,8,8]</code>
 latent maps, not pixel coordinates.</p>
-<h2 id="ball-visual-training--provenance-boundary">Provenance boundary</h2>
+<h2 id="ball-visual-training--provenance-boundary"><a class="heading-anchor" href="#ball-visual-training--provenance-boundary">Provenance boundary</a></h2>
 <p>This runnable CLI is the legacy, standalone 8×8 latent grid model.
 Its generated input traces use Exp00 discrete impulse and wall
 conventions, not the continuous finite-radius solver. The receipt
@@ -2007,8 +2007,8 @@ the shared model, see <a
 href="#shared-visual-world-model--bounded-cpu-plumbing-smoke">shared
 model smoke</a>.</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/ball-visual-training.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
-<article class="document" id="curriculum-training" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>课程训练规程</h1><p>docs/curriculum-training.md</p></header><div class="reading"><h2 id="curriculum-training--supervised-curriculum-trainer">Supervised curriculum
-trainer</h2>
+<article class="document" id="curriculum-training" lang="zh-CN"><header class="doc-reader-title"><p class="crumb">按提交固定的文档 · 正文保留原语言 · <code>d01adb5</code></p><h1>课程训练规程</h1><p>docs/curriculum-training.md</p></header><div class="reading"><h2 id="curriculum-training--supervised-curriculum-trainer"><a class="heading-anchor" href="#curriculum-training--supervised-curriculum-trainer">Supervised curriculum
+trainer</a></h2>
 <p>This is a separate supervised coordinate task, not the latent visual
 rollout experiment and not proof of physical generalization. Both
 curriculum sizes see a 64×64 grayscale image and the same five public
@@ -2057,8 +2057,8 @@ stage. If a run stops before <code>receipt.json</code> is written, trust
 only checkpoints listed in progress whose hashes independently match; an
 unlisted file is not a verified stage, and no automatic optimizer resume
 is supported.</p>
-<h2 id="curriculum-training--deterministic-pooling-regression">Deterministic pooling
-regression</h2>
+<h2 id="curriculum-training--deterministic-pooling-regression"><a class="heading-anchor" href="#curriculum-training--deterministic-pooling-regression">Deterministic pooling
+regression</a></h2>
 <p>The large encoder maps 64×64 input to 32×32 by pixel unshuffle, then
 to 16×16 and 8×8 by strided convolutions. Four disjoint 4×4 averages
 give the same 2×2 bins and 384 features without the adaptive pooling
@@ -2078,8 +2078,8 @@ private data and give no accuracy results.</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/curriculum-training.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
 <article class="document" id="start-en" lang="en"><header class="doc-reader-title"><p class="crumb">English source · <code>d01adb5</code></p><h1>CPU Quickstart</h1><p>START.en.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#start-en--first-training-run--where-will-the-ball-land">First training run
 · Where will the ball land?</a></li><li><a href="#start-en--run-it">Run it</a></li><li><a href="#start-en--in-your-browser">In your browser</a></li><li><a href="#start-en--on-your-computer">On your computer</a></li><li><a href="#start-en--verify-newly-saved-weights">Verify newly saved weights</a></li><li><a href="#start-en--optional-pytorch-preflight">Optional: PyTorch preflight</a></li><li><a href="#start-en--follow-one-example-through-the-code">Follow one example through
-the code</a></li><li><a href="#start-en--recorded-cpu-runs">Recorded CPU runs</a></li><li><a href="#start-en--try-three-comparisons">Try three comparisons</a></li></ul></details><div class="reading"><h2 id="start-en--first-training-run--where-will-the-ball-land">First training run
-· Where will the ball land?</h2>
+the code</a></li><li><a href="#start-en--recorded-cpu-runs">Recorded CPU runs</a></li><li><a href="#start-en--try-three-comparisons">Try three comparisons</a></li></ul></details><div class="reading"><h2 id="start-en--first-training-run--where-will-the-ball-land"><a class="heading-anchor" href="#start-en--first-training-run--where-will-the-ball-land">First training run
+· Where will the ball land?</a></h2>
 <p><a href="#start">简体中文</a> · <strong>English</strong></p>
 <p><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/README.en.md">Home</a> · <a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/first_model.py">Training
 script</a> · <a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/results/first_model/previous_runs.json">Earlier
@@ -2090,11 +2090,11 @@ href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea3
 already next to a wall? In this lesson a small multilayer perceptron
 (MLP) learns displacement from coordinates and actions. The simulator
 generates data locally and the experiment runs on CPU.</p>
-<h2 id="start-en--run-it">Run it</h2>
+<h2 id="start-en--run-it"><a class="heading-anchor" href="#start-en--run-it">Run it</a></h2>
 <p>Use <code>--lang en</code> for an English console report. The default
 is <code>--lang zh</code>. Language selection leaves the data, metrics
 and weight format unchanged.</p>
-<h3 id="start-en--in-your-browser">In your browser</h3>
+<h3 id="start-en--in-your-browser"><a class="heading-anchor" href="#start-en--in-your-browser">In your browser</a></h3>
 <p><a href="https://codespaces.new/ljm-233/project-genesis">Create a
 Codespace</a> and select the smallest available CPU machine. After
 setup, open a terminal at the repository root. The first command tests
@@ -2106,7 +2106,7 @@ href="https://docs.github.com/en/billing/concepts/product-billing/github-codespa
 and storage allowances</a>. Check your quota and budget before creating
 one. Stop the Codespace when you finish. Storage still counts while
 stopped. Save your work before deleting the Codespace.</p>
-<h3 id="start-en--on-your-computer">On your computer</h3>
+<h3 id="start-en--on-your-computer"><a class="heading-anchor" href="#start-en--on-your-computer">On your computer</a></h3>
 <p>From the repository root, run this command with <a
 href="https://docs.astral.sh/uv/">uv</a> to prepare Python 3.12 and the
 dependencies.</p>
@@ -2124,14 +2124,14 @@ simulated data and tests both on the same trajectories.</p>
 fields in the <a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/results/first_model/metrics.json">archived
 report</a>. The weight file contains numeric arrays for layer weights,
 biases and class labels. Loading disables pickle.</p>
-<h3 id="start-en--verify-newly-saved-weights">Verify newly saved weights</h3>
+<h3 id="start-en--verify-newly-saved-weights"><a class="heading-anchor" href="#start-en--verify-newly-saved-weights">Verify newly saved weights</a></h3>
 <p>With the lesson dependencies installed, run
 <code>python scripts/check_training.py</code> from the repository root.
 It trains once, then loads the new weights in a separate Python process
 and compares mean errors on the same test set at steps 1, 5, 15 and 30.
 Invalid or mismatched errors fail the check. Read the results in
 <code>runs/ci/summary.md</code>.</p>
-<h3 id="start-en--optional-pytorch-preflight">Optional: PyTorch preflight</h3>
+<h3 id="start-en--optional-pytorch-preflight"><a class="heading-anchor" href="#start-en--optional-pytorch-preflight">Optional: PyTorch preflight</a></h3>
 <p>The default dev container and <code>lesson-requirements.txt</code>
 install only the coordinate lesson dependencies, not PyTorch. In a
 separate Python 3.12 virtual environment, install the CPU build used by
@@ -2145,8 +2145,8 @@ instructions</a>. The Arch CI job is a rolling userspace compatibility
 check, not a locked reproduction environment; it records the image
 digest and package versions. The dedicated PyTorch CI uses the CPU
 build, not a CUDA runner.</p>
-<h2 id="start-en--follow-one-example-through-the-code">Follow one example through
-the code</h2>
+<h2 id="start-en--follow-one-example-through-the-code"><a class="heading-anchor" href="#start-en--follow-one-example-through-the-code">Follow one example through
+the code</a></h2>
 <ol type="1">
 <li>Find <code>axis_step</code> and <code>episode</code> in <a
 href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/experiments/ball.py">experiments/ball.py</a>. The simulator keeps
@@ -2165,7 +2165,7 @@ feeds its predictions back in for 30 steps. At each reporting horizon,
 the script computes the Euclidean position error and averages it over
 100 independent test trajectories.</li>
 </ol>
-<h2 id="start-en--recorded-cpu-runs">Recorded CPU runs</h2>
+<h2 id="start-en--recorded-cpu-runs"><a class="heading-anchor" href="#start-en--recorded-cpu-runs">Recorded CPU runs</a></h2>
 <p>The rerun used Python 3.12.14 and <a
 href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/lesson-requirements.txt">pinned dependencies</a>. The MLP has two
 32-unit ReLU hidden layers. It uses Adam, a batch size of 256, an
@@ -2240,7 +2240,7 @@ prediction was better. A one-step metric alone would have missed that
 change. The motion table still leads on this discrete task. These runs
 measure coordinate prediction only. They do not test image encoders,
 JEPA or GPU memory use.</p>
-<h2 id="start-en--try-three-comparisons">Try three comparisons</h2>
+<h2 id="start-en--try-three-comparisons"><a class="heading-anchor" href="#start-en--try-three-comparisons">Try three comparisons</a></h2>
 <p>Run these commands in your prepared environment. Each uses a separate
 output directory.</p>
 <pre class="sh"><code>python3 first_model.py --lang en --max-iter 60 --output runs/limit60
@@ -2263,12 +2263,12 @@ velocity? How would you test whether one more observation helps?</p>
 </div><footer><a href="#contents">返回文档目录 / Back to document index</a><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/START.en.md">固定仓库源文 ↗ / Pinned source</a></footer></article>
 <article class="document" id="vision-en" lang="en"><header class="doc-reader-title"><p class="crumb">English source · <code>d01adb5</code></p><h1>Project Roadmap</h1><p>docs/vision.en.md</p></header><details class="in-page"><summary>本页目录 / On this page</summary><ul><li><a href="#vision-en--project-genesis--design-and-roadmap">Project Genesis · Design
 and roadmap</a></li><li><a href="#vision-en--one-decision">One decision</a></li><li><a href="#vision-en--how-the-components-fit-together">How the components fit
-together</a></li><li><a href="#vision-en--what-the-agent-remembers">What the agent remembers</a></li><li><a href="#vision-en--curiosity-experiment">Curiosity experiment</a></li><li><a href="#vision-en--viewer">Viewer</a></li><li><a href="#vision-en--roadmap">Roadmap</a></li><li><a href="#vision-en--research-influences">Research influences</a></li></ul></details><div class="reading"><h2 id="vision-en--project-genesis--design-and-roadmap">Project Genesis · Design
-and roadmap</h2>
+together</a></li><li><a href="#vision-en--what-the-agent-remembers">What the agent remembers</a></li><li><a href="#vision-en--curiosity-experiment">Curiosity experiment</a></li><li><a href="#vision-en--viewer">Viewer</a></li><li><a href="#vision-en--roadmap">Roadmap</a></li><li><a href="#vision-en--research-influences">Research influences</a></li></ul></details><div class="reading"><h2 id="vision-en--project-genesis--design-and-roadmap"><a class="heading-anchor" href="#vision-en--project-genesis--design-and-roadmap">Project Genesis · Design
+and roadmap</a></h2>
 <p><a href="#vision">简体中文</a> · <strong>English</strong></p>
 <p><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/README.en.md">Home</a> · <a
 href="#experiments-en">Experiment protocols</a></p>
-<h2 id="vision-en--one-decision">One decision</h2>
+<h2 id="vision-en--one-decision"><a class="heading-anchor" href="#vision-en--one-decision">One decision</a></h2>
 <p>A blue agent starts on the left side of a room. A red block sits on
 the right. A wall separates them, with a doorway near the bottom. Asked
 to push the block into the target zone, the agent proposes three
@@ -2283,8 +2283,8 @@ prediction first went wrong.</p>
 <p>We start with a smaller question. Can a model anticipate a ball
 bouncing before it reaches the wall? If it can, we can test whether this
 improves decisions.</p>
-<h2 id="vision-en--how-the-components-fit-together">How the components fit
-together</h2>
+<h2 id="vision-en--how-the-components-fit-together"><a class="heading-anchor" href="#vision-en--how-the-components-fit-together">How the components fit
+together</a></h2>
 <pre class="mermaid"><code>flowchart TD
     O[Current frame and previous action] --&gt; E[Visual encoder]
     E --&gt; H[State history and working memory]
@@ -2357,7 +2357,7 @@ with a fixed budget using the same observations and goals. After
 calibrating uncertainty, test whether disagreement among predictors can
 guide how many candidates to try. Keep the direct baseline to measure
 the cost of extra decision time.</p>
-<h2 id="vision-en--what-the-agent-remembers">What the agent remembers</h2>
+<h2 id="vision-en--what-the-agent-remembers"><a class="heading-anchor" href="#vision-en--what-the-agent-remembers">What the agent remembers</a></h2>
 <ul>
 <li><strong>Working memory</strong> retains motion cues. Move the ball
 behind a screen and measure how memory length affects the predicted
@@ -2375,7 +2375,7 @@ against the simulator and shorten rollouts when they drift. Imagined
 data can guide a policy. Keep it out of the ground-truth labels for the
 world model.</li>
 </ul>
-<h2 id="vision-en--curiosity-experiment">Curiosity experiment</h2>
+<h2 id="vision-en--curiosity-experiment"><a class="heading-anchor" href="#vision-en--curiosity-experiment">Curiosity experiment</a></h2>
 <p>Put a spring with learnable dynamics in one room and a screen
 displaying random noise in another. Rewarding surprise alone could keep
 the agent staring at noise.</p>
@@ -2385,7 +2385,7 @@ difference over several updates. Exclude probe samples from training and
 reserve separate scenes for the final test. Track time in each room and
 prediction error on fresh trajectories. A change in room preference
 alone cannot show that the agent learned more.</p>
-<h2 id="vision-en--viewer">Viewer</h2>
+<h2 id="vision-en--viewer"><a class="heading-anchor" href="#vision-en--viewer">Viewer</a></h2>
 <p>The planned viewer uses FastAPI, WebSocket and browser Canvas. An
 observed replay on the left shares a timeline with predicted branches on
 the right. Pause, step forward, switch candidates or return to the first
@@ -2396,7 +2396,7 @@ uncertainty ranges. Label observed frames, decoded predictions and
 simulator counterfactuals by source. Generate events from measured
 collisions, errors and decisions so readers can trace each explanation
 to its evidence.</p>
-<h2 id="vision-en--roadmap">Roadmap</h2>
+<h2 id="vision-en--roadmap"><a class="heading-anchor" href="#vision-en--roadmap">Roadmap</a></h2>
 <table>
 <thead>
 <tr class="header">
@@ -2450,7 +2450,7 @@ cooperation</td>
 </tr>
 </tbody>
 </table>
-<h2 id="vision-en--research-influences">Research influences</h2>
+<h2 id="vision-en--research-influences"><a class="heading-anchor" href="#vision-en--research-influences">Research influences</a></h2>
 <table>
 <thead>
 <tr class="header">
@@ -2501,17 +2501,17 @@ unverified.</p>
 baselines to visual prediction</a></li><li><a href="#experiments-en--experiment-00--do-actions-improve-rollout-accuracy">Experiment
 00 · Do actions improve rollout accuracy?</a></li><li><a href="#experiments-en--reproduce-the-run">Reproduce the run</a></li><li><a href="#experiments-en--physics-and-observation-rules">Physics and observation
 rules</a></li><li><a href="#experiments-en--default-results">Default results</a></li><li><a href="#experiments-en--experiment-02--does-imagination-improve-control">Experiment 02 ·
-Does imagination improve control?</a></li><li><a href="#experiments-en--resource-measurements">Resource measurements</a></li></ul></details><div class="reading"><h2 id="experiments-en--from-trajectory-baselines-to-visual-prediction">From trajectory
-baselines to visual prediction</h2>
+Does imagination improve control?</a></li><li><a href="#experiments-en--resource-measurements">Resource measurements</a></li></ul></details><div class="reading"><h2 id="experiments-en--from-trajectory-baselines-to-visual-prediction"><a class="heading-anchor" href="#experiments-en--from-trajectory-baselines-to-visual-prediction">From trajectory
+baselines to visual prediction</a></h2>
 <p><a href="#experiments">简体中文</a> · <strong>English</strong></p>
 <p><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/README.en.md">Home</a> · <a href="#vision-en">Design
 and roadmap</a></p>
-<h2 id="experiments-en--experiment-00--do-actions-improve-rollout-accuracy">Experiment
-00 · Do actions improve rollout accuracy?</h2>
+<h2 id="experiments-en--experiment-00--do-actions-improve-rollout-accuracy"><a class="heading-anchor" href="#experiments-en--experiment-00--do-actions-improve-rollout-accuracy">Experiment
+00 · Do actions improve rollout accuracy?</a></h2>
 <p><strong>Run on CPU.</strong> <a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/experiments/ball.py">Source
 code</a> · <a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/results/baseline.json">Archived results</a>. Only
 the Python standard library is required.</p>
-<h3 id="experiments-en--reproduce-the-run">Reproduce the run</h3>
+<h3 id="experiments-en--reproduce-the-run"><a class="heading-anchor" href="#experiments-en--reproduce-the-run">Reproduce the run</a></h3>
 <pre class="bash"><code>python3 experiments/ball.py --lang en --seed 42 --output runs/seed42
 diff -u results/baseline.json runs/seed42/baseline.json
 python3 -m unittest discover -s tests -v</code></pre>
@@ -2521,8 +2521,8 @@ python3 -m unittest discover -s tests -v</code></pre>
 end</code></pre>
 <p>Reusing an output directory replaces reports and charts with the same
 names. The seed lets you regenerate the trajectories.</p>
-<h3 id="experiments-en--physics-and-observation-rules">Physics and observation
-rules</h3>
+<h3 id="experiments-en--physics-and-observation-rules"><a class="heading-anchor" href="#experiments-en--physics-and-observation-rules">Physics and observation
+rules</a></h3>
 <ol type="1">
 <li>The ball center moves on a 64×64 grid with coordinates 0 through 63.
 Initial velocities range from −3 to 3 cells per step on each axis. Each
@@ -2551,7 +2551,7 @@ and observed positions over test trajectories. The collision subset
 includes trajectories that cross a boundary at least once in the 30
 predicted steps.</li>
 </ol>
-<h3 id="experiments-en--default-results">Default results</h3>
+<h3 id="experiments-en--default-results"><a class="heading-anchor" href="#experiments-en--default-results">Default results</a></h3>
 <p>With seed 42, errors are in grid cells. Lower is better. The final
 column includes the 89 trajectories with a bounce.</p>
 <table>
@@ -2603,8 +2603,8 @@ table exploits discrete coordinates and independent axes. These results
 leave transfer to new physics, visual perception and decision making
 untested.</p>
 <h2
-id="experiment-01--can-a-model-predict-bounces-from-images">Experiment
-01 · Can a model predict bounces from images?</h2>
+id="experiment-01--can-a-model-predict-bounces-from-images"><a class="heading-anchor" href="#experiment-01--can-a-model-predict-bounces-from-images">Experiment
+01 · Can a model predict bounces from images?</a></h2>
 <p><strong>Planned.</strong> Start with the same trajectories and seeds
 as Experiment 00 and render the ball on a grid. Add a block, occlusion
 or a different coefficient of restitution, changing one factor at a
@@ -2664,15 +2664,15 @@ sealed final data is included here. The fixed paired scorer reports
 eligible cases, exclusions, and endpoint error separately for interior
 and initially wall-adjacent cases; these few pairs are diagnostic and do
 not establish statistical acceptance.</p>
-<h2 id="experiments-en--experiment-02--does-imagination-improve-control">Experiment 02 ·
-Does imagination improve control?</h2>
+<h2 id="experiments-en--experiment-02--does-imagination-improve-control"><a class="heading-anchor" href="#experiments-en--experiment-02--does-imagination-improve-control">Experiment 02 ·
+Does imagination improve control?</a></h2>
 <p>Fix initial conditions, goal images, step budgets and available
 actions. Compare direct control, random candidates and planning with
 proposals from an action head. The planner can only see model
 predictions. An independent simulator evaluator records success rate,
 collisions, path length, candidate count, median decision time and 95th
 percentile latency. Retain cases where highly rated plans failed.</p>
-<h2 id="experiments-en--resource-measurements">Resource measurements</h2>
+<h2 id="experiments-en--resource-measurements"><a class="heading-anchor" href="#experiments-en--resource-measurements">Resource measurements</a></h2>
 <p>For the visual model we aim for 1–5 million parameters, peak VRAM
 below 2 GiB and process-tree memory below 4 GiB. <strong>These are
 targets. Experiment 00 measured no GPU usage.</strong></p>
