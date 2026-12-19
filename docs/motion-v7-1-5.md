@@ -1,6 +1,6 @@
 # Genesis V7.1.5 潜变量通道传播诊断
 
-[研究路线](genesis-memory-roadmap.md) · [V7.1.4 协议](motion-v7-1-4.md) · [V7.1.4 发现](motion-v7-1-4-findings.md)
+[研究路线](genesis-memory-roadmap.md) · [V7.1.4 协议](motion-v7-1-4.md) · [V7.1.4 发现](motion-v7-1-4-findings.md) · [V7.1.5 发现](motion-v7-1-5-findings.md) · [V7.1.6 协议](motion-v7-1-6.md)
 
 **状态：正式诊断协议。** 基线为提交 `761c4d441d9059204259b2945ae14a03299de4f6`，建立独立分支 `experiment/motion-v7-1-5`。复用 V7.1.4 的五个冻结 Clear 模型、原读出器和公开夹具；零训练更新、CPU 单线程确定性 FP32；不读取私有存档、不修改旧存档、不合并 PR。
 

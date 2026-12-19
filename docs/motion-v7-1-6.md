@@ -1,0 +1,87 @@
+# Genesis V7.1.6 鲁棒视觉预测训练实验
+
+[研究路线](genesis-memory-roadmap.md) · [V7.1.5 协议](motion-v7-1-5.md) · [V7.1.5 发现](motion-v7-1-5-findings.md)
+
+**状态：正式实施协议，等待 Astra 审查。** 基线提交 `8e02f7a870c96643ceda1e2a3ccf53234da944a1`，独立分支 `experiment/motion-v7-1-6`。本分支只包含实现、公开测试、协议与交接手册；**不启动正式分卷或训练**，不读取旧封存卷，不修改旧存档，不合并 PR。
+
+## 训练协议
+
+保留 V7 Clear 原始 `SpatialWorldModel`、EMA（0.99）、AdamW（学习率 0.001、权重衰减 0.01、梯度裁剪 5）、六帧历史、F6 两阶段及损失权重：前 1,000 步 `[1.]`，后 1,000 步 `[.8, .05, .05, .05, .05]`；A/B 五个配对种子，各 2,000 次更新，batch 16，共 40 轮、每轮 800 窗口。
+
+- A 全程使用清晰末帧；B 前 1,000 步与 A 完全相同，后 1,000 步在每对相邻轮次中，对每个窗口恰好一次向六帧历史的最后一帧添加 `[0, 0.06)` 正噪声：
+  - 选择按同对窗口共享，同对两成员在同一轮被选中；相邻两轮互为补集，逐窗口恰好一次。
+  - 噪声用独立随机流生成，逐次（每个相邻轮次对）独立采样，同一对窗口共享同一噪声图；噪声只改输入末帧，未来教师目标始终清晰。
+  - 噪声经过 `clamp(0,1)`、`round` 到 8 位像素，与既有 camera 量化一致。
+  - 增广使用独立随机流，不消耗全局 PyTorch RNG，不影响模型初始化与训练窗口顺序。
+  - 中点核验：每个种子 A/B 前 1,000 步后的在线模型与 EMA 状态哈希必须一致；否则停止。
+- 计算预算：每臂 `steps=2000`、`windows=32000`、`target_frames=96000`、`state_updates=256000`；B `noisy_windows=8000`、`noise_pair_maps=4000`。
+
+## 数据隔离与公开域重叠审计
+
+新协议使用 8 个公开候选锚点 `(23,39) (41,25) (26,22) (38,42) (12,12) (52,52) (18,52) (46,12)`，在 `prepare` 阶段按整条轨迹家族随机分为 4 个训练家族、1 个校准家族、3 个封存评测家族；不读取或复用任何旧封存卷。每个家族 200 条轨迹、14 帧半米格自由飞行路径，任意两家族点集与帧哈希无交集。
+
+`motion_v716_data.audit()` 明确报告与历史公开域的不可避免重叠：
+
+- 历史公开域包含既有 V1–V7 公开锚点、V7.0 夹具与 V7.1 公开中心的有效渲染帧；
+- 对全部/训练输入/评测历史/训练未来/评测未来分别报告 distinct 帧数和历史重叠数与比例；
+- 平移等价运动类型为 8 种（4 方向 × 2 速度），8 个新家族全部复用，故运动类型重叠 8/8 为**不可避免**；
+- 因像素半米格与历史公开锚点密集，历史帧重叠同样不为零，全部在 `audit.overlap` 与 `per_family` 中逐项报告，不声称数据帧完全独立。训练、校准、评测之间仍严格按家族隔离（跨家族帧重叠 0）。
+
+## 评测与探索
+
+主评测：新 3 个封存评测家族的 300 对 / 600 条轨迹，六帧历史 `t=-5..0`，自主推演 H1–H8。
+
+- 主条件：清晰；以及使用独立新噪声种子（716）的末帧正噪声 `[0,0.06)`（同对共享，经 camera 量化）。
+- 全部主指标沿用 V7.1.4 缺答协议：覆盖不足时正式 `mae_m`/`p95_m` 为 `null`，另报 `valid_only_mae_m`/`valid_only_p95_m`、有效相邻端点、方向/步幅分母；逐步报告命中率、双对率、覆盖率、方向、归一化步幅、学习特征 RMS、隐藏状态偏离（相对清晰自主状态）、拒答分类计数、快慢球分层；另报扰动传播统计：原始/学习/隐藏/预测增量 RMS、相对真实未来编码 RMS、视觉扰动余弦/内积（零范数缺失）、按原始 4/学习 12/全部 16 通道的 `ΔE=2⟨p,q⟩+‖q‖²`、公式匹配、放大/减弱比例及有效样本；并记录评分墙时。
+- 保留基线：解析外推、真实帧读出、像素外推、静止基线。真实帧读出属于教师强制分支，方向/步幅以**该步真实起点**（`t=0` 中心或上一真实目标）计算，不再使用上一预测端点；其余自主分支仍以相邻预测端点计算。
+- 探索组（不参与主判定）：不同正噪声强度（0、0.01、0.03、0.12）、零均值 0.06、六帧独立噪声 0.06、固定背景噪声 0.06（同一固定噪声图施加到所有六帧与样本）、未训练斜向运动（清晰与 0.06 正噪声）。固定背景与斜向仅作探索性诊断。
+
+## 预注册验收
+
+每个种子必须同时满足以下全部条件（B 为鲁棒训练臂，A 为清晰基线臂）：
+
+1. 带噪 H4、H6 双对率相对 A 各提高至少 5 个百分点；
+2. 清晰 H1、H4、H6 双对率各最多下降 2 个百分点；
+3. 清晰及带噪条件下，快慢球 H4、H6 各自单题命中率最多下降 2 个百分点；
+4. 各主判定步（H1、H4、H6，清晰及带噪）覆盖率至少 95%，且相对 A 最多下降 1 个百分点；
+5. 至少 4/5 种子全部满足才通过；H8 单独报告，不参与判定；缺答沿用原协议，禁止事后更改阈值。
+
+## 工程锁与分卷流程
+
+- `prepare`：新建私有归档目录，随机抽取三组整家族，写入 `plan.json`、`plan.sha256`、公开审计、各分卷 `frame_sha256` 与 `split_locks`。
+- `locks/train.lock`、`locks/calibration.lock`、`locks/evaluation.lock`：每个分卷首次使用时以独占创建的一次性锁锁定，重复执行直接拒绝；分卷失败也保留现场，不覆盖。
+- `train`：读取训练分卷，训练 A/B 五种子各 2,000 步，核验中点在线/EMA 哈希一致，写 `frozen.json` 与 `frozen.sha256`（训练冻结锁，含全部权重摘要、中点与预算）。
+- `calibrate`：读取校准分卷，为十个冻结模型生成模板读出器，写 `calibration.json` 与 `calibration.sha256`。
+- `score`：仅在此阶段读取封存评测分卷；校验 `plan → frozen → calibration` 链与所有权重/读出器摘要，写 `score/summary.json`、`score/checklist.json`（预注册评分清单、逐种子检查与 H8 单列报告）和 `score/manifest.json`。
+- `preflight --device cuda`：公开合成、零优化器更新的 CUDA 预检，核验 FP32/确定性/EMA 不变/noise stream 独立且逐窗口一次；`self-test` 不读私有分卷、不抽正式 split。
+
+## Dot 一次性执行手册（Arch / fish）
+
+预检和测试无私有数据；正式阶段使用全新的私有归档目录，绝不读取旧封存卷。每个阶段只运行一次，若失败保留现场，不删除锁重跑。
+
+```fish
+set py /home/link/trainvenv/bin/python
+set out (mktemp -d ~/genesis-v716.XXXXXXXX)
+set archive "$out/private"
+set log "$out/logs"
+mkdir -p "$log"
+cd /home/link/project-genesis
+and git fetch origin experiment/motion-v7-1-6
+and git worktree add --detach "$out/wt" (git rev-parse origin/experiment/motion-v7-1-6)
+and cd "$out/wt"
+and test -n "$archive"
+and git diff --quiet HEAD --
+and $py -B -m unittest discover -s tests -p 'test_shared_visual_v71*.py' -v | tee "$log/tests.log"
+and $py -B -m experiments.motion_v716_run preflight --device cuda | tee "$log/preflight.json"
+and $py -B -m experiments.motion_v716_run prepare --root "$archive" --device cuda > "$log/prepare.json"
+and set pin (python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["plan_pin"])' "$log/prepare.json")
+and $py -B -m experiments.motion_v716_run train --root "$archive" --pin "$pin" --device cuda --execute-training > "$log/train.json"
+and set fpin (python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["frozen_pin"])' "$log/train.json")
+and $py -B -m experiments.motion_v716_run calibrate --root "$archive" --pin "$pin" --frozen-pin "$fpin" --execute-calibration > "$log/calibration.json"
+and set cpin (python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["calibration_pin"])' "$log/calibration.json")
+and $py -B -m experiments.motion_v716_run score --root "$archive" --pin "$pin" --frozen-pin "$fpin" --calibration-pin "$cpin" --execute-evaluation > "$log/score.json"
+and sha256sum "$archive/plan.json" "$archive/frozen.json" "$archive/calibration.json" "$archive/score/summary.json" "$archive/score/checklist.json"
+and cat "$archive/plan.sha256" "$archive/frozen.sha256" "$archive/calibration.sha256" "$archive/score/manifest.sha256"
+```
+
+验收要点：专项测试无跳过；preflight `optimizer_updates=0`、`online_unchanged=true`、`ema_unchanged=true`、`noise_once_per_window=true`、`noise_independent_stream=true`；`prepare` 审计明确列出历史公开域与平移等价运动类型的不可避免重叠；train 的 A/B 中点在线/EMA 哈希逐种子相等、预算 2000/1000、B `noisy_windows=8000`；`frozen`/`calibration`/`score` 摘要链完整；score 清单逐种子输出全部预注册条件、至少 4/5 种子通过才 passed、H8 单列。只回传提交、环境、退出码、核验、逐种子聚合指标、评分清单与摘要；不读取或上传旧封存卷、逐题预测、权重，不训练重跑、不调阈值、不覆盖、不合并 PR。
