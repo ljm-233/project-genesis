@@ -38,3 +38,10 @@ footer{border-top:1px solid var(--line);padding:1.25rem 0 2rem;gap:1rem;font-siz
 @media(max-width:365px){.tools .source{display:none}.mast-inner,.page{width:calc(100% - 1.25rem)}nav a{font-size:.84rem}}
 
 .page-en .intro h1{overflow-wrap:anywhere}
+
+/* V7 site pass: touch targets and language skip visibility. */
+nav a,.tools a{min-height:2.75rem;min-width:2.75rem;display:inline-flex;align-items:center;justify-content:center}
+.primary,.secondary{min-height:2.75rem;display:inline-flex;align-items:center;border-color:var(--theme-control-line)}
+.skip--en{display:none}
+body:has(#about-en:target) .skip--zh{display:none}
+body:has(#about-en:target) .skip--en{display:block}

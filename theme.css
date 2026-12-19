@@ -6,6 +6,7 @@
   --theme-panel: light-dark(#f9faff, #1d2539);
   --theme-wash: light-dark(#eeebff, #272443);
   --theme-line: light-dark(#dce0ec, #3a4561);
+  --theme-control-line: light-dark(#74829a, #7d8baa);
   --theme-text: light-dark(#17223a, #edf0fa);
   --theme-muted: light-dark(#4d5a72, #b9c5db);
   --theme-accent: light-dark(#5143d8, #c5baff);

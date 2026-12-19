@@ -199,3 +199,9 @@ body{margin:0;background:var(--theme-page);color:var(--theme-text);font:1rem/1.5
 .lab-comparison{margin-bottom:.7rem}
 .lab-comparison .lab-jump{display:inline-flex;align-items:center;min-height:2.75rem;padding-inline:.35rem}
 .lab-plot [data-axis-y]{pointer-events:none}
+
+/* V7 site pass: control border contrast, mobile field stack and 44px slider target. */
+.sandbox button,.lab-field :is(input,select),.lab-controls>select{border-color:var(--theme-control-line)}
+.lab-time input{min-block-size:2.75rem}
+.lab-limits summary{min-height:2.75rem}
+@media(max-width:30rem){.lab-fields{grid-template-columns:minmax(0,1fr)}}
