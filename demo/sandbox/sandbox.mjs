@@ -44,7 +44,7 @@ function settleLab(state,error){
   const current=localLabStates.get(root)??'loading';
   const v={loading:q(root,'loading'),title:q(root,'loading-title'),detail:q(root,'loading-detail'),retry:q(root,'retry'),grid:q(root,'ready')};
   if(state==='ready'){
-   if(current==='ready')continue;
+   if(current==='ready'||current==='error')continue;
    localLabStates.set(root,'ready');
    root.setAttribute('aria-busy','false');root.dataset.labState=invalid?'degraded':'ready';
    if(v.loading){v.loading.hidden=true;v.loading.dataset.loadingState='ready';}
@@ -128,6 +128,11 @@ function arrange(p){
 }
 function active(){return controls[location.hash.endsWith('-en')?1:0];}
 function tr(p,zh,en){return p.en?en:zh;}
+function reportFeedback(zh,en,confirm=false){
+ // Async work (file import/CSV export) can finish after a language switch.
+ for(const p of controls)p.keys.feedback.textContent=tr(p,zh,en);
+ if(confirm)confirmScene(active().keys.feedback);
+}
 function point(el,x,y){el.setAttribute('cx',screen(x));el.setAttribute('cy',64-screen(y));}
 function at(config,t){return simulate(config,t);}
 function pathPoint(p){
@@ -197,14 +202,7 @@ function updateSceneLinks(here=new URL(location.href)){
   link.href=target.pathname+target.search+target.hash;
  }
 }
-function persist(){
- if(invalid)return location.href;
- const next=new URL(location.href);
- next.searchParams.set('a',pack(A));
- if(B)next.searchParams.set('b',pack(B));else next.searchParams.delete('b');
- next.searchParams.set('t',String(time));
- next.searchParams.set('r',String(rate));
- next.searchParams.set('v',vector?'1':'0');
+function commitURL(next){
  if(next.href!==location.href){
   history.replaceState(history.state,'',next);
   // replaceState does not emit hashchange or popstate; refresh language links now.
@@ -215,6 +213,25 @@ function persist(){
   if(!p.keys['share-fallback'].hidden)p.keys['share-url'].value=next.href;
  }
  return next.href;
+}
+function persist(){
+ if(invalid)return location.href;
+ const next=new URL(location.href);
+ next.searchParams.set('a',pack(A));
+ if(B)next.searchParams.set('b',pack(B));else next.searchParams.delete('b');
+ next.searchParams.set('t',String(time));
+ next.searchParams.set('r',String(rate));
+ next.searchParams.set('v',vector?'1':'0');
+ return commitURL(next);
+}
+function persistTime(){
+ // An invalid form draft cannot serialize its scene, but the stopped clock is
+ // valid view state and must survive a language switch or reload.
+ const next=new URL(location.href);
+ const raw=next.searchParams.get('t'),stored=raw===null?0:Number(raw);
+ if(stored===time)return location.href;
+ next.searchParams.set('t',String(time));
+ return commitURL(next);
 }
 function updateButtons() {
  for (const p of controls) {
@@ -326,7 +343,10 @@ const stepTime=()=>A.duration>2500?A.duration/10000:.25;
 function toggle() {
  if(invalid)return;
  if(running){stop();return;}
- if(time>=A.duration)time=0;
+ if(time>=A.duration){
+  time=0;persist();
+  for(const p of controls)draw(p,time);
+ }
  running=true;from=time;started=performance.now();lastDraw=-1;
  updateButtons();raf=requestAnimationFrame(frame);
 }
@@ -353,9 +373,11 @@ for(const p of controls){
   const world=new DOMPoint(event.clientX,event.clientY).matrixTransform(transform.inverse());
   const x=(world.x/64)*scaleUnit,y=((64-world.y)/64)*scaleUnit;
   if(x<0||x>A.width||y<0||y>A.height){k.feedback.textContent=tr(p,'这个点不在 A 场地。可用坐标输入设置图外起点。','That point is outside Arena A. Enter coordinates for an outside start.');return;}
-  stop(false);
-  try{A=checkRun({...A,x,y});++editGeneration;time=0;preset=null;invalid=false;invalidReason='';unfinished=null;refresh(true);persist();}
-  catch(e){k.feedback.textContent=tr(p,'这个起点不能应用，原场景未改。','This starting point cannot be applied. The scene is unchanged.');}
+  try{
+   const next=checkRun({...A,x,y});
+   stop(false);++editGeneration;A=next;time=0;preset=null;invalid=false;invalidReason='';unfinished=null;
+   k.feedback.textContent='';refresh(true);persist();
+  }catch(e){k.feedback.textContent=tr(p,'这个起点不能应用，原场景未改。','This starting point cannot be applied. The scene is unchanged.');}
  });
  p.form.addEventListener('input',e=>{
   if(!e.target.name)return;
@@ -371,8 +393,11 @@ for(const p of controls){
    preset=Object.keys(presets).find(key=>pack(presets[key])===pack(A))??null;
    time=clampTime(time);refresh(false);persist();
   }catch(e){
+   const wasInvalid=invalid;
    invalid=true;invalidReason=e.message;
    unfinished={scene:pack(A),fields:Object.fromEntries(fields.map(key=>[key,p.form.elements[key].value])),walls:p.form.elements.walls.checked,reason:invalidReason};
+   k.feedback.textContent='';
+   if(!wasInvalid)persistTime();
    refresh(false);
   }
  });
@@ -389,11 +414,10 @@ for(const p of controls){
    checkRun(next.A);if(next.B)checkRun(next.B);
    stop(false);A=next.A;B=next.B;time=next.view.t_s;rate=next.view.rate;vector=next.view.showVelocity;
    invalid=false;invalidReason='';preset=null;unfinished=null;refresh(true);persist();
-   k.feedback.textContent=next.B?tr(p,'已导入场景及对照。','Scene and comparison imported.'):
-    tr(p,'已导入实验场景；文件未包含 B 对照。','Scene imported. The file did not include comparison B.');
-   confirmScene(k.feedback);
+   reportFeedback(next.B?'已导入场景及对照。':'已导入实验场景；文件未包含 B 对照。',
+    next.B?'Scene and comparison imported.':'Scene imported. The file did not include comparison B.',true);
   }catch(e){
-   if(generation===editGeneration)k.feedback.textContent=tr(p,'导入失败，原场景未改。请选择有效的实验 JSON。','Import failed. The current scene is unchanged. Choose a valid experiment JSON.');
+   if(generation===editGeneration)reportFeedback('导入失败，原场景未改。请选择有效的实验 JSON。','Import failed. The current scene is unchanged. Choose a valid experiment JSON.');
   }
  });
  p.root.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -402,7 +426,12 @@ for(const p of controls){
  k['time-range'].addEventListener('input',()=>seek(k['time-range'].valueAsNumber));
  k.rate.addEventListener('change',()=>{
   ++editGeneration;rate=Number(k.rate.value);
-  if(running){from=time;started=performance.now();}
+  if(running){
+   // In reduced-motion mode the visible cursor may trail the clock; anchor to
+   // the displayed playhead so a rate change never exposes a fractional jump.
+   const anchor=prefersReduce()?playhead():time;
+   from=anchor;if(prefersReduce())time=anchor;started=performance.now();
+  }
   for(const o of controls)o.keys.rate.value=String(rate);
   persist();
  });
@@ -453,7 +482,7 @@ for(const p of controls){
     lines.push(cells.join(','));
    }
    saveFile('genesis-motion.csv','text/csv;charset=utf-8',lines.join('\n')+'\n');
-  }catch(e){k.feedback.textContent=tr(p,'无法导出：轨迹超出求解范围，没有下载部分结果。','Export failed: trajectory exceeds the solver limits. No partial data was downloaded.');}
+  }catch(e){reportFeedback('无法导出：轨迹超出求解范围，没有下载部分结果。','Export failed: trajectory exceeds the solver limits. No partial data was downloaded.');}
   finally{delete k.export.dataset.busy;}
  });
  listen('export-config',()=>{

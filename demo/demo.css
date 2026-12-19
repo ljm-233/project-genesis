@@ -13,8 +13,10 @@ a:hover{text-decoration-thickness:2px}
 .demo-brand{display:inline-flex;align-items:center;min-height:2.75rem;font-size:.9rem;font-weight:800;letter-spacing:.13em;color:var(--ink);text-decoration:none}
 .demo-navbar nav,.demo-end-links,.demo-footer{display:flex;gap:.25rem 1rem;align-items:center;flex-wrap:wrap}
 .demo-navbar .demo-nav-en{display:none}
-body:has(#demo-en:target) .demo-navbar .demo-nav-zh{display:none}
-body:has(#demo-en:target) .demo-navbar .demo-nav-en{display:flex}
+:root[data-locale="en"] .demo-navbar .demo-nav-zh,
+body:has(#demo-en:target, #demo-en :target) .demo-navbar .demo-nav-zh{display:none}
+:root[data-locale="en"] .demo-navbar .demo-nav-en,
+body:has(#demo-en:target, #demo-en :target) .demo-navbar .demo-nav-en{display:flex}
 .demo-navbar nav a{display:inline-flex;align-items:center;min-height:2.75rem;padding:.42rem 0;font-size:.9rem}
 .demo-end-links a,.demo-footer a{display:inline-flex;align-items:center;min-height:2.75rem}
 .demo-navbar [aria-current="page"]{font-weight:750}
@@ -111,12 +113,18 @@ article.demo-shell{padding:3.2rem 0 3rem;scroll-margin-top:.8rem}
 .demo-chart .motion-guide{fill:none;stroke:var(--theme-line);stroke-width:1.2;stroke-dasharray:3 4}
 .demo-chart .checkpoint{fill:var(--theme-surface);stroke:var(--violet);stroke-width:1.45}
 .demo-skip-en{display:none}
+:root[data-locale="en"] .demo-nav-en,
 body:has(#demo-en:target, #demo-en :target) .demo-nav-en{display:flex}
+:root[data-locale="en"] .demo-skip-en,
 body:has(#demo-en:target, #demo-en :target) .demo-skip-en{display:inline-flex}
+:root[data-locale="en"] .demo-nav-zh,
+:root[data-locale="en"] .demo-skip-zh,
+:root[data-locale="en"] #demo-zh,
 body:has(#demo-en:target, #demo-en :target) .demo-nav-zh,
 body:has(#demo-en:target, #demo-en :target) .demo-skip-zh,
 body:has(#demo-en:target, #demo-en :target) #demo-zh{display:none}
-body:not(:has(#demo-en:target, #demo-en :target)) #demo-en{display:none}
+:root[data-locale="en"] #demo-en{display:block}
+:root:not([data-locale="en"]):not(:has(#demo-en:target, #demo-en :target)) #demo-en{display:none}
 @media(max-width:520px){.demo-transport button{flex:1 1 auto}.demo-transport p{flex-basis:100%}}
 .demo-transport button,.demo-controls button{transition:background-color 140ms ease,border-color 140ms ease,transform 110ms ease}
 /* Reduced motion is neutralized globally in site-flow.css. */
@@ -172,14 +180,18 @@ body:not(:has(#demo-en:target, #demo-en :target)) #demo-en{display:none}
 }
 @media(forced-colors:active){
  .demo-controls button,.demo-transport button,.demo-checkpoints button,.demo-switch a,.demo-end-links a,.demo-footer a{border-color:ButtonText}
- .demo-play,.demo-results-link,.demo-checkpoints [aria-current="step"]{border:1px solid Highlight;forced-color-adjust:auto}
+ .demo-transport .demo-play,.demo-next .demo-results-link,.demo-checkpoints [aria-current="step"]{border:1px solid Highlight;forced-color-adjust:auto}
+ .demo-frames figure{border-color:CanvasText}
+ .demo-frame{background:Canvas;border:1px solid CanvasText;fill:CanvasText}
  .demo-chart{background:Canvas;border-color:CanvasText}
- .demo-chart .axis,.demo-chart .gridline{stroke:CanvasText}
+ .demo-chart .axis,.demo-chart .gridline,.demo-chart .motion-guide,.demo-chart .past,.demo-chart .checkpoint{stroke:CanvasText}
+ .demo-chart .checkpoint{fill:Canvas}
  .demo-chart .baseline,.demo-chart .drift{stroke:LinkText}
  .demo-chart .tick-label,.demo-chart .axis-label,.demo-chart .p{fill:CanvasText}
  .demo-chart .p{stroke:Canvas}
  .demo-chart .base-marker{fill:LinkText;stroke:Canvas}
  .demo-chart .drift-marker{fill:Canvas;stroke:LinkText}
+ .demo-dot{background:CanvasText}
  .demo-readout,.demo-chip,.demo-state{border:1px solid CanvasText}
  .demo-state[data-state="playing"],.demo-state[data-state="complete"]{border-color:Highlight;forced-color-adjust:auto}
  .demo-toggle:has(input:focus-visible){outline:2px solid Highlight;outline-offset:2px}
