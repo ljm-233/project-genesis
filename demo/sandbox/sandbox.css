@@ -195,3 +195,7 @@ body{margin:0;background:var(--theme-page);color:var(--theme-text);font:1rem/1.5
 .lab-arena-a{stroke:#a596e8;stroke-width:.28;pointer-events:none}
 .lab-arena-b{stroke:#edb879;stroke-width:.3;stroke-dasharray:.8 .55;pointer-events:none}
 .lab-field-help:empty{display:none}
+
+.lab-comparison{margin-bottom:.7rem}
+.lab-comparison .lab-jump{display:inline-flex;align-items:center;min-height:2.75rem;padding-inline:.35rem}
+.lab-plot [data-axis-y]{pointer-events:none}

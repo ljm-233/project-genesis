@@ -2715,6 +2715,7 @@ requirement. Check stability across multiple runs on real devices.</p>
  const rail=document.querySelector('.reader-navigation');
  const en=document.documentElement.dataset.readerLocale==='en';
  const switches=[...document.querySelectorAll('[data-reader-switch]')];
+ const textbookLinks=[...document.querySelectorAll('a[href="./GENESIS_TEXTBOOK.html"]:not([download])')];
  const originalNotice=document.createElement('p');
  originalNotice.lang='en';
  originalNotice.className='reader-source-language';
@@ -2766,6 +2767,12 @@ requirement. Check stability across multiple runs on real devices.</p>
    const next=new URL(location.href);
    next.searchParams.set('lang',link.dataset.readerSwitch);
    link.href=next.pathname+next.search+next.hash;
+  }
+  for(const link of textbookLinks){
+   const target=new URL('./GENESIS_TEXTBOOK.html',location.href);
+   target.searchParams.set('readerLang',en?'en':'zh');
+   target.searchParams.set('readerSection',doc?decodeURIComponent(location.hash.slice(1)):'contents');
+   link.href=target.pathname+target.search;
   }
   for(const link of index){if(doc&&link.hash==='#'+doc.id)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
  };

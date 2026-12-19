@@ -2,10 +2,10 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Genesis 浏览器物理沙盒：可配置运动、墙面反弹和 A/B 对照，不是模型推理。">
 <title>物理实验台 · Project Genesis</title><link rel="icon" href="data:,"><script src="../../theme.js?v=1"></script><link rel="stylesheet" href="../../theme.css?v=1">
-<link rel="stylesheet" href="../../site-flow.css?v=motion1"><link rel="stylesheet" href="sandbox.css?v=skip1">
-<script src="../../site-flow.js?v=motion1" defer></script><script type="module" src="sandbox.mjs?v=skip1"></script></head><body>
+<link rel="stylesheet" href="../../site-flow.css?v=motion1"><link rel="stylesheet" href="sandbox.css?v=flow2">
+<script src="../../site-flow.js?v=motion1" defer></script><script type="module" src="sandbox.mjs?v=flow2"></script></head><body>
 <a class="lab-skip lab-skip-zh" href="#editor-zh">跳到实验条件</a><a class="lab-skip lab-skip-en" href="#editor-en" lang="en">Skip to experiment settings</a>
-<header class="pg-header" data-route="sandbox"><div class="pg-shell"><a class="pg-logo" lang="en" href="../../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../../#main-zh">首页</a><a href="../../demo/sandbox/#sandbox-zh" aria-current="page">实验台</a><a href="../../research/#research-zh">研究结果</a><a href="../../docs/#docs-zh">文档</a><a href="../../about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="../../#main-en">Home</a><a href="../../demo/sandbox/#sandbox-en" aria-current="page">Lab</a><a href="../../research/#research-en">Findings</a><a href="../../docs/#docs-en">Docs</a><a href="../../about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a data-lang-to="en" href="#sandbox-en" lang="en">EN</a><a data-lang-to="zh" href="#sandbox-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
+<header class="pg-header" data-route="sandbox"><div class="pg-shell"><a class="pg-logo" lang="en" href="../../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../../#main-zh">首页</a><a data-scene-link href="../../demo/sandbox/#sandbox-zh" aria-current="page">实验台</a><a href="../../research/#research-zh">研究结果</a><a href="../../docs/#docs-zh">文档</a><a href="../../about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="../../#main-en">Home</a><a data-scene-link href="../../demo/sandbox/#sandbox-en" aria-current="page">Lab</a><a href="../../research/#research-en">Findings</a><a href="../../docs/#docs-en">Docs</a><a href="../../about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a data-lang-to="en" href="#sandbox-en" lang="en">EN</a><a data-lang-to="zh" href="#sandbox-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
 <main class="sandbox-page">
 <article class="sandbox" id="sandbox-zh" lang="zh-CN" data-sandbox tabindex="-1" data-running="false">
 
@@ -17,7 +17,7 @@
 </header>
 <noscript><p class="lab-card lab-no-script">自由实验需要 JavaScript。仍可打开双帧介绍读说明。</p></noscript>
 <div class="lab-grid" data-ready hidden>
- <section class="lab-stage lab-card" aria-labelledby="stage-zh">
+ <section class="lab-stage lab-card" id="motion-field-zh" tabindex="-1" aria-labelledby="stage-zh">
   <header class="lab-stage-head"><div><p class="lab-kicker" data-world-size>64 × 64 m / XY</p><h2 id="stage-zh">运动场</h2></div><span class="lab-state" data-state>就绪</span></header>
     <div class="lab-transport">
    <button class="lab-primary" data-play type="button">播放</button><button data-back type="button" aria-label="后退 0.25 秒">−0.25 s</button><button data-forward type="button" aria-label="前进 0.25 秒">+0.25 s</button><button data-rewind type="button">回起点</button>
@@ -39,7 +39,7 @@
     <circle class="lab-halo" data-halo r="2.1"/><circle class="lab-ball lab-ball-b" data-ball-b r="1"/><circle class="lab-ball" data-ball r="1"/>
     <circle class="lab-impact" data-impact r="2" fill="none" opacity="0"/>
    </g>
-   <text class="lab-tick" x="0" y="68">0</text><text class="lab-tick" data-axis-x x="64" y="68" text-anchor="end">64 · x</text><text class="lab-tick" data-axis-y x="-2" y="1" text-anchor="end">y</text>
+   <text class="lab-tick" x="0" y="68">0</text><text class="lab-tick" data-axis-x x="64" y="68" text-anchor="end">64 · x</text><text class="lab-tick" data-axis-y x="1" y="1" text-anchor="start">y</text>
   </svg>
   <p class="lab-plot-note">点图可重设起点；也可在实验条件中精确输入。<span data-offstage hidden> 球已离开画面，读数仍在更新。</span><span data-outside-a hidden> A 球已离开自己的场地，但仍在 A/B 的共享画面内。</span></p>
   <div class="lab-legend"><span><i></i>当前 A</span><span data-legend-b hidden><i></i>已固定的 B</span><span>虚线：未来轨迹</span><span data-legend-walls-b hidden>B 的墙面</span></div>
@@ -53,6 +53,7 @@
  <section class="lab-controls lab-card" id="editor-zh" tabindex="-1" aria-labelledby="setup-zh">
   <h2 id="setup-zh">实验条件</h2>
   <p>预设可直接改。先把当前条件固定为 B，再改 A 的一个量。</p>
+  <div class="lab-transport lab-comparison"><button data-pin type="button">固定 A 为 B</button><button data-clear type="button" disabled>移除 B</button><a class="lab-jump" href="#motion-field-zh">返回运动场 ↑</a></div>
   <div class="lab-presets" role="group" aria-label="预设"><button data-preset="still" type="button" aria-pressed="false">静止</button><button data-preset="drift" type="button" aria-pressed="false">匀速</button><button data-preset="gravity" type="button" aria-pressed="false">重力</button><button data-preset="bounce" type="button" aria-pressed="false">反弹</button></div>
   <form data-settings>
    <fieldset class="lab-fieldset"><legend>场地与小球</legend><div class="lab-fields"><label class="lab-field">场地宽 · 米<input name="width" type="number" step="any" value="64" required></label><label class="lab-field">场地高 · 米<input name="height" type="number" step="any" value="64" required></label><label class="lab-field">球半径 · 米<input name="radius" type="number" step="any" value="1" required></label><label class="lab-field">质量 · 千克<input name="mass" type="number" step="any" value="1" required></label></div></fieldset>
@@ -64,9 +65,9 @@
    <label class="lab-check"><input name="walls" type="checkbox">墙面理想弹性反弹</label>
    <label class="lab-check"><input data-show-vector type="checkbox" checked>显示速度箭头</label></fieldset>
    <fieldset class="lab-fieldset"><legend>定时外力</legend><div class="lab-fields"><label class="lab-field">Fₓ · 牛顿<input name="fx" type="number" step="any" value="0" required></label><label class="lab-field">Fᵧ · 牛顿<input name="fy" type="number" step="any" value="0" required></label><label class="lab-field">开始 · 秒<input name="forceStart" type="number" step="any" value="0" required></label><label class="lab-field">停止 · 秒<input name="forceEnd" type="number" step="any" value="0" required></label></div><p class="lab-field-help">力在开始时刻（含）至结束时刻（不含）作用，额外加速度为力 ÷ 质量。两时刻相同则不施力。</p><p class="lab-field-help" data-force-status role="status"></p></fieldset>
-   <p class="lab-error" data-error role="status"></p>
+   <p id="lab-error-zh" class="lab-error" data-error role="status"></p>
   </form>
-  <div class="lab-transport lab-actions"><button data-pin type="button">固定 A 为 B</button><button data-clear type="button" disabled>移除 B</button><button data-share type="button">复制实验链接</button><button data-export type="button">导出轨迹 CSV</button><button data-export-config type="button">导出 A/B 设置 JSON</button></div>
+  <div class="lab-transport lab-actions"><button data-share type="button">复制实验链接</button><button data-export type="button">导出轨迹 CSV</button><button data-export-config type="button">导出 A/B 设置 JSON</button></div>
   <div class="lab-file"><label class="lab-field">导入实验设置 JSON<input data-import type="file" accept="application/json,.json"></label></div>
   <label class="lab-field" data-share-fallback hidden>请手动复制这个链接<input data-share-url readonly type="url"></label>
   <p class="lab-feedback" data-feedback role="status"></p>
@@ -85,7 +86,7 @@
 </header>
 <noscript><p class="lab-card lab-no-script">The sandbox requires JavaScript. The walkthrough explanation is still available.</p></noscript>
 <div class="lab-grid" data-ready hidden>
- <section class="lab-stage lab-card" aria-labelledby="stage-en">
+ <section class="lab-stage lab-card" id="motion-field-en" tabindex="-1" aria-labelledby="stage-en">
   <header class="lab-stage-head"><div><p class="lab-kicker" data-world-size>64 × 64 m / XY</p><h2 id="stage-en">Motion field</h2></div><span class="lab-state" data-state>Ready</span></header>
     <div class="lab-transport">
    <button class="lab-primary" data-play type="button">Play</button><button data-back type="button" aria-label="Back 0.25 s">−0.25 s</button><button data-forward type="button" aria-label="Forward 0.25 s">+0.25 s</button><button data-rewind type="button">Rewind</button>
@@ -107,7 +108,7 @@
     <circle class="lab-halo" data-halo r="2.1"/><circle class="lab-ball lab-ball-b" data-ball-b r="1"/><circle class="lab-ball" data-ball r="1"/>
     <circle class="lab-impact" data-impact r="2" fill="none" opacity="0"/>
    </g>
-   <text class="lab-tick" x="0" y="68">0</text><text class="lab-tick" data-axis-x x="64" y="68" text-anchor="end">64 · x</text><text class="lab-tick" data-axis-y x="-2" y="1" text-anchor="end">y</text>
+   <text class="lab-tick" x="0" y="68">0</text><text class="lab-tick" data-axis-x x="64" y="68" text-anchor="end">64 · x</text><text class="lab-tick" data-axis-y x="1" y="1" text-anchor="start">y</text>
   </svg>
   <p class="lab-plot-note">Click the field to place the starting point, or enter exact coordinates in settings.<span data-offstage hidden> The ball is outside the view; the readouts still update.</span><span data-outside-a hidden> Ball A is outside its arena but still within the shared view.</span></p>
   <div class="lab-legend"><span><i></i>Current A</span><span data-legend-b hidden><i></i>Pinned B</span><span>Dashed: full trajectory</span><span data-legend-walls-b hidden>Walls for B</span></div>
@@ -121,6 +122,7 @@
  <section class="lab-controls lab-card" id="editor-en" tabindex="-1" aria-labelledby="setup-en">
   <h2 id="setup-en">Experiment settings</h2>
   <p>Presets are editable. Pin the current setup as B, then change one value in A.</p>
+  <div class="lab-transport lab-comparison"><button data-pin type="button">Pin A as B</button><button data-clear type="button" disabled>Remove B</button><a class="lab-jump" href="#motion-field-en">Back to motion field ↑</a></div>
   <div class="lab-presets" role="group" aria-label="Presets"><button data-preset="still" type="button" aria-pressed="false">Still</button><button data-preset="drift" type="button" aria-pressed="false">Linear</button><button data-preset="gravity" type="button" aria-pressed="false">Gravity</button><button data-preset="bounce" type="button" aria-pressed="false">Bounce</button></div>
   <form data-settings>
    <fieldset class="lab-fieldset"><legend>Arena and ball</legend><div class="lab-fields"><label class="lab-field">Arena width · m<input name="width" type="number" step="any" value="64" required></label><label class="lab-field">Arena height · m<input name="height" type="number" step="any" value="64" required></label><label class="lab-field">Ball radius · m<input name="radius" type="number" step="any" value="1" required></label><label class="lab-field">Mass · kg<input name="mass" type="number" step="any" value="1" required></label></div></fieldset>
@@ -132,9 +134,9 @@
    <label class="lab-check"><input name="walls" type="checkbox">Perfectly elastic walls</label>
    <label class="lab-check"><input data-show-vector type="checkbox" checked>Show velocity arrow</label></fieldset>
    <fieldset class="lab-fieldset"><legend>Timed force</legend><div class="lab-fields"><label class="lab-field">Fₓ · N<input name="fx" type="number" step="any" value="0" required></label><label class="lab-field">Fᵧ · N<input name="fy" type="number" step="any" value="0" required></label><label class="lab-field">Start · s<input name="forceStart" type="number" step="any" value="0" required></label><label class="lab-field">Stop · s<input name="forceEnd" type="number" step="any" value="0" required></label></div><p class="lab-field-help">Force adds F ÷ mass from the start (inclusive) until the stop time (exclusive). Equal times apply no force.</p><p class="lab-field-help" data-force-status role="status"></p></fieldset>
-   <p class="lab-error" data-error role="status"></p>
+   <p id="lab-error-en" class="lab-error" data-error role="status"></p>
   </form>
-  <div class="lab-transport lab-actions"><button data-pin type="button">Pin A as B</button><button data-clear type="button" disabled>Remove B</button><button data-share type="button">Copy experiment link</button><button data-export type="button">Export samples CSV</button><button data-export-config type="button">Export A/B settings JSON</button></div>
+  <div class="lab-transport lab-actions"><button data-share type="button">Copy experiment link</button><button data-export type="button">Export samples CSV</button><button data-export-config type="button">Export A/B settings JSON</button></div>
   <div class="lab-file"><label class="lab-field">Import experiment settings JSON<input data-import type="file" accept="application/json,.json"></label></div>
   <label class="lab-field" data-share-fallback hidden>Copy this link manually<input data-share-url readonly type="url"></label>
   <p class="lab-feedback" data-feedback role="status"></p>
@@ -144,5 +146,5 @@
 <p class="lab-foot-note"><a data-demo-return href="../#demo-en">Read the two-frame introduction</a> · <a href="../../research/#finding-en">See measured model results</a></p>
 </article>
 </main>
-<footer class="pg-footer"><div class="pg-shell"><div><strong lang="en">PROJECT GENESIS</strong><span>Open research · AGPL-3.0-only</span></div><nav class="pg-foot-nav" lang="zh-CN" aria-label="页脚"><a href="../../demo/sandbox/#sandbox-zh">实验台</a><a href="../../research/#finding-zh">实测结果</a><a href="../../docs/#reproduce-zh">复现实验</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">许可</a></nav><nav class="pg-foot-nav" lang="en" aria-label="Footer"><a href="../../demo/sandbox/#sandbox-en">Lab</a><a href="../../research/#finding-en">Findings</a><a href="../../docs/#reproduce-en">Reproduce</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">License</a></nav></div></footer>
+<footer class="pg-footer"><div class="pg-shell"><div><strong lang="en">PROJECT GENESIS</strong><span>Open research · AGPL-3.0-only</span></div><nav class="pg-foot-nav" lang="zh-CN" aria-label="页脚"><a data-scene-link href="../../demo/sandbox/#sandbox-zh">实验台</a><a href="../../research/#finding-zh">实测结果</a><a href="../../docs/#reproduce-zh">复现实验</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">许可</a></nav><nav class="pg-foot-nav" lang="en" aria-label="Footer"><a data-scene-link href="../../demo/sandbox/#sandbox-en">Lab</a><a href="../../research/#finding-en">Findings</a><a href="../../docs/#reproduce-en">Reproduce</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">License</a></nav></div></footer>
 </body></html>

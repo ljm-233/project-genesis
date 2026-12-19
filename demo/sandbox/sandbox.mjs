@@ -135,6 +135,18 @@ function draw(p,t,flash=false) {
  k.forward.setAttribute('aria-disabled',String(invalid||t>=A.duration));
  k.rewind.setAttribute('aria-disabled',String(invalid||t<=0));
 }
+// Preserve experiment state on current-page header/footer links, never on other routes.
+const sceneLinks=[...document.querySelectorAll('[data-scene-link]')];
+function updateSceneLinks(here=new URL(location.href)){
+ for(const link of sceneLinks){
+  const target=new URL(link.href);
+  const canonical=path=>path.endsWith('/index.html')?path.slice(0,-10):path;
+  if(target.origin!==here.origin||canonical(target.pathname)!==canonical(here.pathname))continue;
+  target.pathname=here.pathname;
+  target.search=here.search;
+  link.href=target.pathname+target.search+target.hash;
+ }
+}
 function persist(){
  if(invalid)return location.href;
  const next=new URL(location.href);
@@ -148,6 +160,7 @@ function persist(){
   // replaceState does not emit hashchange or popstate; refresh language links now.
   dispatchEvent(new Event('genesis:scene-url-changed'));
  }
+ updateSceneLinks(next);
  for(const p of controls) {
   if(!p.keys['share-fallback'].hidden)p.keys['share-url'].value=next.href;
  }
@@ -213,14 +226,32 @@ function refresh(syncForm) {
   };
   const field=p.form.elements[invalidReason];
   k.error.textContent=invalid?(messages[invalidReason]??(field?tr(p,`请检查「${field.labels?.[0]?.textContent.trim()}」的数值。`,`Check the value for ${field.labels?.[0]?.textContent.trim()}.`):tr(p,'无法应用：文件格式无效，或数值、碰撞次数超出了计算能力。','Cannot apply: invalid file format, or numerical or impact workload exceeds the solver limit.'))):'';
+  // Associate the live message with actual form edits, not a rejected URL payload.
+  const linked=invalid&&unfinished?({
+   clearance:['width','height','radius'],launch:['x','y'],
+   'force-order':['forceStart','forceEnd'],'wall-range':['duration']
+  }[invalidReason]??(field?[invalidReason]:[])):[];
+  for(const key of fields){
+   const input=p.form.elements[key];
+   const described=(input.getAttribute('aria-describedby')??'').split(/\s+/).filter(id=>id&&id!==k.error.id);
+   if(linked.includes(key)){
+    input.setAttribute('aria-invalid','true');
+    described.push(k.error.id);
+   }else input.removeAttribute('aria-invalid');
+   if(described.length)input.setAttribute('aria-describedby',described.join(' '));
+   else input.removeAttribute('aria-describedby');
+  }
   draw(p,time);
  }
  updateButtons();
 }
+// Reduced-motion playback may advance the clock without moving the visible cursor.
+const playhead=()=>running&&lastDraw>=0?lastDraw:time;
 function stop(save=true) {
  if(raf)cancelAnimationFrame(raf);
  raf=0;
  if(!running)return;
+ time=playhead();
  running=false;
  for(const p of controls)draw(p,time);
  updateButtons();if(save)persist();
@@ -328,7 +359,7 @@ for(const p of controls){
   if(running)lastDraw=-1;
   persist();
  });
- listen('play',toggle);listen('back',()=>{if(time>0)seek(time-stepTime());});listen('forward',()=>{if(time<A.duration)seek(time+stepTime());});listen('rewind',()=>{if(time>0)seek(0);});
+ listen('play',toggle);listen('back',()=>{const t=playhead();if(t>0)seek(t-stepTime());});listen('forward',()=>{const t=playhead();if(t<A.duration)seek(t+stepTime());});listen('rewind',()=>{if(playhead()>0)seek(0);});
  listen('pin',()=>{if(invalid)return;++editGeneration;stop(false);B={...A};refresh(false);persist();k.feedback.textContent=tr(p,'已固定当前条件。现在修改 A 做对照。','Setup pinned. Change A to compare.');confirmScene(k['legend-b']);});
  listen('clear',()=>{if(invalid)return;++editGeneration;stop(false);B=null;refresh(false);persist();k.feedback.textContent=tr(p,'已移除 B。','B removed.');confirmScene(k.feedback);});
  listen('share',async()=>{
@@ -395,10 +426,10 @@ function restore(){
  if(unfinished?.scene===pack(A)){invalid=true;invalidReason=unfinished.reason;}
  else unfinished=null;
  for(const p of controls){p.keys['share-fallback'].hidden=true;p.keys.feedback.textContent='';}
- refresh(true);updateReturn();
+ refresh(true);updateReturn();updateSceneLinks();
 }
-// Jump to the controls without restoring the older view time from the URL.
-for(const link of document.querySelectorAll('.lab-skip')){
+// In-page jumps must not restore an older view time from the URL.
+for(const link of document.querySelectorAll('.lab-skip,.lab-jump')){
  link.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   const editor=document.getElementById(link.hash.slice(1));
@@ -411,7 +442,12 @@ for(const link of document.querySelectorAll('.lab-skip')){
 addEventListener('popstate',restore);
 addEventListener('hashchange',restore);
 addEventListener('pageshow',event=>{if(event.persisted)restore();});
-document.addEventListener('click',event=>{if(event.target.closest('[data-lang-to]'))stop();},true);
+document.addEventListener('click',event=>{
+ if(!(event.target instanceof Element))return;
+ if(event.target.closest('[data-lang-to]'))stop();
+ else if(event.target.closest('[data-scene-link]')&&!event.defaultPrevented&&event.button===0&&
+         !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)stop();
+},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 reduce.addEventListener('change',()=>{
  stop();
@@ -421,4 +457,4 @@ reduce.addEventListener('change',()=>{
  }
  refresh(false);
 });
-refresh(true);updateReturn();
+refresh(true);updateReturn();updateSceneLinks();

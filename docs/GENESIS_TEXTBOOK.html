@@ -137,6 +137,7 @@ nav#index summary::marker{color:var(--teal)}
 .doc-tabs a{min-height:2.65rem;display:inline-flex;align-items:center;justify-content:center;padding:.4rem .8rem;color:var(--doc-quiet);border-radius:.58rem;text-decoration:none}
 .doc-tabs a:hover,.doc-tabs a[aria-current=page]{background:var(--doc-active);color:var(--doc-accent)}
 .doc-tabs a:focus-visible{outline:2px solid var(--doc-accent);outline-offset:2px}
+#book-reader-return[hidden]{display:none}
 .edition>.doc-tabs{width:100%;margin-inline:0}
 .doc-book-title,.doc-reader-title{margin-inline:calc(-1 * var(--doc-inset));padding:clamp(1.2rem,3vw,2.7rem) var(--doc-inset);border-bottom:1px solid var(--doc-stroke);background:radial-gradient(ellipse at 100% 0%,var(--doc-active) 0%,transparent 68%);border-radius:var(--doc-round) var(--doc-round) 0 0}
 .doc-book-title h1,.doc-reader-title h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.17;overflow-wrap:anywhere;letter-spacing:-.025em}
@@ -182,7 +183,7 @@ nav#index a{color:var(--doc-quiet)}
 @media print{.book-index-return{display:none!important}}
 </style></head>
 <body><a class="book-skip" href="#textbook-content">跳到教材正文</a>
-<div id="book-site" hidden><header class="pg-header"><div class="pg-shell"><a class="pg-logo" lang="en" href="../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../#main-zh">首页</a><a href="../demo/sandbox/#sandbox-zh">实验台</a><a href="../research/#research-zh">研究结果</a><a href="../docs/#docs-zh" aria-current="page">文档</a><a href="../about/#about-zh">参与</a></nav><div class="pg-tools"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a href="./#docs-en" lang="en" aria-label="English documentation">EN</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></div></div></header><nav class="doc-tabs" aria-label="文档导航"><a href="./#docs-zh">文档中心</a><a href="./reader.html">协议与参考</a><a href="./GENESIS_TEXTBOOK.html" aria-current="page">教材</a></nav></div>
+<div id="book-site" hidden><header class="pg-header"><div class="pg-shell"><a class="pg-logo" lang="en" href="../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../#main-zh">首页</a><a href="../demo/sandbox/#sandbox-zh">实验台</a><a href="../research/#research-zh">研究结果</a><a href="../docs/#docs-zh" aria-current="page">文档</a><a href="../about/#about-zh">参与</a></nav><div class="pg-tools"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a href="./#docs-en" lang="en" aria-label="English documentation">EN</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></div></div></header><nav class="doc-tabs" aria-label="文档导航"><a href="./#docs-zh">文档中心</a><a href="./reader.html">协议与参考</a><a id="book-reader-return" href="./reader.html" hidden>返回阅读 / Back to reading</a><a href="./GENESIS_TEXTBOOK.html" aria-current="page">教材</a></nav></div>
 <div class="book-layout">
 <nav id="index" aria-label="教材目录"><div class="offline-theme"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button></div><details id="book-toc" open><summary><b>GENESIS / 教材目录</b></summary><ul>
 <li><a href="#导读--先猜一颗球会到哪里" id="toc-导读--先猜一颗球会到哪里">导读 · 先猜一颗球会到哪里</a></li>
@@ -1448,7 +1449,19 @@ loss = visual_loss(pred_2, target_2) + weight * mse(student_1, teacher_1)</code>
 <script>
 (() => {
  const online = location.protocol === 'https:' || location.protocol === 'http:';
- if (online) document.getElementById('book-site').hidden = false;
+ if (online) {
+  document.getElementById('book-site').hidden = false;
+  const query=new URLSearchParams(location.search);
+  const lang=query.get('readerLang'),section=query.get('readerSection')??'';
+  if((lang==='en'||lang==='zh')&&section.length<=192&&/^[\p{L}\p{N}_-]+$/u.test(section)){
+   const link=document.getElementById('book-reader-return');
+   const target=new URL('./reader.html',location.href);
+   target.searchParams.set('lang',lang);
+   target.hash=section;
+   link.href=target.pathname+target.search+target.hash;
+   link.hidden=false;
+  }
+ }
  const toc = document.getElementById('book-toc');
  if (matchMedia('(max-width:43rem)').matches) toc.open = location.hash === '#index';
  addEventListener('hashchange', () => {
