@@ -5,6 +5,7 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+import sys
 from time import perf_counter
 
 import torch
@@ -185,9 +186,10 @@ def train_all(root, pin, env):
         midpoints[seed] = r["midpoint"]
         runs.append(r)
         train.f6.v1.save(dest/f"{seed}-{arm}.json", r)
-        print(f"{seed} {arm} complete: {r['steps']} updates", flush=True)
+        print(f"{seed} {arm} complete: {r['steps']} updates", file=sys.stderr, flush=True)
     validate_runs(runs, plan)
-    frozen = dict(plan_pin=pin, runs=runs, optimizer_updates=0,
+    training_updates = sum(r["steps"] for r in runs)
+    frozen = dict(plan_pin=pin, runs=runs, optimizer_updates=training_updates,
                   checkpoints={f"{r['seed']}-{r['arm']}.pt": r["weights"] for r in runs},
                   wall_s=perf_counter()-start)
     fpin = _write_lock(root/"frozen.json", frozen)
@@ -203,6 +205,7 @@ def _model_from_file(path):
 
 
 def calibrate_all(root, pin, frozen_pin):
+    env = engine.configure("cpu")
     plan = read_plan(root, pin)
     frozen = _read_lock(root/"frozen.json", frozen_pin)
     require(frozen["plan_pin"] == pin, "frozen lock belongs to another plan")
@@ -227,6 +230,7 @@ def calibrate_all(root, pin, frozen_pin):
             torch.save(probe, stream)
         probes[name] = train.f6.v1.digest(probe_path)
     calibration = dict(plan_pin=pin, frozen_pin=frozen_pin, probes=probes,
+                       environment=env, calibration_optimizer_updates=0,
                        wall_s=perf_counter()-start)
     cpin = _write_lock(root/"calibration.json", calibration)
     _write_pin(root/"calibration.sha256", cpin)
@@ -234,11 +238,26 @@ def calibrate_all(root, pin, frozen_pin):
 
 
 def score_all(root, pin, frozen_pin, calibration_pin):
+    env = engine.configure("cpu")
     plan = read_plan(root, pin)
     frozen = _read_lock(root/"frozen.json", frozen_pin)
     calibration = _read_lock(root/"calibration.json", calibration_pin)
     require(frozen["plan_pin"] == pin and calibration["plan_pin"] == pin
             and calibration["frozen_pin"] == frozen_pin, "lock chain broken")
+    expected_names = {f"{s}-{a}.pt" for s, a in train.runs()}
+    require(set(frozen["checkpoints"]) == expected_names
+            and set(calibration["probes"]) == expected_names, "checkpoint/probe inventory")
+    # Verify every frozen weight and readout before claiming the one-time evaluation lock
+    # or reading any evaluation data.
+    for name in sorted(expected_names):
+        weights = root/"train"/name
+        probe_path = root/"probes"/name
+        require(weights.is_file() and not weights.is_symlink()
+                and train.f6.v1.digest(weights) == frozen["checkpoints"][name],
+                "changed weights "+name)
+        require(probe_path.is_file() and not probe_path.is_symlink()
+                and train.f6.v1.digest(probe_path) == calibration["probes"][name],
+                "changed probe "+name)
     _claim(root, "score", pin)
     evaluation_ids = plan["groups"]["evaluation"]
     paths = data.checked(plan, "evaluation")
@@ -266,7 +285,7 @@ def score_all(root, pin, frozen_pin, calibration_pin):
             )
         runs[seed] = dict(seed=seed, arms=arms)
         runs[seed]["comparison"] = score.compare_seed(seed, arms)
-        print(f"scored seed {seed}", flush=True)
+        print(f"scored seed {seed}", file=sys.stderr, flush=True)
     ordered = [runs[s] for s in sorted(runs)]
     result = score.verdict([r["comparison"] for r in ordered])
     checklist = dict(
@@ -290,8 +309,13 @@ def score_all(root, pin, frozen_pin, calibration_pin):
                                       peak_allocated_bytes=r["peak_allocated_bytes"],
                                       peak_reserved_bytes=r["peak_reserved_bytes"])
                                  for r in frozen["runs"]]),
+        training_environment=plan["environment"],
+        calibration_environment=calibration.get("environment"),
+        scoring_environment=env,
+        training_optimizer_updates=frozen["optimizer_updates"],
+        scoring_optimizer_updates=0,
         runs=ordered, comparison_checklist=checklist, verdict=result,
-        optimizer_updates=0, score_wall_s=perf_counter()-start,
+        score_wall_s=perf_counter()-start,
     )
     summary_pin = _write_lock(dest/"summary.json", summary)
     checklist_pin = _write_lock(dest/"checklist.json", checklist)

@@ -53,6 +53,7 @@ def noise_masks(seed, n=None):
 
 
 def noise_schedule_hash(seed, n=None):
+    # Byte-identical to the former uint8 NumPy tobytes() digest, without importing NumPy.
     masks = noise_masks(seed, n)
     raw = bytes(torch.stack(masks).to(torch.uint8).flatten().tolist())
     return sha256(raw).hexdigest()

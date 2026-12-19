@@ -20,7 +20,7 @@ PAIR_VELS = (((2, 0), (-1, 0)), ((-2, 0), (1, 0)),
              ((0, 2), (0, -1)), ((0, -2), (0, 1)))
 HORIZON = 8
 NOISE_SCALE = .06
-TRAIN_HISTORY = 5  # p[:6] are the six V7 F6 input frames
+TRAIN_HISTORY = 6  # full six-frame V7 F6 input window p[:6]
 TRAIN_FUTURE = slice(6, 11)
 EVAL_FUTURE = slice(5, 13)
 
@@ -61,6 +61,7 @@ def hashes(paths):
     return dict(parent=ordered_hash(paths),
                 prefix=ordered_hash(p[:5] for p in paths),
                 training=ordered_hash(p[:11] for p in paths),
+                eval_history=ordered_hash(history_points(p) for p in paths),
                 targets={str(h): ordered_hash((p[4+h],) for p in paths)
                          for h in range(1, HORIZON+1)})
 
@@ -188,4 +189,8 @@ def audit():
                                   ratio=1.0,
                                   unavoidable=True,
                                   reason="each family is a translation of the same 200 public trajectories; 8 relative motion types"),
+                pairing=dict(
+                    training="same-speed opposite-direction adjacent pairs; training noise shares within these pairs",
+                    evaluation="fast/slow opposite-direction pairs from PAIR_VELS; evaluation noise shares within these pairs",
+                    changed=False),
                 unavoidable_historical_overlap=True)

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Public synthetic V7.1.6 tests. No old archive, no formal split, no training run."""
 from io import StringIO
-from contextlib import redirect_stdout
+from contextlib import ExitStack, redirect_stdout, redirect_stderr
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -44,6 +44,26 @@ class DataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing|repeated|wrong"):
             data.validate_groups(dict(train=[0, 1, 2, 3], calibration=[4], evaluation=[5, 6, 6]))
 
+    def test_full_history_digest_and_pairing_semantics(self):
+        self.assertEqual(data.TRAIN_HISTORY, 6)
+        paths = list(data.family(*data.ANCHORS[0]))
+        digest = data.hashes(paths[:4])
+        self.assertIn("eval_history", digest)
+        for left, right in zip(paths[::2], paths[1::2], strict=True):
+            vl = (left[4][0]-left[3][0], left[4][1]-left[3][1])
+            vr = (right[4][0]-right[3][0], right[4][1]-right[3][1])
+            self.assertEqual(vl, (-vr[0], -vr[1]))
+            self.assertEqual(vl[0]**2+vl[1]**2, vr[0]**2+vr[1]**2)
+        pairs = data.pairs_for([0, 1, 2])
+        for left, right in zip(pairs[::2], pairs[1::2], strict=True):
+            vl = (left[4][0]-left[3][0], left[4][1]-left[3][1])
+            vr = (right[4][0]-right[3][0], right[4][1]-right[3][1])
+            self.assertLess(vl[0]*vr[0]+vl[1]*vr[1], 0)
+            self.assertEqual({vl[0]**2+vl[1]**2, vr[0]**2+vr[1]**2}, {1, 4})
+        self.assertEqual(self.audit["pairing"]["changed"], False)
+        self.assertIn("same-speed", self.audit["pairing"]["training"])
+        self.assertIn("fast/slow", self.audit["pairing"]["evaluation"])
+
 
 class TrainingTests(unittest.TestCase):
     def test_noise_schedule_once_per_pair_and_independent_stream(self):
@@ -57,6 +77,11 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(int(a[i].sum()), 8)
             self.assertEqual(int(a[i+1].sum()), 8)
         self.assertEqual(train.noise_schedule_hash(1, 16), train.noise_schedule_hash(1, 16))
+        # Digests recorded from the former uint8 NumPy tobytes() path; byte-identical without NumPy.
+        self.assertEqual(train.noise_schedule_hash(1, 16),
+                         "3f8794da09bab44610f916a8e3111f5c8e505ec533c591e2f9c6728cd53fd020")
+        self.assertEqual(train.noise_schedule_hash(1, 800),
+                         "3022b9134beeb7b5a35a56130b7c4b16d38f25dd08e4ce81ff96306b00323353")
         torch.manual_seed(13)
         expected = torch.rand(4)
         torch.manual_seed(13)
@@ -237,3 +262,112 @@ class RunnerTests(unittest.TestCase):
             path.write_text('{"a": 2}')
             with self.assertRaisesRegex(ValueError, "SHA mismatch"):
                 cli._read_lock(path, digest)
+
+    def test_protocol_lock_roundtrip_without_mocking_protocol(self):
+        proto = cli.protocol()
+        result = json.loads(json.dumps(proto, allow_nan=False))
+        self.assertEqual(result, proto)
+        groups = dict(train=[0, 1, 2, 3], calibration=[4], evaluation=[5, 6, 7])
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)/"archive"
+            root.mkdir()
+            env = {"device": "cpu", "torch": str(torch.__version__)}
+            plan = dict(
+                protocol=result, environment=env, checks={}, groups=groups, pairs={},
+                audit={}, frame_sha256={split: {"h": "x"} for split in groups},
+                split_locks={split: dict(families=ids, frame_sha256={"h": "x"})
+                             for split, ids in groups.items()},
+            )
+            pin = cli._write_lock(root/"plan.json", plan)
+            cli._write_pin(root/"plan.sha256", pin)
+            loaded = cli.read_plan(root, pin)
+            self.assertEqual(loaded["protocol"], proto)
+
+    def test_cli_json_stdout_and_tiny_end_to_end_pipeline(self):
+        groups = dict(train=[0, 1, 2, 3], calibration=[4], evaluation=[5, 6, 7])
+        sample = list(data.family(*data.ANCHORS[0]))[:16]
+        cfg = dict(version="test", base=cli.BASE, commit="test", seeds=[1],
+                   epochs=4, half_epochs=2, batch=16, arms=["A", "B"],
+                   steps_per_arm=4, half_steps=2, checks={}, rules={}, audit={},
+                   budget={arm: train.budget(arm, 64) for arm in train.ARMS})
+        probe = (torch.zeros(1, 12, 5, 5), torch.zeros(16, 12, 5, 5))
+        with TemporaryDirectory() as tmp, ExitStack() as stack:
+            stack.enter_context(patch.object(train, "HALF_EPOCHS", 2))
+            stack.enter_context(patch.object(train, "EPOCHS", 4))
+            lock = dict(init=train.initialization_sha(engine.fresh(1)),
+                        order=base.schedule_hash(base.schedule(1, 16, 4)),
+                        noise=train.noise_schedule_hash(1, 16))
+            stack.enter_context(patch.object(train, "SEEDS", (1,)))
+            stack.enter_context(patch.object(train, "runs", return_value=[(1, "A"), (1, "B")]))
+            stack.enter_context(patch.object(cli.base, "SEEDS", (1,)))
+            stack.enter_context(patch.object(data, "draw_groups", return_value=groups))
+            stack.enter_context(patch.object(data, "audit", return_value={"ok": True}))
+            stack.enter_context(patch.object(data, "paths_for", return_value=[]))
+            stack.enter_context(patch.object(data, "hashes", return_value={"h": "x"}))
+            checked = stack.enter_context(patch.object(data, "checked", return_value=sample))
+            stack.enter_context(patch.object(data, "pairs_for", return_value=sample))
+            stack.enter_context(patch.object(train, "locks", return_value={"1": lock}))
+            stack.enter_context(patch.object(cli, "protocol", return_value=cfg))
+            stack.enter_context(patch.object(cli, "preflight", return_value={
+                "environment": engine.configure("cpu"), "checks": {"optimizer_updates": 0}}))
+            stack.enter_context(patch.object(score, "calibrate", return_value=probe))
+            stack.enter_context(patch.object(score, "make_base", return_value={}))
+            stack.enter_context(patch.object(score, "evaluate_main", return_value={"clear": {}, "noisy": {}}))
+            stack.enter_context(patch.object(score, "evaluate_exploratory", return_value={}))
+            stack.enter_context(patch.object(score, "compare_seed", return_value={
+                "seed": 1, "checks": {"x": True}, "supports": True, "h8": {}}))
+            stack.enter_context(patch.object(score, "verdict", return_value={
+                "passed": True, "supporting_seeds": [1]}))
+            root = Path(tmp)/"archive"
+            def run_cli(args):
+                out, err = StringIO(), StringIO()
+                with redirect_stdout(out), redirect_stderr(err):
+                    cli.main(args)
+                return json.loads(out.getvalue()), err.getvalue()
+
+            prepared, _ = run_cli(["prepare", "--root", str(root), "--device", "cpu"])
+            pin = prepared["plan_pin"]
+            trained, train_err = run_cli([
+                "train", "--root", str(root), "--pin", pin, "--device", "cpu",
+                "--execute-training"])
+            self.assertIn("complete", train_err)
+            fpin = trained["frozen_pin"]
+            frozen = json.loads((root/"frozen.json").read_text())
+            self.assertEqual(frozen["optimizer_updates"], 8)
+            calibrated, _ = run_cli([
+                "calibrate", "--root", str(root), "--pin", pin,
+                "--frozen-pin", fpin, "--execute-calibration"])
+            cpin = calibrated["calibration_pin"]
+            calibration = json.loads((root/"calibration.json").read_text())
+            self.assertEqual(calibration["environment"]["device"], "cpu")
+            self.assertTrue(calibration["environment"]["deterministic"])
+            self.assertEqual(calibration["environment"]["threads"], 1)
+            checked.reset_mock()
+            probe_path = root/"probes"/"1-A.pt"
+            original = probe_path.read_bytes()
+            probe_path.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "changed probe"):
+                cli.score_all(root, pin, fpin, cpin)
+            self.assertFalse((root/"locks"/"evaluation.lock").exists())
+            checked.assert_not_called()
+            probe_path.write_bytes(original)
+            scored, score_err = run_cli([
+                "score", "--root", str(root), "--pin", pin,
+                "--frozen-pin", fpin, "--calibration-pin", cpin,
+                "--execute-evaluation"])
+            self.assertEqual(scored["verdict"]["passed"], True)
+            self.assertIn("scored seed", score_err)
+            summary = json.loads((root/"score"/"summary.json").read_text())
+            self.assertEqual(summary["training_optimizer_updates"], 8)
+            self.assertEqual(summary["scoring_optimizer_updates"], 0)
+            self.assertEqual(summary["training_environment"]["device"], "cpu")
+            self.assertEqual(summary["calibration_environment"]["threads"], 1)
+            self.assertEqual(summary["scoring_environment"]["device"], "cpu")
+            self.assertTrue(summary["scoring_environment"]["deterministic"])
+            self.assertEqual(summary["scoring_environment"]["threads"], 1)
+            self.assertEqual(summary["scoring_environment"]["precision"], "fp32")
+            for name in ("train.lock", "calibration.lock", "evaluation.lock"):
+                self.assertTrue((root/"locks"/name).is_file())
+            checklist = json.loads((root/"score"/"checklist.json").read_text())
+            self.assertTrue(checklist["verdict"]["passed"])
+            self.assertTrue((root/"score"/"manifest.json").is_file())
