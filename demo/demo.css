@@ -19,7 +19,6 @@ body:has(#demo-en:target) .demo-navbar .demo-nav-en{display:flex}
 .demo-end-links a,.demo-footer a{display:inline-flex;align-items:center;min-height:2.75rem}
 .demo-navbar [aria-current="page"]{font-weight:750}
 article.demo-shell{padding:3.2rem 0 3rem;scroll-margin-top:.8rem}
-article.demo-shell+article{border-top:1px solid var(--line)}
 .demo-hero{margin-bottom:1.6rem}
 .demo-kicker,.demo-mono{color:var(--violet);font-size:.82rem;font-weight:750;letter-spacing:.1em}
 .demo-kicker{margin:0 0 .3rem;text-transform:uppercase}
@@ -97,7 +96,7 @@ article.demo-shell+article{border-top:1px solid var(--line)}
 .demo-motion-note{display:none}
 :root[data-motion="reduce"] .demo-motion-note,
 :root:not([data-motion="full"]):has(body[data-motion="reduce"]) .demo-motion-note{display:inline;color:var(--theme-accent-strong);font-weight:650}
-@media(prefers-reduced-motion:reduce){.demo-motion-note{display:inline;color:var(--theme-accent-strong);font-weight:650}}
+@media(prefers-reduced-motion:reduce){:root:not([data-motion="full"]) .demo-motion-note{display:inline;color:var(--theme-accent-strong);font-weight:650}}
 
 /* Transport responds instantly; movement belongs only to the plotted example. */
 .demo-transport{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .65rem;margin:0 0 .85rem}

@@ -10,7 +10,7 @@
   min-width:0; color:var(--lab-ink);
   max-inline-size:78rem; margin-inline:auto;
 }
-.sandbox *, .sandbox *::before, .sandbox *::after {box-sizing:border-box}
+*, *::before, *::after {box-sizing:border-box}
 .sandbox [hidden], .lab-grid[hidden], .lab-loading[hidden] {display:none !important}
 .sandbox :is(button,input,select,summary,a,[tabindex]):focus-visible {
   outline:2px solid var(--lab-accent); outline-offset:3px;
@@ -122,7 +122,7 @@
   color:var(--lab-ink); background:var(--theme-surface); border:1px solid var(--theme-control-line);
   border-radius:.58rem; padding:.45rem .65rem; font:inherit; font-size:.89rem; font-weight:740;
 }
-.sandbox button:enabled:hover {border-color:var(--lab-accent); background:var(--lab-accent-light)}
+.sandbox button:enabled:not([aria-disabled="true"]):hover {border-color:var(--lab-accent); background:var(--lab-accent-light)}
 .sandbox button:disabled, .sandbox button[aria-disabled="true"] {color:var(--lab-muted); opacity:.78; cursor:default}
 .sandbox button[aria-pressed="true"] {background:var(--lab-accent-light); color:var(--lab-accent-strong); border-color:var(--lab-accent)}
 .sandbox button.lab-primary {color:var(--theme-on-accent); background:var(--lab-accent); border-color:var(--lab-accent); min-inline-size:5.5rem}
@@ -151,21 +151,17 @@
   .lab-legend {font-size:.78rem; gap:.25rem .55rem}
   .lab-plot .lab-tick {font-size:15px}
 }
-@media(prefers-reduced-motion:no-preference) {
-  .lab-hero::after {animation:genesis-lab-grid 580ms cubic-bezier(.2,.7,.3,1) both}
-  .sandbox button {transition:background-color 145ms ease,border-color 145ms ease,color 145ms ease,transform 115ms ease}
-  .sandbox button:enabled:not([aria-disabled="true"]):active {transform:scale(.975)}
-  .lab-state,.lab-state::before,.lab-field input {transition:background-color 150ms ease,border-color 150ms ease}
-  .sandbox[data-running="true"] .lab-halo, .lab-stage[data-running="true"] .lab-halo {
-    animation:genesis-lab-halo 1450ms ease-out infinite;
-  }
-  .lab-loading[data-loading-state="loading"] .lab-loading-skeleton > span,
-  .lab-loading[data-loading-state="slow"] .lab-loading-skeleton > span {
-    animation:genesis-lab-loading 1700ms ease-in-out infinite alternate;
-  }
+/* Motion is governed globally by site-flow.css (see its motion policy). */
+.lab-hero::after {animation:genesis-lab-grid 580ms cubic-bezier(.2,.7,.3,1) both}
+.sandbox button {transition:background-color 145ms ease,border-color 145ms ease,color 145ms ease,transform 115ms ease}
+.sandbox button:enabled:not([aria-disabled="true"]):active {transform:scale(.975)}
+.lab-state,.lab-state::before,.lab-field input {transition:background-color 150ms ease,border-color 150ms ease}
+.sandbox[data-running="true"] .lab-halo, .lab-stage[data-running="true"] .lab-halo {
+  animation:genesis-lab-halo 1450ms ease-out infinite;
 }
-@media(prefers-reduced-motion:reduce) {
-  .lab-loading-skeleton > span {animation:none !important}
+.lab-loading[data-loading-state="loading"] .lab-loading-skeleton > span,
+.lab-loading[data-loading-state="slow"] .lab-loading-skeleton > span {
+  animation:genesis-lab-loading 1700ms ease-in-out infinite alternate;
 }
 @media(forced-colors:active) {
   .sandbox button[aria-pressed="true"] {border-color:Highlight}

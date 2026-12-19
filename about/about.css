@@ -43,10 +43,10 @@ a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-r
 /* Existing hash-target language switch and skip-link pairing stay unchanged. */
 .page { width: min(calc(100% - 3rem), var(--max-width)); margin: auto; padding-bottom: .5rem; }
 .page-en { display: none; }
-body:has(#about-en:target) .skip--zh { display: none; }
-body:has(#about-en:target) .skip--en { display: inline-flex; }
-body:has(#about-en:target) .page-zh { display: none; }
-body:has(#about-en:target) .page-en { display: block; }
+body:has(#about-en:target, #about-en :target) .skip--zh { display: none; }
+body:has(#about-en:target, #about-en :target) .skip--en { display: inline-flex; }
+body:has(#about-en:target, #about-en :target) .page-zh { display: none; }
+body:has(#about-en:target, #about-en :target) .page-en { display: block; }
 .page[tabindex="-1"]:focus { outline: none; }
 
 /* Type scale shared with the research page: same line-height, tracking and

@@ -76,7 +76,15 @@
   }
 
   const PLAYBACK_MS_PER_STEP = 720;
+  const root = document.documentElement;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Follow the site motion policy: an explicit data-motion setting wins over the OS preference.
+  const prefersReduce = () => {
+    const setting = root.dataset.motion || document.body?.dataset.motion || "";
+    if (setting === "full") return false;
+    if (setting === "reduce") return true;
+    return reduce.matches;
+  };
   const sections = [...document.querySelectorAll("[data-demo]")];
   let locale, step, comparison, progress;
   let frame = null;
@@ -195,7 +203,7 @@
 
     let lastDraw = null;
     function draw(t, compare) {
-      const elapsed = reduce.matches ? Math.floor(t) : t;
+      const elapsed = prefersReduce() ? Math.floor(t) : t;
       if (lastDraw?.elapsed === elapsed && lastDraw.compare === compare) return;
       lastDraw = {elapsed, compare};
       trace(reference, completedPath, ball, elapsed);
@@ -266,6 +274,9 @@
   window.addEventListener("hashchange", restore);
   window.addEventListener("popstate", restore);
   reduce.addEventListener("change", paint);
+  const motionObserver = new MutationObserver(paint);
+  motionObserver.observe(root, {attributes: true, attributeFilter: ["data-motion"]});
+  if (document.body) motionObserver.observe(document.body, {attributes: true, attributeFilter: ["data-motion"]});
   document.addEventListener("visibilitychange", () => {if (document.hidden) stop();});
   readURL();
   paint();
