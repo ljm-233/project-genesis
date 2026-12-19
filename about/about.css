@@ -1,56 +1,154 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-:root{--canvas:var(--theme-page);--white:var(--theme-surface);--ink:var(--theme-text);--muted:var(--theme-muted);--brand:var(--theme-accent);--line:var(--theme-line);--soft:var(--theme-wash);scroll-padding-top:5rem}
-*,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
-a{color:var(--brand);text-underline-offset:.23em}
-a:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
-.skip{position:absolute;z-index:3;top:-4rem;left:1rem;display:inline-flex;align-items:center;min-height:2.75rem;background:var(--white);border:1px solid var(--theme-control-line);border-radius:.45rem;padding:.5rem .75rem}.skip:focus{top:1rem}
-.mast{position:sticky;top:0;z-index:2;background:var(--theme-surface);border-bottom:1px solid var(--line)}
-.mast-inner{width:min(1150px,calc(100% - 2rem));margin:auto;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.brand{display:inline-flex;gap:.6rem;align-items:center;min-height:2.75rem;text-decoration:none;color:var(--ink);font-weight:770;white-space:nowrap}
-.mark{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:var(--brand);color:var(--theme-on-accent);font-size:.9rem}
-nav,.tools,.actions,footer{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-nav a,.tools a{display:block;text-decoration:none;color:var(--muted);padding:.35rem .5rem;border-radius:7px;font-size:.9rem}
-nav a[aria-current],nav a:hover,.tools a:hover{background:var(--soft);color:var(--brand)}
-.tools .source{border:1px solid var(--line);color:var(--ink)}
-.page{width:min(1050px,calc(100% - 2rem));margin:auto}
-.nav-en,.page-en{display:none}
-body:has(#about-en:target) .nav-zh,body:has(#about-en:target) .page-zh{display:none}
-body:has(#about-en:target) .nav-en{display:flex}
-body:has(#about-en:target) .page-en{display:block}
-.intro{margin-top:2rem;background:radial-gradient(ellipse at 92% 16%,var(--theme-wash) 0%,transparent 65%),var(--white);border:1px solid var(--line);border-radius:24px;padding:clamp(1.5rem,5vw,4rem);box-shadow:0 16px 40px #252d5910}
-.eyebrow,.step{color:var(--brand);font-size:.77rem;font-weight:750;letter-spacing:.09em}
-h1,h2,h3{line-height:1.15;margin:.55em 0 .35em;letter-spacing:-.02em;text-wrap:balance}
-h1{font-size:clamp(2.3rem,6.5vw,4.65rem);max-width:840px}
-h2{font-size:clamp(1.55rem,3vw,2.25rem)}
-p{color:var(--muted);max-width:64ch}
-.actions{margin-top:1.25rem}
-.primary,.secondary{display:inline-block;padding:.67rem 1rem;border-radius:10px;border:1px solid var(--line);text-decoration:none;font-weight:700}
-.primary{color:var(--theme-on-accent);background:var(--brand);border-color:var(--brand)}.secondary{color:var(--ink);background:var(--white)}
-section{margin:3rem 0}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
-.cards article{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:1.3rem}
-.cards a{font-weight:700}
-.notice{background:var(--soft);border-radius:18px;padding:clamp(1.25rem,3vw,2.25rem);display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
-.notice .secondary{flex-shrink:0}
-footer{border-top:1px solid var(--line);padding:1.25rem 0 2rem;gap:1rem;font-size:.93rem}
-@media(max-width:760px){.mast-inner{flex-wrap:wrap;padding:.6rem 0;gap:.28rem}.tools{margin-left:auto}nav{width:100%;order:3;gap:.15rem}nav a{padding:.3rem .32rem}.cards{grid-template-columns:1fr}.notice{align-items:flex-start;flex-direction:column}h1 br{display:none}.intro{margin-top:1.25rem}:root{scroll-padding-top:7.5rem}}
-@media(max-width:365px){.tools .source{display:none}.mast-inner,.page{width:calc(100% - 1.25rem)}nav a{font-size:.84rem}}
+/* Shared visual tokens for the contribute page. Values mirror
+   research/research.css so eyebrow, cards, controls and rhythm read as one
+   system on both pages. Only page-level modules live here; header, footer and
+   skip-focus stacking come from site-flow.css. */
+:root {
+  --canvas: var(--theme-page);
+  --surface: var(--theme-surface);
+  --ink: var(--theme-text);
+  --muted: var(--theme-muted);
+  --line: var(--theme-line);
+  --brand: var(--theme-accent);
+  --brand-deep: var(--theme-accent-strong);
+  --highlight: var(--theme-wash);
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --radius-card: 1.1rem;
+  --radius-hero: 1.4rem;
+  --radius-control: .62rem;
+  --radius-pill: 999px;
+  --max-width: 65.6rem;
+  --card-pad: clamp(1rem, 2.4vw, 1.3rem);
+  --section-gap: clamp(2rem, 5vw, 3.2rem);
+  font: 16px/1.6 var(--font-sans);
+  scroll-padding-top: 5rem;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); }
+a { color: var(--brand-deep); text-underline-offset: .2em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: .12em; }
+a:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: .15rem; }
 
-.page-en .intro h1{overflow-wrap:anywhere}
+/* Both language variants stay off-screen until focused; fixed positioning keeps
+   them visible even after the page has been scrolled. */
+.skip {
+  position: fixed; z-index: 40; left: 1rem; top: .6rem;
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: .5rem .8rem;
+  border: 1px solid var(--theme-control-line); border-radius: var(--radius-control);
+  background: var(--surface); color: var(--ink); transform: translateY(-180%);
+}
+.skip:focus { transform: none; outline: 2px solid var(--brand); outline-offset: 2px; }
+.skip--en { display: none; }
+/* Existing hash-target language switch and skip-link pairing stay unchanged. */
+.page { width: min(calc(100% - 3rem), var(--max-width)); margin: auto; padding-bottom: .5rem; }
+.page-en { display: none; }
+body:has(#about-en:target) .skip--zh { display: none; }
+body:has(#about-en:target) .skip--en { display: inline-flex; }
+body:has(#about-en:target) .page-zh { display: none; }
+body:has(#about-en:target) .page-en { display: block; }
+.page[tabindex="-1"]:focus { outline: none; }
 
-/* V7 site pass: touch targets and language skip visibility. */
-nav a,.tools a{min-height:2.75rem;min-width:2.75rem;display:inline-flex;align-items:center;justify-content:center}
-.primary,.secondary{min-height:2.75rem;display:inline-flex;align-items:center}
-.secondary,.tools .source{border-color:var(--theme-control-line)}
-.cards a{display:inline-flex;align-items:center;min-height:2.75rem}
-.skip--en{display:none}
-body:has(#about-en:target) .skip--zh{display:none}
-body:has(#about-en:target) .skip--en{display:inline-flex}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media(forced-colors:active){
- .secondary,.tools .source,.skip{border-color:ButtonText}
- .primary{background:Highlight;color:HighlightText;border-color:Highlight}
- .cards article,.intro,.notice{border-color:CanvasText}
- a:focus-visible,.skip:focus-visible{outline:2px solid Highlight;outline-offset:3px}
+/* Type scale shared with the research page: same line-height, tracking and
+   wrapping rules; sizes adapt to this page's narrower measure. */
+.page h1, .page h2, .page h3 {
+  margin: .55em 0 .35em; line-height: 1.15; letter-spacing: -.03em;
+  text-wrap: balance; overflow-wrap: anywhere;
+}
+.page h1 {
+  margin: .35rem 0 .6rem; max-width: 840px; font-size: clamp(2.3rem, 6.5vw, 4.65rem);
+  line-height: 1.07; letter-spacing: -.04em;
+}
+.page-zh h1 { letter-spacing: -.022em; }
+.page h2 { margin: 0 0 .45rem; font-size: clamp(1.55rem, 3vw, 2.25rem); }
+.page h3 { margin: 0 0 .35rem; font-size: clamp(1.08rem, 1.4vw, 1.22rem); line-height: 1.3; letter-spacing: -.015em; }
+.page p { margin: .45rem 0; max-width: 64ch; color: var(--muted); }
+
+/* Eyebrow/step label: identical mono/uppercase treatment as research kicker. */
+.eyebrow, .step {
+  margin: 0; color: var(--brand-deep);
+  font: 750 .72rem/1.45 var(--font-mono);
+  letter-spacing: .075em; text-transform: uppercase; overflow-wrap: anywhere;
+}
+.step { display: block; margin-bottom: .3rem; }
+
+/* Hero surface and callout card share radii and gradients with research. */
+.intro {
+  margin-top: clamp(1.25rem, 3.5vw, 2rem);
+  padding: clamp(1.35rem, 5vw, 3.6rem);
+  border: 1px solid var(--line); border-radius: var(--radius-hero);
+  background: radial-gradient(ellipse at 92% 16%, var(--theme-wash) 0%, transparent 65%), var(--surface);
+  box-shadow: 0 16px 40px #252d5910;
+}
+.intro > p:not(.eyebrow) {
+  max-width: 58ch; font-size: clamp(1rem, 1.8vw, 1.12rem); line-height: 1.6;
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .7rem; margin-top: 1.25rem; }
+
+/* Primary and secondary buttons share geometry with research actions. */
+.primary, .secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35em;
+  max-width: 100%; min-height: 2.75rem; padding: .45rem .9rem;
+  border: 1px solid var(--theme-control-line); border-radius: var(--radius-control);
+  background: var(--surface); color: var(--ink);
+  font-size: .88rem; font-weight: 700; line-height: 1.25; text-decoration: none;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.secondary:hover { border-color: var(--brand); background: var(--highlight); color: var(--brand-deep); }
+.primary { background: var(--brand); border-color: var(--brand); color: var(--theme-on-accent); }
+.primary:hover { background: var(--brand-deep); border-color: var(--brand-deep); color: var(--theme-on-accent); }
+
+section { margin: var(--section-gap) 0 0; }
+
+/* Card grid: same border, radius, padding and bottom-aligned link pattern. */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.cards article {
+  display: flex; flex-direction: column; min-width: 0;
+  padding: var(--card-pad); background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius-card);
+}
+.cards p { margin: 0; }
+.cards a {
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: .25em;
+  min-height: 2.75rem; margin-top: auto; padding-top: .4rem; align-self: flex-start;
+  font-size: .86rem; font-weight: 640; overflow-wrap: anywhere;
+}
+
+/* Callout panel matches the research callout gradient and card radius. */
+.notice {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border: 1px solid var(--line); border-radius: var(--radius-card);
+  background: linear-gradient(140deg, var(--highlight), var(--theme-panel));
+}
+.notice > div { min-width: 0; }
+.notice h2 { margin: .3rem 0 .45rem; }
+.notice p { margin: 0; }
+.notice .secondary { flex-shrink: 0; }
+
+@media (max-width: 52rem) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 43rem) {
+  .notice { align-items: flex-start; flex-direction: column; gap: 1rem; }
+  .page h1 br { display: none; }
+}
+@media (max-width: 37rem) {
+  .page { width: calc(100% - 1.5rem); }
+  .intro { margin-top: 1.25rem; padding: 1.25rem; }
+  :root { scroll-padding-top: 7.5rem; }
+}
+@media print {
+  .pg-header, .pg-footer, .skip { display: none; }
+  .intro, .cards article, .notice { box-shadow: none; break-inside: avoid; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .primary, .secondary, .cards a { transition: none; }
+}
+@media (forced-colors: active) {
+  .secondary, .skip { border-color: ButtonText; }
+  .primary { background: Highlight; color: HighlightText; border-color: Highlight; }
+  .cards article, .intro, .notice { border-color: CanvasText; }
+  a:focus-visible, .skip:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
 }
