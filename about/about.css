@@ -4,10 +4,10 @@
 body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
 a{color:var(--brand);text-underline-offset:.23em}
 a:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
-.skip{position:absolute;z-index:3;top:-4rem;left:1rem;background:var(--white);padding:.5rem}.skip:focus{top:1rem}
+.skip{position:absolute;z-index:3;top:-4rem;left:1rem;display:inline-flex;align-items:center;min-height:2.75rem;background:var(--white);border:1px solid var(--theme-control-line);border-radius:.45rem;padding:.5rem .75rem}.skip:focus{top:1rem}
 .mast{position:sticky;top:0;z-index:2;background:var(--theme-surface);border-bottom:1px solid var(--line)}
 .mast-inner{width:min(1150px,calc(100% - 2rem));margin:auto;min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.brand{display:inline-flex;gap:.6rem;align-items:center;text-decoration:none;color:var(--ink);font-weight:770;white-space:nowrap}
+.brand{display:inline-flex;gap:.6rem;align-items:center;min-height:2.75rem;text-decoration:none;color:var(--ink);font-weight:770;white-space:nowrap}
 .mark{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:var(--brand);color:var(--theme-on-accent);font-size:.9rem}
 nav,.tools,.actions,footer{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 nav a,.tools a{display:block;text-decoration:none;color:var(--muted);padding:.35rem .5rem;border-radius:7px;font-size:.9rem}
@@ -41,7 +41,16 @@ footer{border-top:1px solid var(--line);padding:1.25rem 0 2rem;gap:1rem;font-siz
 
 /* V7 site pass: touch targets and language skip visibility. */
 nav a,.tools a{min-height:2.75rem;min-width:2.75rem;display:inline-flex;align-items:center;justify-content:center}
-.primary,.secondary{min-height:2.75rem;display:inline-flex;align-items:center;border-color:var(--theme-control-line)}
+.primary,.secondary{min-height:2.75rem;display:inline-flex;align-items:center}
+.secondary,.tools .source{border-color:var(--theme-control-line)}
+.cards a{display:inline-flex;align-items:center;min-height:2.75rem}
 .skip--en{display:none}
 body:has(#about-en:target) .skip--zh{display:none}
-body:has(#about-en:target) .skip--en{display:block}
+body:has(#about-en:target) .skip--en{display:inline-flex}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(forced-colors:active){
+ .secondary,.tools .source,.skip{border-color:ButtonText}
+ .primary{background:Highlight;color:HighlightText;border-color:Highlight}
+ .cards article,.intro,.notice{border-color:CanvasText}
+ a:focus-visible,.skip:focus-visible{outline:2px solid Highlight;outline-offset:3px}
+}

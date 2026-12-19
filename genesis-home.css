@@ -64,3 +64,10 @@ a:hover{text-decoration-thickness:.14em}
 @media(max-width:56rem){.home-hero{grid-template-columns:minmax(0,1fr);gap:1.15rem}.home-hero h1{max-width:18ch}.home-evidence{max-width:44rem}}
 @media(max-width:44rem){.wrap{width:calc(100% - 1.5rem)}.home-routes{grid-template-columns:minmax(0,1fr)}.home-facts{grid-template-columns:minmax(0,1fr)}.home-stat-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}.home-stat-row>div{padding:.45rem}.home-hero{padding:1rem}.home-hero h1{font-size:clamp(2.1rem,10vw,3.2rem);letter-spacing:-.04em}}
 @media(prefers-reduced-motion:reduce){.home-cta,.home-routes a{transition:none}}
+.home-routes a:focus-visible{text-decoration:underline}
+@media(forced-colors:active){
+ .home-cta,.home-cta-primary,.home-tag{border:1px solid ButtonText}
+ .home-cta-primary{background:ButtonFace;color:ButtonText}
+ .home-track{border-color:CanvasText}
+ .home-track i,.home-bars li:not(.is-autonomous) .home-track i{background:Highlight}
+}

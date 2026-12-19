@@ -176,3 +176,24 @@ body:has(.edition-en:target, .edition-en :target) .edition-en { display: block; 
 .research-claim dt{font-weight:730;color:var(--theme-text)}
 .research-claim dd{margin:0;color:var(--theme-muted)}
 .research-evidence-links{margin:.65rem 0 1rem}
+
+/* V7 site pass: touch targets, control borders, motion and forced-colors fallbacks. */
+.research-nav a, .research-languages a, .research-actions a, .research-callout a,
+.research-entry-links a, .research-note a, .research-brand, .research-footer a,
+.finding-method summary {
+  display: inline-flex; align-items: center; min-height: 2.75rem;
+}
+.research-entry-links a, .research-note a { min-width: 2.75rem; }
+.research-languages { border-color: var(--theme-control-line); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .research-edition * { transition: none !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+  .research-skip, .research-languages, .research-primary, .finding-method { border-color: ButtonText; }
+  .research-entry, .research-note, .finding-graph, .finding-caveat { border-color: CanvasText; }
+  .research-entry:target, .research-note:target { border-color: Highlight; }
+  .research-tag { border: 1px solid CanvasText; }
+  .finding-track { background: Canvas; border: 1px solid CanvasText; }
+  .finding-track span, .finding-autonomous .finding-track span { background: Highlight; }
+}

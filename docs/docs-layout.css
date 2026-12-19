@@ -1,15 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-:root{--doc-frame:min(75rem,calc(100% - 2rem));--doc-rail:13.1rem;--doc-gap:clamp(1.25rem,3vw,3rem);--doc-round:.9rem;--doc-stroke:var(--theme-line);--doc-card:var(--theme-surface);--doc-accent:var(--theme-accent);--doc-quiet:var(--theme-muted);--doc-active:var(--theme-wash);--doc-inset:clamp(1.1rem,4vw,3.2rem)}
-.doc-tabs{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;width:var(--doc-frame);margin:1rem auto 0;padding:.32rem;border:1px solid var(--doc-stroke);border-radius:var(--doc-round);background:var(--doc-card);font:650 .88rem/1.3 system-ui,sans-serif}
-.doc-tabs a{min-height:2.65rem;display:inline-flex;align-items:center;justify-content:center;padding:.4rem .8rem;color:var(--doc-quiet);border-radius:.58rem;text-decoration:none}
+:root{--doc-frame:min(75rem,calc(100% - 2rem));--doc-rail:13.1rem;--doc-gap:clamp(1.25rem,3vw,3rem);--doc-round:.9rem;--doc-stroke:var(--theme-line);--doc-control:var(--theme-control-line);--doc-card:var(--theme-surface);--doc-accent:var(--theme-accent);--doc-quiet:var(--theme-muted);--doc-active:var(--theme-wash);--doc-inset:clamp(1.1rem,4vw,3.2rem)}
+.doc-tabs{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;width:var(--doc-frame);margin:1rem auto 0;padding:.32rem;border:1px solid var(--doc-control);border-radius:var(--doc-round);background:var(--doc-card);font:650 .88rem/1.3 system-ui,sans-serif}
+.doc-tabs a{min-height:2.75rem;min-width:2.75rem;display:inline-flex;align-items:center;justify-content:center;padding:.4rem .8rem;color:var(--doc-quiet);border-radius:.58rem;text-decoration:none}
 .doc-tabs a:hover,.doc-tabs a[aria-current=page]{background:var(--doc-active);color:var(--doc-accent)}
 .doc-tabs a:focus-visible{outline:2px solid var(--doc-accent);outline-offset:2px}
 .edition>.doc-tabs{width:100%;margin-inline:0}
 .doc-book-title,.doc-reader-title{margin-inline:calc(-1 * var(--doc-inset));padding:clamp(1.2rem,3vw,2.7rem) var(--doc-inset);border-bottom:1px solid var(--doc-stroke);background:radial-gradient(ellipse at 100% 0%,var(--doc-active) 0%,transparent 68%);border-radius:var(--doc-round) var(--doc-round) 0 0}
 .doc-book-title h1,.doc-reader-title h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.17;overflow-wrap:anywhere;letter-spacing:-.025em}
 .doc-revision{display:block;font-size:.76rem;color:var(--doc-quiet);font-weight:500}
-.ledger .doc-read-link,.doc-read-link{display:inline-flex;align-items:center;min-height:2.65rem;padding:.35rem .68rem;border-radius:.5rem;background:var(--doc-active);color:var(--doc-accent);font-weight:700;text-decoration:none;text-align:start;justify-content:flex-start}
+.ledger .doc-read-link,.doc-read-link{display:inline-flex;align-items:center;min-height:2.75rem;min-width:2.75rem;padding:.35rem .68rem;border:1px solid var(--doc-control);border-radius:.5rem;background:var(--doc-active);color:var(--doc-accent);font-weight:700;text-decoration:none;text-align:start;justify-content:flex-start}
 .doc-read-link:hover{text-decoration:underline}
+.doc-read-link:focus-visible{outline:2px solid var(--doc-accent);outline-offset:2px}
+@media(forced-colors:active){.doc-tabs,.doc-read-link{border-color:ButtonText}.doc-tabs a[aria-current=page]{border:1px solid Highlight}.doc-tabs a:focus-visible,.doc-read-link:focus-visible{outline:2px solid Highlight}}
 @media(max-width:57rem){:root{--doc-rail:10rem;--doc-gap:.85rem}}
 @media(max-width:43rem){:root{--doc-frame:calc(100% - 1.15rem)}.doc-tabs{gap:.2rem}.doc-tabs a{padding-inline:.58rem;min-height:2.75rem}}
 @media print{.doc-tabs{display:none!important}}

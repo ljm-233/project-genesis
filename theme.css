@@ -27,3 +27,10 @@
 .pg-theme-toggle:focus-visible { outline:2px solid var(--theme-accent); outline-offset:-2px; }
 .pg-theme-toggle svg { display:block; inline-size:1.18rem; block-size:1.18rem; }
 @media print { .pg-theme-toggle {display:none!important} :root[data-theme] {color-scheme:light} }
+@media (forced-colors: active) {
+  .pg-theme-toggle { border: 1px solid ButtonText; }
+  .pg-theme-toggle:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-theme-toggle { transition: none; }
+}
