@@ -2,7 +2,7 @@
 
 **简体中文** · [English](vision.en.md)
 
-[回到首页](../README.md) · [实验协议](experiments.md)
+[回到首页](../README.md) · [实验协议](experiments.md) · [观察与记忆研究路线](genesis-memory-roadmap.md)
 
 ## 一次决定
 

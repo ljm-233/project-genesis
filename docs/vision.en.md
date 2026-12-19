@@ -2,7 +2,7 @@
 
 [简体中文](vision.md) · **English**
 
-[Home](../README.en.md) · [Experiment protocols](experiments.en.md)
+[Home](../README.en.md) · [Experiment protocols](experiments.en.md) · [Observation and memory roadmap](genesis-memory-roadmap.en.md)
 
 ## One decision
 

@@ -1,0 +1,40 @@
+# Genesis · Observation and memory roadmap
+
+[简体中文](genesis-memory-roadmap.md) · **English** · [Project design](vision.en.md) · [Detailed protocol in Chinese](motion-v6-series.md)
+
+**Does a longer look improve prediction? Can a model use an earlier observation once its two most recent images no longer identify the answer?** These questions need different tests.
+
+The [spatial world model](../experiments/shared_visual_world_model.py) processes up to 32 frames in order. Its recurrent state starts at zero on each call. A longer input is possible today. How much useful information survives that sequence remains an empirical question.
+
+## A test that needs history
+
+Two balls pass through the same position at the last visible instant, moving in opposite directions at 1 m/s. The camera is covered for one second. All positions below share the same vertical coordinate.
+
+| Trial | Earlier | Last visible | Current frame | One second later |
+|---|---:|---:|---|---:|
+| Rightward | 19 m | 20 m | Covered | 22 m |
+| Leftward | 21 m | 20 m | Covered | 18 m |
+
+The last two images are identical. A deterministic predictor with access only to that pair can hit at most one target when the acceptance regions are disjoint. Count pairs with **both** answers correct. Check for leakage through trial identifiers, batch order, state and caches.
+
+## Sequence of studies
+
+**V6, supervised horizon.** Both arms observe two frames. Compare three and five supervised steps after a common one-step phase. Score stability and paired benefit separately. Dot reported 8/8 tests and a successful RTX 5060 zero-update preflight at [dc3fc508](https://github.com/ljm-233/project-genesis/commit/dc3fc508c85e15bfad055536526543f4b0cb826c). The split, training and scoring are pending. Use that exact checkout for all V6 stages. Later studies are proposals.
+
+**V6.1, observation length.** Generate 11 frames from −5 to +5 seconds. Train F2, F4 and F6 on nested histories ending at 0 and identical targets at +1 through +5. Split whole families once before selecting suffixes. Each arm starts from scratch with the same five seeds, schedules and 2,000 updates. Use one-step supervision for 1,000 updates, then 80/5/5/5/5 percent. Input lengths differ from the start, so midpoint weights need not match. Record the additional compute. Earlier segments can overlap historical public trajectories. Report that overlap independently of within-study isolation.
+
+F6 versus F2 is the sole primary comparison, using the V6 gates. F4 is descriptive. On this grid, the last two images already specify ideal constant motion. Any improvement could reflect extra recurrent updates. A null result cannot rule out memory.
+
+**V6.2, use of earlier evidence.** Freeze all F6 seeds and their readouts. Use a separate public fixture with 100 opposing pairs. Compare intact state, a reset before the common two-image suffix, and a swap of paired states at that cut. Include an unobstructed reference. Replaying the donor must reproduce the state swap. A reset must yield identical paired outputs and zero double hits. Report both-answer coverage separately. A response change alone demonstrates sensitivity. Correct paired localization provides stronger evidence. The mask is unfamiliar to these models, so failure may reflect a distribution shift.
+
+**V7, retention over time.** Train with occlusion examples, then test gaps of 0, 1, 2, 4, 8 and 16 frames on held-out families. When the last visible frame is at zero, the first reappearance is at gap length plus one. Compare free prediction, masked updates and visible updates at that same target time. Include recent-only and reset controls. Keep the trajectories free of contact, including a second prediction if measuring velocity. Report pair success, coverage, position hits and complete-group errors by seed and speed. Distinguish familiar and unseen gap lengths. Similar degradation in free and masked rollouts leaves ordinary propagation error as an explanation.
+
+**V7.1, retrieval of observations.** Borrow the record separation, selective recall and isolation principles of [dsh-whale-memory](https://github.com/ljm-233/dsh-whale-memory). Keep software, chat data and assistant stores separate. Compare the latest two frames alone, empty retrieval slots, the two most recent older visible frames, and content-based retrieval of up to two older frames. Preserve time gaps. Include a recurrent-only reference. Match data, targets, retrieval budgets where applicable and paired seeds. Report prediction gains alongside latency and storage. Prefer simple lookback if it works equally well.
+
+## Evidence boundaries
+
+- Reset working memory for every trajectory. Freeze learned parameters during evaluation.
+- Append only actual observations with time, visibility and provenance. Keep predictions and inferred facts separate, with links to their supporting records. New observations can correct a prediction without rewriting its history.
+- Restrict candidates, indexes and caches by instance, partition, scene, trajectory and prediction time before retrieval. Exclude observations already in the input. IDs are access controls only. Return an explicit missing value when nothing qualifies.
+- Inject similar observations in a different trajectory, future observations and confident wrong predictions. None may affect recall. Stop on any leak. A box-entry versus behind-the-box test needs verifiable earlier evidence and distinguishable outcomes.
+- Register primary comparisons and stopping rules before evaluation. Share aggregates only. Never reuse a sealed exam to choose the next model.
