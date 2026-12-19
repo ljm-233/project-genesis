@@ -1,5 +1,7 @@
 # Genesis V7.1.0 · 先保留两种解释，再更新记忆
 
+[系列研究发现](motion-v7-1-findings.md) · [下一轮外部观察记忆](motion-v7-1-1.md)
+
 [前五轮发现](motion-v7-findings.md) · [完整路线](genesis-memory-roadmap.md) · [实现](../experiments/motion_v710.py) · [运行入口](../experiments/motion_v710_run.py)
 
 **English summary.** At a specified suspect frame, fork two frozen visual histories. One rolls past the suspect observation, the other rebuilds from the last reliable frame and the suspect one. Compare forecasts with the next reliable observation in feature space. Select one recurrent state before forecasting again. This is a single delayed decision with a known decision window. No learned detector, retrieval or parameter updates are involved.
