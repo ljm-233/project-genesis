@@ -80,16 +80,24 @@ function active(){return controls[location.hash.endsWith('-en')?1:0];}
 function tr(p,zh,en){return p.en?en:zh;}
 function point(el,x,y){el.setAttribute('cx',screen(x));el.setAttribute('cy',64-screen(y));}
 function at(config,t){return simulate(config,t);}
-function path(samples){
- let newLine=true,d='';
- for(const p of samples){
-  const x=screen(p.x),y=64-screen(p.y);
-  if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e6||Math.abs(y)>1e6){newLine=true;continue;}
-  d+=(newLine?'M':'L')+x.toFixed(3)+' '+y.toFixed(3);newLine=false;
- }return d;
+function pathPoint(p){
+ const x=screen(p.x),y=64-screen(p.y);
+ if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e6||Math.abs(y)>1e6)return '';
+ return x.toFixed(3)+' '+y.toFixed(3);
 }
+function pathPrefixes(samples){
+ let next='M',d='';
+ return samples.map(p=>{
+  const xy=pathPoint(p);
+  if(xy)d+=next+xy;
+  next=xy?'L':'M';
+  return {d,next};
+ });
+}
+// Velocity, gap and hit count often remain unchanged across playback frames.
+function display(el,text){if(el.textContent!==text)el.textContent=text;}
 function samples(config,t,count){return Array.from({length:count+1},(_,i)=>at(config,i===count?t:t*(i/count)));}
-let trace=[], priorB=null,priorEnd=-1,priorBTrace=[];
+let trailPrefixes=[], priorB=null,priorEnd=-1,priorBTrace=[];
 function draw(p,t,flash=false) {
  const s=at(A,t), b=atB(t), k=p.keys;
  const inside=onField(s);
@@ -107,20 +115,20 @@ function draw(p,t,flash=false) {
    p.impact.animate([{opacity:.9,r:'1.5px'},{opacity:0,r:'5.2px'}],{duration:360,easing:'ease-out'});
  }
  p.lastHits=s.hits;
- const lastIndex=Math.floor(t/A.duration*(trace.length-1));
- k.trail.setAttribute('d',path([...trace.slice(0,lastIndex+1),s]));
+ const lastIndex=Math.floor(t/A.duration*(trailPrefixes.length-1));
+ const prefix=trailPrefixes[lastIndex], endpoint=pathPoint(s);
+ k.trail.setAttribute('d',prefix.d+(endpoint?prefix.next+endpoint:''));
  const dx=screen(s.vx),dy=screen(s.vy),m=Math.hypot(dx,dy),len=Math.min(16,m*.37);
  if(inside&&Number.isFinite(m)&&m>0){
   k.vector.setAttribute('x1',screen(s.x));k.vector.setAttribute('y1',64-screen(s.y));
   k.vector.setAttribute('x2',screen(s.x)+dx/m*len);k.vector.setAttribute('y2',64-screen(s.y)-dy/m*len);
  }
  k.vector.style.visibility=inside&&vector&&Number.isFinite(m)&&m>.01?'visible':'hidden';
- k.pos.textContent=short(s.x)+', '+short(s.y)+' m';
- k.vel.textContent=short(s.vx)+', '+short(s.vy)+' m/s';
+ display(k.pos,short(s.x)+', '+short(s.y)+' m');
+ display(k.vel,short(s.vx)+', '+short(s.vy)+' m/s');
  const sep=b?Math.hypot(s.x-b.x,s.y-b.y):null;
- k.gap.textContent=b?(Number.isFinite(sep)?short(sep)+' m':tr(p,'超出数值范围','Out of numerical range')):B?tr(p,'B 已结束','B finished'):'—';
- k.hits.textContent=String(s.hits);
- k.time.textContent=short(t)+' s';
+ display(k.gap,b?(Number.isFinite(sep)?short(sep)+' m':tr(p,'超出数值范围','Out of numerical range')):B?tr(p,'B 已结束','B finished'):'—');
+ display(k.hits,String(s.hits));display(k.time,short(t)+' s');
  k['time-range'].value=String(t);
  k['time-range'].setAttribute('aria-valuetext',k.time.textContent);
  k.back.setAttribute('aria-disabled',String(invalid||t<=0));
@@ -163,11 +171,13 @@ function updateButtons() {
 }
 function refresh(syncForm) {
  W=Math.max(A.width,B?.width??0);H=Math.max(A.height,B?.height??0);scaleUnit=Math.max(W,H);
- trace=traces.get(A)??samples(A,A.duration,180);
+ const trace=traces.get(A)??samples(A,A.duration,180);
  traces.set(A,trace);
  const end=B?Math.min(A.duration,B.duration):0;
  if(B!==priorB||end!==priorEnd){priorB=B;priorEnd=end;priorBTrace=B?samples(B,end,180):[];}
- const da=path(trace),db=B?path(priorBTrace):'';
+ // The scale can change when B changes, even if the physical trace is reused.
+ trailPrefixes=pathPrefixes(trace);
+ const da=trailPrefixes.at(-1).d,db=B?pathPrefixes(priorBTrace).at(-1).d:'';
  for(const p of controls){
   const k=p.keys;
   arrange(p);
