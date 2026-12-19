@@ -56,7 +56,9 @@ def run(root, pins, out):
     pin = v7.v1.digest(lock)
     base_case = study.base()
     rows = []
+    noise_stats = dict(exp1={}, exp2={})
     started = perf_counter()
+    first_seed = sorted(models)[0]
     for seed in sorted(models):
         seed_started = perf_counter()
         model, probe = models[seed]
@@ -68,9 +70,15 @@ def run(root, pins, out):
                                          clean_states, real)
         del clean_forecasts
         exp1 = {"clean": clean}
+        if seed == first_seed:
+            noise_stats["exp1"]["clean"] = study.perturbation_stats(base_case["clean"],
+                                                                   base_case["clean"], ())
         noise_map = base_case["noise_unit"]*study.RULES["query_noise"]
         for name, positions in study.EXP1_POSITIONS:
             history = study.noisy_history(base_case["clean"], noise_map, positions)
+            if seed == first_seed:
+                noise_stats["exp1"][name] = study.perturbation_stats(base_case["clean"],
+                                                                     history, positions)
             exp1[name] = study.evaluate_history(model, probe, base_case, history,
                                                 clean_states, real)
             del history
@@ -78,12 +86,20 @@ def run(root, pins, out):
         for name, family, level in study.exp2_specs():
             if level == 0.:
                 exp2[name] = clean
+                if seed == first_seed:
+                    noise_stats["exp2"][name] = study.perturbation_stats(
+                        base_case["clean"], base_case["clean"], ())
             elif family == "positive" and abs(level-study.RULES["query_noise"]) < 1e-12:
                 exp2[name] = exp1["frame6"]
+                if seed == first_seed:
+                    noise_stats["exp2"][name] = noise_stats["exp1"]["frame6"]
             else:
                 noise = (base_case["noise_unit"] if family == "positive"
                          else (base_case["noise_unit"]-.5))*level
                 history = study.noisy_history(base_case["clean"], noise, (6,))
+                if seed == first_seed:
+                    noise_stats["exp2"][name] = study.perturbation_stats(base_case["clean"],
+                                                                         history, (6,))
                 exp2[name] = study.evaluate_history(model, probe, base_case, history,
                                                     clean_states, real)
                 del history
@@ -100,7 +116,7 @@ def run(root, pins, out):
     summary = dict(**protocol, protocol_pin=pin, verified_pairs=len(blobs), optimizer_updates=0,
                    fixture=dict(audit=study.audit(), n=base_case["n"],
                                 noise_seed=study.RULES["noise_seed"]),
-                   runs=rows, wall_s=perf_counter()-started)
+                   noise_stats=noise_stats, runs=rows, wall_s=perf_counter()-started)
     v7.v2.write_lock(out/"summary.json", summary)
     for path in (lock, out/"summary.json"):
         digest = v7.v1.digest(path)

@@ -88,6 +88,12 @@ class NoiseTests(unittest.TestCase):
             self.assertEqual(row["hit_rate"], 1.)
             self.assertEqual(row["double_rate"], 1.)
             self.assertEqual(row["mae_m"], 0.)
+            self.assertEqual(row["p95_m"], 0.)
+            self.assertEqual(row["valid_only_mae_m"], 0.)
+            self.assertEqual(row["valid_only_p95_m"], 0.)
+            self.assertEqual(row["valid_adjacent_endpoints"], n)
+            self.assertEqual(row["direction_denominator"], n)
+            self.assertEqual(row["stride_denominator"], n)
             self.assertEqual(row["direction"], 1.)
             self.assertEqual(row["stride"], 1.)
             self.assertEqual(row["feature_rmse"], 0.)
@@ -95,6 +101,46 @@ class NoiseTests(unittest.TestCase):
             self.assertEqual(set(row["by_speed"]), {"slow", "fast"})
             self.assertEqual(row["by_speed"]["slow"]["hit_rate"], 1.)
             self.assertEqual(row["by_speed"]["fast"]["hit_rate"], 1.)
+
+    def test_coverage_and_adjacent_denominators(self):
+        b = self.base
+        n = b["n"]
+        xys = [t.clone() for t in b["targets"]]
+        xys[0][0] = float("nan")
+        zeros = [torch.zeros(n) for _ in range(8)]
+        steps = s.summarize_steps(b, xys, zeros, zeros)
+        first = steps["1"]
+        self.assertLess(first["coverage"], 1.)
+        self.assertIsNone(first["mae_m"])
+        self.assertIsNone(first["p95_m"])
+        self.assertEqual(first["valid_only_mae_m"], 0.)
+        self.assertEqual(first["valid_only_p95_m"], 0.)
+        self.assertEqual(first["valid_adjacent_endpoints"], n-1)
+        self.assertEqual(first["direction_denominator"], n-1)
+        self.assertEqual(first["stride_denominator"], n-1)
+        second = steps["2"]
+        self.assertEqual(second["coverage"], 1.)
+        self.assertEqual(second["mae_m"], 0.)
+        self.assertEqual(second["valid_adjacent_endpoints"], n-1)
+        self.assertEqual(second["direction_denominator"], n-1)
+        self.assertEqual(second["stride_denominator"], n-1)
+
+    def test_noise_stats_after_clipping(self):
+        b = self.base
+        self.assertEqual(s.perturbation_stats(b["clean"], b["clean"], ()),
+                         dict(mean=0., rms=0., pixels=0))
+        pos = s.noisy_history(b["clean"], b["noise_unit"]*s.RULES["query_noise"], (6,))
+        st = s.perturbation_stats(b["clean"], pos, (6,))
+        diff = (pos[:, 5]-b["clean"][:, 5]).double()
+        self.assertEqual(st["pixels"], b["n"]*4096)
+        self.assertAlmostEqual(st["mean"], float(diff.mean()))
+        self.assertAlmostEqual(st["rms"], float(diff.square().mean().sqrt()))
+        zm = s.noisy_history(b["clean"], (b["noise_unit"]-.5)*s.RULES["query_noise"], (6,))
+        sz = s.perturbation_stats(b["clean"], zm, (6,))
+        diffz = (zm[:, 5]-b["clean"][:, 5]).double()
+        self.assertAlmostEqual(sz["mean"], float(diffz.mean()))
+        self.assertAlmostEqual(sz["rms"], float(diffz.square().mean().sqrt()))
+        self.assertGreater(sz["rms"], 0.)
 
     def test_interventions_match_clean_and_noisy(self):
         b = self.base
@@ -145,3 +191,5 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(set(data["runs"][0]["exp1"]),
                              {"clean", "frame1", "frame3", "frame5", "frame6", "all6"})
             self.assertEqual(len(data["runs"][0]["exp2"]), 10)
+            self.assertEqual(len(data["noise_stats"]["exp1"]), 6)
+            self.assertEqual(len(data["noise_stats"]["exp2"]), 10)

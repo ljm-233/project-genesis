@@ -71,6 +71,14 @@ def noisy_history(clean, noise, positions):
     return history
 
 
+def perturbation_stats(clean, history, positions):
+    if not positions:
+        return dict(mean=0., rms=0., pixels=0)
+    diffs = torch.cat([history[:, p-1]-clean[:, p-1] for p in positions], 0).double()
+    return dict(mean=float(diffs.mean()), rms=float(diffs.square().mean().sqrt()),
+                pixels=int(diffs.numel()))
+
+
 def exp1_specs():
     return [("clean", None)] + [(name, positions) for name, positions in EXP1_POSITIONS]
 
@@ -157,14 +165,22 @@ def _block_metrics(base_case, h, xy, prev_xy, feature_dev, state_dev, mask):
     direction_ok = valid_trans & (forward > side)
     stride = forward/base_case["speed"]
     err_vals = error[mask & valid]
+    valid_adjacent = int((valid_trans & mask).sum())
+    stride_vals = stride[mask & valid_trans & torch.isfinite(stride)]
+    full_coverage = rows > 0 and bool((valid & mask).all())
     return dict(
         n=rows,
         coverage=_rate(int((valid & mask).sum()), rows),
         hit_rate=_rate(int((hit & mask).sum()), rows),
-        mae_m=float(err_vals.mean()) if len(err_vals) else None,
-        p95_m=float(err_vals.quantile(.95)) if len(err_vals) else None,
-        direction=_rate(int((direction_ok & mask).sum()), rows),
-        stride=_mean_finite(stride, mask & valid_trans),
+        mae_m=float(err_vals.mean()) if full_coverage else None,
+        p95_m=float(err_vals.quantile(.95)) if full_coverage else None,
+        valid_only_mae_m=float(err_vals.mean()) if len(err_vals) else None,
+        valid_only_p95_m=float(err_vals.quantile(.95)) if len(err_vals) else None,
+        valid_adjacent_endpoints=valid_adjacent,
+        direction_denominator=valid_adjacent,
+        stride_denominator=int(len(stride_vals)),
+        direction=_rate(int((direction_ok & mask).sum()), valid_adjacent),
+        stride=float(stride_vals.mean()) if len(stride_vals) else None,
         feature_rmse=(_mean_finite(feature_dev, mask) if feature_dev is not None else None),
         state_deviation=(_mean_finite(state_dev, mask) if state_dev is not None else None),
     )
