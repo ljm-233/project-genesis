@@ -62,8 +62,10 @@ def run(root, pins, out):
         exp1, exp2, amb = {}, {}, {}
         for name in ("clean", "noise"):
             exp1[name] = _case_result(model, probe, fixtures1[name], study.EXP1_GROUPS, "E")
-            exp2[name] = _case_result(model, probe, fixtures2[name], (*study.EXP2_MODES, "oracle"), "oracle")
+            exp2[name] = dict(groups=study.evaluate2_case(model, probe, fixtures2[name]),
+                              storage=fixtures2[name]["storage"], audit=fixtures2[name]["audit"])
             amb[name] = _case_result(model, probe, ambiguous[name], study.EXP2_MODES, None)
+            study.assert_ambiguous(amb[name])
         assessment1 = study.assess1(exp1)
         assessment2 = study.assess2(exp2)
         rows.append(dict(

@@ -217,6 +217,7 @@ def fixture2(noisy, limit=None):
     lookup = {k: 0. for k in (*EXP2_MODES, "oracle")}
     calls = {k: 0 for k in (*EXP2_MODES, "oracle")}
     correct_ranks = [0, 0, 0]
+    correct_rank_pairs = [0, 0, 0]
     order_counts = [[0]*5 for _ in range(5)]
     for i in range(n):
         path = paths[i]
@@ -228,8 +229,10 @@ def fixture2(noisy, limit=None):
         irr_idx = other_center*200 + ((i*7 + 11) % 200)
         exp_idx = i ^ 1
         ends = (-14, -26, -38)
-        rank = i % 3
+        rank = (i // 2) % 3
         correct_ranks[rank] += 1
+        if i % 2 == 0:
+            correct_rank_pairs[rank] += 1
         correct_end = ends[rank]
         rest = [e for e in ends if e != correct_end]
         dir_end, speed_end = rest[0], rest[1]
@@ -267,13 +270,18 @@ def fixture2(noisy, limit=None):
             ok = all(a.pixels == w for a, w in zip(window, hist_bytes(i), strict=True))
             recall_ok[mode][i] = ok
             got[mode].append(torch.cat((_stack_obs(window)[:5], qframe[None]), 0))
+    prev_current = torch.stack([hist_tensor(i)[4] for i in range(n)], 0)
+    pos_prev = v7.v1.pixel_position((prev_current > .5).float()).double()
+    pos_cur = v7.v1.pixel_position((b["current"] > .5).float()).double()
+    pixel_cv = (2*pos_cur - pos_prev, 3*pos_cur - 2*pos_prev)
     groups = {k: torch.stack(v, 0) for k, v in got.items()}
     return dict(groups=groups, target1=b["target1"], target2=b["target2"], center=b["center"],
                 speed=b["speed"], slow=b["speed"] == .5, recall_ok=recall_ok,
-                lookup_s=lookup, lookup_calls=calls,
+                pixel_cv=pixel_cv, lookup_s=lookup, lookup_calls=calls,
                 storage=dict(observations_per_episode=33, raw_bytes_per_episode=33*4096,
                              total_raw_bytes=33*4096*n),
                 audit=dict(n=n, pairs=n//2, correct_ranks=correct_ranks,
+                           correct_rank_pairs=correct_rank_pairs,
                            slot_order_balance=order_counts, groups={k: list(v.shape[1:]) for k, v in groups.items()}))
 
 
@@ -294,35 +302,47 @@ def fixture_ambiguous(noisy=True, limit=None):
     recall_ok = {k: torch.zeros(n, dtype=torch.bool) for k in EXP2_MODES}
     lookup = {k: 0. for k in EXP2_MODES}
     calls = {k: 0 for k in EXP2_MODES}
-    for i in range(n):
-        twin = i ^ 1
-        late, early = (i, twin) if i % 2 == 0 else (twin, i)
+    pair_checks = 0
+    for pair in range(n//2):
+        i, j = 2*pair, 2*pair + 1
+        late, early = i, j
+        entries = [("late", late, -2, 1), ("early", early, -14, 2)]
+        if pair % 2:
+            entries = entries[::-1]
         require(hist_bytes(late)[5] == hist_bytes(early)[5], "ambiguous endpoints differ")
-        entries = [("because", late, -2, 1), ("early", early, -14, 2)]
-        entries = entries[i % 2:] + entries[:i % 2]
-        scope = Scope("clear", "public", "v712-ambiguous", str(i))
-        ledger = Ledger()
-        for _, cand_idx, end, visit in entries:
-            for j in range(6):
-                ledger.append(scope, Observation(end-5+j, end-5+j, hist_bytes(cand_idx)[j], True, visit))
-        ledger.append(scope, Observation(0, 0, b["current_bytes"][i], True, 9))
-        ledger.append(scope, Observation(1, 1, GRAY, False, 9))
-        qframe = _obs_frame(Observation(0, 0, b["current_bytes"][i], True, 9))
-        for mode in EXP2_MODES:
-            window, dt = _recall(ledger, scope, 6, mode=mode,
-                                 sequence_frames=RULES["sequence_frames"])
-            require(window is not None, "missing ambiguous recall")
-            lookup[mode] += dt; calls[mode] += 1
-            ok = all(a.pixels == w for a, w in zip(window, hist_bytes(i), strict=True))
-            recall_ok[mode][i] = ok
-            got[mode].append(torch.cat((_stack_obs(window)[:5], qframe[None]), 0))
+        require(b["current_bytes"][i] == b["current_bytes"][j], "ambiguous current differs")
+        ledger_signatures = {}
+        for row in (i, j):
+            scope = Scope("clear", "public", "v712-ambiguous", str(row))
+            ledger = Ledger()
+            for kind, cand_idx, end, visit in entries:
+                for step in range(6):
+                    ledger.append(scope, Observation(end-5+step, end-5+step, hist_bytes(cand_idx)[step], True, visit))
+            ledger.append(scope, Observation(0, 0, b["current_bytes"][row], True, 9))
+            ledger.append(scope, Observation(1, 1, GRAY, False, 9))
+            ledger_signatures[row] = tuple(
+                (o.time, o.received, o.visible, o.visit, o.pixels)
+                for o in ledger._camera[scope].values())
+            qframe = _obs_frame(Observation(0, 0, b["current_bytes"][row], True, 9))
+            for mode in EXP2_MODES:
+                window, dt = _recall(ledger, scope, 6, mode=mode,
+                                     sequence_frames=RULES["sequence_frames"])
+                require(window is not None, "missing ambiguous recall")
+                lookup[mode] += dt; calls[mode] += 1
+                ok = all(a.pixels == w for a, w in zip(window, hist_bytes(row), strict=True))
+                recall_ok[mode][row] = ok
+                got[mode].append(torch.cat((_stack_obs(window)[:5], qframe[None]), 0))
+        # Candidate content, time, insertion order and current input are identical within a pair.
+        require(ledger_signatures[i] == ledger_signatures[j], "ambiguous ledger differs")
+        pair_checks += 1
     groups = {k: torch.stack(v, 0) for k, v in got.items()}
     return dict(groups=groups, target1=b["target1"], target2=b["target2"], center=b["center"],
                 speed=b["speed"], slow=b["speed"] == .5, recall_ok=recall_ok,
                 lookup_s=lookup, lookup_calls=calls,
                 storage=dict(observations_per_episode=14, raw_bytes_per_episode=14*4096,
                              total_raw_bytes=14*4096*n),
-                audit=dict(n=n, pairs=n//2, theoretical_ceiling_recall=.5,
+                audit=dict(n=n, pairs=n//2, pair_checks=pair_checks,
+                           pair_identical=True, theoretical_ceiling_recall=.5,
                            theoretical_ceiling_double_h2=0., identical_last_frame=True,
                            groups={k: list(v.shape[1:]) for k, v in groups.items()}))
 
@@ -365,6 +385,16 @@ def _block(xy1, xy2, case, mask, state_dev, recall_ok):
     double2 = hit2[::2] & hit2[1::2]
     dir1, stride1 = _direction_stride(xy1, case["center"], case["target1"], valid1)
     dir2, stride2 = _direction_stride(xy2, case["center"], case["target2"], valid2)
+    valid_step = valid1 & valid2
+    step_truth = case["target2"] - case["target1"]
+    step_len = step_truth.norm(dim=1)
+    step_unit = step_truth / step_len[:, None]
+    step_pred = xy2 - xy1
+    step_forward = (step_pred*step_unit).sum(1)
+    step_side = (step_pred*step_unit.flip(1)).sum(1).abs()
+    step_dir = (step_forward > step_side) & valid_step
+    step_stride = torch.where(valid_step, step_forward/step_len,
+                              torch.full_like(step_forward, float("nan")))
     rows = int(mask.sum())
     npairs = int(pairs.sum())
     def rate(num, den):
@@ -383,6 +413,9 @@ def _block(xy1, xy2, case, mask, state_dev, recall_ok):
         direction_h1=rate(int((dir1 & mask).sum()), rows),
         direction_h2=rate(int((dir2 & mask).sum()), rows),
         stride_h1=mean_valid(stride1), stride_h2=mean_valid(stride2),
+        step_valid_endpoints=int((valid_step & mask).sum()),
+        step_direction=rate(int((step_dir & mask).sum()), int((valid_step & mask).sum())),
+        step_stride=mean_valid(step_stride),
         state_deviation=float(state_dev[mask].mean()) if state_dev is not None and rows else None,
         recall_correct=rec,
         recall_correct_rate=rate(rec or 0, rows) if recall_ok is not None else None,
@@ -445,16 +478,47 @@ def evaluate1(model, probe, noisy=False, limit=None):
     return dict(groups=summary, storage=case["storage"], audit=case["audit"])
 
 
+def _pixel_cv_summary(case):
+    xy1, xy2 = case["pixel_cv"]
+    n = len(case["center"])
+    mask = torch.ones(n, dtype=torch.bool)
+    slow = case["slow"]
+    ref = _block(xy1, xy2, case, mask, None, None)
+    ref["by_speed"] = dict(slow=_block(xy1, xy2, case, slow, None, None),
+                           fast=_block(xy1, xy2, case, ~slow, None, None))
+    ref["by_speed"]["slow"]["speed_m_s"] = .5
+    ref["by_speed"]["fast"]["speed_m_s"] = 1.
+    ref.update(lookup_s_total=None, lookup_calls=None, lookup_s_per_call=None)
+    return ref
+
+
+def evaluate2_case(model, probe, case):
+    summary = evaluate_groups(model, probe, case, (*EXP2_MODES, "oracle"), reference_key="oracle")
+    summary["pixel_cv"] = _pixel_cv_summary(case)
+    return summary
+
+
 def evaluate2(model, probe, noisy=False, limit=None):
     case = fixture2(noisy, limit)
-    summary = evaluate_groups(model, probe, case, (*EXP2_MODES, "oracle"), reference_key="oracle")
+    summary = evaluate2_case(model, probe, case)
     return dict(groups=summary, storage=case["storage"], audit=case["audit"])
+
+
+def assert_ambiguous(summary):
+    groups = summary["groups"] if "groups" in summary else summary
+    for mode in EXP2_MODES:
+        g = groups[mode]
+        require((g["recall_correct_rate"] or 0.) <= .5, "ambiguous recall above ceiling")
+        require(g["double_h2"] == 0, "ambiguous H2 double hit")
+    return True
 
 
 def evaluate_ambiguous(model, probe, noisy=True, limit=None):
     case = fixture_ambiguous(noisy, limit)
     summary = evaluate_groups(model, probe, case, EXP2_MODES, reference_key=None)
-    return dict(groups=summary, storage=case["storage"], audit=case["audit"])
+    result = dict(groups=summary, storage=case["storage"], audit=case["audit"])
+    assert_ambiguous(result)
+    return result
 
 
 def assess1(cases):

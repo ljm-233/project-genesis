@@ -160,17 +160,50 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(int(self.f2["recall_ok"]["latest"].sum()), 0)
         self.assertLess(int(self.f2["recall_ok"]["sse"].sum()), 16)
         self.assertEqual(sum(self.f2["audit"]["correct_ranks"]), 16)
+        self.assertEqual(self.f2["audit"]["correct_ranks"],
+                         [2*x for x in self.f2["audit"]["correct_rank_pairs"]])
+        self.assertEqual(sum(self.f2["audit"]["correct_rank_pairs"]), 8)
+        self.assertEqual(self.fa["audit"]["pair_checks"], 4)
+        self.assertTrue(self.fa["audit"]["pair_identical"])
         for vals in self.fa["recall_ok"].values():
             self.assertEqual(int(vals.sum()), 4)
         self.assertEqual(self.fa["audit"]["theoretical_ceiling_recall"], .5)
         self.assertEqual(self.fa["audit"]["theoretical_ceiling_double_h2"], 0.)
 
+    def test_step_metrics(self):
+        case = self.f1
+        mask = torch.ones(len(case["center"]), dtype=torch.bool)
+        good = s._block(case["target1"], case["target2"], case, mask, None, None)
+        self.assertEqual(good["step_valid_endpoints"], 8)
+        self.assertEqual(good["step_direction"], 1.)
+        self.assertEqual(good["step_stride"], 1.)
+        xy2 = case["target2"].clone()
+        xy2[0] = float("nan")
+        bad = s._block(case["target1"], xy2, case, mask, None, None)
+        self.assertEqual(bad["step_valid_endpoints"], 7)
+        self.assertEqual(bad["step_direction"], 1.)
+        self.assertEqual(bad["step_stride"], 1.)
+
+    def test_ambiguous_assert(self):
+        row = s.evaluate_ambiguous(self.model, self.probe, noisy=False, limit=8)
+        self.assertTrue(s.assert_ambiguous(row))
+        bad = json.loads(json.dumps({k: v for k, v in row.items() if k != "audit"}))
+        bad["groups"]["latest"]["recall_correct_rate"] = .6
+        with self.assertRaises(ValueError):
+            s.assert_ambiguous(bad)
+        bad = json.loads(json.dumps({k: v for k, v in row.items() if k != "audit"}))
+        bad["groups"]["sequence"]["double_h2"] = 1
+        with self.assertRaises(ValueError):
+            s.assert_ambiguous(bad)
+
     def test_evaluate_and_assess(self):
         r1 = s.evaluate1(self.model, self.probe, noisy=False, limit=8)
         r2 = s.evaluate2(self.model, self.probe, noisy=False, limit=8)
         self.assertEqual(set(r1["groups"]), set(s.EXP1_GROUPS))
-        self.assertEqual(set(r2["groups"]), {*s.EXP2_MODES, "oracle"})
+        self.assertEqual(set(r2["groups"]), {*s.EXP2_MODES, "oracle", "pixel_cv"})
+        self.assertEqual(r2["groups"]["pixel_cv"]["double_h2"], 4)
         self.assertIn("by_speed", r1["groups"]["C"])
+        self.assertIn("step_valid_endpoints", r1["groups"]["C"])
         self.assertIn("lookup_s_total", r1["groups"]["C"])
         base1 = {k: dict(double_rate_h2=.95, coverage=.995) for k in s.EXP1_GROUPS}
         base1["A"]["double_rate_h2"] = .70
