@@ -109,3 +109,19 @@ h1,h2,h3,p,figure,dl,dd{margin:0}h1,h2,h3{letter-spacing:-.03em;line-height:1.18
 @media(max-width:46rem){.flow-hero,.flow-path+.preview .result-grid{grid-template-columns:minmax(0,1fr)} .flow-hero{gap:1.2rem;min-height:0}.flow-hero .brief h1{font-size:clamp(2.2rem,9vw,3.6rem);letter-spacing:-.04em}.flow-path a{padding:.75rem .5rem;grid-template-columns:1fr auto}.flow-path a span{grid-area:1/1}.flow-path a strong{grid-area:2/1;font-size:.87rem}.flow-path small{grid-area:3/1 / auto / span 2;line-height:1.35}.flow-path a i{grid-area:1/2}}
 :root:not([data-locale=en]) #main-en{display:none}:root[data-locale=en] #main-zh,:root:not([data-locale=en]):has(#main-en:target,#main-en :target) #main-zh{display:none}:root[data-locale=en] #main-en,:root:has(#main-en:target,#main-en :target) #main-en{display:block}
 #main-en{margin:0;padding:0;border:0}
+
+/* The homepage orients visitors; interactive previews and charts live on their own pages. */
+.home-edition{padding-block:clamp(1.65rem,5vw,4rem)}
+.home-hero{padding:clamp(1rem,4vw,2.5rem) clamp(.85rem,3.3vw,2.5rem);margin-bottom:1.1rem;border-radius:1.1rem;background:linear-gradient(120deg,var(--theme-panel),var(--theme-wash))}
+.home-hero h1{font-size:clamp(2.15rem,6vw,4.7rem);margin:.45rem 0 .8rem;text-wrap:balance;max-width:18ch}
+.home-hero p:last-child{max-width:57ch;color:var(--muted);font-size:clamp(1rem,2.1vw,1.2rem)}
+.home-routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;list-style:none;margin:0 0 clamp(1.5rem,4vw,3rem);padding:0}
+.home-routes li{background:var(--panel);border:1px solid var(--line);border-radius:.76rem;padding:.9rem 1rem}
+.home-routes li:first-child{border-color:var(--mint)}
+.home-routes h2{font-size:clamp(1rem,2.1vw,1.3rem);margin:.3rem 0 .45rem}
+.home-routes a{display:inline-flex;align-items:center;gap:.3em;min-height:44px}
+.home-routes p:last-child,.home-section>p:not(.kicker){color:var(--muted)}
+.home-section{border-top:1px solid var(--line);padding:clamp(.95rem,2.5vw,1.6rem) 0;max-width:80ch}
+.home-section h2{font-size:clamp(1.24rem,3vw,2.05rem);margin:.35rem 0 .5rem}
+.home-section>a{display:inline-flex;align-items:center;gap:.35em;min-height:44px}
+@media(max-width:43rem){.home-routes{grid-template-columns:minmax(0,1fr)}}

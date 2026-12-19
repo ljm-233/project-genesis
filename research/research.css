@@ -169,3 +169,10 @@ body:has(.edition-en:target, .edition-en :target) .edition-en { display: block; 
 .finding-method dl div { display: grid; grid-template-columns: 3.5rem minmax(0,1fr); gap: .35rem; border-top: 1px solid var(--line); padding: .6rem 0; font-size: .89rem; }
 .finding-method dt { font-weight: 710; color: var(--ink); }
 .finding-method dd { margin: 0; }
+
+/* Keep the claim, supporting evidence, and limits visually distinct. */
+.research-claim{display:grid;gap:.36rem;margin:.55rem 0 .6rem}
+.research-claim>div{display:grid;grid-template-columns:minmax(4.3rem,8ch) minmax(0,1fr);gap:.4rem;padding:.32rem 0;border-top:1px solid var(--theme-line)}
+.research-claim dt{font-weight:730;color:var(--theme-text)}
+.research-claim dd{margin:0;color:var(--theme-muted)}
+.research-evidence-links{margin:.65rem 0 1rem}

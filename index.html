@@ -8,7 +8,7 @@
 <title>创世计划 · Project Genesis | 视觉世界模型</title>
 <link rel="icon" href="data:,">
 <script src="./theme.js?v=1"></script><link rel="stylesheet" href="./theme.css?v=1">
-<link rel="stylesheet" href="./genesis-home.css?v=touch1">
+<link rel="stylesheet" href="./genesis-home.css?v=overview1">
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <link rel="stylesheet" href="./site-flow.css?v=motion1">
 <script src="./site-flow.js?v=preview1" defer></script>
@@ -17,144 +17,59 @@
 <a class="skip" href="#main-zh">跳到正文</a><a class="skip" href="#main-en" lang="en">Skip to English</a>
 
 <header class="pg-header" data-route="home"><div class="pg-shell"><a class="pg-logo" lang="en" href="./"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="./#main-zh" aria-current="page">首页</a><a href="./demo/sandbox/#sandbox-zh">实验台</a><a href="./research/#research-zh">研究结果</a><a href="./docs/#docs-zh">文档</a><a href="./about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="./#main-en" aria-current="page">Home</a><a href="./demo/sandbox/#sandbox-en">Lab</a><a href="./research/#research-en">Findings</a><a href="./docs/#docs-en">Docs</a><a href="./about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a data-lang-to="en" href="#main-en" lang="en">EN</a><a data-lang-to="zh" href="#main-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
-<main class="wrap console">
-<article lang="zh-CN" id="main-zh" class="anchor ">
-
-
-<div class="landing flow-hero">
- <section class="brief" aria-labelledby="hero-zh">
-  <p class="kicker">PROJECT GENESIS / 视觉世界模型</p>
-  <h1 id="hero-zh">只看两帧，<br>能走多远？</h1>
-  <p class="lead">给模型两张小球的画面，再拿走答案。第一步预测对了，接下来的四步还能跟上吗？</p>
-  <div class="cta-group"><a class="cta primary" href="./demo/sandbox/#sandbox-zh">打开实验工具 <span aria-hidden="true">→</span></a>
-  <a class="cta" data-home-resume href="./demo/?step=0#demo-zh">双帧入门</a></div>
-  <p class="flow-caption">开放研究 · <a href="./demo/sandbox/#sandbox-zh">自由物理沙盒 →</a></p>
- </section>
- <figure class="flow-player" data-home-player lang="zh-CN">
-  <div class="flow-top"><span><i></i>双帧介绍 / 01</span><span>教学示意</span></div>
-  <svg class="flow-scene" viewBox="0 0 440 202" role="img" aria-label="两帧观测后显示未来预测轨迹">
-   <defs><pattern id="lab-grid-zh" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#293c59" stroke-opacity=".7"/></pattern></defs>
-   <rect width="440" height="202" fill="url(#lab-grid-zh)"/>
-   <path d="M31 108H414M140 30V167" fill="none" stroke="#526585" stroke-dasharray="3 7"/>
-   <path d="M145 102H390" stroke="#7485a8" stroke-width="2" stroke-dasharray="5 8" fill="none"/>
-   <path class="flow-trail" d="M145 102H390" stroke="#b7acff" stroke-width="2.5" fill="none" pathLength="100"/>
-   <circle cx="83" cy="102" r="7" fill="#788cad"/><circle cx="145" cy="102" r="7" fill="#d2cbff"/>
-   <g fill="#8897b5" font-size="11" text-anchor="middle" font-family="system-ui"><text x="83" y="78">t−1</text><text x="145" y="78">t0</text><text x="194" y="151">1</text><text x="243" y="151">2</text><text x="292" y="151">3</text><text x="341" y="151">4</text><text x="390" y="151">5</text></g>
-   <g class="flow-ball"><circle cx="145" cy="102" r="17" fill="#a793ff" opacity=".20"/><circle cx="145" cy="102" r="8" fill="#c8baff"/></g>
-  </svg>
-  <div class="flow-controls" hidden><button class="flow-play" type="button">▶ 播放五步</button><span class="flow-step" data-home-step role="status" aria-atomic="true">0 / 5</span><a href="./demo/?step=0#demo-zh" data-lab-link>在双帧介绍中打开 ↗</a></div>
-  <figcaption>轨迹是示意，不是模型输出。</figcaption>
- </figure>
-</div>
-<section class="flow-path" aria-label="阅读路径">
- <a href="./demo/?step=0#demo-zh"><span>01</span><strong>动手看两帧</strong><small>亲手推进五步</small><i aria-hidden="true">↗</i></a>
- <a href="./research/#finding-zh"><span>02</span><strong>读实测结果</strong><small>看看模型在哪掉队</small><i aria-hidden="true">↗</i></a>
- <a href="./docs/#reproduce-zh"><span>03</span><strong>复现实验</strong><small>打开协议与读出规则</small><i aria-hidden="true">↗</i></a>
-</section>
-<section class="preview anchor" id="results-zh" aria-labelledby="diag-zh"><p class="preview-label">实测预览 <span>V4.2 / PUBLIC</span></p>
-<div class="section-head"><p class="chapter-number">01 / Public evidence</p><div><h2 id="diag-zh" class="anchor">第五步：五种干预的命中数</h2><p>V4.2 · D 组慢球第 5 步，公开样例 5 个种子 × 100 窗。显示原读出距目标不超过 0.25 m 的命中数；拒答不计命中。</p></div></div>
-<div class="result-grid">
-<div class="chart"><table class="measure"><thead><tr><th scope="col">分支</th><th scope="col">替换内容</th><th scope="col">命中 / 500</th></tr></thead>
-<tbody><tr class="autonomous"><th scope="row">PL</th><td>不替换，自主滚动</td><td><span class="hit">99 / 500</span><span class="bar" aria-hidden="true" style="--w:19.8%"><i></i></span></td></tr><tr><th scope="row">EL</th><td>只换真实当前特征</td><td><span class="hit">200 / 500</span><span class="bar" aria-hidden="true" style="--w:40.0%"><i></i></span></td></tr><tr><th scope="row">PS</th><td>只换由等长真实历史重建的状态</td><td><span class="hit">70 / 500</span><span class="bar" aria-hidden="true" style="--w:14.0%"><i></i></span></td></tr><tr><th scope="row">ES</th><td>真实当前特征与真实历史状态都换</td><td><span class="hit">453 / 500</span><span class="bar" aria-hidden="true" style="--w:90.6%"><i></i></span></td></tr><tr><th scope="row">Reset</th><td>最近两帧真实图像重做一步</td><td><span class="hit">486 / 500</span><span class="bar" aria-hidden="true" style="--w:97.2%"><i></i></span></td></tr></tbody></table><div class="axis" aria-hidden="true"><span>0</span><span>250</span><span>500</span></div></div>
-<aside class="rail"><p class="stamp">诊断不是考试</p><h3>只有 PL 完全自主</h3><p>EL、PS、ES 与 Reset 都使用额外真实观测。453 和 486 说明额外真实信息有帮助，不能当作模型的五步成绩。单换状态还让命中变少；这不是单一根因的证明。</p><p class="refs"><a href="./docs/reader.html#motion-v4-2">V4.2</a><a href="https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md">V4.2 数字出处（见 V5 草案）</a></p></aside>
-</div><dl class="signals" aria-label="研究状态"><div><dt>V4.2 / 公开诊断</dt><dd>99 / 500</dd><dd>仅 PL 是自主推演 · 慢球 H5</dd></div><div><dt>V4 / 正式考试</dt><dd>0 / 2</dd><dd>正式配对门槛通过数</dd></div><div><dt>V5 / 设计快照</dt><dd>仅设计</dd><dd>D / E 对照 · 此处不发布正式结果</dd></div></dl></section>
-<section class="research anchor" id="experiment-01-zh" aria-labelledby="scope-zh">
-<div class="section-head"><p class="chapter-number">02 / Milestones</p><div><h2 id="scope-zh" class="anchor">从辨速，到保持运动</h2><p>先只研究无外力、无碰撞的匀速小球。模拟器提供真值参考，不是实物测量。第一步会了，不代表后面四步也能保持速度。</p></div></div>
-<div id="visual-zh" class="anchor">
-<ol class="ledger">
-<li><div><strong>V1</strong><span class="status">正式实验</span></div><div><h3>一步通过，五步未稳</h3><p>5 个种子都通过第一步，平均位置误差约 0.001 m；第 2 步升到 0.519 m，第 5 步达 1.889 m。</p><p class="note"><a href="./docs/reader.html#two-frame-motion">V1 协议</a></p></div></li>
-<li><div><strong>V2 / V2.1</strong><span class="status">正式实验 + 离线诊断</span></div><div><h3>改变监督，也改变了误差</h3><p>一步组的快球平均步幅从第 1 步 1.000 m 衰减到第 5 步 0.327 m。两步组第 5 步是 0.541 m，但 55% 的快球在第一步只前进了半米。两组均未通过五步稳定门槛。</p><p class="note"><a href="./docs/reader.html#motion-v2">V2 协议</a></p></div></li>
-<li><div><strong>V3</strong><span class="status">正式实验</span></div><div><h3>先练第一步，再加入第二步</h3><p>C 先只练一步，后半程的第一、二步损失比为 80% / 20%。第 2 步在配对比较且全覆盖时，C 平均位置误差约 0.100 m，A 约 0.527 m；但 C 和 B 都未通过正式门槛。</p><p class="note"><a href="./docs/reader.html#motion-v3">V3 协议</a></p></div></li>
-<li><div><strong>V4</strong><span class="status">正式实验</span></div><div><h3>加第三步监督，按配对判分</h3><p>V4 的两项正式配对比较都未通过。接下来的 V4.1 与 V4.2 拆开检查读出、输入特征和循环状态，不重写原考试。</p><p class="note"><a href="./docs/reader.html#motion-v4">V4 协议</a></p></div></li>
-<li><div><strong>V4.1 / V4.2</strong><span class="status">公开诊断</span></div><div><h3>真历史能改善落点，但不是自主推演</h3><p>诊断固定 V4 权重，在公开样例上换输入特征或循环状态。下节逐项区分额外真实信息和自主预测。</p><p class="note"><a href="./docs/reader.html#motion-v4-1">V4.1</a> · <a href="./docs/reader.html#motion-v4-2">V4.2</a></p></div></li>
-<li><div><strong>V5</strong><span class="status">设计快照</span></div><div><h3>隐藏状态一致性设计</h3><p>设计中，正式评估仍只给开始的两帧。</p><p class="note"><a href="./docs/reader.html#motion-v5">设计快照</a></p></div></li>
-</ol></div>
-</section>
-<section class="workflow"><p class="kicker">实验流程</p><h2>从画面到可核验的结果</h2><ol class="steps"><li><span aria-hidden="true">01</span><div><h3>观察</h3><p>两张灰度图是预测器唯一看到的真实画面。</p></div></li><li><span aria-hidden="true">02</span><div><h3>推演</h3><p>用自己的预测特征继续走，不在每一步偷看真实画面。</p></div></li><li><span aria-hidden="true">03</span><div><h3>核验</h3><p>用冻结读出器评估位置、覆盖率与误差。正式得分与诊断分开。</p></div></li></ol></section><section class="research anchor" id="reproduce-zh" aria-labelledby="source-zh">
-<div class="section-head"><p class="chapter-number">03 / Open notebook</p><div><h2 id="source-zh" class="anchor">证据、协议与读物</h2><p>协议、合成预检与正式结果是三件事。公开资料足以检查实验设计；封存试卷与冻结权重不在网站上。诊断账和正式成绩不能混报。</p></div></div>
-<div class="reference-grid"><div class="prose"><h3>V5 设计：状态能不能学稳？</h3><p>V5 设计拟比较 D 与 E。E 在训练时增加循环状态一致性损失；考试时两组仍只看起始两帧。此处只保留设计快照，不发布正式实验结果。</p><p class="refs"><a href="./docs/reader.html#motion-v5">V5 设计快照</a><a href="./docs/#docs-zh">文档中心</a><a href="./docs/GENESIS_TEXTBOOK.html">读 12 章教材（中文）</a></p></div>
-<aside class="rule-inset"><p class="stamp">仅供归档对照</p><h3>归档：实验 00</h3><p>旧实验和旧 8×8 视觉原型保留作归档对照，不是当前的视觉成绩。实验 00 吃球心坐标和动作，误差单位是格；不能和本页的米制误差直接比较。</p><p class="refs"><a href="https://github.com/ljm-233/project-genesis/blob/a61cf1cac76e2b1a2a8154a6dc4ee4c312b988bf/docs/experiments.md">归档实验协议</a><a href="./trajectory.svg">归档轨迹图</a></p></aside><figure class="diagram" id="diagram-zh">
-<p class="fig-label">实验接口 / 2 → 5</p>
-<svg role="img" aria-labelledby="diagram-title-zh" viewBox="0 0 464 178" xmlns="http://www.w3.org/2000/svg">
-<title id="diagram-title-zh">两张历史画面 → 五步自主推演</title>
-<g fill="none" stroke="#9ea9ba" stroke-width="1"><path d="M234 37H453M234 67H453M234 97H453M234 127H453M234 157H453M234 37V157M274 37V157M314 37V157M354 37V157M394 37V157M434 37V157" opacity=".46"/><rect x="1" y="59" width="94" height="87"/><rect x="108" y="46" width="94" height="87"/></g>
-<g fill="var(--theme-accent)"><circle cx="30" cy="111" r="8"/><circle cx="150" cy="89" r="8"/></g>
-<path d="M211 93h25m-8-7 8 7-8 7" fill="none" stroke="#5143d8" stroke-width="2"/>
-<path d="M253 128 295 111 337 94 379 77 421 60" fill="none" stroke="#ac5724" stroke-width="2.5" stroke-dasharray="5 4"/>
-<g fill="var(--theme-page)" stroke="var(--amber)" stroke-width="2"><circle cx="253" cy="128" r="6"/><circle cx="295" cy="111" r="6"/><circle cx="337" cy="94" r="6"/><circle cx="379" cy="77" r="6"/><circle cx="421" cy="60" r="6"/></g>
-<g fill="var(--theme-text)" style="font:600 12px system-ui"><text x="1" y="23">两张历史画面</text><text x="234" y="23">五步自主推演</text><text x="2" y="164">t − 1</text><text x="108" y="164">t</text><text x="246" y="164">+1</text><text x="288" y="164">+2</text><text x="330" y="164">+3</text><text x="372" y="164">+4</text><text x="414" y="164">+5</text></g>
-</svg><figcaption>示意图，不是结果。虚线是对未来特征的预测，经冻结读出器映成球心坐标；推演时不再喂真帧。</figcaption></figure></div>
-</section>
-<section class="finish"><p class="kicker">PROJECT GENESIS</p><h2>从公开资料开始</h2><div class="cta-group"><a class="cta primary" href="./demo/sandbox/#sandbox-zh">打开实验工具 →</a><a class="cta" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></div></section></article>
-<article lang="en" id="main-en" class="anchor translation">
-
-
-
-<div class="landing flow-hero">
- <section class="brief" aria-labelledby="hero-en">
-  <p class="kicker">PROJECT GENESIS / VISUAL WORLD MODELS</p>
-  <h1 id="hero-en">Two frames. <br>How far can we see?</h1>
-  <p class="lead">Show a model two frames of a moving ball, then hide the answers. It can get the first step right. Can it keep up for four more?</p>
-  <div class="cta-group"><a class="cta primary" href="./demo/sandbox/#sandbox-en">Open the physics lab <span aria-hidden="true">→</span></a>
-  <a class="cta" data-home-resume href="./demo/?step=0#demo-en">Two-frame introduction</a></div>
-  <p class="flow-caption">Open research · <a href="./demo/sandbox/#sandbox-en">Open the physics sandbox →</a></p>
- </section>
- <figure class="flow-player" data-home-player lang="en">
-  <div class="flow-top"><span><i></i>Two-frame introduction / 01</span><span>ILLUSTRATION</span></div>
-  <svg class="flow-scene" viewBox="0 0 440 202" role="img" aria-label="Two observations followed by a schematic prediction">
-   <defs><pattern id="lab-grid-en" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#293c59" stroke-opacity=".7"/></pattern></defs>
-   <rect width="440" height="202" fill="url(#lab-grid-en)"/>
-   <path d="M31 108H414M140 30V167" fill="none" stroke="#526585" stroke-dasharray="3 7"/>
-   <path d="M145 102H390" stroke="#7485a8" stroke-width="2" stroke-dasharray="5 8" fill="none"/>
-   <path class="flow-trail" d="M145 102H390" stroke="#b7acff" stroke-width="2.5" fill="none" pathLength="100"/>
-   <circle cx="83" cy="102" r="7" fill="#788cad"/><circle cx="145" cy="102" r="7" fill="#d2cbff"/>
-   <g fill="#8897b5" font-size="11" text-anchor="middle" font-family="system-ui"><text x="83" y="78">t−1</text><text x="145" y="78">t0</text><text x="194" y="151">1</text><text x="243" y="151">2</text><text x="292" y="151">3</text><text x="341" y="151">4</text><text x="390" y="151">5</text></g>
-   <g class="flow-ball"><circle cx="145" cy="102" r="17" fill="#a793ff" opacity=".20"/><circle cx="145" cy="102" r="8" fill="#c8baff"/></g>
-  </svg>
-  <div class="flow-controls" hidden><button class="flow-play" type="button">▶ Play five steps</button><span class="flow-step" data-home-step role="status" aria-atomic="true">0 / 5</span><a href="./demo/?step=0#demo-en" data-lab-link>Open the introduction ↗</a></div>
-  <figcaption>The trajectory is an illustration, not model output.</figcaption>
- </figure>
-</div>
-<section class="flow-path" aria-label="Reading path">
- <a href="./demo/?step=0#demo-en"><span>01</span><strong>Try two frames</strong><small>Step through a trajectory</small><i aria-hidden="true">↗</i></a>
- <a href="./research/#finding-en"><span>02</span><strong>Check the evidence</strong><small>See where the model falls behind</small><i aria-hidden="true">↗</i></a>
- <a href="./docs/#reproduce-en"><span>03</span><strong>Reproduce the test</strong><small>Open the protocol and readout rules</small><i aria-hidden="true">↗</i></a>
-</section>
-<section class="preview anchor" id="results-en" aria-labelledby="diag-en"><p class="preview-label">MEASURED PREVIEW <span>V4.2 / PUBLIC</span></p>
-<div class="section-head"><p class="chapter-number">01 / Public evidence</p><div><h2 id="diag-en" class="anchor">Step five: hits across five interventions</h2><p>V4.2 · Arm D, slow balls, step five. Public set: five seeds × 100 windows. Counts are positions within 0.25 m using the original readout; abstentions do not count as hits.</p></div></div>
-<div class="result-grid">
-<div class="chart"><table class="measure"><thead><tr><th scope="col">Branch</th><th scope="col">What changes</th><th scope="col">Hits / 500</th></tr></thead>
-<tbody><tr class="autonomous"><th scope="row">PL</th><td>Nothing; free rollout</td><td><span class="hit">99 / 500</span><span class="bar" aria-hidden="true" style="--w:19.8%"><i></i></span></td></tr><tr><th scope="row">EL</th><td>Only the current feature, from a real frame</td><td><span class="hit">200 / 500</span><span class="bar" aria-hidden="true" style="--w:40.0%"><i></i></span></td></tr><tr><th scope="row">PS</th><td>Only recurrent state from equal-length real history</td><td><span class="hit">70 / 500</span><span class="bar" aria-hidden="true" style="--w:14.0%"><i></i></span></td></tr><tr><th scope="row">ES</th><td>Both real current feature and real-history state</td><td><span class="hit">453 / 500</span><span class="bar" aria-hidden="true" style="--w:90.6%"><i></i></span></td></tr><tr><th scope="row">Reset</th><td>One step from the last two real frames</td><td><span class="hit">486 / 500</span><span class="bar" aria-hidden="true" style="--w:97.2%"><i></i></span></td></tr></tbody></table><div class="axis" aria-hidden="true"><span>0</span><span>250</span><span>500</span></div></div>
-<aside class="rail"><p class="stamp">Diagnostic, not a score</p><h3>Only PL is autonomous</h3><p>EL, PS, ES and Reset use extra real observations. The 453 and 486 hits are diagnostic, not autonomous five-step scores. State substitution alone reduces hits, so the table cannot identify a single cause.</p><p class="refs"><a href="./docs/reader.html?lang=en#motion-v4-2">V4.2 (original)</a><a href="https://github.com/ljm-233/project-genesis/blob/08a5506e84cef8708ca179a46fe5056f8e80de89/docs/motion-v5.md">V4.2 counts (in V5 draft)</a></p></aside>
-</div><dl class="signals" aria-label="Research status"><div><dt>V4.2 / PUBLIC DIAGNOSTIC</dt><dd>99 / 500</dd><dd>PL only · autonomous slow-ball H5</dd></div><div><dt>V4 / FORMAL EXAM</dt><dd>0 / 2</dd><dd>Prespecified paired comparisons passed</dd></div><div><dt>V5 / DESIGN SNAPSHOT</dt><dd>Design only</dd><dd>D / E comparison · formal results not published here</dd></div></dl></section>
-<section class="research anchor" id="experiment-01-en" aria-labelledby="scope-en">
-<div class="section-head"><p class="chapter-number">02 / Milestones</p><div><h2 id="scope-en" class="anchor">Reading speed is not keeping it</h2><p>We isolate constant-velocity ball motion with no external force and no collisions. The simulator supplies the reference; these are not physical measurements. Getting step one right does not mean speed survives the next four.</p></div></div>
-<div id="visual-en" class="anchor">
-<ol class="ledger">
-<li><div><strong>V1</strong><span class="status">Formal experiment</span></div><div><h3>One step passed; five were unstable</h3><p>All five seeds passed step one at about 0.001 m mean position error. Error rose to 0.519 m at step two and 1.889 m at step five.</p><p class="note"><a href="./docs/reader.html?lang=en#two-frame-motion">V1 protocol (original)</a></p></div></li>
-<li><div><strong>V2 / V2.1</strong><span class="status">Formal run + offline analysis</span></div><div><h3>Changing supervision changed the error</h3><p>The one-step arm's fast-ball travel fell from 1.000 m on step one to 0.327 m on step five. The two-step arm reached 0.541 m on step five, but 55% of fast-ball predictions traveled only half a meter on step one. Neither arm met the five-step gate.</p><p class="note"><a href="./docs/reader.html?lang=en#motion-v2">V2 protocol (original)</a></p></div></li>
-<li><div><strong>V3</strong><span class="status">Formal experiment</span></div><div><h3>Start with one step, then add the second</h3><p>C starts with one-step loss, then weights steps one and two 80/20. In a paired comparison with full coverage at step two, mean position error was about 0.100 m for C and 0.527 m for A. Neither C nor B passed formal acceptance.</p><p class="note"><a href="./docs/reader.html?lang=en#motion-v3">V3 protocol (original)</a></p></div></li>
-<li><div><strong>V4</strong><span class="status">Formal experiment</span></div><div><h3>Third-step supervision and paired scoring</h3><p>Neither prespecified V4 paired comparison passed. V4.1 and V4.2 then probed the readout, incoming features and recurrent state without rewriting the original exam.</p><p class="note"><a href="./docs/reader.html?lang=en#motion-v4">V4 protocol (original)</a></p></div></li>
-<li><div><strong>V4.1 / V4.2</strong><span class="status">Public diagnosis</span></div><div><h3>Real history helps, but it is not autonomous</h3><p>The diagnostics freeze V4 weights and replace features or state on a public set. The next section separates extra observations from free rollout.</p><p class="note"><a href="./docs/reader.html?lang=en#motion-v4-1">V4.1 (original)</a> · <a href="./docs/reader.html?lang=en#motion-v4-2">V4.2 (original)</a></p></div></li>
-<li><div><strong>V5</strong><span class="status">Design only</span></div><div><h3>Hidden-state consistency design</h3><p>The design starts evaluation with just two frames.</p><p class="note"><a href="./docs/reader.html?lang=en#motion-v5">Design snapshot (original)</a></p></div></li>
-</ol></div>
-</section>
-<section class="workflow"><p class="kicker">EXPERIMENT WORKFLOW</p><h2>From frames to evidence</h2><ol class="steps"><li><span aria-hidden="true">01</span><div><h3>Observe</h3><p>Start from two grayscale frames, with no other true observations.</p></div></li><li><span aria-hidden="true">02</span><div><h3>Predict</h3><p>Roll forward from predicted features without looking at later real frames.</p></div></li><li><span aria-hidden="true">03</span><div><h3>Verify</h3><p>Use the frozen readout to check positions, coverage and error. Keep diagnosis separate from formal scoring.</p></div></li></ol></section><section class="research anchor" id="reproduce-en" aria-labelledby="source-en">
-<div class="section-head"><p class="chapter-number">03 / Open notebook</p><div><h2 id="source-en" class="anchor">Sources, protocols and reading</h2><p>A protocol, a synthetic preflight and a formal result are different things. Public material lets readers inspect the design; the sealed test sets and frozen weights are not hosted here. Diagnostics do not replace a formal score.</p></div></div>
-<div class="reference-grid"><div class="prose"><h3>V5 design: can training stabilize state?</h3><p>The proposed V5 compares D with E. E adds a recurrent-state consistency loss during training; both arms still receive only the initial two frames at evaluation. This page preserves the design snapshot and does not publish formal results.</p><p class="refs"><a href="./docs/reader.html?lang=en#motion-v5">V5 design snapshot (original)</a><a href="./docs/#docs-en">Docs center</a><a href="./docs/GENESIS_TEXTBOOK.html">12-chapter textbook (Chinese)</a></p></div>
-<aside class="rule-inset"><p class="stamp">Archive only</p><h3>Archive: Experiment 00</h3><p>The old experiment and 8×8 visual prototype remain archived, not current visual evidence. Experiment 00 takes ball-center coordinates and actions and reports error in grid cells, unlike this page's meter-based measures.</p><p class="refs"><a href="https://github.com/ljm-233/project-genesis/blob/a61cf1cac76e2b1a2a8154a6dc4ee4c312b988bf/docs/experiments.en.md">Archived protocol</a><a href="./trajectory.en.svg">Archived trajectory</a></p></aside><figure class="diagram" id="diagram-en">
-<p class="fig-label">MODEL INTERFACE / 2 → 5</p>
-<svg role="img" aria-labelledby="diagram-title-en" viewBox="0 0 464 178" xmlns="http://www.w3.org/2000/svg">
-<title id="diagram-title-en">2 observed frames → 5 predicted steps</title>
-<g fill="none" stroke="#9ea9ba" stroke-width="1"><path d="M234 37H453M234 67H453M234 97H453M234 127H453M234 157H453M234 37V157M274 37V157M314 37V157M354 37V157M394 37V157M434 37V157" opacity=".46"/><rect x="1" y="59" width="94" height="87"/><rect x="108" y="46" width="94" height="87"/></g>
-<g fill="var(--theme-accent)"><circle cx="30" cy="111" r="8"/><circle cx="150" cy="89" r="8"/></g>
-<path d="M211 93h25m-8-7 8 7-8 7" fill="none" stroke="#5143d8" stroke-width="2"/>
-<path d="M253 128 295 111 337 94 379 77 421 60" fill="none" stroke="#ac5724" stroke-width="2.5" stroke-dasharray="5 4"/>
-<g fill="var(--theme-page)" stroke="var(--amber)" stroke-width="2"><circle cx="253" cy="128" r="6"/><circle cx="295" cy="111" r="6"/><circle cx="337" cy="94" r="6"/><circle cx="379" cy="77" r="6"/><circle cx="421" cy="60" r="6"/></g>
-<g fill="var(--theme-text)" style="font:600 12px system-ui"><text x="1" y="23">2 observed frames</text><text x="234" y="23">5 predicted steps</text><text x="2" y="164">t − 1</text><text x="108" y="164">t</text><text x="246" y="164">+1</text><text x="288" y="164">+2</text><text x="330" y="164">+3</text><text x="372" y="164">+4</text><text x="414" y="164">+5</text></g>
-</svg><figcaption>Schematic, not result data. A frozen readout maps predicted features to ball centers. Free rollout gets no new true frames.</figcaption></figure></div>
-</section>
-<section class="finish"><p class="kicker">PROJECT GENESIS</p><h2>Start with the public record</h2><div class="cta-group"><a class="cta primary" href="./demo/sandbox/#sandbox-en">Open the physics lab →</a><a class="cta" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></div></section></article>
+<main class="wrap home-overview">
+<article lang="zh-CN" id="main-zh" class="anchor home-edition">
+  <header class="home-hero" aria-labelledby="hero-zh">
+    <p class="kicker">PROJECT GENESIS / 视觉世界模型</p>
+    <h1 id="hero-zh">让模型从画面里学会预测</h1>
+    <p>创世计划从一个受控的小球实验开始：给模型看过去的画面，让它预测下一刻，再检查它能把运动推演多远。</p>
+  </header>
+  <ul class="home-routes">
+    <li><p class="kicker">01 / 动手实验</p><h2><a data-journey href="./demo/sandbox/#sandbox-zh">打开物理实验台 <span aria-hidden="true">↗</span></a></h2><p>自己设定初始条件、施力和墙面，再固定一组条件做对照。实验台按已知规则计算，不运行模型。</p></li>
+    <li><p class="kicker">02 / 了解原理</p><h2><a class="anchor" id="lab-grid-zh" data-journey href="./demo/#demo-zh">看双帧教学演示 <span aria-hidden="true">↗</span></a></h2><p>跟着五个检查点，看小偏差怎样累积。这里的轨迹是教学示意，不是实验数据。</p></li>
+    <li><p class="kicker">03 / 查验证据</p><h2><a data-journey href="./research/#timeline-zh">查看实测结果 <span aria-hidden="true">↗</span></a></h2><p>单步准确，不等于能连续推演。看哪些结果通过了正式门槛，以及冻结诊断能说明什么。</p></li>
+  </ul>
+  <section class="home-section anchor" id="results-zh" aria-labelledby="diag-zh">
+    <p class="kicker">PUBLIC EVIDENCE</p><h2 class="anchor" id="diag-zh">单步准确，不等于能连续推演</h2>
+    <p>在 V1 的受控场景里，五个种子都通过了第一步；接下来不给真实画面，模型必须用自己的预测继续推演，误差随步数增长。后来实验把自主预测、额外观测干预和无效输出分别记录。</p>
+    <a href="./research/#finding-zh" data-journey>查看正式记录和公开样例诊断 <span aria-hidden="true">→</span></a>
+  </section>
+  <section class="home-section anchor" id="experiment-01-zh" aria-labelledby="scope-zh">
+    <p class="kicker">RESEARCH SCOPE</p><h2 class="anchor" id="scope-zh">现在实际在研究什么？</h2>
+    <div class="anchor" id="diagram-zh"><p class="anchor" id="visual-zh"><span class="anchor" id="diagram-title-zh">先只研究无外力、无碰撞的匀速小球。模型从灰度历史画面学习，不直接读取坐标和速度；冻结后再用读出器把预测特征转成可评分的球心。当前结果不能证明模型会处理重力、碰撞或规划。</span></p></div>
+  </section>
+  <section class="home-section anchor" id="reproduce-zh" aria-labelledby="source-zh">
+    <p class="kicker">OPEN NOTEBOOK</p><h2 class="anchor" id="source-zh">设计、教材和复现</h2>
+    <p>在站内阅读研究协议和创世教材。旧坐标实验与 8×8 原型保留为归档，不与当前视觉成绩混算。</p>
+    <a href="./docs/#docs-zh" data-journey>打开站内文档 <span aria-hidden="true">→</span></a>
+  </section>
+</article>
+<article lang="en" id="main-en" class="anchor home-edition">
+  <header class="home-hero" aria-labelledby="hero-en">
+    <p class="kicker">PROJECT GENESIS / VISUAL WORLD MODEL</p>
+    <h1 id="hero-en">Learning to predict from images</h1>
+    <p>Project Genesis starts with a controlled ball experiment: show the model past frames, ask it what comes next, and check how far it can roll the motion forward.</p>
+  </header>
+  <ul class="home-routes">
+    <li><p class="kicker">01 / Try an experiment</p><h2><a data-journey href="./demo/sandbox/#sandbox-en">Open the physics lab <span aria-hidden="true">↗</span></a></h2><p>Set initial conditions, forces and walls, then pin one setup for comparison. The lab uses known rules, not a learned model.</p></li>
+    <li><p class="kicker">02 / Learn the idea</p><h2><a class="anchor" id="lab-grid-en" data-journey href="./demo/#demo-en">Explore the two-frame tutorial <span aria-hidden="true">↗</span></a></h2><p>Use five checkpoints to see how small errors can compound. The trajectories are illustrations, not experimental data.</p></li>
+    <li><p class="kicker">03 / Read the evidence</p><h2><a data-journey href="./research/#timeline-en">View measured results <span aria-hidden="true">↗</span></a></h2><p>An accurate first step does not guarantee a stable rollout. See which results met formal criteria and what frozen diagnostics can tell us.</p></li>
+  </ul>
+  <section class="home-section anchor" id="results-en" aria-labelledby="diag-en">
+    <p class="kicker">PUBLIC EVIDENCE</p><h2 class="anchor" id="diag-en">An accurate first step does not guarantee a stable rollout</h2>
+    <p>All five seeds passed the first step in the controlled V1 setting. When the model had to roll forward on its own predictions without new true frames, error grew over time. Later experiments report autonomous predictions, extra-observation interventions, and invalid outputs separately.</p>
+    <a href="./research/#finding-en" data-journey>See formal results and public diagnostics <span aria-hidden="true">→</span></a>
+  </section>
+  <section class="home-section anchor" id="experiment-01-en" aria-labelledby="scope-en">
+    <p class="kicker">RESEARCH SCOPE</p><h2 class="anchor" id="scope-en">What are we testing now?</h2>
+    <div class="anchor" id="diagram-en"><p class="anchor" id="visual-en"><span class="anchor" id="diagram-title-en">We start with a ball moving at constant velocity, with no external forces or collisions. The model learns from grayscale frame history without direct access to coordinates or velocity. After training, a frozen-model readout maps predicted features to ball centers. Current results do not establish competence with gravity, collisions, or planning.</span></p></div>
+  </section>
+  <section class="home-section anchor" id="reproduce-en" aria-labelledby="source-en">
+    <p class="kicker">OPEN NOTEBOOK</p><h2 class="anchor" id="source-en">Design, textbook and replication</h2>
+    <p>Read research protocols and the Genesis textbook on this site. The old coordinate experiment and 8×8 prototype are archived separately from current visual results.</p>
+    <a href="./docs/#docs-en" data-journey>Browse on-site documentation <span aria-hidden="true">→</span></a>
+  </section>
+</article>
 </main>
 
 <footer class="pg-footer"><div class="pg-shell"><div><strong lang="en">PROJECT GENESIS</strong><span>Open research · AGPL-3.0-only</span></div><nav class="pg-foot-nav" lang="zh-CN" aria-label="页脚"><a href="./demo/sandbox/#sandbox-zh">实验台</a><a href="./research/#finding-zh">实测结果</a><a href="./docs/#reproduce-zh">复现实验</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">许可</a></nav><nav class="pg-foot-nav" lang="en" aria-label="Footer"><a href="./demo/sandbox/#sandbox-en">Lab</a><a href="./research/#finding-en">Findings</a><a href="./docs/#reproduce-en">Reproduce</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">License</a></nav></div></footer>

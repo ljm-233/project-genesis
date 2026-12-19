@@ -14,32 +14,34 @@
 <script src="../site-flow.js?v=motion1" defer></script>
 </head>
 <body>
-  <a class="skip skip--zh" href="#learn-zh">跳到主要内容</a>
-  <a class="skip skip--en" href="#learn-en" lang="en">Skip to main content</a>
+  <a class="skip skip--zh" href="#guide-zh">跳到主要内容</a>
+  <a class="skip skip--en" href="#guide-en" lang="en">Skip to main content</a>
 
   <header class="pg-header" data-route="docs"><div class="pg-shell"><a class="pg-logo" lang="en" href="../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../#main-zh">首页</a><a href="../demo/sandbox/#sandbox-zh">实验台</a><a href="../research/#research-zh">研究结果</a><a href="../docs/#docs-zh" aria-current="page">文档</a><a href="../about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="../#main-en">Home</a><a href="../demo/sandbox/#sandbox-en">Lab</a><a href="../research/#research-en">Findings</a><a href="../docs/#docs-en" aria-current="page">Docs</a><a href="../about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a data-lang-to="en" href="#docs-en" lang="en">EN</a><a data-lang-to="zh" href="#docs-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
 <main id="docs-zh" class="edition edition--zh" lang="zh-CN" tabindex="-1">
-<nav class="doc-tabs" aria-label="文档导航"><a href="./#docs-zh" aria-current="page">文档中心</a><a href="./reader.html">协议与参考</a><a href="./GENESIS_TEXTBOOK.html">教材</a></nav>
+<nav class="doc-tabs" aria-label="文档导航"><a href="./#docs-zh" aria-current="page">文档中心</a><a href="#learn-zh">教材与练习</a><a href="#reproduce-zh">CPU 自检</a><a href="./reader.html">协议与参考</a></nav>
 
     <div class="portal">
       <aside class="side" aria-label="文档目录">
         <p class="side-label">文档目录</p>
         <div class="search" hidden data-results="条结果" data-empty="未找到匹配内容"><label for="filter-zh">搜索文档</label><input id="filter-zh" type="search" aria-describedby="search-help-zh" placeholder="搜标题或关键词"><p class="search-help" id="search-help-zh">输入关键词，Tab 选择结果，Esc 清空。</p><p class="search-status" role="status"></p><ul id="search-results-zh" class="search-results" aria-label="搜索结果" hidden></ul><button class="search-more" type="button" aria-controls="search-results-zh" hidden>显示全部结果</button></div>
-        <details class="toc-mobile"><summary>本页目录</summary><nav class="toc" aria-label="本页目录"><a href="#guide-zh">开始跟读</a><a href="#learn-zh">教材与基础</a><a href="#library-zh">文档索引</a><a href="#research-zh">实验协议</a><a href="#reproduce-zh">复现步骤</a><a href="#archive-zh">历史归档</a></nav></details>
-        <nav class="toc toc-desktop" aria-label="本页目录"><a href="#guide-zh">开始跟读</a><a href="#learn-zh">教材与基础</a><a href="#library-zh">文档索引</a><a href="#research-zh">实验协议</a><a href="#reproduce-zh">复现步骤</a><a href="#archive-zh">历史归档</a></nav>
+        <details class="toc-mobile"><summary>本页目录</summary><nav class="toc" aria-label="本页目录"><a href="#guide-zh">按目的进入</a><a href="#learn-zh">教材与练习</a><a href="#reproduce-zh">公开自检</a><a href="#research-zh">实验协议</a><a href="#library-zh">参考资料</a><a href="#archive-zh">历史归档</a></nav></details>
+        <nav class="toc toc-desktop" aria-label="本页目录"><a href="#guide-zh">按目的进入</a><a href="#learn-zh">教材与练习</a><a href="#reproduce-zh">公开自检</a><a href="#research-zh">实验协议</a><a href="#library-zh">参考资料</a><a href="#archive-zh">历史归档</a></nav>
       </aside>
       <div class="content">
     <div class="cover">
       <p class="kicker">PROJECT GENESIS <span>METHODS / DOCS</span></p>
-      <h1>创世计划文档</h1><p class="lede">双帧怎样变成预测？先看小球怎么走，再读公开诊断为何比较两种输入。最后在自己的电脑上复查计算链路。</p>
-      <div class="actions"><a class="action action-main" href="#guide-zh">开始跟读 ↓</a><a class="action" href="#reproduce-zh">直接复查</a></div>
+      <h1>读懂方法，亲手复现</h1><p class="lede">用教材理解画面怎样变成预测，或按公开协议在本机检查计算链路。这里不是成绩页，也不提供私有权重或封存考试。</p>
     </div>
     <section id="guide-zh" class="section guide" aria-labelledby="guide-title-zh">
-      <div class="section-heading"><p class="minor">新手路线</p><h2 id="guide-title-zh">从播放到复查</h2><p>三个入口按顺序读，也可直接跳到你要的那一步。</p></div>
-      <ol class="ledger guided"><li><span class="index" aria-hidden="true">01</span><div><h3>观察两帧</h3><p>操作第 1 至第 5 步，辨认模拟参考与教学示意。</p></div><a data-journey href="../demo/?step=0#demo-zh">打开双帧介绍 <span aria-hidden="true">↗</span></a></li><li><span class="index" aria-hidden="true">02</span><div><h3>读懂偏差</h3><p>实际在 V4.2 测到了什么？为什么额外观察不能算自主能力？</p></div><a data-journey href="../research/#finding-zh">查看实测发现 <span aria-hidden="true">↗</span></a></li><li><span class="index" aria-hidden="true">03</span><div><h3>验证流程</h3><p>在固定版本上运行 CPU 合成自检，不读取私人存档。</p></div><a href="#reproduce-zh">前往复现步骤 <span aria-hidden="true">↗</span></a></li></ol>
+      <div class="section-heading"><h2 id="guide-title-zh">按目的进入</h2><p>两条路径互不依赖。不确定从哪里开始，就先读教材。</p></div>
+      <ul class="ledger guided">
+        <li><span class="index" aria-hidden="true">01</span><div><h3>我想学习</h3><p>从小球的位移和速度开始，再看模型、误差与对照。教材提供站内阅读、练习和离线版。</p></div><a href="#learn-zh">去教材与练习 <span aria-hidden="true">↓</span></a></li>
+        <li><span class="index" aria-hidden="true">02</span><div><h3>我想复现</h3><p>先跑公开的 V4.2 CPU 合成自检，验证计算链路；正式成绩和已发布的聚合数字不在此复算。</p></div><a href="#reproduce-zh">去 CPU 自检 <span aria-hidden="true">↓</span></a></li>
+      </ul>
     </section>
     <section id="learn-zh" class="section" aria-labelledby="learn-title-zh">
-      <div class="section-heading"><p class="minor">01 / STUDY</p><h2 id="learn-title-zh">从基础读起</h2><p>先学会手算和复算，再看模型与实验。数字是章节范围，00 是入门清单。</p></div>
+      <div class="section-heading"><p class="minor">LEARN</p><h2 id="learn-title-zh">学习：教材与练习</h2><p>教材从手算和 Python 开始，延伸到模型与实验。数字是章节范围，00 是入门清单。</p></div>
       <div class="book"><div class="actions"><a class="action action-main" href="./GENESIS_TEXTBOOK.html">在线读教材</a><a class="action" href="./GENESIS_TEXTBOOK.html#genesis-练习册--一颗球的五秒钟">做配套练习</a><a class="action" href="./GENESIS_TEXTBOOK.html" download="GENESIS_TEXTBOOK.html">下载离线版（含练习）</a></div><p class="caption">教材为中文，共 12 章，附四站练习和可展开的答案。离线版可直接打开；外部参考需要联网。</p></div>
       <ol class="ledger">
         <li><span class="index">00</span><div><h3>入门自测</h3><p>先检查速度、单位、数组和误差，标记不熟的概念。</p></div><a href="./reader.html#genesis-prerequisites">基础清单（中文）</a></li>
@@ -50,19 +52,18 @@
       </ol>
       <p class="caption"><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/GENESIS_TEXTBOOK.md">查看教材 Markdown 源文（固定提交）</a></p>
     </section>
-    <section id="library-zh" class="section" aria-labelledby="library-title-zh">
-      <div class="section-heading"><p class="minor">02 / LIBRARY</p><h2 id="library-title-zh">主分支书库</h2><p>以主分支的固定快照为准，方便复查。实验分支上的版本另列在下一节。 <code>d01adb5</code></p></div>
-      <ul class="library">
-        <li><h3><a href="./reader.html#vision">项目路线图</a></h3><p>从小球预测走向动作条件、规划与世界模型。</p></li>
-        <li><h3><a href="./reader.html#experiments">实验索引</a></h3><p>区分问题、实验设置和可支持的结论。</p></li>
-        <li><h3><a href="./reader.html#shared-visual-world-model">共享视觉模型</a></h3><p>查输入、输出、潜在特征与自由滚动接口。</p></li>
-        <li><h3><a href="./reader.html#physics-quantities">物理量与单位</a></h3><p>先核对物理量、单位和数据来源。</p></li>
-        <li><h3><a href="./reader.html#exact-wall-contact">解析墙面接触</a></h3><p>对照零重力下的墙面接触。</p></li>
-        <li><h3><a href="./reader.html#curriculum-preflight">课程预检</a></h3><p>区分烟测、预检与正式训练。</p></li>
-      </ul>
+    <section id="reproduce-zh" class="section reproduce" aria-labelledby="reproduce-title-zh">
+      <div class="section-heading"><p class="minor">CHECK / V4.2</p><h2 id="reproduce-title-zh">复现公开合成自检</h2><p>这是对 V4.2 计算链路的复查，不是重算正式成绩，也不等于复现已经公布的聚合数字。</p></div>
+      <p>在独立工作树检出下列协议链接锁定的提交，确认工作树干净；在已安装 PyTorch 的 Python 环境中运行。</p>
+      <div class="command-bar"><button type="button" class="copy-check" hidden data-ok="已复制" data-selected="已选中，请手动复制。" data-manual="请从下方手动选择并复制命令。">复制命令</button><span role="status" class="copy-status"></span></div><pre tabindex="0"><code>git rev-parse HEAD
+git status --short
+python -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v
+python -B -m experiments.motion_v42 self-test</code></pre>
+      <p>预期：6 项专项测试通过、无跳过；自检退出码为 0、pl_reference_match 为 true，优化器更新和存档读取均为 0。任一步不符就停下。</p>
+      <p class="follow"><a href="./reader.html#motion-v4-2">站内阅读完整协议 →</a><a href="./reader.html#motion-v4-2--dot-%E6%89%A7%E8%A1%8C">直达执行步骤 →</a><a data-journey href="../research/#finding-zh">回看具体实测与限制</a><a href="#research-zh">按版本查实验协议 →</a></p>
     </section>
     <section id="research-zh" class="section" aria-labelledby="research-title-zh">
-      <div class="section-heading"><p class="minor">03 / RESEARCH</p><h2 id="research-title-zh">按版本查实验协议</h2><p>V1–V4 是已实测的实验，V4.1–V4.2 是公开合成数据上的事后诊断。协议按提交固定；成绩、诊断和计划分开读。</p></div>
+      <div class="section-heading"><p class="minor">PROTOCOLS</p><h2 id="research-title-zh">复现：按版本查实验协议</h2><p>V1–V4 是已实测的实验，V4.1–V4.2 是公开合成数据上的事后诊断。协议按提交固定；成绩、诊断和计划分开读。</p></div>
       <ol class="ledger protocols">
         <li><span class="index">V1</span><div><h3>两帧预测</h3><p>从可辨识的历史出发，分开验收首步和自由滚动。</p><small class="doc-revision">固定版本 <code>36de8eb</code></small></div><a class="doc-read-link" href="./reader.html#two-frame-motion">读 V1 协议 →</a></li>
         <li><span class="index">V2</span><div><h3>一步与两步监督</h3><p>配对比较监督长度；不把真实历史重置计作自主成绩。</p><small class="doc-revision">固定版本 <code>55f7718</code></small></div><a class="doc-read-link" href="./reader.html#motion-v2">读 V2 协议 →</a></li>
@@ -73,15 +74,16 @@
       </ol>
       <div class="proposal"><p class="minor">V5 / 设计快照</p><h3>隐藏状态一致性</h3><p>拟比较三步监督对照与加入状态一致性损失的实验组。这里保留固定版本的设计，本页不发布正式结果。</p><small class="doc-revision">固定版本 <code>08a5506</code></small><a class="doc-read-link" href="./reader.html#motion-v5">读 V5 方案 →</a></div>
     </section>
-    <section id="reproduce-zh" class="section reproduce" aria-labelledby="reproduce-title-zh">
-      <div class="section-heading"><p class="minor">CHECK / V4.2</p><h2 id="reproduce-title-zh">复现公开合成自检</h2><p>这是对 V4.2 计算链路的复查，不是重算正式成绩，也不等于复现已经公布的聚合数字。</p></div>
-      <p>在独立工作树检出下列协议链接锁定的提交，确认工作树干净；在已安装 PyTorch 的 Python 环境中运行。</p>
-      <div class="command-bar"><button type="button" class="copy-check" hidden data-ok="已复制" data-selected="已选中，请手动复制。" data-manual="请从下方手动选择并复制命令。">复制命令</button><span role="status" class="copy-status"></span></div><pre tabindex="0"><code>git rev-parse HEAD
-git status --short
-python -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v
-python -B -m experiments.motion_v42 self-test</code></pre>
-      <p>预期：6 项专项测试通过、无跳过；自检退出码为 0、pl_reference_match 为 true，优化器更新和存档读取均为 0。任一步不符就停下。</p>
-      <p class="follow"><a href="./reader.html#motion-v4-2">站内阅读完整协议 →</a><a href="./reader.html#motion-v4-2--dot-%E6%89%A7%E8%A1%8C">直达执行步骤 →</a><a data-journey href="../research/#finding-zh">回看具体实测与限制</a></p>
+    <section id="library-zh" class="section" aria-labelledby="library-title-zh">
+      <div class="section-heading"><p class="minor">REFERENCE</p><h2 id="library-title-zh">参考资料：固定主分支快照</h2><p>这些参考资料来自同一主分支快照，方便复查；实验协议另有各自的锁定版本。 <code>d01adb5</code></p></div>
+      <ul class="library">
+        <li><h3><a href="./reader.html#vision">项目路线图</a></h3><p>从小球预测走向动作条件、规划与世界模型。</p></li>
+        <li><h3><a href="./reader.html#experiments">实验索引</a></h3><p>区分问题、实验设置和可支持的结论。</p></li>
+        <li><h3><a href="./reader.html#shared-visual-world-model">共享视觉模型</a></h3><p>查输入、输出、潜在特征与自由滚动接口。</p></li>
+        <li><h3><a href="./reader.html#physics-quantities">物理量与单位</a></h3><p>先核对物理量、单位和数据来源。</p></li>
+        <li><h3><a href="./reader.html#exact-wall-contact">解析墙面接触</a></h3><p>对照零重力下的墙面接触。</p></li>
+        <li><h3><a href="./reader.html#curriculum-preflight">课程预检</a></h3><p>区分烟测、预检与正式训练。</p></li>
+      </ul>
     </section>
     <section id="archive-zh" class="section" aria-labelledby="archive-title-zh">
       <div class="section-heading"><p class="minor">04 / ARCHIVE</p><h2 id="archive-title-zh">历史基线与课程</h2><p>下面保留早期坐标与离散画面实验。它们不代表当前视觉世界模型的成绩，也不是连续物理的真值。</p></div>
@@ -97,27 +99,29 @@ python -B -m experiments.motion_v42 self-test</code></pre>
   </main>
 
   <main id="docs-en" class="edition edition--en" lang="en" tabindex="-1">
-<nav class="doc-tabs" aria-label="Documentation navigation"><a href="./#docs-en" aria-current="page">Docs home</a><a href="./reader.html?lang=en">Protocols & reference</a><a href="./GENESIS_TEXTBOOK.html">Textbook</a></nav>
+<nav class="doc-tabs" aria-label="Documentation navigation"><a href="./#docs-en" aria-current="page">Docs home</a><a href="#learn-en">Learn</a><a href="#reproduce-en">CPU self-test</a><a href="./reader.html?lang=en">Protocols &amp; reference</a></nav>
 
     <div class="portal">
       <aside class="side" aria-label="Documentation">
         <p class="side-label">Documentation</p>
         <div class="search" hidden data-results="results" data-empty="No matches found"><label for="filter-en">Search docs</label><input id="filter-en" type="search" aria-describedby="search-help-en" placeholder="Search titles or keywords"><p class="search-help" id="search-help-en">Type to search, Tab to choose a result, Esc to clear.</p><p class="search-status" role="status"></p><ul id="search-results-en" class="search-results" aria-label="Search results" hidden></ul><button class="search-more" type="button" aria-controls="search-results-en" hidden>Show all results</button></div>
-        <details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-label="On this page"><a href="#guide-en">Start here</a><a href="#learn-en">Textbook and basics</a><a href="#library-en">Document index</a><a href="#research-en">Experiment protocols</a><a href="#reproduce-en">Reproduce</a><a href="#archive-en">Archive</a></nav></details>
-        <nav class="toc toc-desktop" aria-label="On this page"><a href="#guide-en">Start here</a><a href="#learn-en">Textbook and basics</a><a href="#library-en">Document index</a><a href="#research-en">Experiment protocols</a><a href="#reproduce-en">Reproduce</a><a href="#archive-en">Archive</a></nav>
+        <details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-label="On this page"><a href="#guide-en">Choose a path</a><a href="#learn-en">Textbook and exercises</a><a href="#reproduce-en">Public self-test</a><a href="#research-en">Experiment protocols</a><a href="#library-en">Reference library</a><a href="#archive-en">Archive</a></nav></details>
+        <nav class="toc toc-desktop" aria-label="On this page"><a href="#guide-en">Choose a path</a><a href="#learn-en">Textbook and exercises</a><a href="#reproduce-en">Public self-test</a><a href="#research-en">Experiment protocols</a><a href="#library-en">Reference library</a><a href="#archive-en">Archive</a></nav>
       </aside>
       <div class="content">
     <div class="cover">
       <p class="kicker">PROJECT GENESIS <span>METHODS / DOCS</span></p>
-      <h1>Project Genesis docs</h1><p class="lede">How do two frames become a prediction? Watch the ball first, then see why the public diagnostic swaps two inputs. Finally, check the pipeline on your own machine.</p>
-      <div class="actions"><a class="action action-main" href="#guide-en">Follow the guide ↓</a><a class="action" href="#reproduce-en">Go to reproduction</a></div>
+      <h1>Learn the method. Reproduce the check.</h1><p class="lede">Use the textbook to see how images become predictions, or follow a public protocol to check the computation on your machine. This page does not report scores or provide private weights or sealed exams.</p>
     </div>
     <section id="guide-en" class="section guide" aria-labelledby="guide-title-en">
-      <div class="section-heading"><p class="minor">GETTING STARTED</p><h2 id="guide-title-en">From playback to verification</h2><p>Follow all three steps or jump straight to the one you need.</p></div>
-      <ol class="ledger guided"><li><span class="index" aria-hidden="true">01</span><div><h3>Observe two frames</h3><p>Advance through steps 1–5 and distinguish the simulator reference from the teaching illustration.</p></div><a data-journey href="../demo/?step=0#demo-en">Open the two-frame introduction <span aria-hidden="true">↗</span></a></li><li><span class="index" aria-hidden="true">02</span><div><h3>Understand the drift</h3><p>See what V4.2 actually measured and why extra observations do not count as autonomous prediction.</p></div><a data-journey href="../research/#finding-en">Read the findings <span aria-hidden="true">↗</span></a></li><li><span class="index" aria-hidden="true">03</span><div><h3>Verify the pipeline</h3><p>Run the CPU synthetic check at a pinned revision without private archives.</p></div><a href="#reproduce-en">Reproduce the check <span aria-hidden="true">↗</span></a></li></ol>
+      <div class="section-heading"><h2 id="guide-title-en">Choose a path</h2><p>The two paths are independent. If you are new to the project, start with the textbook.</p></div>
+      <ul class="ledger guided">
+        <li><span class="index" aria-hidden="true">01</span><div><h3>I want to learn</h3><p>Start with displacement and velocity, then read about the model, error, and controls. The Chinese textbook includes exercises and an offline edition.</p></div><a href="#learn-en">Go to textbook and exercises <span aria-hidden="true">↓</span></a></li>
+        <li><span class="index" aria-hidden="true">02</span><div><h3>I want to reproduce</h3><p>Run the public V4.2 synthetic CPU self-test to check the computation. This does not rescore the exam or reproduce the published aggregate.</p></div><a href="#reproduce-en">Go to the CPU self-test <span aria-hidden="true">↓</span></a></li>
+      </ul>
     </section>
     <section id="learn-en" class="section" aria-labelledby="learn-title-en">
-      <div class="section-heading"><p class="minor">01 / STUDY</p><h2 id="learn-title-en">Start with the basics</h2><p>Work through the arithmetic and code before reading the model and experiments. The numbers mark chapter ranges; 00 is the checklist.</p></div>
+      <div class="section-heading"><p class="minor">LEARN</p><h2 id="learn-title-en">Learn: textbook and exercises</h2><p>Start with hand calculations and Python, then read about the model and experiments. The numbers mark chapter ranges; 00 is the checklist.</p></div>
       <div class="book"><div class="actions"><a class="action action-main" href="./GENESIS_TEXTBOOK.html">Read the textbook (Chinese)</a><a class="action" href="./GENESIS_TEXTBOOK.html#genesis-练习册--一颗球的五秒钟">Open workbook (Chinese)</a><a class="action" href="./GENESIS_TEXTBOOK.html" download="GENESIS_TEXTBOOK.html">Download book and workbook</a></div><p class="caption">The Chinese textbook includes 12 chapters and four exercises with answers. Only external references require a connection.</p></div>
       <ol class="ledger">
         <li><span class="index">00</span><div><h3>Start with a self-test</h3><p>Check speed, units, arrays, and error; mark concepts to revisit.</p></div><a href="./reader.html?lang=en#genesis-prerequisites">Prerequisites (Chinese)</a></li>
@@ -128,19 +132,18 @@ python -B -m experiments.motion_v42 self-test</code></pre>
       </ol>
       <p class="caption"><a href="https://github.com/ljm-233/project-genesis/blob/d01adb57fdb2b1964d97cbfea365cb790dc5bd6f/docs/GENESIS_TEXTBOOK.md">View the textbook Markdown at the pinned commit</a></p>
     </section>
-    <section id="library-en" class="section" aria-labelledby="library-title-en">
-      <div class="section-heading"><p class="minor">02 / LIBRARY</p><h2 id="library-title-en">Main-branch library</h2><p>These links pin a main-branch snapshot so the sources can be checked later. Experimental branches are listed separately below. <code>d01adb5</code></p></div>
-      <ul class="library">
-        <li><h3><a href="./reader.html?lang=en#vision-en">Project roadmap</a></h3><p>The research sequence from ball prediction to action-conditioned models and planning.</p></li>
-        <li><h3><a href="./reader.html?lang=en#experiments-en">Experiment index</a></h3><p>Separate research questions, experimental setup, and defensible conclusions.</p></li>
-        <li><h3><a href="./reader.html?lang=en#shared-visual-world-model">Shared visual model (original)</a></h3><p>Inspect inputs, outputs, latent features, and free rollout.</p></li>
-        <li><h3><a href="./reader.html?lang=en#physics-quantities">Physical quantities and units (original)</a></h3><p>Check quantities, units, and where each value comes from.</p></li>
-        <li><h3><a href="./reader.html?lang=en#exact-wall-contact">Analytic wall contact (original)</a></h3><p>Use analytical zero-gravity contact as a reference.</p></li>
-        <li><h3><a href="./reader.html?lang=en#curriculum-preflight">Curriculum preflight (original)</a></h3><p>Distinguish smoke checks, preflight, and formal training.</p></li>
-      </ul>
+    <section id="reproduce-en" class="section reproduce" aria-labelledby="reproduce-title-en">
+      <div class="section-heading"><p class="minor">CHECK / V4.2</p><h2 id="reproduce-title-en">Reproduce the public synthetic check</h2><p>This checks the V4.2 computation path. It does not rescore the exam or reproduce the published aggregate.</p></div>
+      <p>Check out the commit pinned in the protocol in a separate worktree. Confirm the worktree is clean and run with Python in an environment with PyTorch.</p>
+      <div class="command-bar"><button type="button" class="copy-check" hidden data-ok="Copied" data-selected="Selected. Copy the text manually." data-manual="Select and copy the commands below.">Copy commands</button><span role="status" class="copy-status"></span></div><pre tabindex="0"><code>git rev-parse HEAD
+git status --short
+python -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v
+python -B -m experiments.motion_v42 self-test</code></pre>
+      <p>Expect six targeted tests to pass without skips, a self-test exit code of 0, pl_reference_match set to true, and zero optimizer updates and archive reads. Stop if any check fails.</p>
+      <p class="follow"><a href="./reader.html?lang=en#motion-v4-2">Read the full protocol here (original) →</a><a href="./reader.html?lang=en#motion-v4-2--dot-%E6%89%A7%E8%A1%8C">Jump to execution steps (Chinese original) →</a><a data-journey href="../research/#finding-en">Return to the findings and limitations</a><a href="#research-en">Find an experiment protocol →</a></p>
     </section>
     <section id="research-en" class="section" aria-labelledby="research-title-en">
-      <div class="section-heading"><p class="minor">03 / RESEARCH</p><h2 id="research-title-en">Find the research protocol</h2><p>V1–V4 are measured experiments. V4.1–V4.2 are follow-up diagnostics on public synthetic data. Each protocol is pinned; scores, diagnostics, and proposals are distinct.</p></div>
+      <div class="section-heading"><p class="minor">PROTOCOLS</p><h2 id="research-title-en">Reproduce: find a protocol by version</h2><p>V1–V4 are measured experiments. V4.1–V4.2 are follow-up diagnostics on public synthetic data. Each protocol is pinned; scores, diagnostics, and proposals are distinct.</p></div>
       <ol class="ledger protocols">
         <li><span class="index">V1</span><div><h3>Two-frame prediction</h3><p>Test the first step and free rollout separately from identifiable histories.</p><small class="doc-revision">Pinned revision <code>36de8eb</code></small></div><a class="doc-read-link" href="./reader.html?lang=en#two-frame-motion">Read V1 protocol (original) →</a></li>
         <li><span class="index">V2</span><div><h3>One-step vs. two-step supervision</h3><p>Pair the supervision settings; real-history reset is not an autonomous score.</p><small class="doc-revision">Pinned revision <code>55f7718</code></small></div><a class="doc-read-link" href="./reader.html?lang=en#motion-v2">Read V2 protocol (original) →</a></li>
@@ -151,15 +154,16 @@ python -B -m experiments.motion_v42 self-test</code></pre>
       </ol>
       <div class="proposal"><p class="minor">V5 / DESIGN SNAPSHOT</p><h3>Hidden-state consistency</h3><p>The proposal compares three-step supervision with a variant adding a state-consistency loss. This page preserves the pinned design and does not publish formal results.</p><small class="doc-revision">Pinned revision <code>08a5506</code></small><a class="doc-read-link" href="./reader.html?lang=en#motion-v5">Read the V5 proposal (original) →</a></div>
     </section>
-    <section id="reproduce-en" class="section reproduce" aria-labelledby="reproduce-title-en">
-      <div class="section-heading"><p class="minor">CHECK / V4.2</p><h2 id="reproduce-title-en">Reproduce the public synthetic check</h2><p>This checks the V4.2 computation path. It does not rescore the exam or reproduce the published aggregate.</p></div>
-      <p>Check out the commit pinned in the protocol in a separate worktree. Confirm the worktree is clean and run with Python in an environment with PyTorch.</p>
-      <div class="command-bar"><button type="button" class="copy-check" hidden data-ok="Copied" data-selected="Selected. Copy the text manually." data-manual="Select and copy the commands below.">Copy commands</button><span role="status" class="copy-status"></span></div><pre tabindex="0"><code>git rev-parse HEAD
-git status --short
-python -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v
-python -B -m experiments.motion_v42 self-test</code></pre>
-      <p>Expect six targeted tests to pass without skips, a self-test exit code of 0, pl_reference_match set to true, and zero optimizer updates and archive reads. Stop if any check fails.</p>
-      <p class="follow"><a href="./reader.html?lang=en#motion-v4-2">Read the full protocol here (original) →</a><a href="./reader.html?lang=en#motion-v4-2--dot-%E6%89%A7%E8%A1%8C">Jump to execution steps (Chinese original) →</a><a data-journey href="../research/#finding-en">Return to the findings and limitations</a></p>
+    <section id="library-en" class="section" aria-labelledby="library-title-en">
+      <div class="section-heading"><p class="minor">REFERENCE</p><h2 id="library-title-en">Reference library: pinned main-branch snapshot</h2><p>These references share one pinned main-branch snapshot. Experiment protocols use their own pinned revisions. <code>d01adb5</code></p></div>
+      <ul class="library">
+        <li><h3><a href="./reader.html?lang=en#vision-en">Project roadmap</a></h3><p>The research sequence from ball prediction to action-conditioned models and planning.</p></li>
+        <li><h3><a href="./reader.html?lang=en#experiments-en">Experiment index</a></h3><p>Separate research questions, experimental setup, and defensible conclusions.</p></li>
+        <li><h3><a href="./reader.html?lang=en#shared-visual-world-model">Shared visual model (original)</a></h3><p>Inspect inputs, outputs, latent features, and free rollout.</p></li>
+        <li><h3><a href="./reader.html?lang=en#physics-quantities">Physical quantities and units (original)</a></h3><p>Check quantities, units, and where each value comes from.</p></li>
+        <li><h3><a href="./reader.html?lang=en#exact-wall-contact">Analytic wall contact (original)</a></h3><p>Use analytical zero-gravity contact as a reference.</p></li>
+        <li><h3><a href="./reader.html?lang=en#curriculum-preflight">Curriculum preflight (original)</a></h3><p>Distinguish smoke checks, preflight, and formal training.</p></li>
+      </ul>
     </section>
     <section id="archive-en" class="section" aria-labelledby="archive-title-en">
       <div class="section-heading"><p class="minor">04 / ARCHIVE</p><h2 id="archive-title-en">Archived baselines and lessons</h2><p>These early coordinate and discrete-frame experiments are kept as historical controls. They do not report current visual world-model performance or serve as continuous-physics ground truth.</p></div>
