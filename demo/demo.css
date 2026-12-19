@@ -122,3 +122,7 @@ body:not(:has(#demo-en:target, #demo-en :target)) #demo-en{display:none}
 .demo-next a{display:inline-flex;align-items:center;gap:.3em;min-height:44px}
 .demo-next .demo-results-link{padding:.35rem .75rem;border-radius:.55rem;background:var(--violet);color:var(--theme-on-accent);font-weight:720;text-decoration:none}
 .demo-next .demo-results-link:hover{background:var(--theme-accent-strong)}
+
+/* V7 site pass: interactive control borders use the AA control line token. */
+.demo-transport button,.demo-checkpoints button,.demo-controls button{border-color:var(--theme-control-line)}
+.demo-controls button{border-color:var(--theme-control-line)}

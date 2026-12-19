@@ -9,14 +9,14 @@
   <link rel="icon" href="data:,">
   <script src="../theme.js?v=1"></script><link rel="stylesheet" href="../theme.css?v=1">
 <link rel="stylesheet" href="./research.css?v=overview1">
-<link rel="stylesheet" href="../site-flow.css?v=motion1">
-<script src="../site-flow.js?v=motion1" defer></script>
+<link rel="stylesheet" href="../site-flow.css?v=site2">
+<script src="../site-flow.js?v=site2" defer></script>
 </head>
 <body>
   <header class="pg-header" data-route="research"><div class="pg-shell"><a class="pg-logo" lang="en" href="../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../#main-zh">首页</a><a href="../demo/sandbox/#sandbox-zh">实验台</a><a href="../research/#research-zh" aria-current="page">研究结果</a><a href="../docs/#docs-zh">文档</a><a href="../about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="../#main-en">Home</a><a href="../demo/sandbox/#sandbox-en">Lab</a><a href="../research/#research-en" aria-current="page">Findings</a><a href="../docs/#docs-en">Docs</a><a href="../about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a data-lang-to="en" href="#research-en" lang="en">EN</a><a data-lang-to="zh" href="#research-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
 <main class="research-page">
     <section class="research-edition edition-zh" id="research-zh" lang="zh-CN" aria-labelledby="research-title-zh">
-      <a class="research-skip" href="#finding-zh">跳到研究内容</a>
+      <a class="research-skip" href="#timeline-zh">跳到研究内容</a>
 
       <div class="research-hero">
         <div>
@@ -29,39 +29,6 @@
           <p class="research-kicker">当前结论</p><p>一步已通过，五步仍未稳定。真实历史干预仅用于诊断。</p><a href="#finding-zh">当前诊断：为什么慢球第五步会失准？ <span aria-hidden="true">↗</span></a>
         </aside>
       </div>
-      <section id="finding-zh" class="research-section research-finding" aria-labelledby="finding-title-zh" tabindex="-1">
-        <div class="research-section-title"><p class="research-kicker">PUBLIC DIAGNOSTIC</p><h2 id="finding-title-zh">为什么第五步会丢掉慢球？</h2><p>在 V4.2 中，我们冻结模型，只替换某些输入，检查第五步落点在哪些条件下变准。这是公开合成样例上的诊断，不是正式考试，也不是新的训练。</p></div>
-        <div class="finding-grid">
-          <figure class="finding-graph">
-            <h3>D 组 · 慢球 · 第五步</h3>
-            <p>原读出器给出的落点，距真实位置不超过 0.25 米。无有效输出不算命中。每种条件共 500 个例子，汇总五个种子。</p>
-            <ul class="finding-rows">
-              <li class="finding-autonomous"><div class="finding-row-label"><code>PL</code> <span>自主推演</span><strong>99/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:19.8%"></span></div></li>
-              <li><div class="finding-row-label"><code>EL</code> <span>只换当前特征</span><strong>200/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:40%"></span></div></li>
-              <li><div class="finding-row-label"><code>PS</code> <span>只换循环状态</span><strong>70/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:14%"></span></div></li>
-              <li><div class="finding-row-label"><code>ES</code> <span>同时替换两者</span><strong>453/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:90.6%"></span></div></li>
-              <li><div class="finding-row-label"><code>Reset</code> <span>重置为最近两帧</span><strong>486/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:97.2%"></span></div></li>
-            </ul>
-            <figcaption>紫色仅标记自主推演；其余条件都借用了额外观测。</figcaption>
-          </figure>
-          <aside class="finding-reading">
-            <h3>这张图能说明什么？</h3>
-            <p>单换状态没有恢复命中，单换当前特征也只恢复一部分；同时换才出现大幅改善。它提示下一轮应检查预测特征与循环状态是否一致，但不能认定循环状态是唯一原因。</p>
-            <p class="finding-caveat">正式 V4 的 D 对 A、C 对 A 都没有通过预注册门槛。下方的 V5 设计快照不提供正式结果，也不能作为改进的证据。</p>
-            <div class="research-entry-links"><a href="../docs/reader.html#motion-v4-2">查看诊断条件和指标</a></div>
-          </aside>
-        </div>
-        <details class="finding-method"><summary>五种条件分别换了什么？</summary>
-          <dl>
-            <div><dt><code>PL</code></dt><dd>只看开头两帧，后续用模型自己的预测。99 次命中，是这张图里唯一的自主结果。</dd></div>
-            <div><dt><code>EL</code></dt><dd>把当前输入换成模拟器对应画面的编码，保留自由推演形成的循环状态。命中从 99 增到 200。</dd></div>
-            <div><dt><code>PS</code></dt><dd>保留预测特征，把循环状态改为用等长的参考历史重放所得。命中从 99 降到 70。</dd></div>
-            <div><dt><code>ES</code></dt><dd>同时使用参考画面的编码和等长参考历史重放得到的状态。命中 453，不是自主成绩。</dd></div>
-            <div><dt><code>Reset</code></dt><dd>清空旧状态，重新输入最近两张参考画面，再预测一步。命中 486，不是五步自由推演。</dd></div>
-          </dl>
-        </details>
-        <div class="research-actions finding-actions"><a class="research-primary" data-journey href="../docs/#reproduce-zh">去文档复现公开自检 <span aria-hidden="true">→</span></a><a data-journey href="../demo/sandbox/#sandbox-zh">打开物理实验台</a><a href="#timeline-zh">按版本查记录 ↓</a></div>
-      </section>
       <section id="timeline-zh" class="research-section" aria-labelledby="timeline-title-zh" tabindex="-1">
         <div class="research-section-title"><p class="research-kicker">EXPERIMENT RECORD</p><h2 id="timeline-title-zh">实验记录：按版本查证据</h2><p>正式实验、公开合成轨迹上的冻结诊断、设计快照分别标注。V 编号是实验阶段，不是软件发布。</p></div>
         <nav class="research-actions research-evidence-links" aria-label="按证据类型跳转"><a href="#v1-zh">V1：首步通过</a><a href="#v4-zh">V4：两项正式比较未过</a><a href="#v42-zh">V4.2：公开样例诊断</a></nav>
@@ -110,6 +77,39 @@
           </li>
         </ol>
       </section>
+      <section id="finding-zh" class="research-section research-finding" aria-labelledby="finding-title-zh" tabindex="-1">
+        <div class="research-section-title"><p class="research-kicker">PUBLIC DIAGNOSTIC</p><h2 id="finding-title-zh">为什么第五步会丢掉慢球？</h2><p>在 V4.2 中，我们冻结模型，只替换某些输入，检查第五步落点在哪些条件下变准。这是公开合成样例上的诊断，不是正式考试，也不是新的训练。</p></div>
+        <div class="finding-grid">
+          <figure class="finding-graph">
+            <h3>D 组 · 慢球 · 第五步</h3>
+            <p>原读出器给出的落点，距真实位置不超过 0.25 米。无有效输出不算命中。每种条件共 500 个例子，汇总五个种子。</p>
+            <ul class="finding-rows">
+              <li class="finding-autonomous"><div class="finding-row-label"><code>PL</code> <span>自主推演</span><strong>99/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:19.8%"></span></div></li>
+              <li><div class="finding-row-label"><code>EL</code> <span>只换当前特征</span><strong>200/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:40%"></span></div></li>
+              <li><div class="finding-row-label"><code>PS</code> <span>只换循环状态</span><strong>70/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:14%"></span></div></li>
+              <li><div class="finding-row-label"><code>ES</code> <span>同时替换两者</span><strong>453/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:90.6%"></span></div></li>
+              <li><div class="finding-row-label"><code>Reset</code> <span>重置为最近两帧</span><strong>486/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:97.2%"></span></div></li>
+            </ul>
+            <figcaption>紫色仅标记自主推演；其余条件都借用了额外观测。</figcaption>
+          </figure>
+          <aside class="finding-reading">
+            <h3>这张图能说明什么？</h3>
+            <p>单换状态没有恢复命中，单换当前特征也只恢复一部分；同时换才出现大幅改善。它提示下一轮应检查预测特征与循环状态是否一致，但不能认定循环状态是唯一原因。</p>
+            <p class="finding-caveat">正式 V4 的 D 对 A、C 对 A 都没有通过预注册门槛。时间线中的 V5 设计快照不提供正式结果，也不能作为改进的证据。</p>
+            <div class="research-entry-links"><a href="../docs/reader.html#motion-v4-2">查看诊断条件和指标</a></div>
+          </aside>
+        </div>
+        <details class="finding-method"><summary>五种条件分别换了什么？</summary>
+          <dl>
+            <div><dt><code>PL</code></dt><dd>只看开头两帧，后续用模型自己的预测。99 次命中，是这张图里唯一的自主结果。</dd></div>
+            <div><dt><code>EL</code></dt><dd>把当前输入换成模拟器对应画面的编码，保留自由推演形成的循环状态。命中从 99 增到 200。</dd></div>
+            <div><dt><code>PS</code></dt><dd>保留预测特征，把循环状态改为用等长的参考历史重放所得。命中从 99 降到 70。</dd></div>
+            <div><dt><code>ES</code></dt><dd>同时使用参考画面的编码和等长参考历史重放得到的状态。命中 453，不是自主成绩。</dd></div>
+            <div><dt><code>Reset</code></dt><dd>清空旧状态，重新输入最近两张参考画面，再预测一步。命中 486，不是五步自由推演。</dd></div>
+          </dl>
+        </details>
+        <div class="research-actions finding-actions"><a class="research-primary" data-journey href="../docs/#reproduce-zh">去文档复现公开自检 <span aria-hidden="true">→</span></a><a data-journey href="../demo/sandbox/#sandbox-zh">打开物理实验台</a><a href="#timeline-zh">回看正式记录 ↑</a></div>
+      </section>
       <section id="notes-zh" class="research-section" aria-labelledby="notes-title-zh">
         <div class="research-section-title"><p class="research-kicker">READING NOTES</p><h2 id="notes-title-zh">从结果里读出下一轮问题</h2><p>两条短读路线对应教材第 11、12 章。教材正文为中文。</p></div>
         <div class="research-notes">
@@ -126,7 +126,7 @@
 
     </section>
     <section class="research-edition edition-en" id="research-en" lang="en" aria-labelledby="research-title-en">
-      <a class="research-skip" href="#finding-en">Skip to research content</a>
+      <a class="research-skip" href="#timeline-en">Skip to research content</a>
 
       <div class="research-hero">
         <div>
@@ -139,39 +139,6 @@
           <p class="research-kicker">CURRENT FINDING</p><p>One-step prediction passed. Stable five-step rollouts have not. True-history interventions are diagnostic only.</p><a href="#finding-en">Current diagnosis: why does step five lose the slow ball? <span aria-hidden="true">↗</span></a>
         </aside>
       </div>
-      <section id="finding-en" class="research-section research-finding" aria-labelledby="finding-title-en" tabindex="-1">
-        <div class="research-section-title"><p class="research-kicker">PUBLIC DIAGNOSTIC</p><h2 id="finding-title-en">Why does step five lose the slow ball?</h2><p>V4.2 froze the model and replaced selected inputs to see which changes made step five more accurate. This diagnosis used public synthetic clips. It was not a formal exam or a new training run.</p></div>
-        <div class="finding-grid">
-          <figure class="finding-graph">
-            <h3>ARM D · SLOW BALLS · STEP FIVE</h3>
-            <p>An original-readout position within 0.25 m of the target counts as a hit. Missing or invalid outputs are not hits. Each condition totals 500 cases across five seeds.</p>
-            <ul class="finding-rows">
-              <li class="finding-autonomous"><div class="finding-row-label"><code>PL</code> <span>Autonomous rollout</span><strong>99/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:19.8%"></span></div></li>
-              <li><div class="finding-row-label"><code>EL</code> <span>Replace current features only</span><strong>200/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:40%"></span></div></li>
-              <li><div class="finding-row-label"><code>PS</code> <span>Replace recurrent state only</span><strong>70/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:14%"></span></div></li>
-              <li><div class="finding-row-label"><code>ES</code> <span>Replace both inputs</span><strong>453/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:90.6%"></span></div></li>
-              <li><div class="finding-row-label"><code>Reset</code> <span>Reset to the last two frames</span><strong>486/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:97.2%"></span></div></li>
-            </ul>
-            <figcaption>Purple marks the only autonomous rollout. All other conditions use additional observations.</figcaption>
-          </figure>
-          <aside class="finding-reading">
-            <h3>What does this show?</h3>
-            <p>Replacing the state alone did not restore hits; replacing the current features recovered some. The largest gains came when both were replaced. That motivates checking whether predicted features and recurrent state stay consistent, but does not establish state as the sole cause.</p>
-            <p class="finding-caveat">Neither D vs. A nor C vs. A passed the preregistered V4 gates. The V5 design snapshot below is not evidence of an improvement.</p>
-            <div class="research-entry-links"><a href="../docs/reader.html?lang=en#motion-v4-2">Read the diagnosis protocol (original)</a></div>
-          </aside>
-        </div>
-        <details class="finding-method"><summary>What changes in each branch?</summary>
-          <dl>
-            <div><dt><code>PL</code></dt><dd>Start with only the first two frames, then feed the model its own predictions. Its 99 hits are the only autonomous result here.</dd></div>
-            <div><dt><code>EL</code></dt><dd>Use the reference frame's encoding as current input but keep the rollout state. Hits rise from 99 to 200.</dd></div>
-            <div><dt><code>PS</code></dt><dd>Keep the predicted features, but replace the state by replaying equally long reference history. Hits fall from 99 to 70.</dd></div>
-            <div><dt><code>ES</code></dt><dd>Use both the reference frame's encoding and the state replayed from equally long reference history. The 453 hits are not autonomous.</dd></div>
-            <div><dt><code>Reset</code></dt><dd>Clear the previous state, feed the last two reference frames, and predict one step. The 486 hits are not a five-step autonomous rollout.</dd></div>
-          </dl>
-        </details>
-        <div class="research-actions finding-actions"><a class="research-primary" data-journey href="../docs/#reproduce-en">Reproduce the public self-test <span aria-hidden="true">→</span></a><a data-journey href="../demo/sandbox/#sandbox-en">Open the physics lab</a><a href="#timeline-en">Browse by version ↓</a></div>
-      </section>
       <section id="timeline-en" class="research-section" aria-labelledby="timeline-title-en" tabindex="-1">
         <div class="research-section-title"><p class="research-kicker">EXPERIMENT RECORD</p><h2 id="timeline-title-en">Experiment record: evidence by version</h2><p>Formal runs, frozen diagnostics on public synthetic clips, and design snapshots are labeled separately. V numbers identify research stages, not software releases.</p></div>
         <nav class="research-actions research-evidence-links" aria-label="Jump by evidence type"><a href="#v1-en">V1: first step passed</a><a href="#v4-en">V4: both formal comparisons failed</a><a href="#v42-en">V4.2: public-clip diagnostic</a></nav>
@@ -219,6 +186,39 @@
             </div>
           </li>
         </ol>
+      </section>
+      <section id="finding-en" class="research-section research-finding" aria-labelledby="finding-title-en" tabindex="-1">
+        <div class="research-section-title"><p class="research-kicker">PUBLIC DIAGNOSTIC</p><h2 id="finding-title-en">Why does step five lose the slow ball?</h2><p>V4.2 froze the model and replaced selected inputs to see which changes made step five more accurate. This diagnosis used public synthetic clips. It was not a formal exam or a new training run.</p></div>
+        <div class="finding-grid">
+          <figure class="finding-graph">
+            <h3>ARM D · SLOW BALLS · STEP FIVE</h3>
+            <p>An original-readout position within 0.25 m of the target counts as a hit. Missing or invalid outputs are not hits. Each condition totals 500 cases across five seeds.</p>
+            <ul class="finding-rows">
+              <li class="finding-autonomous"><div class="finding-row-label"><code>PL</code> <span>Autonomous rollout</span><strong>99/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:19.8%"></span></div></li>
+              <li><div class="finding-row-label"><code>EL</code> <span>Replace current features only</span><strong>200/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:40%"></span></div></li>
+              <li><div class="finding-row-label"><code>PS</code> <span>Replace recurrent state only</span><strong>70/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:14%"></span></div></li>
+              <li><div class="finding-row-label"><code>ES</code> <span>Replace both inputs</span><strong>453/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:90.6%"></span></div></li>
+              <li><div class="finding-row-label"><code>Reset</code> <span>Reset to the last two frames</span><strong>486/500</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:97.2%"></span></div></li>
+            </ul>
+            <figcaption>Purple marks the only autonomous rollout. All other conditions use additional observations.</figcaption>
+          </figure>
+          <aside class="finding-reading">
+            <h3>What does this show?</h3>
+            <p>Replacing the state alone did not restore hits; replacing the current features recovered some. The largest gains came when both were replaced. That motivates checking whether predicted features and recurrent state stay consistent, but does not establish state as the sole cause.</p>
+            <p class="finding-caveat">Neither D vs. A nor C vs. A passed the preregistered V4 gates. The V5 design snapshot in the timeline is not evidence of an improvement.</p>
+            <div class="research-entry-links"><a href="../docs/reader.html?lang=en#motion-v4-2">Read the diagnosis protocol (original)</a></div>
+          </aside>
+        </div>
+        <details class="finding-method"><summary>What changes in each branch?</summary>
+          <dl>
+            <div><dt><code>PL</code></dt><dd>Start with only the first two frames, then feed the model its own predictions. Its 99 hits are the only autonomous result here.</dd></div>
+            <div><dt><code>EL</code></dt><dd>Use the reference frame's encoding as current input but keep the rollout state. Hits rise from 99 to 200.</dd></div>
+            <div><dt><code>PS</code></dt><dd>Keep the predicted features, but replace the state by replaying equally long reference history. Hits fall from 99 to 70.</dd></div>
+            <div><dt><code>ES</code></dt><dd>Use both the reference frame's encoding and the state replayed from equally long reference history. The 453 hits are not autonomous.</dd></div>
+            <div><dt><code>Reset</code></dt><dd>Clear the previous state, feed the last two reference frames, and predict one step. The 486 hits are not a five-step autonomous rollout.</dd></div>
+          </dl>
+        </details>
+        <div class="research-actions finding-actions"><a class="research-primary" data-journey href="../docs/#reproduce-en">Reproduce the public self-test <span aria-hidden="true">→</span></a><a data-journey href="../demo/sandbox/#sandbox-en">Open the physics lab</a><a href="#timeline-en">Back to formal record ↑</a></div>
       </section>
       <section id="notes-en" class="research-section" aria-labelledby="notes-title-en">
         <div class="research-section-title"><p class="research-kicker">READING NOTES</p><h2 id="notes-title-en">Turn a result into the next research question</h2><p>Two reading paths into Chapters 11 and 12. The textbook is in Chinese.</p></div>

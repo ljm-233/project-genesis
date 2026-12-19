@@ -36,3 +36,16 @@ main{width:var(--doc-frame);grid-template-columns:var(--doc-rail) minmax(0,1fr);
 
 :root:not([data-reader-locale=en]) [data-reader-ui=en],:root[data-reader-locale=en] [data-reader-ui=zh]{display:none}
 .reader-source-language{color:var(--muted);font-size:.9rem}
+
+/* V7 site pass: reader search, pager, touch targets and sticky in-page index. */
+.reader-search{margin:.2rem 0 .65rem;padding:0 .15rem}
+.reader-search label{display:block;font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:.25rem}
+.reader-search input{width:100%;min-height:2.75rem;border:1px solid var(--theme-control-line);border-radius:.45rem;background:var(--paper);color:var(--ink);padding:.45rem .55rem;font:inherit;font-size:.88rem}
+.reader-search input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.reader-search-status{font-size:.75rem;color:var(--muted);margin:.25rem 0 0}
+.reader-search-status:empty{display:none}
+.contents .reader-navigation summary{min-height:2.75rem}
+.contents a{min-height:2.75rem}
+.doc-pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem;margin:.9rem 0 0;padding-top:.8rem;border-top:1px solid var(--line);font-size:.86rem}
+.doc-pager a{display:inline-flex;min-height:2.75rem;align-items:center}
+@media(min-width:75rem) and (prefers-reduced-motion:no-preference){.in-page{transition:box-shadow .18s ease}.in-page[open]{box-shadow:0 8px 22px #1b234518}}

@@ -154,7 +154,7 @@ h1 { font-size: clamp(1.5rem, 3.25vw, 2.65rem); line-height: 1.1; letter-spacing
 .library { display: block; }
 .library li { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding-inline: 0; }
 .reproduce > p { line-height: 1.55; font-size: .91rem; }
-.reproduce pre { overflow: auto; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: .45rem; background: #191e37; color: #f3f4ff; }
+.reproduce pre { overflow: auto; padding: .9rem 1rem; border: 1px solid var(--theme-control-line); border-radius: .45rem; background: var(--theme-panel); color: var(--text); }
 .reproduce pre:focus-visible, .toc-mobile summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 .reproduce .follow { display: flex; flex-wrap: wrap; gap: .55rem 1.3rem; margin-top: 1rem; }
 .page-footer { border-top: 1px solid var(--line); padding: 1rem clamp(1.1rem, 4vw, 3.2rem); }
@@ -195,3 +195,9 @@ h1 { font-size: clamp(1.5rem, 3.25vw, 2.65rem); line-height: 1.1; letter-spacing
 .portal{grid-template-columns:var(--doc-rail) minmax(0,1fr);gap:var(--doc-gap)}
 .section,.cover{padding-inline:var(--doc-inset)}
 @media(max-width:43rem){.portal{display:block}}
+
+/* V7 site pass: touch targets and AA control borders. */
+.toc a{min-height:2.75rem;display:flex;align-items:center}
+.search-results a{min-height:2.75rem;display:flex;align-items:center}
+.command-bar button{min-height:2.75rem;border-color:var(--theme-control-line)}
+.action{min-height:2.75rem;display:inline-flex;align-items:center}

@@ -4,74 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<meta name="description" content="创世计划 Project Genesis：两帧视觉输入、五步自主推演。公开证据、诊断与实验协议。">
+<meta name="description" content="创世计划 Project Genesis：从受控小球画面学习预测，公开正式实验、冻结诊断与可复现协议。">
 <title>创世计划 · Project Genesis | 视觉世界模型</title>
 <link rel="icon" href="data:,">
 <script src="./theme.js?v=1"></script><link rel="stylesheet" href="./theme.css?v=1">
-<link rel="stylesheet" href="./genesis-home.css?v=overview1">
+<link rel="stylesheet" href="./genesis-home.css?v=evidence2">
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-<link rel="stylesheet" href="./site-flow.css?v=motion1">
-<script src="./site-flow.js?v=preview1" defer></script>
+<link rel="stylesheet" href="./site-flow.css?v=site2">
+<script src="./site-flow.js?v=site2" defer></script>
 </head>
 <body>
-<a class="skip" href="#main-zh">跳到正文</a><a class="skip" href="#main-en" lang="en">Skip to English</a>
+<a class="skip skip--zh" href="#main-zh">跳到正文</a><a class="skip skip--en" href="#main-en" lang="en">Skip to main content</a>
 
-<header class="pg-header" data-route="home"><div class="pg-shell"><a class="pg-logo" lang="en" href="./"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="./#main-zh" aria-current="page">首页</a><a href="./demo/sandbox/#sandbox-zh">实验台</a><a href="./research/#research-zh">研究结果</a><a href="./docs/#docs-zh">文档</a><a href="./about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="./#main-en" aria-current="page">Home</a><a href="./demo/sandbox/#sandbox-en">Lab</a><a href="./research/#research-en">Findings</a><a href="./docs/#docs-en">Docs</a><a href="./about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a data-lang-to="en" href="#main-en" lang="en">EN</a><a data-lang-to="zh" href="#main-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
+<header class="pg-header" data-route="home"><div class="pg-shell"><a class="pg-logo" lang="en" href="./"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="./#main-zh" aria-current="page">首页</a><a href="./demo/#demo-zh">双帧教学</a><a href="./demo/sandbox/#sandbox-zh">实验台</a><a href="./research/#timeline-zh">研究结果</a><a href="./docs/#docs-zh">文档</a><a href="./about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="./#main-en" aria-current="page">Home</a><a href="./demo/#demo-en">Tutorial</a><a href="./demo/sandbox/#sandbox-en">Lab</a><a href="./research/#timeline-en">Findings</a><a href="./docs/#docs-en">Docs</a><a href="./about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a data-lang-to="en" href="#main-en" lang="en">EN</a><a data-lang-to="zh" href="#main-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
 <main class="wrap home-overview">
-<article lang="zh-CN" id="main-zh" class="anchor home-edition">
+<article lang="zh-CN" id="main-zh" class="anchor home-edition" tabindex="-1">
   <header class="home-hero" aria-labelledby="hero-zh">
-    <p class="kicker">PROJECT GENESIS / 视觉世界模型</p>
-    <h1 id="hero-zh">让模型从画面里学会预测</h1>
-    <p>创世计划从一个受控的小球实验开始：给模型看过去的画面，让它预测下一刻，再检查它能把运动推演多远。</p>
+    <div class="home-hero-copy">
+      <p class="kicker">PROJECT GENESIS / 视觉世界模型</p>
+      <h1 id="hero-zh">让模型从画面里学会预测</h1>
+      <p class="home-lead">创世计划从一个受控的小球实验开始：给模型看过去的画面，让它预测下一刻，再检查它能把运动推演多远。先看公开证据，再进实验台或教材。</p>
+      <div class="home-actions"><a class="home-cta home-cta-primary" data-journey href="./research/#timeline-zh">查看实测结果 <span aria-hidden="true">→</span></a><a class="home-cta" data-journey href="./demo/sandbox/#sandbox-zh">打开物理实验台</a><a class="home-cta" data-journey href="./demo/#demo-zh">看双帧教学</a></div>
+      <dl class="home-facts">
+        <div><dt>当前研究范围</dt><dd>匀速小球 · 无外力 / 无碰撞</dd></div>
+        <div><dt>证据分层</dt><dd>V1–V4 正式实验 · V4.2 冻结诊断 · V5 设计快照</dd></div>
+      </dl>
+    </div>
+    <figure class="home-evidence" aria-labelledby="evidence-zh">
+      <div class="home-evidence-head"><span class="kicker">PUBLIC EVIDENCE / V4.2</span><span class="home-tag">公开样例 · 冻结诊断</span></div>
+      <h2 id="evidence-zh">慢球第五步：99/500 → 453/500</h2>
+      <p class="home-evidence-lead">自主推演只有 99/500 命中；同时换入真实特征与真实历史状态后为 453/500。后者看到了额外观测，不是自主成绩。</p>
+      <ul class="home-bars" aria-label="V4.2 慢球第五步命中数，每条件 500 例">
+        <li class="is-autonomous"><span><code>PL</code> 自主推演</span><strong>99/500</strong><span class="home-track" aria-hidden="true"><i style="--w:19.8%"></i></span></li>
+        <li><span><code>EL</code> 只换当前特征</span><strong>200/500</strong><span class="home-track" aria-hidden="true"><i style="--w:40%"></i></span></li>
+        <li><span><code>PS</code> 只换循环状态</span><strong>70/500</strong><span class="home-track" aria-hidden="true"><i style="--w:14%"></i></span></li>
+        <li><span><code>ES</code> 同时替换两者</span><strong>453/500</strong><span class="home-track" aria-hidden="true"><i style="--w:90.6%"></i></span></li>
+        <li><span><code>Reset</code> 重置为最近两帧</span><strong>486/500</strong><span class="home-track" aria-hidden="true"><i style="--w:97.2%"></i></span></li>
+      </ul>
+      <figcaption>数据来自研究页已公开的 V4.2 冻结诊断；不是正式考试，也不是新训练。 <a href="./research/#finding-zh">查看完整说明与条件 →</a></figcaption>
+    </figure>
   </header>
   <ul class="home-routes">
-    <li><p class="kicker">01 / 动手实验</p><h2><a data-journey href="./demo/sandbox/#sandbox-zh">打开物理实验台 <span aria-hidden="true">↗</span></a></h2><p>自己设定初始条件、施力和墙面，再固定一组条件做对照。实验台按已知规则计算，不运行模型。</p></li>
-    <li><p class="kicker">02 / 了解原理</p><h2><a class="anchor" id="lab-grid-zh" data-journey href="./demo/#demo-zh">看双帧教学演示 <span aria-hidden="true">↗</span></a></h2><p>跟着五个检查点，看小偏差怎样累积。这里的轨迹是教学示意，不是实验数据。</p></li>
-    <li><p class="kicker">03 / 查验证据</p><h2><a data-journey href="./research/#timeline-zh">查看实测结果 <span aria-hidden="true">↗</span></a></h2><p>单步准确，不等于能连续推演。看哪些结果通过了正式门槛，以及冻结诊断能说明什么。</p></li>
+    <li class="home-route-primary"><p class="kicker">01 / 查验证据</p><h2><a data-journey href="./research/#timeline-zh">先看实测结果 <span aria-hidden="true">↗</span></a></h2><p>按版本区分正式实验、冻结诊断和设计快照；先看哪些结果通过了预注册门槛，再读诊断解释。</p></li>
+    <li><p class="kicker">02 / 动手实验</p><h2><a data-journey href="./demo/sandbox/#sandbox-zh">打开物理实验台 <span aria-hidden="true">↗</span></a></h2><p>自己设定初始条件、施力和墙面，再固定一组条件做对照。实验台按已知规则计算，不运行模型。</p></li>
+    <li><p class="kicker">03 / 了解原理</p><h2><a class="anchor" id="lab-grid-zh" data-journey href="./demo/#demo-zh">看双帧教学演示 <span aria-hidden="true">↗</span></a></h2><p>跟着五个检查点，看小偏差怎样累积。这里的轨迹是教学示意，不是实验数据。</p></li>
   </ul>
   <section class="home-section anchor" id="results-zh" aria-labelledby="diag-zh">
-    <p class="kicker">PUBLIC EVIDENCE</p><h2 class="anchor" id="diag-zh">单步准确，不等于能连续推演</h2>
+    <p class="kicker">FORMAL SCOPE</p><h2 class="anchor" id="diag-zh">单步准确，不等于能连续推演</h2>
     <p>在 V1 的受控场景里，五个种子都通过了第一步；接下来不给真实画面，模型必须用自己的预测继续推演，误差随步数增长。后来实验把自主预测、额外观测干预和无效输出分别记录。</p>
+    <div class="home-stat-row" role="list" aria-label="V1 正式实验平均坐标误差">
+      <div role="listitem"><strong>0.001 m</strong><span>第一步</span></div><div role="listitem"><strong>0.519 m</strong><span>第二步</span></div><div role="listitem"><strong>1.889 m</strong><span>第五步</span></div>
+    </div>
     <a href="./research/#finding-zh" data-journey>查看正式记录和公开样例诊断 <span aria-hidden="true">→</span></a>
   </section>
   <section class="home-section anchor" id="experiment-01-zh" aria-labelledby="scope-zh">
     <p class="kicker">RESEARCH SCOPE</p><h2 class="anchor" id="scope-zh">现在实际在研究什么？</h2>
-    <div class="anchor" id="diagram-zh"><p class="anchor" id="visual-zh"><span class="anchor" id="diagram-title-zh">先只研究无外力、无碰撞的匀速小球。模型从灰度历史画面学习，不直接读取坐标和速度；冻结后再用读出器把预测特征转成可评分的球心。当前结果不能证明模型会处理重力、碰撞或规划。</span></p></div>
+    <p>先只研究无外力、无碰撞的匀速小球。模型从灰度历史画面学习，不直接读取坐标和速度；冻结后再用读出器把预测特征转成可评分的球心。当前结果不能证明模型会处理重力、碰撞或规划。</p>
   </section>
   <section class="home-section anchor" id="reproduce-zh" aria-labelledby="source-zh">
     <p class="kicker">OPEN NOTEBOOK</p><h2 class="anchor" id="source-zh">设计、教材和复现</h2>
-    <p>在站内阅读研究协议和创世教材。旧坐标实验与 8×8 原型保留为归档，不与当前视觉成绩混算。</p>
-    <a href="./docs/#docs-zh" data-journey>打开站内文档 <span aria-hidden="true">→</span></a>
+    <p>在站内阅读研究协议和创世教材；旧坐标实验与 8×8 原型保存在文档归档中，不与当前视觉成绩混算。</p>
+    <a href="./docs/#docs-zh" data-journey>打开站内文档 <span aria-hidden="true">→</span></a><a href="./docs/#archive-zh" data-journey>查看历史归档 <span aria-hidden="true">→</span></a>
   </section>
 </article>
-<article lang="en" id="main-en" class="anchor home-edition">
+<article lang="en" id="main-en" class="anchor home-edition" tabindex="-1">
   <header class="home-hero" aria-labelledby="hero-en">
-    <p class="kicker">PROJECT GENESIS / VISUAL WORLD MODEL</p>
-    <h1 id="hero-en">Learning to predict from images</h1>
-    <p>Project Genesis starts with a controlled ball experiment: show the model past frames, ask it what comes next, and check how far it can roll the motion forward.</p>
+    <div class="home-hero-copy">
+      <p class="kicker">PROJECT GENESIS / VISUAL WORLD MODEL</p>
+      <h1 id="hero-en">Learning to predict from images</h1>
+      <p class="home-lead">Project Genesis starts with a controlled ball experiment: show the model past frames, ask it what comes next, and check how far it can roll the motion forward. Start with public evidence, then try the lab or the tutorial.</p>
+      <div class="home-actions"><a class="home-cta home-cta-primary" data-journey href="./research/#timeline-en">View measured results <span aria-hidden="true">→</span></a><a class="home-cta" data-journey href="./demo/sandbox/#sandbox-en">Open the physics lab</a><a class="home-cta" data-journey href="./demo/#demo-en">Explore the two-frame tutorial</a></div>
+      <dl class="home-facts">
+        <div><dt>Current scope</dt><dd>Constant-velocity ball · no forces / no collisions</dd></div>
+        <div><dt>Evidence layers</dt><dd>V1–V4 formal runs · V4.2 frozen diagnosis · V5 design snapshot</dd></div>
+      </dl>
+    </div>
+    <figure class="home-evidence" aria-labelledby="evidence-en">
+      <div class="home-evidence-head"><span class="kicker">PUBLIC EVIDENCE / V4.2</span><span class="home-tag">Public clips · frozen diagnosis</span></div>
+      <h2 id="evidence-en">Slow ball, step five: 99/500 → 453/500</h2>
+      <p class="home-evidence-lead">Autonomous rollout hit 99/500; replacing both current features and recurrent state raised it to 453/500. The latter used extra observations and is not an autonomous result.</p>
+      <ul class="home-bars" aria-label="V4.2 slow-ball step-five hits out of 500 per condition">
+        <li class="is-autonomous"><span><code>PL</code> Autonomous rollout</span><strong>99/500</strong><span class="home-track" aria-hidden="true"><i style="--w:19.8%"></i></span></li>
+        <li><span><code>EL</code> Replace current features only</span><strong>200/500</strong><span class="home-track" aria-hidden="true"><i style="--w:40%"></i></span></li>
+        <li><span><code>PS</code> Replace recurrent state only</span><strong>70/500</strong><span class="home-track" aria-hidden="true"><i style="--w:14%"></i></span></li>
+        <li><span><code>ES</code> Replace both inputs</span><strong>453/500</strong><span class="home-track" aria-hidden="true"><i style="--w:90.6%"></i></span></li>
+        <li><span><code>Reset</code> Reset to the last two frames</span><strong>486/500</strong><span class="home-track" aria-hidden="true"><i style="--w:97.2%"></i></span></li>
+      </ul>
+      <figcaption>Data from the public V4.2 frozen diagnosis already on the research page; it is not a formal exam or new training. <a href="./research/#finding-en">Read the full conditions →</a></figcaption>
+    </figure>
   </header>
   <ul class="home-routes">
-    <li><p class="kicker">01 / Try an experiment</p><h2><a data-journey href="./demo/sandbox/#sandbox-en">Open the physics lab <span aria-hidden="true">↗</span></a></h2><p>Set initial conditions, forces and walls, then pin one setup for comparison. The lab uses known rules, not a learned model.</p></li>
-    <li><p class="kicker">02 / Learn the idea</p><h2><a class="anchor" id="lab-grid-en" data-journey href="./demo/#demo-en">Explore the two-frame tutorial <span aria-hidden="true">↗</span></a></h2><p>Use five checkpoints to see how small errors can compound. The trajectories are illustrations, not experimental data.</p></li>
-    <li><p class="kicker">03 / Read the evidence</p><h2><a data-journey href="./research/#timeline-en">View measured results <span aria-hidden="true">↗</span></a></h2><p>An accurate first step does not guarantee a stable rollout. See which results met formal criteria and what frozen diagnostics can tell us.</p></li>
+    <li class="home-route-primary"><p class="kicker">01 / Read the evidence</p><h2><a data-journey href="./research/#timeline-en">View measured results <span aria-hidden="true">↗</span></a></h2><p>Separate formal runs, frozen diagnostics, and design snapshots by version; see which results met preregistered gates before reading the diagnosis.</p></li>
+    <li><p class="kicker">02 / Try an experiment</p><h2><a data-journey href="./demo/sandbox/#sandbox-en">Open the physics lab <span aria-hidden="true">↗</span></a></h2><p>Set initial conditions, forces and walls, then pin one setup for comparison. The lab uses known rules, not a learned model.</p></li>
+    <li><p class="kicker">03 / Learn the idea</p><h2><a class="anchor" id="lab-grid-en" data-journey href="./demo/#demo-en">Explore the two-frame tutorial <span aria-hidden="true">↗</span></a></h2><p>Use five checkpoints to see how small errors can compound. The trajectories are illustrations, not experimental data.</p></li>
   </ul>
   <section class="home-section anchor" id="results-en" aria-labelledby="diag-en">
-    <p class="kicker">PUBLIC EVIDENCE</p><h2 class="anchor" id="diag-en">An accurate first step does not guarantee a stable rollout</h2>
+    <p class="kicker">FORMAL SCOPE</p><h2 class="anchor" id="diag-en">An accurate first step does not guarantee a stable rollout</h2>
     <p>All five seeds passed the first step in the controlled V1 setting. When the model had to roll forward on its own predictions without new true frames, error grew over time. Later experiments report autonomous predictions, extra-observation interventions, and invalid outputs separately.</p>
+    <div class="home-stat-row" role="list" aria-label="V1 formal mean coordinate error">
+      <div role="listitem"><strong>0.001 m</strong><span>Step one</span></div><div role="listitem"><strong>0.519 m</strong><span>Step two</span></div><div role="listitem"><strong>1.889 m</strong><span>Step five</span></div>
+    </div>
     <a href="./research/#finding-en" data-journey>See formal results and public diagnostics <span aria-hidden="true">→</span></a>
   </section>
   <section class="home-section anchor" id="experiment-01-en" aria-labelledby="scope-en">
     <p class="kicker">RESEARCH SCOPE</p><h2 class="anchor" id="scope-en">What are we testing now?</h2>
-    <div class="anchor" id="diagram-en"><p class="anchor" id="visual-en"><span class="anchor" id="diagram-title-en">We start with a ball moving at constant velocity, with no external forces or collisions. The model learns from grayscale frame history without direct access to coordinates or velocity. After training, a frozen-model readout maps predicted features to ball centers. Current results do not establish competence with gravity, collisions, or planning.</span></p></div>
+    <p>We start with a ball moving at constant velocity, with no external forces or collisions. The model learns from grayscale frame history without direct access to coordinates or velocity. After training, a frozen-model readout maps predicted features to ball centers. Current results do not establish competence with gravity, collisions, or planning.</p>
   </section>
   <section class="home-section anchor" id="reproduce-en" aria-labelledby="source-en">
     <p class="kicker">OPEN NOTEBOOK</p><h2 class="anchor" id="source-en">Design, textbook and replication</h2>
-    <p>Read research protocols and the Genesis textbook on this site. The old coordinate experiment and 8×8 prototype are archived separately from current visual results.</p>
-    <a href="./docs/#docs-en" data-journey>Browse on-site documentation <span aria-hidden="true">→</span></a>
+    <p>Read research protocols and the Genesis textbook on this site. The old coordinate experiment and 8×8 prototype are kept in the documentation archive and are not mixed with current visual results.</p>
+    <a href="./docs/#docs-en" data-journey>Browse on-site documentation <span aria-hidden="true">→</span></a><a href="./docs/#archive-en" data-journey>View the archive <span aria-hidden="true">→</span></a>
   </section>
 </article>
 </main>
 
-<footer class="pg-footer"><div class="pg-shell"><div><strong lang="en">PROJECT GENESIS</strong><span>Open research · AGPL-3.0-only</span></div><nav class="pg-foot-nav" lang="zh-CN" aria-label="页脚"><a href="./demo/sandbox/#sandbox-zh">实验台</a><a href="./research/#finding-zh">实测结果</a><a href="./docs/#reproduce-zh">复现实验</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">许可</a></nav><nav class="pg-foot-nav" lang="en" aria-label="Footer"><a href="./demo/sandbox/#sandbox-en">Lab</a><a href="./research/#finding-en">Findings</a><a href="./docs/#reproduce-en">Reproduce</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">License</a></nav></div></footer>
+<footer class="pg-footer"><div class="pg-shell"><div><strong lang="en">PROJECT GENESIS</strong><span>Open research · AGPL-3.0-only</span></div><nav class="pg-foot-nav" lang="zh-CN" aria-label="页脚"><a href="./demo/sandbox/#sandbox-zh">实验台</a><a href="./research/#timeline-zh">实测结果</a><a href="./docs/#reproduce-zh">复现实验</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">许可</a></nav><nav class="pg-foot-nav" lang="en" aria-label="Footer"><a href="./demo/sandbox/#sandbox-en">Lab</a><a href="./research/#timeline-en">Findings</a><a href="./docs/#reproduce-en">Reproduce</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">License</a></nav></div></footer>
 </body>
 </html>
