@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 try:
     import torch
@@ -355,6 +356,173 @@ class PerformanceBenchmarkTests(unittest.TestCase):
             self.assertTrue((root/"failure.json").is_file())
             self.assertEqual(sha256((root/"failure.json").read_bytes()).hexdigest(),
                              out["failure_pin"])
+
+    def _mock_result(self, device, profile):
+        main = {}
+        for cond in ("clear", "noisy"):
+            main[cond] = {
+                str(h): dict(n=600, coverage=.99, hit_rate=.5, double_count=100)
+                for h in range(1, 9)
+            }
+        seeds = {}
+        for seed in SEEDS:
+            arms = {arm: dict(main=main, exploratory={}) for arm in ("A", "B")}
+            seeds[str(seed)] = dict(
+                seed=seed, arms=arms,
+                comparison=dict(checks={}, h8={}, seed=seed))
+        env = dict(device=device, torch="torch-test", precision="fp32",
+                   deterministic=True, cublas=None, threads=1)
+        if device == "cuda":
+            env.update(gpu="Fake GPU", cuda="12.1", cudnn=9000, driver="1")
+        return dict(
+            seeds=seeds,
+            checklist=dict(verdict=dict(passed=True)),
+            aggregation={"fake": {"ok": True}},
+            timings={"fake": 1.0},
+            peak_allocated_bytes=3*1024**3,
+            peak_reserved_bytes=4*1024**3,
+            device_total_bytes=8*1024**3,
+            host_peak_rss_kb=123,
+            environment=env,
+            platform=dict(python="test"),
+            profile=profile, commit="fake", fixture_pin=self.fixture_pin)
+
+    def test_mocked_full_benchmark_scheduling_and_final_summary(self):
+        env_lock = dict(
+            platform="test-platform", python="test-python", machine="x86_64",
+            cpu_count=4, torch="torch-test", cuda_version="12.1",
+            gpu="Fake GPU, 1, 8192 MiB")
+        fake_assets = dict(
+            rules={"fake": "rules"},
+            fixture={"manifest": {"evaluation": {
+                "path_hashes": {"fake": "paths"},
+                "diagonal_hashes": {"fake": "diagonal"}}}},
+            validation={"metrics_pin": "e"*64},
+            provenance={"baseline": bench.BASE, "fixture_pin": self.fixture_pin},
+            rules_checks={"fake": True},
+            validation_checks={"fake": True})
+        child_calls, verification_calls, repeat_calls = [], [], []
+        def fake_child(fixture_root, pin, device, profile, out_dir, log_dir,
+                       label, expected_commit, require_official):
+            child_calls.append(dict(device=device, profile=profile,
+                                    label=label, out=str(out_dir)))
+            wall = 10.0 if device == "cpu" else 5.0
+            return dict(
+                label=label, device=device, profile=profile, wall_s=wall,
+                result=self._mock_result(device, profile),
+                result_path=str(out_dir/"result.json"),
+                raw_path=str(out_dir/"raw.pt"), stdout_json={})
+        def fake_verify(cpu_run, gpu_run, rules, profile, fixture_pin,
+                        fixture_root, diagnostics_root, logs_dir, label,
+                        expected_commit, require_official):
+            verification_calls.append(dict(
+                label=label, profile=profile,
+                cpu=cpu_run["device"], gpu=gpu_run["device"]))
+            return dict(
+                label=label, profile=profile, ok=True,
+                behavior={"ok": True, "wall_s": .01, "counts": dict(self.zeros)},
+                numeric={"ok": True, "wall_s": .01, "violations": [], "max_ratio": 0.},
+                diagnostic_behavior=dict(self.zeros),
+                diagnostic_pin="d"*64,
+                diagnostic_peak_allocated_bytes=0,
+                diagnostic_peak_reserved_bytes=0,
+                overhead=dict(behavior_check_wall_s=.01,
+                              diagnostic_child_wall_s=.02,
+                              numeric_rule_check_wall_s=.01,
+                              total_extra_wall_s=.04))
+        def fake_strict(cpu_run, gpu_run):
+            repeat_calls.append((cpu_run["device"], gpu_run["device"]))
+            return dict(ok=True, counts=dict(self.zeros), first_diff=None,
+                        summary_diffs=[], comparison_diffs=[], verdict_diff=[])
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)/"bench"
+            with patch.object(bench, "verify_reused_assets", return_value=fake_assets), \
+                 patch.object(old_bench, "_environment_snapshot", return_value=env_lock), \
+                 patch.object(old_bench, "boundary_checks", return_value={"all_passed": True}), \
+                 patch.object(bench, "_run_child", side_effect=fake_child), \
+                 patch.object(bench, "_verify_pair_round", side_effect=fake_verify), \
+                 patch.object(bench, "strict_behavior_compare", side_effect=fake_strict):
+                result = bench.benchmark(
+                    self.fixture_root, self.fixture_pin,
+                    self.rules_path, self.rules_pin,
+                    self.validation_root, self.validation_pin, root,
+                    profile="public", execute_public=True, smoke_first=True,
+                    expected_commit=self.current_commit, require_official=False)
+            summary = result["summary"]
+            self.assertEqual(
+                [(c["device"], c["profile"]) for c in child_calls],
+                [("cpu", "test"), ("cuda", "test"),
+                 ("cpu", "smoke"), ("cuda", "smoke"),
+                 ("cpu", "public"), ("cuda", "public"),
+                 ("cuda", "public"), ("cpu", "public"),
+                 ("cpu", "public"), ("cuda", "public")])
+            self.assertEqual([c["label"] for c in verification_calls],
+                             ["smoke", "pair1", "pair2", "pair3"])
+            self.assertTrue(all(c["cpu"] == "cpu" and c["gpu"] == "cuda"
+                                for c in verification_calls))
+            self.assertEqual(repeat_calls,
+                             [("cpu", "cpu"), ("cuda", "cuda"),
+                              ("cpu", "cpu"), ("cuda", "cuda")])
+            self.assertEqual(summary["status"], "complete")
+            self.assertTrue(summary["valid"])
+            self.assertTrue(summary["smoke"]["ok"])
+            self.assertEqual(summary["smoke"]["timings"],
+                             {"cpu": 10.0, "cuda": 5.0})
+            self.assertEqual(summary["warmup_s"], {"cpu": 10.0, "cuda": 5.0})
+            self.assertEqual([p["order"] for p in summary["timing"]["pairs"]],
+                             ["cpu->cuda", "cuda->cpu", "cpu->cuda"])
+            self.assertEqual(summary["timing"]["median_speedup"], 2.0)
+            self.assertTrue(summary["timing"]["all_pairs_gpu_faster"])
+            self.assertEqual(summary["resources"]["vram_fraction"], .5)
+            overhead = summary["diagnostic_overhead"]
+            self.assertEqual(overhead["smoke"]["total_extra_wall_s"], .04)
+            self.assertEqual([p["total_extra_wall_s"] for p in overhead["pairs"]],
+                             [.04, .04, .04])
+            self.assertEqual(len(overhead["pairs"]), 3)
+            self.assertEqual(len(overhead["repeat_behavior_wall_s"]), 2)
+            self.assertAlmostEqual(
+                overhead["total_extra_wall_s"],
+                overhead["assets_verification_wall_s"]
+                + overhead["smoke"]["total_extra_wall_s"]
+                + sum(p["total_extra_wall_s"] for p in overhead["pairs"])
+                + sum(overhead["repeat_behavior_wall_s"]))
+            self.assertEqual(len(summary["correctness"]["formal_verification"]), 3)
+            self.assertEqual(len(summary["correctness"]["repeat_behavior"]), 2)
+            self.assertTrue(summary["correctness"]["verification_checks"]["all_verification_ok"])
+            self.assertEqual(summary["correctness"]["environment_errors"], [])
+            self.assertTrue(summary["promotion"]["eligible"])
+            self.assertTrue(summary["promotion"]["suggested"])
+            self.assertTrue((root/"summary.json").is_file())
+            self.assertTrue((root/"checklist.json").is_file())
+            self.assertTrue((root/"manifest.json").is_file())
+            self.assertEqual(sha256((root/"summary.json").read_bytes()).hexdigest(),
+                             result["summary_pin"])
+            self.assertEqual((root/"manifest.sha256").read_text().strip(),
+                             result["manifest_pin"])
+
+    def test_benchmark_stops_before_children_when_gpu_env_missing(self):
+        fake_assets = dict(
+            rules={}, fixture={"manifest": {"evaluation": {
+                "path_hashes": {}, "diagonal_hashes": {}}}},
+            validation={"metrics_pin": "e"*64}, provenance={"x": 1})
+        env_lock = dict(
+            platform="test", python="test", machine="x86_64", cpu_count=4,
+            torch="torch-test", cuda_version="12.1", gpu=None)
+        called = []
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)/"bench"
+            with patch.object(bench, "verify_reused_assets", return_value=fake_assets), \
+                 patch.object(old_bench, "_environment_snapshot", return_value=env_lock), \
+                 patch.object(bench, "_run_child", side_effect=lambda *a, **k: called.append(a)):
+                with self.assertRaisesRegex(ValueError, "GPU environment information missing"):
+                    bench.benchmark(
+                        self.fixture_root, self.fixture_pin,
+                        self.rules_path, self.rules_pin,
+                        self.validation_root, self.validation_pin, root,
+                        profile="public", execute_public=True,
+                        expected_commit=self.current_commit, require_official=False)
+            self.assertEqual(called, [])
+            self.assertFalse(root.exists())
 
     def test_benchmark_requires_public_execution_flag(self):
         with TemporaryDirectory() as tmp:

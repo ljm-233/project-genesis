@@ -130,6 +130,29 @@ def score_horizon():
     return numeric.score.RULES["horizon"]
 
 
+def _require_environment_snapshot(env_lock: Any) -> None:
+    """Stop before any timed benchmark child when required environment info is missing."""
+    require(isinstance(env_lock, dict), "environment snapshot missing; stopping before timed benchmark")
+    for key in ("platform", "python", "machine", "torch", "cuda_version"):
+        value = env_lock.get(key)
+        require(isinstance(value, str) and value.strip(),
+                f"environment {key} missing; stopping before timed benchmark")
+    gpu = env_lock.get("gpu")
+    require(isinstance(gpu, str) and gpu.strip(),
+            "GPU environment information missing; stopping before timed benchmark")
+
+
+def _require_runtime_environment(env: Any, device: str) -> None:
+    require(isinstance(env, dict), "runtime environment missing")
+    torch_value = env.get("torch")
+    require(isinstance(torch_value, str) and torch_value.strip(),
+            "runtime torch environment missing; stopping before scoring")
+    if device == "cuda":
+        gpu = env.get("gpu")
+        require(isinstance(gpu, str) and gpu.strip(),
+                "runtime GPU environment missing; stopping before scoring")
+
+
 # ---------------------------------------------------------------------------
 # Verified source assets
 # ---------------------------------------------------------------------------
@@ -383,6 +406,7 @@ def score_fixture(fixture_root: Path, pin: str, device: str, profile: str,
             "use a new child output directory")
     start = perf_counter()
     env = engine.configure(device)
+    _require_runtime_environment(env, device)
     if device == "cuda":
         require(torch.cuda.is_available(), "CUDA unavailable; no CPU fallback")
         torch.backends.cuda.matmul.allow_tf32 = False
@@ -501,6 +525,9 @@ def diagnose_fixture(fixture_root: Path, pin: str, profile: str, out_dir: Path,
     require(profile in PROFILES, "unknown profile")
     require(isinstance(out_dir, Path) and not out_dir.exists() and not out_dir.is_symlink(),
             "use a new diagnostic output directory")
+    require(torch.cuda.is_available(), "CUDA unavailable; no CPU fallback")
+    env = engine.configure("cuda")
+    _require_runtime_environment(env, "cuda")
     fixture = load_reused_fixture(fixture_root, pin, expected_commit,
                                   require_official)
     paths = old_bench.public_paths(profile)
@@ -730,7 +757,7 @@ def _pair_timed_runs(timed: list[dict]) -> list[dict]:
             "incomplete benchmark round pairing")
     rounds = []
     for pair in (1, 2, 3):
-        cpu, gpu = paired[pair]["cpu"], paired[pair]["gpu"]
+        cpu, gpu = paired[pair]["cpu"], paired[pair]["cuda"]
         order = sorted([cpu, gpu], key=lambda r: r.get("pos", 0))
         rounds.append(dict(pair=pair, cpu=cpu, gpu=gpu,
                            order="->".join(r["device"] for r in order)))
@@ -866,6 +893,8 @@ def benchmark(fixture_root: Path, fixture_pin: str, rules_path: Path,
         validation_root, validation_pin, expected_commit=expected_commit,
         require_official=require_official)
     assets_wall = perf_counter()-t_assets
+    environment_lock = old_bench._environment_snapshot()
+    _require_environment_snapshot(environment_lock)
     rules = assets["rules"]
     fixture = assets["fixture"]
     paths = old_bench.public_paths(profile)
@@ -884,7 +913,7 @@ def benchmark(fixture_root: Path, fixture_pin: str, rules_path: Path,
                            noise_scale=old_bench.score.RULES["noise_scale"],
                            pair_order="fast/slow opposite-direction pairs from pairs_for",
                            estimator_list=list(old_bench.score.CHECKLIST)),
-        environment_lock=old_bench._environment_snapshot(),
+        environment_lock=environment_lock,
         sequence=["cpu->cuda", "cuda->cpu", "cpu->cuda"],
         timing_scope=TIMING_SCOPE, diagnostic_scope=DIAGNOSTIC_SCOPE,
         precision=dict(dtype="float32", cpu_threads=1, cuda_deterministic=True),
@@ -954,7 +983,7 @@ def benchmark(fixture_root: Path, fixture_pin: str, rules_path: Path,
             timed.append(run)
             pair_runs[device] = run
         verification = _verify_pair_round(
-            pair_runs["cpu"], pair_runs["gpu"], rules, profile, fixture_pin,
+            pair_runs["cpu"], pair_runs["cuda"], rules, profile, fixture_pin,
             fixture_root, diag_dir, logs_dir, f"pair{index}",
             expected_commit, require_official)
         round_verifications.append(verification)
@@ -992,19 +1021,34 @@ def benchmark(fixture_root: Path, fixture_pin: str, rules_path: Path,
         device_total_bytes=device_total, vram_fraction=vram_fraction,
         host_peak_rss_kb_cpu=max(r["result"]["host_peak_rss_kb"] or 0 for r in cpu_runs),
         host_peak_rss_kb_gpu=max(r["result"]["host_peak_rss_kb"] or 0 for r in gpu_runs),
-        environments={r["device"]: r["result"]["environment"] for r in correctness_runs[:2]},
-        platforms={r["device"]: r["result"]["platform"] for r in correctness_runs[:2]},
+        environments={r["device"]: r["result"]["environment"] for r in correctness_runs},
+        platforms={r["device"]: r["result"]["platform"] for r in correctness_runs},
         stage_times=dict(cpu=cpu_runs[0]["result"]["timings"],
                          gpu=gpu_runs[0]["result"]["timings"]),
         scope="timed scoring child only; diagnostic child memory is reported separately",
     )
     env_lock = plan["environment_lock"]
-    env_ok = True
+    lock_gpu = str(env_lock.get("gpu") or "").split(",")[0].strip()
+    env_ok = bool(lock_gpu and env_lock.get("torch"))
+    environment_errors = []
     for r in correctness_runs:
-        actual = r["result"]["environment"]
+        actual = r["result"].get("environment")
+        if not isinstance(actual, dict):
+            env_ok = False
+            environment_errors.append(f"{r['label']}: environment missing")
+            continue
         if r["device"] == "cuda":
-            env_ok &= str(actual.get("gpu")) == str(env_lock.get("gpu", "").split(",")[0])
-        env_ok &= str(actual.get("torch")) == str(env_lock.get("torch"))
+            actual_gpu = actual.get("gpu")
+            if not isinstance(actual_gpu, str) or not actual_gpu.strip():
+                env_ok = False
+                environment_errors.append(f"{r['label']}: GPU information missing")
+            elif actual_gpu.strip() != lock_gpu:
+                env_ok = False
+                environment_errors.append(
+                    f"{r['label']}: GPU mismatch {actual_gpu!r} != {lock_gpu!r}")
+        if str(actual.get("torch")) != str(env_lock.get("torch")):
+            env_ok = False
+            environment_errors.append(f"{r['label']}: torch mismatch")
     provenance_ok = bool(assets["provenance"])
     verification_checks = _formal_verification_checks(
         smoke.get("verification"), round_verifications, repeat_behavior,
@@ -1059,6 +1103,7 @@ def benchmark(fixture_root: Path, fixture_pin: str, rules_path: Path,
         warmup_s=warmups,
         correctness=dict(
             ok=correctness_ok, environment_ok=env_ok,
+            environment_errors=environment_errors,
             provenance_ok=provenance_ok,
             verification_checks=verification_checks,
             formal_verification=[dict(pair=v["label"], ok=v["ok"],
