@@ -106,7 +106,7 @@
        }
      }
    }
-   function stop(){playing=false;cancelAnimationFrame(raf);raf=0;last=0;button.textContent=time>=5*interval?copy[3]:time>0?copy[2]:copy[0];}
+   function stop(){playing=false;cancelAnimationFrame(raf);raf=0;last=0;button.textContent=motion.matches?(en?'Next step':'下一步'):time>=5*interval?copy[3]:time>0?copy[2]:copy[0];}
    function advance(now){
      if (!playing) return;
      if(last)time=Math.min(5*interval,time+Math.min(now-last,45));
@@ -115,22 +115,21 @@
      if(time>=5*interval)stop();else raf=requestAnimationFrame(advance);
    }
    button.addEventListener('click',()=>{
-     if(motion.matches){stop();time=(Math.floor(time/interval)%5+1)*interval;paint(time/interval);button.textContent=en?'Next step':'下一步';return;}
+     if(motion.matches){stop();time=(Math.floor(time/interval)%5+1)*interval;paint(time/interval);return;}
      if(playing){stop();return;}
      if(time>=5*interval){time=0;paint(0);}
      playing=true;button.textContent=copy[1];raf=requestAnimationFrame(advance);
    });
-   function setting(){stop();if(motion.matches)button.textContent=en?'Next step':'下一步';}
-   motion.addEventListener('change',setting);
+   motion.addEventListener('change',stop);
    addEventListener('hashchange',()=>{
      if (!player.lang.startsWith(locale())) {stop();return;}
      if (shown !== sharedPreviewStep) {
        time=sharedPreviewStep*interval;
        paint(sharedPreviewStep);
-       setting();
+       stop();
      }
    });
    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-   setting();paint(0);
+   stop();paint(0);
  });
 })();

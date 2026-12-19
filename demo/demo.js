@@ -158,6 +158,7 @@
     const paths = section.querySelector(".demo-paths");
     const time = section.querySelector("[data-time]");
     const readout = section.querySelector("[data-readout]");
+    const completion = section.querySelector("[data-complete]");
     const legend = section.querySelector("[data-drift-legend]");
     const past = stroke(observed, "past");
     const completedPath = stroke([origin], "baseline");
@@ -198,6 +199,7 @@
 
     function render(i, compare, playing) {
       range.value = String(i);
+      completion.hidden = i !== 5;
       range.setAttribute("aria-valuetext", words.step(i));
       for (const checkpoint of checkpoints) {
         if (Number(checkpoint.dataset.checkpoint) === i) checkpoint.setAttribute("aria-current", "step");

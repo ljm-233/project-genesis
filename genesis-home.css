@@ -98,6 +98,8 @@ h1,h2,h3,p,figure,dl,dd{margin:0}h1,h2,h3{letter-spacing:-.03em;line-height:1.18
 .flow-top{border-bottom:1px solid #2b3b56;color:#b5c2e0}.flow-top>span:first-child{font-weight:720;color:#e1e5fa}.flow-top i{display:inline-block;border-radius:50%;width:.45rem;height:.45rem;background:#b6a8ff;margin-right:.5rem}.flow-top>span+span{font:700 .67rem ui-monospace,monospace;letter-spacing:.06em}
 .flow-scene{width:100%;height:auto;display:block}.flow-trail{stroke-dasharray:100;stroke-dashoffset:100}.flow-ball{transform:translateX(0)}.flow-controls[hidden]{display:none}
 .flow-controls{border-top:1px solid #2b3b56;flex-wrap:wrap}.flow-controls a{color:#d8ceff;font-weight:670}.flow-step{font-variant-numeric:tabular-nums;color:#c1cbdf}.flow-play{font:inherit;font-weight:760;color:#fff;background:#413575;border:1px solid #7866ba;border-radius:.5rem;min-height:2.55rem;padding:.25rem .72rem;cursor:pointer}
+/* Make the separate introduction link easier to tap without resizing caption links. */
+@media(pointer:coarse){.flow-controls > a[data-lab-link]{display:inline-flex;align-items:center;min-block-size:44px;max-inline-size:100%}}
 .flow-play:hover{background:#514390}.flow-player figcaption{color:#b6c3dc;font-size:.72rem;padding:0 1.08rem .65rem}
 .flow-path{border-block:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:clamp(2.4rem,7vw,6rem)}
 .flow-path a{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:.22rem .5rem;align-items:center;padding:1rem .85rem;text-decoration:none;min-width:0;color:var(--ink)}

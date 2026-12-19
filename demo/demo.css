@@ -116,3 +116,9 @@ body:not(:has(#demo-en:target, #demo-en :target)) #demo-en{display:none}
 @media(prefers-reduced-motion:no-preference){.demo-checkpoints button{transition:background-color 140ms ease,border-color 140ms ease}}
 
 .demo-switch{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}.demo-switch a{display:inline-flex;align-items:center;min-height:2.65rem;padding:.35rem .7rem;border:1px solid var(--theme-line);border-radius:.6rem;font-size:.85rem;font-weight:710;text-decoration:none}.demo-switch a[aria-current=page]{background:var(--theme-wash);color:var(--theme-accent-strong)}.demo-switch a:hover{border-color:var(--theme-accent);background:var(--theme-wash)}
+
+.demo-complete{margin-top:.9rem;padding-top:.85rem;border-top:1px solid var(--line)}
+.demo-next{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .85rem;margin-top:.25rem}
+.demo-next a{display:inline-flex;align-items:center;gap:.3em;min-height:44px}
+.demo-next .demo-results-link{padding:.35rem .75rem;border-radius:.55rem;background:var(--violet);color:var(--theme-on-accent);font-weight:720;text-decoration:none}
+.demo-next .demo-results-link:hover{background:var(--theme-accent-strong)}

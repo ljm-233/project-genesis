@@ -24,7 +24,7 @@
     <div class="portal">
       <aside class="side" aria-label="文档目录">
         <p class="side-label">文档目录</p>
-        <div class="search" hidden data-results="条结果" data-empty="未找到匹配内容"><label for="filter-zh">搜索文档</label><input id="filter-zh" type="search" aria-describedby="search-help-zh" placeholder="搜标题或关键词"><p class="search-help" id="search-help-zh">输入关键词，Tab 选择结果，Esc 清空。</p><p class="search-status" role="status"></p><ul class="search-results" aria-label="搜索结果" hidden></ul></div>
+        <div class="search" hidden data-results="条结果" data-empty="未找到匹配内容"><label for="filter-zh">搜索文档</label><input id="filter-zh" type="search" aria-describedby="search-help-zh" placeholder="搜标题或关键词"><p class="search-help" id="search-help-zh">输入关键词，Tab 选择结果，Esc 清空。</p><p class="search-status" role="status"></p><ul id="search-results-zh" class="search-results" aria-label="搜索结果" hidden></ul><button class="search-more" type="button" aria-controls="search-results-zh" hidden>显示全部结果</button></div>
         <details class="toc-mobile"><summary>本页目录</summary><nav class="toc" aria-label="本页目录"><a href="#guide-zh">开始跟读</a><a href="#learn-zh">教材与基础</a><a href="#library-zh">文档索引</a><a href="#research-zh">实验协议</a><a href="#reproduce-zh">复现步骤</a><a href="#archive-zh">历史归档</a></nav></details>
         <nav class="toc toc-desktop" aria-label="本页目录"><a href="#guide-zh">开始跟读</a><a href="#learn-zh">教材与基础</a><a href="#library-zh">文档索引</a><a href="#research-zh">实验协议</a><a href="#reproduce-zh">复现步骤</a><a href="#archive-zh">历史归档</a></nav>
       </aside>
@@ -102,7 +102,7 @@ python -B -m experiments.motion_v42 self-test</code></pre>
     <div class="portal">
       <aside class="side" aria-label="Documentation">
         <p class="side-label">Documentation</p>
-        <div class="search" hidden data-results="results" data-empty="No matches found"><label for="filter-en">Search docs</label><input id="filter-en" type="search" aria-describedby="search-help-en" placeholder="Search titles or keywords"><p class="search-help" id="search-help-en">Type to search, Tab to choose a result, Esc to clear.</p><p class="search-status" role="status"></p><ul class="search-results" aria-label="Search results" hidden></ul></div>
+        <div class="search" hidden data-results="results" data-empty="No matches found"><label for="filter-en">Search docs</label><input id="filter-en" type="search" aria-describedby="search-help-en" placeholder="Search titles or keywords"><p class="search-help" id="search-help-en">Type to search, Tab to choose a result, Esc to clear.</p><p class="search-status" role="status"></p><ul id="search-results-en" class="search-results" aria-label="Search results" hidden></ul><button class="search-more" type="button" aria-controls="search-results-en" hidden>Show all results</button></div>
         <details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-label="On this page"><a href="#guide-en">Start here</a><a href="#learn-en">Textbook and basics</a><a href="#library-en">Document index</a><a href="#research-en">Experiment protocols</a><a href="#reproduce-en">Reproduce</a><a href="#archive-en">Archive</a></nav></details>
         <nav class="toc toc-desktop" aria-label="On this page"><a href="#guide-en">Start here</a><a href="#learn-en">Textbook and basics</a><a href="#library-en">Document index</a><a href="#research-en">Experiment protocols</a><a href="#reproduce-en">Reproduce</a><a href="#archive-en">Archive</a></nav>
       </aside>
@@ -193,10 +193,14 @@ python -B -m experiments.motion_v42 self-test</code></pre>
         : entry.textContent;
       return {title: heading?.textContent.trim(), href, text: heading?.textContent + " " + body};
     }).filter(entry => entry.title && entry.href);
+    const more = filter.querySelector(".search-more");
+    const limit = 5;
+    let showAll = false;
     function applySearch() {
       const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
       const matches = terms.length ? records.filter(record => terms.every(term => record.text.toLocaleLowerCase().includes(term))) : [];
-      const displayed = matches.slice(0, 5);
+      const displayed = showAll ? matches : matches.slice(0, limit);
+      more.hidden = showAll || matches.length <= limit;
       resultList.replaceChildren(...displayed.map(record => {
         const item = document.createElement("li");
         const link = document.createElement("a");
@@ -210,12 +214,21 @@ python -B -m experiments.motion_v42 self-test</code></pre>
         matches.length > displayed.length ? (edition.lang === "en" ? "Showing 5 of " + matches.length + " results" : "显示前 5 条，共 " + matches.length + " 条结果") :
         matches.length + " " + filter.dataset.results;
     }
-    input.addEventListener("input", applySearch);
+    function resetSearch() {
+      showAll = false;
+      applySearch();
+    }
+    input.addEventListener("input", resetSearch);
+    more.addEventListener("click", () => {
+      showAll = true;
+      applySearch();
+      resultList.children[limit]?.querySelector("a")?.focus();
+    });
     filter.addEventListener("keydown", event => {
       if (event.key !== "Escape" || !input.value) return;
       event.preventDefault();
       input.value = "";
-      applySearch();
+      resetSearch();
       input.focus();
     });
     resultList.addEventListener("click", event => {
