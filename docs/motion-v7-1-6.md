@@ -26,6 +26,8 @@
 - 对全部/训练输入/评测历史/训练未来/评测未来分别报告 distinct 帧数和历史重叠数与比例；
 - 平移等价运动类型为 8 种（4 方向 × 2 速度），8 个新家族全部复用，故运动类型重叠 8/8 为**不可避免**；
 - 因像素半米格与历史公开锚点密集，历史帧重叠同样不为零，全部在 `audit.overlap` 与 `per_family` 中逐项报告，不声称数据帧完全独立。训练、校准、评测之间仍严格按家族隔离（跨家族帧重叠 0）。
+- 训练窗口使用完整六帧输入 `p[:6]`（`TRAIN_HISTORY=6`），未来目标为 `p[6:11]`；评测历史为 `history_points` 的六帧并按有序帧摘要 `eval_history` 锁定。
+- 配对语义明确区分且不改设计：训练使用同家族相邻的**同速反向**配对（共享末帧、速度相反且模长相同），训练噪声在这些配对内共享；评测使用 `PAIR_VELS` 的**快慢反向**配对（同一末帧，一快一慢、方向相反），评测噪声在这些配对内共享。两者统计与噪声共享口径不同，按各自协议执行。`audit.pairing` 如实记录。
 
 ## 评测与探索
 
@@ -50,9 +52,9 @@
 
 - `prepare`：新建私有归档目录，随机抽取三组整家族，写入 `plan.json`、`plan.sha256`、公开审计、各分卷 `frame_sha256` 与 `split_locks`。
 - `locks/train.lock`、`locks/calibration.lock`、`locks/evaluation.lock`：每个分卷首次使用时以独占创建的一次性锁锁定，重复执行直接拒绝；分卷失败也保留现场，不覆盖。
-- `train`：读取训练分卷，训练 A/B 五种子各 2,000 步，核验中点在线/EMA 哈希一致，写 `frozen.json` 与 `frozen.sha256`（训练冻结锁，含全部权重摘要、中点与预算）。
-- `calibrate`：读取校准分卷，为十个冻结模型生成模板读出器，写 `calibration.json` 与 `calibration.sha256`。
-- `score`：仅在此阶段读取封存评测分卷；校验 `plan → frozen → calibration` 链与所有权重/读出器摘要，写 `score/summary.json`、`score/checklist.json`（预注册评分清单、逐种子检查与 H8 单列报告）和 `score/manifest.json`。
+- `train`：读取训练分卷，训练 A/B 五种子各 2,000 步，核验中点在线/EMA 哈希一致，写 `frozen.json` 与 `frozen.sha256`（训练冻结锁，含全部权重摘要、中点与预算；`optimizer_updates` 为实际累计训练更新数 20,000）。
+- `calibrate`：独立进程显式配置确定性 CPU、FP32、单线程，读取校准分卷，为十个冻结模型生成模板读出器，写 `calibration.json` 与 `calibration.sha256`（含实际环境和 `calibration_optimizer_updates=0`）。
+- `score`：独立进程显式配置确定性 CPU、FP32、单线程；先完成全部十个权重与十个读出器的摘要核验，再领取 `evaluation.lock` 并读取封存评测分卷；写 `score/summary.json`、`score/checklist.json`（预注册评分清单、逐种子检查与 H8 单列报告）和 `score/manifest.json`。摘要区分 `training_optimizer_updates=20000` 与 `scoring_optimizer_updates=0`，并记录训练/校准/评分环境。
 - `preflight --device cuda`：公开合成、零优化器更新的 CUDA 预检，核验 FP32/确定性/EMA 不变/noise stream 独立且逐窗口一次；`self-test` 不读私有分卷、不抽正式 split。
 
 ## Dot 一次性执行手册（Arch / fish）
@@ -61,27 +63,34 @@
 
 ```fish
 set py /home/link/trainvenv/bin/python
+set sha 06709ffe6cc481c62221d641dda47e9fb2069fca
 set out (mktemp -d ~/genesis-v716.XXXXXXXX)
 set archive "$out/private"
 set log "$out/logs"
 mkdir -p "$log"
 cd /home/link/project-genesis
 and git fetch origin experiment/motion-v7-1-6
-and git worktree add --detach "$out/wt" (git rev-parse origin/experiment/motion-v7-1-6)
+and git worktree add --detach "$out/wt" "$sha"
 and cd "$out/wt"
-and test -n "$archive"
+and test (git rev-parse HEAD) = "$sha"
+and test -z (git status --porcelain | string collect)
 and git diff --quiet HEAD --
-and $py -B -m unittest discover -s tests -p 'test_shared_visual_v71*.py' -v | tee "$log/tests.log"
-and $py -B -m experiments.motion_v716_run preflight --device cuda | tee "$log/preflight.json"
+# Do not use tee for checks: it can hide a failing upstream exit status.
+and $py -B -m unittest discover -s tests -p 'test_shared_visual_v71*.py' -v > "$log/tests.log" 2>&1
+or begin; cat "$log/tests.log"; false; end
+and cat "$log/tests.log"
+and $py -B -m experiments.motion_v716_run preflight --device cuda > "$log/preflight.json"
+or begin; cat "$log/preflight.json"; false; end
+and cat "$log/preflight.json"
 and $py -B -m experiments.motion_v716_run prepare --root "$archive" --device cuda > "$log/prepare.json"
 and set pin (python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["plan_pin"])' "$log/prepare.json")
-and $py -B -m experiments.motion_v716_run train --root "$archive" --pin "$pin" --device cuda --execute-training > "$log/train.json"
+and $py -B -m experiments.motion_v716_run train --root "$archive" --pin "$pin" --device cuda --execute-training > "$log/train.json" 2> "$log/train.err"
 and set fpin (python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["frozen_pin"])' "$log/train.json")
 and $py -B -m experiments.motion_v716_run calibrate --root "$archive" --pin "$pin" --frozen-pin "$fpin" --execute-calibration > "$log/calibration.json"
 and set cpin (python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["calibration_pin"])' "$log/calibration.json")
-and $py -B -m experiments.motion_v716_run score --root "$archive" --pin "$pin" --frozen-pin "$fpin" --calibration-pin "$cpin" --execute-evaluation > "$log/score.json"
+and $py -B -m experiments.motion_v716_run score --root "$archive" --pin "$pin" --frozen-pin "$fpin" --calibration-pin "$cpin" --execute-evaluation > "$log/score.json" 2> "$log/score.err"
 and sha256sum "$archive/plan.json" "$archive/frozen.json" "$archive/calibration.json" "$archive/score/summary.json" "$archive/score/checklist.json"
 and cat "$archive/plan.sha256" "$archive/frozen.sha256" "$archive/calibration.sha256" "$archive/score/manifest.sha256"
 ```
 
-验收要点：专项测试无跳过；preflight `optimizer_updates=0`、`online_unchanged=true`、`ema_unchanged=true`、`noise_once_per_window=true`、`noise_independent_stream=true`；`prepare` 审计明确列出历史公开域与平移等价运动类型的不可避免重叠；train 的 A/B 中点在线/EMA 哈希逐种子相等、预算 2000/1000、B `noisy_windows=8000`；`frozen`/`calibration`/`score` 摘要链完整；score 清单逐种子输出全部预注册条件、至少 4/5 种子通过才 passed、H8 单列。只回传提交、环境、退出码、核验、逐种子聚合指标、评分清单与摘要；不读取或上传旧封存卷、逐题预测、权重，不训练重跑、不调阈值、不覆盖、不合并 PR。
+验收要点：专项测试无跳过；preflight `optimizer_updates=0`、`online_unchanged=true`、`ema_unchanged=true`、`noise_once_per_window=true`、`noise_independent_stream=true`；`prepare` 审计明确列出历史公开域与平移等价运动类型的不可避免重叠和训练/评测配对差异；train 的 A/B 中点在线/EMA 哈希逐种子相等、预算 2000/1000、B `noisy_windows=8000`、`frozen.optimizer_updates=20000`；`frozen`/`calibration`/`score` 摘要链完整，校准与评分实际环境记录为确定性 CPU FP32 单线程，评分摘要 `scoring_optimizer_updates=0`；score 清单逐种子输出全部预注册条件、至少 4/5 种子通过才 passed、H8 单列。各阶段 stdout 均为可 `json.load` 的单个 JSON；训练/评分进度只在 stderr。只回传提交、环境、退出码、核验、逐种子聚合指标、评分清单与摘要；不读取或上传旧封存卷、逐题预测、权重，不训练重跑、不调阈值、不覆盖、不合并 PR。
