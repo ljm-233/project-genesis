@@ -16,3 +16,41 @@
 @media(max-width:43rem){:root{--doc-frame:calc(100% - 1.15rem)}.doc-tabs{gap:.2rem}.doc-tabs a{padding-inline:.58rem;min-height:2.75rem}}
 @media print{.doc-tabs{display:none!important}}
 :root:has(.pg-header) .document[id]{scroll-margin-top:18rem}
+
+/* Docs hub: shared entry cards, status notes, and step links. */
+.doc-read-link:hover{border-color:var(--doc-accent)}
+.cover-entries{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin-top:1.25rem}
+.entry-card{display:flex;flex-direction:column;gap:.22rem;min-height:2.75rem;padding:.7rem .75rem;border:1px solid var(--doc-control);border-radius:.6rem;background:var(--doc-card);color:var(--theme-text);text-decoration:none;transition:border-color .18s ease,background-color .18s ease}
+.entry-card:hover{border-color:var(--doc-accent);background:var(--doc-active);color:var(--theme-text);text-decoration:none}
+.entry-card:focus-visible{outline:2px solid var(--doc-accent);outline-offset:2px}
+.entry-kind{color:var(--doc-accent);font-size:.68rem;font-weight:760;letter-spacing:.045em;line-height:1.3}
+.entry-card strong{color:var(--theme-text);font-size:.88rem;line-height:1.35}
+.entry-status{color:var(--doc-quiet);font-size:.72rem;line-height:1.4}
+.status-line{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .45rem;margin:.15rem 0 .85rem}
+.status-tag{display:inline-flex;align-items:center;min-height:1.7rem;padding:.12rem .52rem;border:1px solid var(--doc-control);border-radius:999px;background:var(--doc-active);color:var(--doc-accent);font-size:.72rem;font-weight:700;line-height:1.3;white-space:nowrap}
+.status-tag--measured{border-color:var(--doc-accent);background:var(--doc-active);color:var(--doc-accent)}
+.status-tag--diagnostic{background:var(--theme-panel);color:var(--doc-quiet);border-color:var(--doc-control)}
+.status-tag--design{background:transparent;color:var(--theme-accent-strong);border-color:var(--theme-accent-strong);border-style:dashed}
+.status-tag--historical{background:var(--theme-panel);color:var(--doc-quiet);border-color:var(--doc-control);border-style:dashed}
+.ledger .entry-head,.ledger .path-head,.proposal .entry-head{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .55rem}
+.ledger .path-body{min-width:0}
+.guided li.path-card{align-items:start}
+.guided li.path-card > .doc-read-link{margin-top:.1rem}
+.ledger .path-steps{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .45rem;margin-top:.55rem;color:var(--theme-text);font-size:inherit;line-height:1.4}
+.path-steps .step-link{display:inline-flex;align-items:center;gap:.35rem;min-height:2.75rem;padding:.28rem .6rem;border:1px solid var(--doc-control);border-radius:.5rem;background:var(--doc-active);color:var(--doc-accent);font-size:.78rem;font-weight:650;line-height:1.3;text-decoration:none}
+.path-steps .step-link:hover{border-color:var(--doc-accent);text-decoration:underline}
+.path-steps .step-link:focus-visible{outline:2px solid var(--doc-accent);outline-offset:2px}
+.step-num{display:inline-grid;place-items:center;flex:none;width:1.25rem;height:1.25rem;border-radius:50%;background:var(--doc-accent);color:var(--theme-on-accent);font-size:.68rem;font-weight:800;line-height:1}
+.ledger .path-done{margin-top:.5rem;color:var(--doc-quiet);font-size:.78rem;line-height:1.5}
+.path-done strong{color:var(--theme-accent-strong);font-weight:720}
+.library h3 a.doc-card-link{display:inline-flex;align-items:center;min-height:2.75rem;padding:.12rem 0;color:var(--doc-accent);font-weight:700;text-decoration:none}
+.library h3 a.doc-card-link:hover{text-decoration:underline}
+.library h3 a.doc-card-link:focus-visible{outline:2px solid var(--doc-accent);outline-offset:2px;border-radius:.25rem}
+@media(max-width:57rem){.cover-entries{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:32rem){.cover-entries{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.entry-card{transition:none}}
+@media(forced-colors:active){
+ .entry-card,.status-tag,.path-steps .step-link{border-color:ButtonText}
+ .entry-card:focus-visible,.path-steps .step-link:focus-visible,.library h3 a.doc-card-link:focus-visible{outline:2px solid Highlight}
+ .step-num{background:Highlight;color:HighlightText}
+}
