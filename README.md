@@ -48,6 +48,8 @@ python3 -B -m unittest discover -s tests -p 'test_ball.py' -v
 
 可以从[实验协议](docs/experiments.md)挑一个可反驳的问题：先写清模型可见信息、物理假设、对照和失败门槛，再固定划分与种子。报告最好能说明第一次失误在哪一步，哪些题拒答，以及结果在什么条件下才成立。
 
+[贡献指南](CONTRIBUTING.md) · [智能体协作](AGENTS.md) · [审查清单](REVIEW.md) · [行为准则](CODE_OF_CONDUCT.md) · [许可导读](COPYING.md)
+
 ## 开源宣言
 
 我们相信，智能技术应当成为全人类可以共同探索、理解和发展的知识。

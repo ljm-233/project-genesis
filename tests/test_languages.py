@@ -16,7 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class LanguageTests(unittest.TestCase):
     def test_document_pairs_and_local_links(self):
-        for name in ("README.md", "START.md", "docs/vision.md", "docs/experiments.md"):
+        for name in (
+            "README.md", "START.md", "docs/vision.md", "docs/experiments.md",
+            "AGENTS.md", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "COPYING.md", "REVIEW.md",
+        ):
             zh = ROOT / name
             en = zh.with_suffix(".en.md")
             for page, translation in ((zh, en), (en, zh)):

@@ -48,6 +48,8 @@ Open `runs/readme-baseline/trajectory.svg` for one collision trajectory and comp
 
 Pick a falsifiable question from the [experiment protocols](docs/experiments.en.md). State what the model can see, the physics assumptions, the controls and the failure thresholds before fixing splits and seeds. Report where the first mistake occurs, where the model abstains and the conditions under which the finding holds.
 
+[Contributing](CONTRIBUTING.en.md) · [Agents](AGENTS.en.md) · [Review](REVIEW.en.md) · [Conduct](CODE_OF_CONDUCT.en.md) · [Licensing](COPYING.en.md)
+
 ## Open source pledge
 
 We believe everyone should be able to explore, understand and contribute to the study of intelligence.
