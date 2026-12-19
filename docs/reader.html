@@ -8,7 +8,11 @@
  document.documentElement.lang=lang==='en'?'en':'zh-CN';
 })();
 </script><script src="../theme.js?v=1"></script><link rel="stylesheet" href="../theme.css?v=1">
-<link rel="stylesheet" href="./reader.css?v=motion2"><link rel="stylesheet" href="../site-flow.css?v=motion1"><link rel="stylesheet" href="./docs-layout.css?v=theme1"></head>
+<link rel="stylesheet" href="./reader.css?v=motion2"><link rel="stylesheet" href="../site-flow.css?v=motion1"><link rel="stylesheet" href="./docs-layout.css?v=theme1">
+<style>
+html{scroll-behavior:auto}
+.reader-navigation[data-fragment-layout]::details-content{transition:none}
+</style></head>
 <body><a class="skip" href="#reader">跳到正文 / Skip to text</a><header class="pg-header"><div class="pg-shell"><a class="pg-logo" lang="en" href="../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-reader-ui="zh" lang="zh-CN" aria-label="站点导航"><a href="../#main-zh">首页</a><a href="../demo/sandbox/#sandbox-zh">实验台</a><a href="../research/#research-zh">研究结果</a><a href="../docs/#docs-zh" aria-current="page">文档</a><a href="../about/#about-zh">参与</a></nav><nav class="pg-nav" data-reader-ui="en" lang="en" aria-label="Site navigation"><a href="../#main-en">Home</a><a href="../demo/sandbox/#sandbox-en">Lab</a><a href="../research/#research-en">Findings</a><a href="./#docs-en" aria-current="page">Docs</a><a href="../about/#about-en">Contribute</a></nav><div class="pg-tools"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a href="?lang=en" data-reader-ui="zh" data-reader-switch="en" lang="en" aria-label="Switch reader to English">EN</a><a href="?lang=zh" data-reader-ui="en" data-reader-switch="zh" lang="zh-CN" aria-label="切换阅读器为中文">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></div></div></header>
 <nav class="doc-tabs" data-reader-ui="zh" lang="zh-CN" aria-label="文档导航"><a href="./#docs-zh">文档中心</a><a href="./reader.html" aria-current="page">协议与参考</a><a href="./GENESIS_TEXTBOOK.html">教材</a></nav>
 <nav class="doc-tabs" data-reader-ui="en" lang="en" aria-label="Documentation navigation"><a href="./#docs-en">Docs home</a><a href="?lang=en" aria-current="page">Protocols &amp; reference</a><a href="./GENESIS_TEXTBOOK.html">Textbook (Chinese)</a></nav>
@@ -2731,9 +2735,28 @@ requirement. Check stability across multiple runs on real devices.</p>
  let previous;
  if(compact.matches)guides.open=false;
  const index=[...document.querySelectorAll('.contents li a')];
- const openDocument=()=>{
+ const fragmentTarget=()=>{
   let hash='';try{hash=decodeURIComponent(location.hash.slice(1));}catch{}
-  return document.getElementById(hash)?.closest('article.document');
+  return document.getElementById(hash);
+ };
+ const openDocument=()=>fragmentTarget()?.closest('article.document');
+ const stickyBar=document.querySelector('.pg-header');
+ let alignFrame=0;
+ const alignFragment=()=>{
+  cancelAnimationFrame(alignFrame);
+  const target=fragmentTarget();
+  const doc=target?.closest('article.document');
+  const heading=target===doc?doc?.querySelector('h1'):target?.matches('h2,h3,h4,h5,h6')?target:null;
+  if(!doc||!heading)return;
+  // Align after the compact index and localized notice have settled, not before native fragment scrolling.
+  alignFrame=requestAnimationFrame(()=>{alignFrame=requestAnimationFrame(()=>{
+   if(fragmentTarget()!==target||!heading.getClientRects().length)return;
+   heading.tabIndex=-1;
+   heading.focus({preventScroll:true});
+   const gap=16;
+   const top=window.scrollY+heading.getBoundingClientRect().top-stickyBar.getBoundingClientRect().bottom-gap;
+   window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+  });});
  };
  document.querySelector('.skip').addEventListener('click',(event)=>{
   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
@@ -2745,10 +2768,19 @@ requirement. Check stability across multiple runs on real devices.</p>
   heading.focus({preventScroll:true});
   doc.scrollIntoView({block:'start',behavior:'instant'});
  });
+ const setRailOpen=open=>{
+  if(rail.open===open)return;
+  // On compact layouts, the index comes before the heading. Automatic changes
+  // must not keep moving the fragment after alignment; manual toggles still animate.
+  rail.setAttribute('data-fragment-layout','');
+  rail.open=open;
+  void rail.offsetHeight;
+  rail.removeAttribute('data-fragment-layout');
+ };
  const sync=()=>{
   const doc=openDocument();
-  if(!doc)rail.open=true;
-  else if(compact.matches&&doc!==previous)rail.open=false;
+  if(!doc)setRailOpen(true);
+  else if(compact.matches&&doc!==previous)setRailOpen(false);
   previous=doc;
   document.title=(doc?.querySelector('h1')?.textContent ?? (en?'Project documentation':'站内文档'))+' · Project Genesis';
   if(en&&doc&&doc.lang!=='en'){
@@ -2776,6 +2808,23 @@ requirement. Check stability across multiple runs on real devices.</p>
   }
   for(const link of index){if(doc&&link.hash==='#'+doc.id)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
  };
- addEventListener('hashchange',sync);addEventListener('pageshow',sync);sync();
+ // Only real in-page link activation should refocus after a hash change.
+ let linkFragment;
+ document.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  const link=event.target.closest('a[href^="#"]');
+  if(link?.hash&&link.hash!==location.hash)linkFragment=link.hash;
+ });
+ addEventListener('hashchange',()=>{
+  const fromLink=linkFragment===location.hash;
+  linkFragment=undefined;
+  sync();if(fromLink)alignFragment();
+ });
+ addEventListener('pageshow',event=>{
+  sync();
+  const navigation=performance.getEntriesByType('navigation')[0];
+  if(!event.persisted&&navigation?.type!=='back_forward')alignFragment();
+ });
+ sync();
 })();
 </script></body></html>
