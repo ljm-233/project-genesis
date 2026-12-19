@@ -237,6 +237,13 @@ function toggle() {
  running=true;from=time;started=performance.now();lastDraw=-1;
  updateButtons();raf=requestAnimationFrame(frame);
 }
+let sceneMotion;
+function confirmScene(node){
+ if(reduce.matches||typeof node.animate!=='function')return;
+ sceneMotion?.cancel();
+ sceneMotion=node.animate([{opacity:.58,transform:'translateY(3px)'},{opacity:1,transform:'none'}],
+  {duration:205,easing:'cubic-bezier(.2,.72,.25,1)'});
+}
 for(const p of controls){
  const k=p.keys,listen=(key,fn)=>q(p.root,key).addEventListener('click',fn);
  q(p.root,'ready').hidden=false;
@@ -290,12 +297,13 @@ for(const p of controls){
    invalid=false;invalidReason='';preset=null;unfinished=null;refresh(true);persist();
    k.feedback.textContent=next.B?tr(p,'已导入场景及对照。','Scene and comparison imported.'):
     tr(p,'已导入实验场景；文件未包含 B 对照。','Scene imported. The file did not include comparison B.');
+   confirmScene(k.feedback);
   }catch(e){
    if(generation===editGeneration)k.feedback.textContent=tr(p,'导入失败，原场景未改。请选择有效的实验 JSON。','Import failed. The current scene is unchanged. Choose a valid experiment JSON.');
   }
  });
  p.root.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
-  ++editGeneration;stop(false);A={...presets[btn.dataset.preset]};preset=btn.dataset.preset;time=0;invalid=false;invalidReason='';unfinished=null;refresh(true);persist();
+  ++editGeneration;stop(false);A={...presets[btn.dataset.preset]};preset=btn.dataset.preset;time=0;invalid=false;invalidReason='';unfinished=null;refresh(true);persist();confirmScene(k.state);
  }));
  k['time-range'].addEventListener('input',()=>seek(k['time-range'].valueAsNumber));
  k.rate.addEventListener('change',()=>{
@@ -311,8 +319,8 @@ for(const p of controls){
   persist();
  });
  listen('play',toggle);listen('back',()=>{if(time>0)seek(time-stepTime());});listen('forward',()=>{if(time<A.duration)seek(time+stepTime());});listen('rewind',()=>{if(time>0)seek(0);});
- listen('pin',()=>{if(invalid)return;++editGeneration;stop(false);B={...A};refresh(false);persist();k.feedback.textContent=tr(p,'已固定当前条件。现在修改 A 做对照。','Setup pinned. Change A to compare.');});
- listen('clear',()=>{if(invalid)return;++editGeneration;stop(false);B=null;refresh(false);persist();k.feedback.textContent=tr(p,'已移除 B。','B removed.');});
+ listen('pin',()=>{if(invalid)return;++editGeneration;stop(false);B={...A};refresh(false);persist();k.feedback.textContent=tr(p,'已固定当前条件。现在修改 A 做对照。','Setup pinned. Change A to compare.');confirmScene(k['legend-b']);});
+ listen('clear',()=>{if(invalid)return;++editGeneration;stop(false);B=null;refresh(false);persist();k.feedback.textContent=tr(p,'已移除 B。','B removed.');confirmScene(k.feedback);});
  listen('share',async()=>{
   if(invalid)return;
   stop();const href=persist();k['share-fallback'].hidden=true;
@@ -386,7 +394,10 @@ document.addEventListener('click',event=>{if(event.target.closest('[data-lang-to
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 reduce.addEventListener('change',()=>{
  stop();
- if(reduce.matches)for(const p of controls)p.impact.getAnimations().forEach(animation=>animation.cancel());
+ if(reduce.matches){
+  sceneMotion?.cancel();
+  for(const p of controls)p.impact.getAnimations().forEach(animation=>animation.cancel());
+ }
  refresh(false);
 });
 refresh(true);updateReturn();

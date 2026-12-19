@@ -43,29 +43,38 @@
    new ResizeObserver(syncHeight).observe(header);
    syncHeight();
  }
- function focusAnchor() {
+ let languageMotion;
+ const incomingHeading = () => {
    const target = document.getElementById(location.hash.slice(1));
-   if (!target?.closest('main') || !/-(?:zh|en)$/.test(target.id)) return;
+   if (!target?.closest('main') || !/-(?:zh|en)$/.test(target.id)) return null;
    const heading = target.matches('h1,h2,h3') ? target : target.querySelector('h1,h2,h3');
-   if (!heading || !heading.getClientRects().length) return;
-   heading.tabIndex = -1;
-   heading.focus({preventScroll:true});
- }
+   return heading?.getClientRects().length ? heading : null;
+ };
  function syncRoute() { syncHeader(); syncJourney(); }
  syncRoute();
  addEventListener('hashchange',syncRoute);
  addEventListener('popstate',syncRoute);
  addEventListener('pageshow',syncRoute);
  addEventListener('genesis:scene-url-changed',syncHeader);
- // Native fragment navigation handles scroll and Back; do not focus headings on arrival.
+ motion.addEventListener('change',()=>{if(motion.matches)languageMotion?.cancel();});
+ // Leave normal link navigation, history, and scrolling to the browser.
  for (const link of document.querySelectorAll('[data-lang-to]')) {
    for (const type of ['pointerdown','focus','auxclick','contextmenu']) link.addEventListener(type,syncHeader);
    link.addEventListener('click',event => {
      syncHeader();
-     if (event.detail !== 0 || event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-     // A keyboard or assistive-technology language switch may move focus from a hidden link.
-     const nextHash = link.hash;
-     requestAnimationFrame(() => {if (location.hash === nextHash) focusAnchor();});
+     if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+     const nextHash=link.hash, fromHash=location.hash, focus=event.detail===0;
+     if(nextHash===fromHash)return;
+     requestAnimationFrame(() => {
+       if(location.hash!==nextHash)return;
+       const heading=incomingHeading();
+       if(!heading)return;
+       if(focus){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+       if(motion.matches||typeof heading.animate!=='function')return;
+       languageMotion?.cancel();
+       languageMotion=heading.animate([{opacity:.7,transform:'translateY(4px)'},{opacity:1,transform:'none'}],
+         {duration:185,easing:'cubic-bezier(.2,.72,.25,1)'});
+     });
    });
  }
  for (const [link] of contextLinks) {
