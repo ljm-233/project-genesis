@@ -716,7 +716,7 @@ def evaluate_main_recorded(model, probe, base_case):
 
 
 @torch.inference_mode()
-def evaluate_exploratory_recorded(model, probe, base_case):
+def evaluate_exploratory_recorded(model, probe, base_case, diagonal_paths=None):
     out, raw = {}, {}
     timing = {}
     start = perf_counter()
@@ -745,7 +745,9 @@ def evaluate_exploratory_recorded(model, probe, base_case):
         out[name] = dict(metrics=summary["metrics"], noise_stats=stats)
         raw[name] = condition_raw
         timing[name] = summary["wall_s"]
-    diagonal = score.make_base(data.diagonal_paths(), base_case["noise_seed"]+29)
+    if diagonal_paths is None:
+        diagonal_paths = data.diagonal_paths()
+    diagonal = score.make_base(diagonal_paths, base_case["noise_seed"]+29)
     reference = None
     for kind, scale in (("clear", 0.), ("positive", score.RULES["noise_scale"])):
         name = "diagonal_"+("clear" if kind == "clear" else f"positive_{scale:.2f}")

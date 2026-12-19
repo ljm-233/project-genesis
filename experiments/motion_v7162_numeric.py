@@ -40,8 +40,18 @@ VERSION = "genesis-motion-v7.1.6.2"
 BASE = "524e63695761828ada93998fff1193df60fd9df9"
 CALIBRATION_ANCHORS = ((28, 28),)
 VALIDATION_ANCHORS = ((24, 44), (44, 24), (40, 40))
+DIAGONAL_VELOCITIES = ((2, 2), (-2, -2), (2, -2), (-2, 2))
+CALIBRATION_DIAGONAL_CENTRES = (
+    (20, 20), (22, 20), (24, 20), (26, 20),
+    (20, 22), (22, 22), (24, 22), (26, 22),
+)
+VALIDATION_DIAGONAL_CENTRES = (
+    (102, 104), (102, 108), (104, 102), (104, 106),
+    (104, 108), (106, 104), (106, 108), (108, 102),
+)
 CALIBRATION_PATHS = 200
 VALIDATION_PATHS = 600
+DIAGONAL_PATHS = 32
 DIAG_BATCH = 24
 SAFETY_FACTOR = 4.0
 FLOOR_ATOL = 1e-7
@@ -89,22 +99,50 @@ def _source_hashes() -> dict:
     return {name: _digest(path) for name, path in paths.items()}
 
 
+def expected_condition_names() -> list[str]:
+    return ["main/clear", "main/noisy"] + [
+        f"exploratory/positive_{s:.2f}" for s in score.RULES["exploratory_levels"]
+    ] + [
+        f"exploratory/{k}_{score.RULES['noise_scale']:.2f}"
+        for k in ("zero_mean", "six_frame_independent", "fixed_background")
+    ] + ["exploratory/diagonal_clear", "exploratory/diagonal_positive_0.06"]
+
+
+def expected_numeric_keys(horizon: int | None = None) -> set[str]:
+    horizon = score.RULES["horizon"] if horizon is None else horizon
+    keys = {"layer:encode", "layer:learned_image", "layer:initial_hidden",
+            "layer:transition_initial"}
+    for h in range(1, horizon+1):
+        keys.update((f"peak1/h{h}", f"peak2/h{h}", f"decision_gap/h{h}",
+                     f"layer:forecast/h{h}", f"layer:hidden/h{h}",
+                     f"layer:predict_delta/h{h}", f"layer:transition/h{h}"))
+    return keys
+
+
+def protocol_digest(proto: dict | None = None) -> str:
+    payload = protocol() if proto is None else proto
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"),
+                         allow_nan=False).encode()
+    return sha256(encoded).hexdigest()
+
+
 def protocol() -> dict:
     return dict(
         version=VERSION, base=BASE, commit=_git_head(), sources=_source_hashes(),
         public_sets=dict(
-            calibration=dict(anchors=[list(a) for a in CALIBRATION_ANCHORS],
-                             paths=CALIBRATION_PATHS, pairs=CALIBRATION_PATHS//2),
-            validation=dict(anchors=[list(a) for a in VALIDATION_ANCHORS],
-                            paths=VALIDATION_PATHS, pairs=VALIDATION_PATHS//2),
+            calibration=dict(
+                anchors=[list(a) for a in CALIBRATION_ANCHORS],
+                paths=CALIBRATION_PATHS, pairs=CALIBRATION_PATHS//2,
+                diagonal_centres=[list(a) for a in CALIBRATION_DIAGONAL_CENTRES],
+                diagonal_paths=DIAGONAL_PATHS),
+            validation=dict(
+                anchors=[list(a) for a in VALIDATION_ANCHORS],
+                paths=VALIDATION_PATHS, pairs=VALIDATION_PATHS//2,
+                diagonal_centres=[list(a) for a in VALIDATION_DIAGONAL_CENTRES],
+                diagonal_paths=DIAGONAL_PATHS),
             source="motion_v716_data public family renderer on new public anchors",
         ),
-        conditions=["main/clear", "main/noisy"] + [
-            f"exploratory/positive_{s:.2f}" for s in score.RULES["exploratory_levels"]
-        ] + [
-            f"exploratory/{k}_{score.RULES['noise_scale']:.2f}"
-            for k in ("zero_mean", "six_frame_independent", "fixed_background")
-        ] + ["exploratory/diagonal_clear", "exploratory/diagonal_positive_0.06"],
+        conditions=expected_condition_names(),
         numeric_rules=dict(safety_factor=SAFETY_FACTOR, floor_atol=FLOOR_ATOL,
                            floor_rtol=FLOOR_RTOL,
                            zero_crossing_keys=list(ZERO_CROSSING_KEYS),
@@ -142,27 +180,127 @@ def validation_paths() -> list:
     return pairs_for_anchors(VALIDATION_ANCHORS, "validation")
 
 
+def diagonal_paths_for(centres, label: str) -> list:
+    require(isinstance(centres, tuple) and len(centres) == 8,
+            f"{label} diagonal centres")
+    out = []
+    for cx, cy in centres:
+        for vx, vy in DIAGONAL_VELOCITIES:
+            out.append(tuple((cx+t*vx, cy+t*vy) for t in range(-4, 10)))
+    require(len(out) == DIAGONAL_PATHS
+            and len({tuple(p) for p in out}) == len(out),
+            f"{label} diagonal inventory")
+    require(all(2 <= x <= 126 and 2 <= y <= 126
+                for p in out for x, y in p), f"{label} diagonal bounds")
+    return out
+
+
+def calibration_diagonal_paths() -> list:
+    return diagonal_paths_for(CALIBRATION_DIAGONAL_CENTRES, "calibration")
+
+
+def validation_diagonal_paths() -> list:
+    return diagonal_paths_for(VALIDATION_DIAGONAL_CENTRES, "validation")
+
+
+def condition_paths_by_name(paths: list, diagonal_paths: list) -> dict:
+    base_case = score.make_base(paths, score.RULES["main_noise_seed"])
+    return {name: cond_base["paths"] for name, cond_base, *_ in
+            condition_specs(base_case, diagonal_paths)}
+
+
 def audit_public_sets() -> dict:
     cal, val = calibration_paths(), validation_paths()
+    cal_diag, val_diag = calibration_diagonal_paths(), validation_diagonal_paths()
     require(len(cal) == CALIBRATION_PATHS and len(val) == VALIDATION_PATHS,
             "public set size")
+    require(len(cal_diag) == DIAGONAL_PATHS and len(val_diag) == DIAGONAL_PATHS,
+            "diagonal set size")
     def points(paths):
         return {q for p in paths for q in p}
-    cp, vp = points(cal), points(val)
-    require(cp.isdisjoint(vp), "calibration/validation point overlap")
-    cf = {data.frame_hash(q) for q in cp}
-    vf = {data.frame_hash(q) for q in vp}
-    require(cf.isdisjoint(vf), "calibration/validation frame overlap")
-    require(all(2 <= x <= 126 and 2 <= y <= 126 for x, y in cp | vp),
-            "public set bounds")
-    return dict(calibration=dict(anchors=[list(a) for a in CALIBRATION_ANCHORS],
-                                 paths=len(cal), unique_points=len(cp),
-                                 pairs=len(cal)//2),
-                validation=dict(anchors=[list(a) for a in VALIDATION_ANCHORS],
-                                paths=len(val), unique_points=len(vp),
-                                pairs=len(val)//2),
-                point_overlap=len(cp & vp), frame_overlap=len(cf & vf),
-                public_source=protocol()["public_sets"]["source"])
+    frame_cache = {}
+    def frames(pts):
+        key = frozenset(pts)
+        if key not in frame_cache:
+            frame_cache[key] = {data.frame_hash(q) for q in pts}
+        return frame_cache[key]
+    cal_conditions = condition_paths_by_name(cal, cal_diag)
+    val_conditions = condition_paths_by_name(val, val_diag)
+    expected = expected_condition_names()
+    require(list(cal_conditions) == expected and list(val_conditions) == expected,
+            "actual condition inventory")
+    require(all(2 <= x <= 126 and 2 <= y <= 126
+                for name in expected
+                for q in points(cal_conditions[name]) | points(val_conditions[name])
+                for x, y in (q,)), "public condition bounds")
+    condition_overlaps = {}
+    for name in expected:
+        cp = points(cal_conditions[name])
+        vp = points(val_conditions[name])
+        cf = frames(cp)
+        vf = frames(vp)
+        condition_overlaps[name] = dict(
+            calibration_paths=len(cal_conditions[name]),
+            validation_paths=len(val_conditions[name]),
+            point_overlap=len(cp & vp), frame_overlap=len(cf & vf))
+        require(not cp & vp, f"calibration/validation condition point overlap: {name}")
+        require(not cf & vf, f"calibration/validation condition frame overlap: {name}")
+    cp_all = set().union(*(points(cal_conditions[name]) for name in expected))
+    vp_all = set().union(*(points(val_conditions[name]) for name in expected))
+    cf_all = set().union(*(frames(points(cal_conditions[name])) for name in expected))
+    vf_all = set().union(*(frames(points(val_conditions[name])) for name in expected))
+    require(cp_all.isdisjoint(vp_all), "all-condition point overlap")
+    require(cf_all.isdisjoint(vf_all), "all-condition frame overlap")
+    cp = points(cal)
+    vp = points(val)
+    cf = frames(cp)
+    vf = frames(vp)
+    cal_diag_pts = points(cal_diag)
+    val_diag_pts = points(val_diag)
+    legacy = points(data.diagonal_paths())
+    regular_points = cp | vp
+    regular_frames = cf | vf
+    require(cal_diag_pts.isdisjoint(regular_points | legacy)
+            and frames(cal_diag_pts).isdisjoint(regular_frames | frames(legacy)),
+            "calibration diagonal family overlap")
+    require(val_diag_pts.isdisjoint(regular_points | legacy)
+            and frames(val_diag_pts).isdisjoint(regular_frames | frames(legacy)),
+            "validation diagonal family overlap")
+    return dict(
+        calibration=dict(
+            anchors=[list(a) for a in CALIBRATION_ANCHORS],
+            paths=len(cal), unique_points=len(cp), pairs=len(cal)//2,
+            diagonal=dict(centres=[list(a) for a in CALIBRATION_DIAGONAL_CENTRES],
+                          paths=len(cal_diag), unique_points=len(cal_diag_pts),
+                          sha256=_paths_hash(cal_diag)),
+            all_conditions_paths=len(expected),
+        ),
+        validation=dict(
+            anchors=[list(a) for a in VALIDATION_ANCHORS],
+            paths=len(val), unique_points=len(vp), pairs=len(val)//2,
+            diagonal=dict(centres=[list(a) for a in VALIDATION_DIAGONAL_CENTRES],
+                          paths=len(val_diag), unique_points=len(val_diag_pts),
+                          sha256=_paths_hash(val_diag)),
+            all_conditions_paths=len(expected),
+        ),
+        diagonal=dict(
+            point_overlap=len(cal_diag_pts & val_diag_pts),
+            frame_overlap=len(frames(cal_diag_pts) & frames(val_diag_pts)),
+            regular_point_overlap=len((cal_diag_pts | val_diag_pts) & regular_points),
+            regular_frame_overlap=len((frames(cal_diag_pts) | frames(val_diag_pts)) & regular_frames),
+            legacy_point_overlap=len((cal_diag_pts | val_diag_pts) & legacy),
+            legacy_frame_overlap=len((frames(cal_diag_pts) | frames(val_diag_pts)) & frames(legacy)),
+            calibration_sha256=_paths_hash(cal_diag),
+            validation_sha256=_paths_hash(val_diag),
+            distinct=_paths_hash(cal_diag) != _paths_hash(val_diag),
+        ),
+        conditions=dict(calibration=list(cal_conditions),
+                        validation=list(val_conditions)),
+        condition_overlaps=condition_overlaps,
+        point_overlap=len(cp_all & vp_all),
+        frame_overlap=len(cf_all & vf_all),
+        public_source=protocol()["public_sets"]["source"],
+    )
 
 
 @torch.inference_mode()
@@ -235,18 +373,23 @@ def rollout_horizon_diag(model, sequence: torch.Tensor, horizon: int = 8):
                 initial_hidden=initial_hidden, deltas=deltas)
 
 
-def _tensor_diffs(cpu: torch.Tensor, other: torch.Tensor) -> tuple[float, float, float, int, int]:
+def _tensor_diffs(cpu: torch.Tensor, other: torch.Tensor) -> tuple[float, float, float, int, int, int, int]:
     a, b = cpu.double(), other.double()
-    fin = torch.isfinite(a) & torch.isfinite(b)
-    nonfinite = int((torch.isfinite(a) != torch.isfinite(b)).sum())
-    if not bool(fin.any()):
-        return 0., 0., 0., 0, nonfinite
+    finite_a = torch.isfinite(a)
+    finite_b = torch.isfinite(b)
+    fin = finite_a & finite_b
+    nonfinite_single = int((finite_a != finite_b).sum())
+    nonfinite_both = int((~finite_a & ~finite_b).sum())
+    nonfinite = nonfinite_single + nonfinite_both
+    count = int(fin.sum())
+    if count == 0:
+        return 0., 0., 0., 0, nonfinite, nonfinite_single, nonfinite_both
     diff = (a[fin]-b[fin]).abs()
     maxima = float(diff.max())
     rel = diff/(a[fin].abs()+1e-3)
     max_rel = float(rel.max())
     rms = float(diff.square().mean().sqrt())
-    return maxima, max_rel, rms, int(diff.numel()), nonfinite
+    return maxima, max_rel, rms, count, nonfinite, nonfinite_single, nonfinite_both
 
 
 class DiagAccumulator:
@@ -258,17 +401,21 @@ class DiagAccumulator:
     def _row(self, key):
         return self.metrics.setdefault(
             key, dict(max_abs=0., max_rel=0., sum_sq=0., count=0,
-                      nonfinite=0, max_rms=0.))
+                      nonfinite=0, nonfinite_single=0, nonfinite_both=0,
+                      zero_valid=0, max_rms=0.))
 
     def compare(self, key: str, cpu: torch.Tensor, other: torch.Tensor):
         require(cpu.shape == other.shape, "diagnostic shape mismatch "+key)
-        maxima, max_rel, rms, count, nonfinite = _tensor_diffs(cpu, other)
+        maxima, max_rel, rms, count, nonfinite, single, both = _tensor_diffs(cpu, other)
         row = self._row(key)
         row["max_abs"] = max(row["max_abs"], maxima)
         row["max_rel"] = max(row["max_rel"], max_rel)
         row["max_rms"] = max(row["max_rms"], rms)
         row["count"] += count
         row["nonfinite"] += nonfinite
+        row["nonfinite_single"] += single
+        row["nonfinite_both"] += both
+        row["zero_valid"] += int(count == 0)
 
     def peaks(self, group: str, horizon: int, cpu: torch.Tensor,
               other: torch.Tensor):
@@ -294,29 +441,35 @@ class DiagAccumulator:
                     minima=dict(self.minima))
 
 
-def diagnostic_conditions(base_case: dict):
-    out = []
-    obs, _ = score.observed_history(base_case, "clear")
-    out.append(("main/clear", base_case, obs))
-    obs, _ = score.observed_history(base_case, "positive", score.RULES["noise_scale"],
-                                    base_case["noise_seed"])
-    out.append(("main/noisy", base_case, obs))
+def condition_specs(base_case: dict, diagonal_paths=None):
+    if diagonal_paths is None:
+        diagonal_paths = calibration_diagonal_paths()
+    require(len(diagonal_paths) == DIAGONAL_PATHS, "diagonal condition inventory")
+    specs = [("main/clear", base_case, "clear", 0., None),
+             ("main/noisy", base_case, "positive", score.RULES["noise_scale"],
+              base_case["noise_seed"])]
     for scale in score.RULES["exploratory_levels"]:
         name = f"exploratory/positive_{scale:.2f}"
-        obs, _ = score.observed_history(
-            base_case, "positive" if scale else "clear", scale,
-            base_case["noise_seed"]+int(round(scale*1000)))
-        out.append((name, base_case, obs))
+        specs.append((name, base_case, "positive" if scale else "clear", scale,
+                      base_case["noise_seed"]+int(round(scale*1000))))
     for kind in ("zero_mean", "six_frame_independent", "fixed_background"):
         name = f"exploratory/{kind}_{score.RULES['noise_scale']:.2f}"
-        obs, _ = score.observed_history(
-            base_case, kind, score.RULES["noise_scale"], base_case["noise_seed"]+17)
-        out.append((name, base_case, obs))
-    diagonal = score.make_base(data.diagonal_paths(), base_case["noise_seed"]+29)
+        specs.append((name, base_case, kind, score.RULES["noise_scale"],
+                      base_case["noise_seed"]+17))
+    diagonal = score.make_base(diagonal_paths, base_case["noise_seed"]+29)
     for kind, scale in (("clear", 0.), ("positive", score.RULES["noise_scale"])):
         name = "exploratory/diagonal_"+("clear" if kind == "clear" else f"positive_{scale:.2f}")
-        obs, _ = score.observed_history(diagonal, kind, scale, diagonal["noise_seed"])
-        out.append((name, diagonal, obs))
+        specs.append((name, diagonal, kind, scale, diagonal["noise_seed"]))
+    require([name for name, *_ in specs] == expected_condition_names(),
+            "diagnostic condition order")
+    return specs
+
+
+def diagnostic_conditions(base_case: dict, diagonal_paths=None):
+    out = []
+    for name, cond_base, kind, scale, seed in condition_specs(base_case, diagonal_paths):
+        obs, _ = score.observed_history(cond_base, kind, scale, seed)
+        out.append((name, cond_base, obs))
     return out
 
 
@@ -395,9 +548,22 @@ def compare_condition_pair(cpu_model, other_model, probe, base_case, observed,
             behavior["valid_diff"] += int((valid_c != valid_o).sum())
             behavior["finite_diff"] += int(
                 (torch.isfinite(xy_c) != torch.isfinite(xy_o)).sum())
-            for key in sorted(set(fl_c) & set(fl_o)):
-                if fl_c[key].dtype == torch.bool and fl_o[key].dtype == torch.bool:
-                    behavior["flag_diff"] += int((fl_c[key] != fl_o[key]).sum())
+            flag_keys_c = set(fl_c) - {"peak"}
+            flag_keys_o = set(fl_o) - {"peak"}
+            if flag_keys_c != flag_keys_o:
+                behavior["flag_diff"] += abs(len(flag_keys_c) - len(flag_keys_o)) or 1
+            for key in sorted(flag_keys_c & flag_keys_o):
+                if (fl_c[key].dtype != torch.bool or fl_o[key].dtype != torch.bool
+                        or fl_c[key].shape != fl_o[key].shape):
+                    behavior["flag_diff"] += 1
+                    continue
+                diff = int((fl_c[key] != fl_o[key]).sum())
+                behavior["flag_diff"] += diff
+                both_invalid = ~valid_c & ~valid_o
+                behavior["missing_pattern_diff"] += int(
+                    ((fl_c[key] != fl_o[key]) & both_invalid).sum())
+            # Coordinate NaN is expected for matched normal rejections; only
+            # mismatched finite/NaN patterns count as a diagnostic difference.
             both_valid = valid_c & valid_o
             if bool(both_valid.any()):
                 a = xy_c[both_valid]
@@ -422,6 +588,9 @@ def _merge_stats(target: DiagAccumulator, stats: dict) -> None:
         t["max_rms"] = max(t["max_rms"], row["max_rms"])
         t["count"] += row["count"]
         t["nonfinite"] += row["nonfinite"]
+        t["nonfinite_single"] += row.get("nonfinite_single", 0)
+        t["nonfinite_both"] += row.get("nonfinite_both", 0)
+        t["zero_valid"] += row.get("zero_valid", 0)
     for key, value in stats["zero_crossings"].items():
         target.zero_crossings[key] += value
     for key, value in stats["minima"].items():
@@ -430,15 +599,19 @@ def _merge_stats(target: DiagAccumulator, stats: dict) -> None:
 
 @torch.inference_mode()
 def run_diagnostics(fixture: dict, paths: list, seeds=SEEDS, arms=("A", "B"),
-                    condition_filter=None, device: str = "cuda") -> dict:
+                    condition_filter=None, device: str = "cuda",
+                    diagonal_paths=None) -> dict:
     """Pair CPU/CUDA rollouts on every public condition and collect diagnostics."""
     require(device == "cuda", "diagnostics require CUDA; no CPU fallback")
     require(torch.cuda.is_available(), "CUDA unavailable; no CPU fallback")
+    if diagonal_paths is None:
+        diagonal_paths = calibration_diagonal_paths()
+    require(len(diagonal_paths) == DIAGONAL_PATHS, "diagonal condition inventory")
     engine.configure("cuda")
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     base_case = score.make_base(paths, score.RULES["main_noise_seed"])
-    conditions = diagnostic_conditions(base_case)
+    conditions = diagnostic_conditions(base_case, diagonal_paths)
     if condition_filter is not None:
         conditions = [c for c in conditions if c[0] in set(condition_filter)]
     require(conditions, "no diagnostic conditions")
@@ -465,6 +638,9 @@ def run_diagnostics(fixture: dict, paths: list, seeds=SEEDS, arms=("A", "B"),
     return dict(stats=aggregate.to_dict(), behavior=behavior,
                 paths=len(paths), conditions=[c[0] for c in conditions],
                 seeds=list(seeds), arms=list(arms),
+                diagonal_paths=len(diagonal_paths),
+                diagonal_sha256=_paths_hash(diagonal_paths),
+                protocol_digest=protocol_digest(),
                 wall_s=perf_counter()-started)
 
 
@@ -472,21 +648,121 @@ def _paths_hash(paths: list) -> str:
     return data.ordered_hash(paths)
 
 
+def _finite_number(value: Any) -> bool:
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(float(value)))
+
+
+def _behavior_counts_zero(counts: Any) -> bool:
+    return (isinstance(counts, dict)
+            and set(counts) == set(BEHAVIOR_COUNT_KEYS)
+            and all(type(counts[key]) is int and counts[key] == 0
+                    for key in BEHAVIOR_COUNT_KEYS))
+
+
+def _stats_metric_issues(stats: Any) -> list:
+    if not isinstance(stats, dict):
+        return [dict(key="stats", reason="invalid_stats")]
+    metrics = stats.get("metrics")
+    if not isinstance(metrics, dict):
+        return [dict(key="stats", reason="missing_metrics")]
+    expected = expected_numeric_keys()
+    issues = []
+    for key in sorted(expected - set(metrics)):
+        issues.append(dict(key=key, reason="missing_metric"))
+    for key in sorted(set(metrics) - expected):
+        issues.append(dict(key=key, reason="unexpected_metric"))
+    for key in sorted(expected & set(metrics)):
+        row = metrics[key]
+        if not isinstance(row, dict):
+            issues.append(dict(key=key, reason="invalid_metric"))
+            continue
+        count = row.get("count")
+        if type(count) is not int or count <= 0:
+            issues.append(dict(key=key, reason="zero_valid_elements", count=count))
+        zero_valid = row.get("zero_valid")
+        if type(zero_valid) is not int or zero_valid < 0:
+            issues.append(dict(key=key, reason="missing_zero_valid_count",
+                               zero_valid=zero_valid))
+        elif zero_valid != 0:
+            issues.append(dict(key=key, reason="zero_valid_tensor",
+                               zero_valid=zero_valid))
+        nonfinite = row.get("nonfinite")
+        if type(nonfinite) is not int or nonfinite < 0:
+            issues.append(dict(key=key, reason="missing_nonfinite_count",
+                               nonfinite=nonfinite))
+        elif nonfinite != 0:
+            issues.append(dict(
+                key=key, reason="nonfinite_values", nonfinite=nonfinite,
+                nonfinite_single=row.get("nonfinite_single"),
+                nonfinite_both=row.get("nonfinite_both")))
+        for field in ("max_abs", "max_rel", "max_rms"):
+            value = row.get(field)
+            if not _finite_number(value):
+                issues.append(dict(key=key, reason="nonfinite_metric",
+                                   field=field, value=value))
+            elif float(value) < 0:
+                issues.append(dict(key=key, reason="negative_metric",
+                                   field=field, value=value))
+    zero_crossings = stats.get("zero_crossings")
+    if not isinstance(zero_crossings, dict):
+        issues.append(dict(key="zero_crossings", reason="missing_zero_crossings"))
+    else:
+        for key in sorted(set(ZERO_CROSSING_KEYS) - set(zero_crossings)):
+            issues.append(dict(key="zero_crossings/"+key,
+                               reason="missing_zero_crossing"))
+        for key in sorted(set(zero_crossings) - set(ZERO_CROSSING_KEYS)):
+            issues.append(dict(key="zero_crossings/"+str(key),
+                               reason="unexpected_zero_crossing"))
+        for key in ZERO_CROSSING_KEYS:
+            if key in zero_crossings and (type(zero_crossings[key]) is not int
+                                          or zero_crossings[key] < 0):
+                issues.append(dict(key="zero_crossings/"+key,
+                                   reason="invalid_zero_crossing",
+                                   value=zero_crossings[key]))
+    expected_minima = {
+        f"{group}/h{h}/min_abs"
+        for group in ZERO_CROSSING_KEYS
+        for h in range(1, score.RULES["horizon"]+1)
+    }
+    minima = stats.get("minima")
+    if not isinstance(minima, dict):
+        issues.append(dict(key="minima", reason="missing_minima"))
+    else:
+        for key in sorted(expected_minima - set(minima)):
+            issues.append(dict(key="minima/"+key, reason="missing_minimum"))
+        for key in sorted(set(minima) - expected_minima):
+            issues.append(dict(key="minima/"+str(key), reason="unexpected_minimum"))
+        for key, value in minima.items():
+            if not _finite_number(value):
+                issues.append(dict(key="minima/"+str(key),
+                                   reason="nonfinite_minimum", value=value))
+    return issues
+
+
 def derive_numeric_rules(cal_result: dict, fixture_pin: str, paths_hash: str) -> dict:
     proto = protocol()
+    stats = cal_result["stats"]
+    issues = _stats_metric_issues(stats)
+    require(not issues, "invalid calibration statistics: "+json.dumps(issues[:4]))
+    expected = expected_numeric_keys()
     rules = dict(
         version=VERSION, base=BASE, commit=proto["commit"],
         sources=proto["sources"], fixture_pin=fixture_pin,
-        calibration=dict(paths_hash=paths_hash,
-                         paths=cal_result["paths"],
-                         conditions=cal_result["conditions"],
-                         seeds=cal_result["seeds"], arms=cal_result["arms"]),
+        protocol_digest=protocol_digest(proto),
+        calibration=dict(
+            paths_hash=paths_hash, paths=cal_result["paths"],
+            diagonal_paths=cal_result.get("diagonal_paths"),
+            diagonal_sha256=cal_result.get("diagonal_sha256"),
+            conditions=cal_result["conditions"],
+            seeds=cal_result["seeds"], arms=cal_result["arms"]),
         safety_factor=SAFETY_FACTOR, floor_atol=FLOOR_ATOL, floor_rtol=FLOOR_RTOL,
-        keys={}, zero_crossings={}, calibration_minima=cal_result["stats"]["minima"],
+        keys={}, zero_crossings={}, calibration_minima=stats["minima"],
         calibration_behavior_diffs=cal_result["behavior"],
         formula="max_abs <= safety*calibration_max_abs and max_rel <= safety*calibration_max_rel (with floors); zero crossings <= calibration count",
     )
-    for key, row in cal_result["stats"]["metrics"].items():
+    for key in sorted(expected):
+        row = stats["metrics"][key]
         rules["keys"][key] = dict(
             atol=max(FLOOR_ATOL, SAFETY_FACTOR*row["max_abs"]),
             rtol=max(FLOOR_RTOL, SAFETY_FACTOR*row["max_rel"]),
@@ -494,67 +770,139 @@ def derive_numeric_rules(cal_result: dict, fixture_pin: str, paths_hash: str) ->
             calibration_max_rel=row["max_rel"],
             count=row["count"])
     rules["zero_crossings"] = {
-        key: int(cal_result["stats"]["zero_crossings"].get(key, 0))
-        for key in ZERO_CROSSING_KEYS}
+        key: int(stats["zero_crossings"][key]) for key in ZERO_CROSSING_KEYS}
     return rules
 
 
 def apply_numeric_rules(stats: dict, rules: dict) -> dict:
-    violations = []
+    violations = list(_stats_metric_issues(stats))
+    stats_bad_keys = {v.get("key") for v in violations if v.get("key") is not None}
     per_key = {}
     max_ratio = 0.
-    for key, rule in sorted(rules["keys"].items()):
-        row = stats["metrics"].get(key)
-        if row is None:
-            violations.append(dict(key=key, reason="missing_metric"))
+    expected = expected_numeric_keys()
+    rule_keys = rules.get("keys") if isinstance(rules, dict) else None
+    if not isinstance(rule_keys, dict):
+        violations.append(dict(key="rules", reason="missing_rule_keys"))
+        rule_keys = {}
+    else:
+        for key in sorted(expected - set(rule_keys)):
+            violations.append(dict(key=key, reason="missing_rule_key"))
+        for key in sorted(set(rule_keys) - expected):
+            violations.append(dict(key=key, reason="unexpected_rule_key"))
+    metrics = stats.get("metrics", {}) if isinstance(stats, dict) else {}
+    for key in sorted(expected):
+        row = metrics.get(key) if isinstance(metrics, dict) else None
+        rule = rule_keys.get(key)
+        rule_ok = True
+        atol = rtol = None
+        if not isinstance(rule, dict):
+            rule_ok = False
+        else:
+            atol, rtol = rule.get("atol"), rule.get("rtol")
+            if not (_finite_number(atol) and float(atol) > 0
+                    and _finite_number(rtol) and float(rtol) > 0):
+                violations.append(dict(key=key, reason="invalid_rule_tolerance",
+                                       atol=atol, rtol=rtol))
+                rule_ok = False
+            for field in ("calibration_max_abs", "calibration_max_rel"):
+                value = rule.get(field)
+                if not _finite_number(value) or float(value) < 0:
+                    violations.append(dict(key=key, reason="invalid_calibration_metric",
+                                           field=field, value=value))
+                    rule_ok = False
+            cal_count = rule.get("count")
+            if type(cal_count) is not int or cal_count <= 0:
+                violations.append(dict(key=key, reason="rule_zero_valid_elements",
+                                       count=cal_count))
+                rule_ok = False
+        if not isinstance(row, dict) or key in stats_bad_keys:
+            per_key[key] = dict(
+                ok=False,
+                nonfinite=row.get("nonfinite") if isinstance(row, dict) else None,
+                nonfinite_single=row.get("nonfinite_single") if isinstance(row, dict) else None,
+                nonfinite_both=row.get("nonfinite_both") if isinstance(row, dict) else None,
+                count=row.get("count") if isinstance(row, dict) else None)
             continue
-        ratio = max(row["max_abs"]/rule["atol"] if rule["atol"] else float("inf"),
-                    row["max_rel"]/rule["rtol"] if rule["rtol"] else float("inf"))
+        if not rule_ok or atol is None or rtol is None:
+            per_key[key] = dict(ok=False, reason="invalid_rule",
+                                max_abs=row["max_abs"], max_rel=row["max_rel"],
+                                max_rms=row["max_rms"], count=row["count"],
+                                nonfinite=row["nonfinite"])
+            continue
+        ratio = max(float(row["max_abs"])/float(atol),
+                    float(row["max_rel"])/float(rtol))
         max_ratio = max(max_ratio, ratio)
-        ok = row["max_abs"] <= rule["atol"] and row["max_rel"] <= rule["rtol"]
-        per_key[key] = dict(ok=ok, max_abs=row["max_abs"], max_rel=row["max_rel"],
-                            max_rms=row["max_rms"], atol=rule["atol"],
-                            rtol=rule["rtol"], ratio=ratio,
-                            nonfinite=row["nonfinite"])
-        if not ok:
+        ok = bool(rule_ok and row["count"] > 0 and row["nonfinite"] == 0
+                  and row["max_abs"] <= float(atol)
+                  and row["max_rel"] <= float(rtol))
+        per_key[key] = dict(
+            ok=ok, max_abs=row["max_abs"], max_rel=row["max_rel"],
+            max_rms=row["max_rms"], atol=float(atol), rtol=float(rtol),
+            ratio=ratio, nonfinite=row["nonfinite"],
+            nonfinite_single=row.get("nonfinite_single"),
+            nonfinite_both=row.get("nonfinite_both"), count=row["count"])
+        if not (row["max_abs"] <= float(atol) and row["max_rel"] <= float(rtol)):
             violations.append(dict(key=key, reason="tolerance",
-                                   max_abs=row["max_abs"], atol=rule["atol"],
-                                   max_rel=row["max_rel"], rtol=rule["rtol"]))
-    for key in rules["keys"]:
-        if key not in stats["metrics"]:
-            if not any(v.get("key") == key for v in violations):
-                violations.append(dict(key=key, reason="missing_metric"))
+                                   max_abs=row["max_abs"], atol=float(atol),
+                                   max_rel=row["max_rel"], rtol=float(rtol)))
+    rules_zc = rules.get("zero_crossings") if isinstance(rules, dict) else None
+    stats_zc = stats.get("zero_crossings") if isinstance(stats, dict) else None
+    if not isinstance(rules_zc, dict):
+        violations.append(dict(key="rules", reason="missing_rule_zero_crossings"))
+        rules_zc = {}
+    if not isinstance(stats_zc, dict):
+        stats_zc = {}
+    for key in sorted(set(rules_zc) - set(ZERO_CROSSING_KEYS)):
+        violations.append(dict(key="zero_crossings/"+str(key),
+                               reason="unexpected_rule_zero_crossing"))
     for key in ZERO_CROSSING_KEYS:
-        allowed = rules["zero_crossings"].get(key, 0)
-        actual = int(stats["zero_crossings"].get(key, 0))
+        if key not in rules_zc:
+            violations.append(dict(key="zero_crossings/"+key,
+                                   reason="missing_rule_zero_crossing"))
+            continue
+        allowed = rules_zc[key]
+        if type(allowed) is not int or allowed < 0:
+            violations.append(dict(key="zero_crossings/"+key,
+                                   reason="invalid_rule_zero_crossing",
+                                   allowed=allowed))
+            continue
+        actual = stats_zc.get(key)
+        if type(actual) is not int or actual < 0:
+            continue
         if actual > allowed:
             violations.append(dict(key="zero_crossings/"+key, reason="zero_crossing",
                                    actual=actual, allowed=allowed))
     return dict(ok=not violations, violations=violations, per_key=per_key,
                 max_ratio=max_ratio,
-                zero_crossings=dict(stats["zero_crossings"]),
-                minima=dict(stats["minima"]),
-                h1_h8_error_propagation=error_propagation_summary(stats))
+                zero_crossings=dict(stats_zc),
+                minima=dict(stats.get("minima", {})) if isinstance(stats, dict) else {},
+                h1_h8_error_propagation=error_propagation_summary(stats),
+                expected_metric_keys=sorted(expected))
 
 
 def error_propagation_summary(stats: dict) -> dict:
     """Summarize H1–H8 growth for every horizon-indexed diagnostic key."""
     out = {}
+    if not isinstance(stats, dict) or not isinstance(stats.get("metrics"), dict):
+        return {}
     for key, row in stats["metrics"].items():
-        if "/h" not in key:
+        if "/h" not in key or not isinstance(row, dict):
             continue
         prefix, _ = key.rsplit("/h", 1)
-        out.setdefault(prefix, {})[key] = dict(max_abs=row["max_abs"],
-                                               max_rel=row["max_rel"],
-                                               max_rms=row["max_rms"])
+        out.setdefault(prefix, {})[key] = dict(max_abs=row.get("max_abs"),
+                                               max_rel=row.get("max_rel"),
+                                               max_rms=row.get("max_rms"))
     summary = {}
     for prefix, rows in sorted(out.items()):
-        scales = [rows.get(f"{prefix}/h{h}", {}).get("max_abs", 0.) for h in range(1, 9)]
+        scales = [rows.get(f"{prefix}/h{h}", {}).get("max_abs", 0.)
+                  for h in range(1, 9)]
         summary[prefix] = dict(
             max_abs_h1_h8=scales,
             max_rms_h1_h8=[rows.get(f"{prefix}/h{h}", {}).get("max_rms", 0.)
                            for h in range(1, 9)],
-            growth_h8_over_h1=(scales[-1]/scales[0] if scales[0] > 0 else None))
+            growth_h8_over_h1=(scales[-1]/scales[0]
+                               if isinstance(scales[0], (int, float)) and scales[0] > 0
+                               else None))
     return summary
 
 
@@ -702,9 +1050,12 @@ def compare_behavior_runs(cpu: dict, other: dict) -> dict:
 
 @torch.inference_mode()
 def evaluate_behavior_paths(fixture: dict, paths: list, seeds=SEEDS,
-                            arms=("A", "B")) -> dict:
+                            arms=("A", "B"), diagonal_paths=None) -> dict:
     """Run unchanged V7.1.6.1 recorded scoring on CPU and CUDA for exact behavior."""
     require(torch.cuda.is_available(), "CUDA unavailable; no CPU fallback")
+    if diagonal_paths is None:
+        diagonal_paths = validation_diagonal_paths()
+    require(len(diagonal_paths) == DIAGONAL_PATHS, "diagonal behavior inventory")
     engine.configure("cuda")
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
@@ -722,7 +1073,7 @@ def evaluate_behavior_paths(fixture: dict, paths: list, seeds=SEEDS,
                 main, main_raw, _ = base_bench.evaluate_main_recorded(
                     proxy, probe, base_case)
                 exp, exp_raw, _ = base_bench.evaluate_exploratory_recorded(
-                    proxy, probe, base_case)
+                    proxy, probe, base_case, diagonal_paths)
                 results[device][run_key] = dict(main=main, exploratory=exp)
                 raws[device][run_key] = dict(main=main_raw, exploratory=exp_raw)
                 del proxy
@@ -745,7 +1096,9 @@ def evaluate_behavior_paths(fixture: dict, paths: list, seeds=SEEDS,
                       comparisons=comparisons["cuda"],
                       verdict=comparisons["cuda"]["verdict"])
     comparison = compare_behavior_runs(cpu_bundle, gpu_bundle)
-    return dict(ok=comparison["ok"], comparison=comparison)
+    return dict(ok=comparison["ok"], comparison=comparison,
+                diagonal_paths=len(diagonal_paths),
+                diagonal_sha256=_paths_hash(diagonal_paths))
 
 
 def _require_new_root(root: Path) -> None:
@@ -775,6 +1128,91 @@ def _write_pin(path: Path, pin: str) -> None:
     path.chmod(0o400)
 
 
+def _rule_structure_checks(rules: Any, proto: dict) -> dict:
+    if not isinstance(rules, dict):
+        return dict(rules_key_set=False, rules_zero_crossings=False,
+                    rules_protocol_digest=False)
+    keys = rules.get("keys")
+    expected = expected_numeric_keys()
+    keys_ok = isinstance(keys, dict) and set(keys) == expected
+    if keys_ok:
+        for rule in keys.values():
+            if not isinstance(rule, dict):
+                keys_ok = False
+                break
+            if not (_finite_number(rule.get("atol")) and float(rule["atol"]) > 0
+                    and _finite_number(rule.get("rtol")) and float(rule["rtol"]) > 0
+                    and _finite_number(rule.get("calibration_max_abs"))
+                    and float(rule["calibration_max_abs"]) >= 0
+                    and _finite_number(rule.get("calibration_max_rel"))
+                    and float(rule["calibration_max_rel"]) >= 0
+                    and type(rule.get("count")) is int and rule["count"] > 0):
+                keys_ok = False
+                break
+    zero_crossings = rules.get("zero_crossings")
+    zc_ok = (isinstance(zero_crossings, dict)
+             and set(zero_crossings) == set(ZERO_CROSSING_KEYS)
+             and all(type(zero_crossings[k]) is int and zero_crossings[k] >= 0
+                     for k in ZERO_CROSSING_KEYS))
+    digest_ok = rules.get("protocol_digest") == protocol_digest(proto)
+    return dict(rules_key_set=keys_ok, rules_zero_crossings=zc_ok,
+                rules_protocol_digest=digest_ok)
+
+
+def calibration_checks(rules: Any, proto: dict | None = None) -> dict:
+    proto = protocol() if proto is None else proto
+    cal = rules.get("calibration") if isinstance(rules, dict) else None
+    if not isinstance(cal, dict):
+        cal = {}
+    checks = dict(
+        calibration_paths=(type(cal.get("paths")) is int
+                           and cal.get("paths") == CALIBRATION_PATHS
+                           and cal.get("paths_hash") == _paths_hash(calibration_paths())),
+        calibration_diagonal=(type(cal.get("diagonal_paths")) is int
+                              and cal.get("diagonal_paths") == DIAGONAL_PATHS
+                              and cal.get("diagonal_sha256") == _paths_hash(calibration_diagonal_paths())),
+        calibration_conditions=list(cal.get("conditions", [])) == expected_condition_names(),
+        calibration_seeds=list(cal.get("seeds", [])) == list(SEEDS),
+        calibration_arms=list(cal.get("arms", [])) == ["A", "B"],
+        calibration_behavior_zero=_behavior_counts_zero(
+            rules.get("calibration_behavior_diffs") if isinstance(rules, dict) else None),
+    )
+    checks.update(_rule_structure_checks(rules, proto))
+    return checks
+
+
+def promotion_checks(rules: Any, diagnostics: dict, behavior: Any,
+                     numeric: Any, do_behavior: bool, paths: list,
+                     validation_sha: str, validation_diagonal_sha: str,
+                     seeds, arms, proto: dict | None = None) -> dict:
+    proto = protocol() if proto is None else proto
+    checks = calibration_checks(rules, proto)
+    diagnostic = diagnostics if isinstance(diagnostics, dict) else {}
+    checks.update(
+        validation_paths=(len(paths) == VALIDATION_PATHS
+                          and validation_sha == _paths_hash(validation_paths())
+                          and diagnostic.get("paths") == VALIDATION_PATHS),
+        validation_diagonal=(diagnostic.get("diagonal_paths") == DIAGONAL_PATHS
+                             and diagnostic.get("diagonal_sha256")
+                             == validation_diagonal_sha
+                             == _paths_hash(validation_diagonal_paths())),
+        validation_conditions=(list(diagnostic.get("conditions", []))
+                               == expected_condition_names()),
+        validation_seeds=(list(seeds) == list(SEEDS)
+                          and list(diagnostic.get("seeds", [])) == list(SEEDS)),
+        validation_arms=(list(arms) == ["A", "B"]
+                         and list(diagnostic.get("arms", [])) == ["A", "B"]),
+        validation_diagnostic_behavior_zero=_behavior_counts_zero(
+            diagnostic.get("behavior")),
+        validation_behavior_equivalence=bool(
+            do_behavior and isinstance(behavior, dict)
+            and behavior.get("passed") is True),
+        numeric_stability=bool(
+            isinstance(numeric, dict) and numeric.get("passed") is True),
+    )
+    return checks
+
+
 def calibrate_numeric(fixture_root: Path, fixture_pin: str, root: Path,
                       limit_paths: int | None = None, seeds=SEEDS,
                       arms=("A", "B"), require_official: bool = True) -> dict:
@@ -788,9 +1226,13 @@ def calibrate_numeric(fixture_root: Path, fixture_pin: str, root: Path,
         require(limit_paths % 2 == 0 and 0 < limit_paths <= len(paths),
                 "bad calibration limit")
         paths = paths[:limit_paths]
+    diagonal_paths = calibration_diagonal_paths()
     cal_hash = _paths_hash(paths)
-    diagnostics = run_diagnostics(fixture, paths, seeds=seeds, arms=arms)
+    diag_hash = _paths_hash(diagonal_paths)
+    diagnostics = run_diagnostics(fixture, paths, seeds=seeds, arms=arms,
+                                  diagonal_paths=diagonal_paths)
     rules = derive_numeric_rules(diagnostics, fixture_pin, cal_hash)
+    checks = calibration_checks(rules)
     root.mkdir(mode=0o700)
     rules_path = root/"numeric_rules.json"
     rules_pin = _write_locked(rules_path, rules)
@@ -798,9 +1240,16 @@ def calibrate_numeric(fixture_root: Path, fixture_pin: str, root: Path,
     return dict(
         version=VERSION, commit=protocol()["commit"], fixture_pin=fixture_pin,
         calibration_paths=len(paths), calibration_sha256=cal_hash,
+        calibration_diagonal_paths=len(diagonal_paths),
+        calibration_diagonal_sha256=diag_hash,
+        calibration_conditions=diagnostics["conditions"],
+        calibration_seeds=list(seeds), calibration_arms=list(arms),
+        calibration_behavior=diagnostics["behavior"],
+        calibration_behavior_ok=_behavior_counts_zero(diagnostics["behavior"]),
+        calibration_checks=checks, calibration_complete=all(checks.values()),
+        protocol_digest=protocol_digest(),
         rules_pin=rules_pin, rule_keys=len(rules["keys"]),
         zero_crossings=rules["zero_crossings"],
-        calibration_behavior=diagnostics["behavior"],
         calibration_minima=rules["calibration_minima"],
         wall_s=diagnostics["wall_s"], archive_reads=0, optimizer_updates=0,
         validation_paths_read=False,
@@ -821,6 +1270,8 @@ def validate_numeric(fixture_root: Path, fixture_pin: str, rules_path: Path,
     require(rules.get("version") == VERSION and rules.get("base") == BASE
             and rules.get("commit") == proto["commit"]
             and rules.get("sources") == proto["sources"], "rules lock mismatch")
+    require(rules.get("protocol_digest") == protocol_digest(proto),
+            "rules protocol digest mismatch")
     require(rules.get("fixture_pin") == fixture_pin, "rules fixture mismatch")
     fixture = base_bench.load_fixture(fixture_root, fixture_pin)
     if require_official:
@@ -830,23 +1281,38 @@ def validate_numeric(fixture_root: Path, fixture_pin: str, rules_path: Path,
         require(limit_paths % 2 == 0 and 0 < limit_paths <= len(paths),
                 "bad validation limit")
         paths = paths[:limit_paths]
+    diagonal_paths = validation_diagonal_paths()
     val_hash = _paths_hash(paths)
-    diagnostics = run_diagnostics(fixture, paths, seeds=seeds, arms=arms)
+    diag_hash = _paths_hash(diagonal_paths)
+    diagnostics = run_diagnostics(fixture, paths, seeds=seeds, arms=arms,
+                                  diagonal_paths=diagonal_paths)
     numeric = apply_numeric_rules(diagnostics["stats"], rules)
     numeric["passed"] = bool(numeric["ok"])
     numeric["validation_paths"] = len(paths)
     numeric["validation_sha256"] = val_hash
-    numeric["behavior_in_diagnostics"] = diagnostics["behavior"]
-    behavior = dict(passed=None, status="not_evaluated")
+    numeric["validation_diagonal_paths"] = len(diagonal_paths)
+    numeric["validation_diagonal_sha256"] = diag_hash
+    numeric["diagnostic_behavior"] = diagnostics["behavior"]
+    diagnostic_behavior_ok = _behavior_counts_zero(diagnostics["behavior"])
+    calibration_behavior_ok = _behavior_counts_zero(
+        rules.get("calibration_behavior_diffs") if isinstance(rules, dict) else None)
+    behavior = dict(passed=None, status="not_evaluated",
+                    diagnostic_behavior=diagnostics["behavior"],
+                    diagnostic_behavior_ok=diagnostic_behavior_ok)
     if do_behavior:
-        behavior_result = evaluate_behavior_paths(fixture, paths, seeds=seeds, arms=arms)
+        behavior_result = evaluate_behavior_paths(
+            fixture, paths, seeds=seeds, arms=arms, diagonal_paths=diagonal_paths)
         comparison = behavior_result["comparison"]
-        behavior = dict(passed=bool(behavior_result["ok"]),
+        behavior = dict(passed=bool(behavior_result["ok"] and diagnostic_behavior_ok),
                         counts=comparison["counts"],
                         first_diff=comparison["first_diff"],
                         summary_diffs=comparison["summary_diffs"],
                         comparison_diffs=comparison["comparison_diffs"],
-                        verdict_diff=comparison["verdict_diff"])
+                        verdict_diff=comparison["verdict_diff"],
+                        diagnostic_behavior=diagnostics["behavior"],
+                        diagnostic_behavior_ok=diagnostic_behavior_ok,
+                        diagonal_paths=behavior_result["diagonal_paths"],
+                        diagonal_sha256=behavior_result["diagonal_sha256"])
     decisions = dict(
         behavior_equivalence=behavior,
         numeric_stability=numeric,
@@ -855,12 +1321,26 @@ def validate_numeric(fixture_root: Path, fixture_pin: str, rules_path: Path,
             reason="unchanged V7.1.6.1 public 600-question five-seed three-round protocol; thresholds preserved",
             thresholds=proto["performance"]),
     )
-    eligible_for_performance = bool(
-        behavior.get("passed") is True and numeric["passed"])
+    checks = promotion_checks(
+        rules, diagnostics, behavior, numeric, do_behavior, paths, val_hash,
+        diag_hash, seeds, arms, proto)
+    eligible_for_performance = bool(all(checks.values()))
     summary = dict(
         version=VERSION, commit=proto["commit"], fixture_pin=fixture_pin,
         rules_pin=rules_pin, validation_paths=len(paths),
-        validation_sha256=val_hash, decisions=decisions,
+        validation_sha256=val_hash,
+        calibration=dict(rules.get("calibration", {})) if isinstance(rules, dict) else {},
+        calibration_behavior_ok=calibration_behavior_ok,
+        validation=dict(paths=len(paths), sha256=val_hash,
+                        diagonal_paths=len(diagonal_paths),
+                        diagonal_sha256=diag_hash,
+                        conditions=diagnostics["conditions"],
+                        seeds=list(seeds), arms=list(arms)),
+        protocol_digest=protocol_digest(proto),
+        protocol_checks=checks,
+        promotion_reasons=sorted(k for k, v in checks.items() if not v),
+        protocol_complete=eligible_for_performance,
+        decisions=decisions,
         eligible_for_performance=eligible_for_performance,
         performance_status="not_evaluated_here",
         archive_reads=0, optimizer_updates=0,
