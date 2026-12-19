@@ -88,3 +88,53 @@ class Ledger:
             b = pair[1]
             return sign*sum((x-y)**2 for x, y in zip(q.pixels, b.pixels)), -b.time
         return min(candidates, key=rank)
+
+    def recall_window(self, scope, now, length, mode="content", max_age=None, sequence_frames=2):
+        """Recall one consecutive visible visit window ending before current input."""
+        if length not in (2, 4, 6):
+            raise ValueError("unsupported window length")
+        if mode not in ("content", "latest", "sequence", "empty"):
+            raise ValueError(mode)
+        if max_age is not None and (isinstance(max_age, bool) or not isinstance(max_age, int) or max_age < 0):
+            raise ValueError("invalid max_age")
+        if sequence_frames < 1:
+            raise ValueError("invalid sequence_frames")
+        log = self._camera.get(scope, {})
+        q, last = log.get(now - 1), log.get(now)
+        if (not q or not last or last.visible or not q.visible or q.visit != last.visit or
+                max(q.received, last.received) > now or mode == "empty"):
+            return None
+        candidates = []
+        for t, b in log.items():
+            if not b.visible or b.visit == q.visit or t >= q.time:
+                continue
+            window = tuple(log.get(x) for x in range(t - length + 1, t + 1))
+            if any(x is None or not x.visible or x.visit != b.visit for x in window):
+                continue
+            if any(x.received > now or x.time >= q.time for x in window):
+                continue
+            if max_age is not None and now - window[0].time > max_age:
+                continue
+            candidates.append(window)
+        if not candidates:
+            return None
+        if mode == "latest":
+            return max(candidates, key=lambda w: w[-1].time)
+        if mode == "content":
+            query = (q,)
+        else:
+            visible = [q]
+            t = q.time - 1
+            while len(visible) < sequence_frames:
+                prev = log.get(t)
+                if (prev is None or not prev.visible or prev.visit != q.visit or
+                        prev.received > now or prev.time >= q.time):
+                    break
+                visible.insert(0, prev)
+                t -= 1
+            query = tuple(visible)
+        def score(window):
+            suffix = window[-len(query):]
+            return sum((x-y)**2 for a, b in zip(query, suffix, strict=True)
+                       for x, y in zip(a.pixels, b.pixels))
+        return min(candidates, key=lambda w: (score(w), -w[-1].time))
