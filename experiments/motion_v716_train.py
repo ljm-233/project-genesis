@@ -86,6 +86,22 @@ def bank(paths):
     return f6.clips([p[:11] for p in paths])
 
 
+def _noisy_batch(batch, ids, epoch_noise, bank_noise):
+    """Gather by original window ID on CPU, then mask frames on their device."""
+    selected = epoch_noise[ids]
+    count = int(selected.sum())
+    if not count:
+        return batch, 0, 0., 0., 0
+    mask = selected.to(batch.device)
+    jitter = bank_noise[ids//2].to(batch.device)*NOISE_SCALE
+    last = batch[:, 5]
+    changed = torch.where(mask[:, None, None, None], _camera(last, jitter), last)
+    diff = (changed[mask]-last[mask]).double()
+    out = batch.clone()
+    out[:, 5] = changed
+    return out, count, float(diff.sum()), float(diff.square().sum()), diff.numel()
+
+
 def phase(model, obj, opt, x, order, weights, device, arm="A",
           epoch_offset=0, seed=None):
     require(arm in ARMS and len(weights) in (1, 5), "wrong arm or stage")
@@ -114,20 +130,12 @@ def phase(model, obj, opt, x, order, weights, device, arm="A",
         for ids in epoch.split(BATCH):
             batch = x[ids].to(device)
             if epoch_noise is not None:
-                noisy = epoch_noise[ids]
-                if bool(noisy.any()):
-                    old_last = batch[:, 5].clone()
-                    pair_ids = (ids//2)
-                    jitter = bank_noise[pair_ids].to(device)*NOISE_SCALE
-                    changed = _camera(batch[:, 5], jitter)
-                    noisy_last = torch.where(noisy[:, None, None, None], changed, batch[:, 5])
-                    diff = (noisy_last[noisy]-old_last[noisy]).double()
-                    noise_sum += float(diff.sum())
-                    noise_sq += float(diff.square().sum())
-                    noise_pixels += int(diff.numel())
-                    noise_windows += int(noisy.sum())
-                    batch = batch.clone()
-                    batch[:, 5] = noisy_last
+                batch, count, total, squared, pixels = _noisy_batch(
+                    batch, ids, epoch_noise, bank_noise)
+                noise_windows += count
+                noise_sum += total
+                noise_sq += squared
+                noise_pixels += pixels
             opt.zero_grad(set_to_none=True)
             loss, parts, predictions = f6.loss_terms(model, obj, batch, K, weights)
             del predictions
@@ -197,19 +205,31 @@ def fit(x, seed, arm, order, device, path, expected, paired_midpoint=None):
 def preflight(device):
     """Public synthetic zero-update check; also runs on CUDA when requested."""
     paths = list(data.family(*data.ANCHORS[0]))[:BATCH]
-    batch = bank(paths).to(device)
+    ids = schedule(1, BATCH, EPOCHS)[HALF_EPOCHS]
+    batch = bank(paths)[ids].to(device)
+    original = batch.clone()
+    mask = noise_masks(1, BATCH)[0]
+    maps = noise_bank(1, HALF_EPOCHS, BATCH//2)
+    noisy, count, total, squared, pixels = _noisy_batch(batch, ids, mask, maps)
+    changed = (noisy[:, 5] != original[:, 5]).flatten(1).any(1)
+    require(count == BATCH//2 and torch.equal(changed.cpu(), mask[ids])
+            and pixels == count*64*64 and total > 0 and squared > 0,
+            "B augmentation missed the scheduled windows")
+    require(torch.equal(batch, original) and torch.equal(noisy[:, :5], original[:, :5])
+            and torch.equal(noisy[:, 6:], original[:, 6:]), "augmentation leaked")
     model = engine.fresh(1).to(device)
     obj = f6.v1.VisualObjective(model, ema_decay=engine.EMA).to(device)
     before_online = initialization_sha(model)
     before_ema = initialization_sha(obj.target)
-    loss, parts, pred = f6.loss_terms(model, obj, batch, K, WEIGHTS[1])
-    require(torch.isfinite(loss) and all(torch.isfinite(p).all() for p in pred),
-            "nonfinite preflight")
-    loss.backward()
+    for sample in (batch, noisy):
+        model.zero_grad(set_to_none=True)
+        loss, _, pred = f6.loss_terms(model, obj, sample, K, WEIGHTS[1])
+        require(torch.isfinite(loss) and torch.isfinite(pred).all(), "nonfinite preflight")
+        loss.backward()
+        require(all(p.grad is not None and torch.isfinite(p.grad).all()
+                    for p in model.parameters() if p.requires_grad), "bad preflight gradient")
     require(initialization_sha(model) == before_online, "online weights changed")
     require(initialization_sha(obj.target) == before_ema, "EMA weights changed")
-    require(all(p.grad is not None and torch.isfinite(p.grad).all()
-                for p in model.parameters() if p.requires_grad), "bad preflight gradient")
     n = data.SIZES["train"]*200
     for seed in SEEDS:
         masks = noise_masks(seed, n)
@@ -224,12 +244,15 @@ def preflight(device):
     torch.manual_seed(91)
     expected = torch.rand(4)
     torch.manual_seed(91)
-    noise_masks(1, 16)
+    noise_masks(1, BATCH)
+    noise_bank(1, HALF_EPOCHS, BATCH//2)
     require(torch.equal(expected, torch.rand(4)), "noise consumed global RNG")
     if device == "cuda":
         torch.cuda.synchronize()
     return dict(optimizer_updates=0, device=device, precision="fp32",
                 online_unchanged=True, ema_unchanged=True,
+                noisy_backward=True, noisy_batch_device=str(noisy.device),
+                noisy_batch_windows=count, targets_unchanged=True,
                 noise_once_per_window=True, noise_pair_shared=True,
                 noise_independent_stream=True, noise_windows_per_epoch=n//2,
                 weights=WEIGHTS, k=K, batch=BATCH, epochs=EPOCHS,

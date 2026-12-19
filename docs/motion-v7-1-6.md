@@ -59,7 +59,34 @@
 - `score`：独立进程显式配置确定性 CPU、FP32、单线程；先完成全部十个权重与十个读出器的摘要核验，再领取 `evaluation.lock` 并读取封存评测分卷；写 `score/summary.json`、`score/checklist.json`（预注册评分清单、逐种子检查与 H8 单列报告）和 `score/manifest.json`。摘要区分 `training_optimizer_updates=20000` 与 `scoring_optimizer_updates=0`，并记录训练/校准/评分环境。
 - `preflight --device cuda`：公开合成、零优化器更新的 CUDA 预检，核验 FP32/确定性/EMA 不变/noise stream 独立且逐窗口一次；`self-test` 不读私有分卷、不抽正式 split。
 
-## Dot 一次性执行手册（Arch / fish）
+## 原分卷的 CUDA 修复流程（Arch / fish）
+
+原提交 `b55983774d1d380410f6e6eae13c3b81f180516e` 在 1-B 首次加噪时中断。**本次不要再执行 prepare，也不要在旧目录继续训练。** 旧计划、锁、日志和 1-A 留在原处。单独记录失败尝试的资源消耗，不能把未完成的 1-B 当作一次完整训练。
+
+第一阶段只运行公开回归和 CUDA 预检。使用修复提交的干净工作树，核对 HEAD 和批准的完整 SHA。保持原环境和确定性。检查实际退出码与零跳过，任何异常停止。
+
+```fish
+set py /home/link/trainvenv/bin/python
+$py -B -m unittest discover -s tests -p 'test_shared_visual_v716.py' -v
+and $py -B -m experiments.motion_v716_run preflight --device cuda
+```
+
+预检对干净批次和带噪批次分别执行五步损失和反向传播。要求 `noisy_backward=true`、`noisy_batch_device` 为 CUDA、`noisy_batch_windows=8`、`targets_unchanged=true`、在线与 EMA 均不变、优化更新为零。此时停下回报，等待恢复授权。
+
+**以下只在另行批准整轮恢复后执行。** 使用已核准的修复提交，不切换代码。将 `failed` 设为原私有归档绝对路径，`parent_pin` 取自首次独立保存的计划摘要，`sha` 为批准的修复提交。另建全新日志目录，勿覆盖旧日志。需要本地 Git 包含原提交。核对原目录只有原计划及其摘要、训练锁、1-A 权重和回执，任何差异先停止调查。不要为了让检查通过移动原文件。
+
+```fish
+set log (mktemp -d ~/genesis-v716-recovery-logs.XXXXXXXX)
+and test (git rev-parse HEAD) = "$sha"
+and $py -B -m experiments.motion_v716_recovery --failed-root "$failed" --parent-pin "$parent_pin" --approved-commit "$sha" > "$log/recovery.json"
+and set archive "$failed.cuda-fix-1"
+and set pin ($py -c 'import json,sys;print(json.load(open(sys.argv[1]))["plan_pin"])' "$log/recovery.json")
+and sha256sum "$archive/plan.json"
+```
+
+新计划沿用原家族、分区摘要、初始化、批次及噪声排程，记录原计划摘要和失败尝试来源。恢复命令不训练、不抽题、不生成评测样例。新目录只能创建一次。复核新摘要与 `pin` 一致，独立只读保存。确认新旧计划除 protocol、checks、recovery 外完全一致，protocol 仅训练源码摘要和提交变化。随后按下方手册**仅从 train 行开始**执行，使用新目录和新摘要，不重建工作树。全部五对从初始化开始，禁止加载旧权重。新尝试仍为 20,000 次更新，独立记录原失败尝试的额外开销。核验首次摘要和清单，阶段失败后保留现场。
+
+## Dot 一次性执行手册（仅限首次运行，原分卷恢复禁止从头执行）
 
 预检和测试无私有数据；正式阶段使用全新的私有归档目录，绝不读取旧封存卷。每个阶段只运行一次，若失败保留现场，不删除锁重跑。
 

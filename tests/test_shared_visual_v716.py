@@ -88,8 +88,30 @@ class TrainingTests(unittest.TestCase):
         train.noise_masks(1, 16)
         self.assertTrue(torch.equal(expected, torch.rand(4)))
 
+    def test_noise_on_shuffled_windows(self):
+        ids = torch.tensor([7, 0, 4, 1, 3, 6, 5, 2])
+        mask = torch.tensor([True, True, False, False, True, True, False, False])
+        maps = train.noise_bank(1, train.HALF_EPOCHS, 4)
+        source = torch.zeros(8, 11, 1, 64, 64)
+        expected = source.clone()
+        for i, window in enumerate(ids.tolist()):
+            if mask[window]:
+                expected[i, 5] = train._camera(source[i, 5], maps[window//2]*train.NOISE_SCALE)
+        result, n, total, sq, pixels = train._noisy_batch(source, ids, mask, maps)
+        self.assertTrue(torch.equal(result, expected))
+        self.assertEqual((n, pixels), (4, 4*64*64))
+        self.assertEqual(total, float(expected.double().sum()))
+        self.assertAlmostEqual(sq, float(expected.double().square().sum()))
+        self.assertEqual(source.count_nonzero().item(), 0)
+        self.assertEqual(train._noisy_batch(source, ids, torch.zeros_like(mask), maps)[1:], (0, 0., 0., 0))
+
     def test_preflight_zero_updates(self):
-        checks = train.preflight("cpu")
+        with patch.object(torch.optim.AdamW, "step", side_effect=AssertionError), \
+                patch.object(train.f6.v1.VisualObjective, "update_target", side_effect=AssertionError):
+            checks = train.preflight("cpu")
+        self.assertTrue(checks["noisy_backward"] and checks["targets_unchanged"])
+        self.assertEqual(checks["noisy_batch_windows"], 8)
+        self.assertEqual(checks["noisy_batch_device"], "cpu")
         self.assertEqual(checks["optimizer_updates"], 0)
         self.assertTrue(checks["online_unchanged"] and checks["ema_unchanged"])
         self.assertTrue(checks["noise_once_per_window"] and checks["noise_pair_shared"])
@@ -394,3 +416,62 @@ class RunnerTests(unittest.TestCase):
             checklist = json.loads((root/"score"/"checklist.json").read_text())
             self.assertTrue(checklist["verdict"]["passed"])
             self.assertTrue((root/"score"/"manifest.json").is_file())
+
+
+class RecoveryTests(unittest.TestCase):
+    def test_successor_requires_intact_parent_and_preserves_all_splits(self):
+        from experiments import motion_v716_recovery as retry
+        with TemporaryDirectory() as tmp, ExitStack() as stack:
+            root = Path(tmp)/"failed"
+            (root/"train").mkdir(parents=True)
+            cfg = dict(cli.protocol(), commit="f"*40)
+            self.assertEqual(cfg["sources"][train.__name__], retry.FIXED_TRAIN)
+            sources = dict(cfg["sources"])
+            sources[train.__name__] = retry.OLD_TRAIN
+            groups = dict(train=[0, 1, 2, 3], calibration=[4], evaluation=[5, 6, 7])
+            env = dict(torch=str(torch.__version__), device="cuda")
+            frames = {name: {"parent": name} for name in groups}
+            plan = dict(protocol=dict(cfg, commit=retry.PARENT, sources=sources),
+                        environment=env, pairs={"public": True}, groups=groups,
+                        frame_sha256=frames, audit={"fake": True},
+                        split_locks={k: dict(families=v, frame_sha256=frames[k])
+                                     for k, v in groups.items()})
+            pin = cli._write_lock(root/"plan.json", plan)
+            cli._write_pin(root/"plan.sha256", pin)
+            cli._claim(root, "train", pin)
+            weights = root/"train"/"1-A.pt"
+            weights.write_bytes(b"public fixture")
+            train.f6.v1.save(root/"train"/"1-A.json", dict(
+                seed=1, arm="A", steps=2000, weights=retry.digest(weights)))
+            before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+            stack.enter_context(patch.object(retry, "_check_tree"))
+            stack.enter_context(patch.object(cli, "protocol", return_value=cfg))
+            stack.enter_context(patch.object(train, "locks", return_value=plan["pairs"]))
+            stack.enter_context(patch.object(data, "draw_groups", side_effect=AssertionError))
+            stack.enter_context(patch.object(data, "paths_for", side_effect=AssertionError))
+            stack.enter_context(patch.object(train, "fit", side_effect=AssertionError))
+            checks = dict(noisy_backward=True, noisy_batch_device="cuda:0",
+                          targets_unchanged=True, noisy_batch_windows=8)
+            stack.enter_context(patch.object(cli, "preflight", return_value=dict(
+                environment=env, checks=checks, optimizer_updates=0)))
+            with self.assertRaisesRegex(ValueError, "SHA mismatch"):
+                retry.recover(root, "0"*64, cfg["commit"])
+            with patch.dict(cfg, noise_scale=.12), self.assertRaisesRegex(ValueError, "drift"):
+                retry.recover(root, pin, cfg["commit"])
+            with patch.dict(checks, noisy_backward=False), self.assertRaisesRegex(ValueError, "preflight"):
+                retry.recover(root, pin, cfg["commit"])
+            extra = root/"locks"/"evaluation.lock"
+            extra.touch()
+            with self.assertRaisesRegex(ValueError, "inventory"):
+                retry.recover(root, pin, cfg["commit"])
+            extra.unlink()  # synthetic test fixture only
+            result = retry.recover(root, pin, cfg["commit"])
+            dest = root.with_name("failed.cuda-fix-1")
+            new = cli.read_plan(dest, result["plan_pin"])
+            for key in ("groups", "frame_sha256", "split_locks", "audit", "pairs"):
+                self.assertEqual(new[key], plan[key])
+            self.assertEqual(new["recovery"]["parent_plan_pin"], pin)
+            self.assertFalse((dest/"train").exists())
+            self.assertEqual(before, {p: p.read_bytes() for p in root.rglob("*") if p.is_file()})
+            with self.assertRaisesRegex(ValueError, "already exists"):
+                retry.recover(root, pin, cfg["commit"])
