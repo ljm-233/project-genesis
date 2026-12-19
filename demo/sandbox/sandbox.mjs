@@ -10,7 +10,20 @@ const presets={
  bounce:{...initial,x:48,y:22,vx:11,vy:7,duration:8,walls:true}
 };
 const fields=FIELDS.filter(key=>key!=='walls');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+// Single motion decision shared with theme.js/site-flow.js:
+// data-motion="full"|"reduce" on <html> or <body> is the explicit setting;
+// explicit full overrides the OS preference, explicit reduce forces reduced
+// motion, and without the attribute the OS media query decides.
+const systemReduce=matchMedia('(prefers-reduced-motion: reduce)');
+function motionSetting(){
+ const root=document.documentElement;
+ return root.dataset.motion||document.body?.dataset.motion||'';
+}
+function prefersReduce(setting=motionSetting(),system=systemReduce.matches){
+ if(setting==='full')return false;
+ if(setting==='reduce')return true;
+ return system;
+}
 const all=[...document.querySelectorAll('[data-sandbox]')];
 const q=(s,k)=>s.querySelector('[data-'+k+']');
 const controls=all.map(root=>({
@@ -146,7 +159,7 @@ function draw(p,t,flash=false) {
  k.halo.style.visibility=inside?'visible':'hidden';
  if(onField(b))point(k['ball-b'],b.x,b.y);
  k['ball-b'].style.visibility=onField(b)?'visible':'hidden';
- if (inside && flash && !reduce.matches && p.lastHits!==undefined && s.hits>p.lastHits) {
+ if (inside && flash && !prefersReduce() && p.lastHits!==undefined && s.hits>p.lastHits) {
    point(p.impact,s.x,s.y);
    p.impact.getAnimations().forEach(a=>a.cancel());
    p.impact.animate([{opacity:.9,r:'1.5px'},{opacity:0,r:'5.2px'}],{duration:360,easing:'ease-out'});
@@ -298,7 +311,7 @@ function stop(save=true) {
 function frame(now) {
  time=clampTime(from+(now-started)*rate/1000);
  const step=stepTime();
- const d=reduce.matches&&time<A.duration?Math.max(from,Math.floor(time/step)*step):time;
+ const d=prefersReduce()&&time<A.duration?Math.max(from,Math.floor(time/step)*step):time;
  if(d!==lastDraw){lastDraw=d;draw(active(),d,true);}
  if(time>=A.duration){stop();return;}
  raf=requestAnimationFrame(frame);
@@ -319,7 +332,7 @@ function toggle() {
 }
 let sceneMotion;
 function confirmScene(node){
- if(reduce.matches||typeof node.animate!=='function')return;
+ if(prefersReduce()||typeof node.animate!=='function')return;
  sceneMotion?.cancel();
  sceneMotion=node.animate([{opacity:.58,transform:'translateY(3px)'},{opacity:1,transform:'none'}],
   {duration:205,easing:'cubic-bezier(.2,.72,.25,1)'});
@@ -499,14 +512,18 @@ document.addEventListener('click',event=>{
          !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)stop();
 },true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
-reduce.addEventListener('change',()=>{
+function syncMotion(){
  stop();
- if(reduce.matches){
-  sceneMotion?.cancel();
+ if(prefersReduce()){
+  sceneMotion?.cancel();sceneMotion=undefined;
   for(const p of controls)p.impact.getAnimations().forEach(animation=>animation.cancel());
  }
  refresh(false);
-});
+}
+systemReduce.addEventListener('change',syncMotion);
+const motionAttributes=new MutationObserver(syncMotion);
+motionAttributes.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+if(document.body)motionAttributes.observe(document.body,{attributes:true,attributeFilter:['data-motion']});
 refresh(true);updateReturn();updateSceneLinks();
 settleLab('ready');
 } catch (error) {

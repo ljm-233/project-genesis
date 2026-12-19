@@ -151,7 +151,9 @@
   .lab-legend {font-size:.78rem; gap:.25rem .55rem}
   .lab-plot .lab-tick {font-size:15px}
 }
-/* Motion is governed globally by site-flow.css (see its motion policy). */
+/* Motion policy (same as site-flow.css): data-motion="full" overrides the OS
+   preference, data-motion="reduce" forces reduced motion, and without
+   data-motion the OS media query decides. */
 .lab-hero::after {animation:genesis-lab-grid 580ms cubic-bezier(.2,.7,.3,1) both}
 .sandbox button {transition:background-color 145ms ease,border-color 145ms ease,color 145ms ease,transform 115ms ease}
 .sandbox button:enabled:not([aria-disabled="true"]):active {transform:scale(.975)}
@@ -162,6 +164,31 @@
 .lab-loading[data-loading-state="loading"] .lab-loading-skeleton > span,
 .lab-loading[data-loading-state="slow"] .lab-loading-skeleton > span {
   animation:genesis-lab-loading 1700ms ease-in-out infinite alternate;
+}
+:root[data-motion="reduce"] .sandbox,
+:root[data-motion="reduce"] .sandbox *,
+:root[data-motion="reduce"] .sandbox *::before,
+:root[data-motion="reduce"] .sandbox *::after,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) .sandbox,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) .sandbox *,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) .sandbox *::before,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) .sandbox *::after {
+  animation:none !important; transition:none !important;
+}
+:root[data-motion="reduce"] .sandbox button:enabled:not([aria-disabled="true"]):active,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) .sandbox button:enabled:not([aria-disabled="true"]):active {
+  transform:none !important;
+}
+@media (prefers-reduced-motion:reduce) {
+  :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) .sandbox,
+  :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) .sandbox *,
+  :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) .sandbox *::before,
+  :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) .sandbox *::after {
+    animation:none !important; transition:none !important;
+  }
+  :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) .sandbox button:enabled:not([aria-disabled="true"]):active {
+    transform:none !important;
+  }
 }
 @media(forced-colors:active) {
   .sandbox button[aria-pressed="true"] {border-color:Highlight}
@@ -250,7 +277,10 @@ body{margin:0;background:var(--theme-page);color:var(--theme-text);font:1rem/1.5
  .lab-modes a[aria-current]{border-color:Highlight}
  .lab-plot{background:Canvas;border-color:CanvasText}
  .lab-plot .lab-field-bg{fill:Canvas}
- .lab-plot :is(.lab-ball,.lab-ball-b){fill:LinkText;stroke:CanvasText}
+ .lab-plot .lab-ball{fill:LinkText;stroke:CanvasText;stroke-width:.28;stroke-dasharray:none}
+ .lab-plot .lab-ball-b{fill:Highlight;stroke:CanvasText;stroke-width:.3;stroke-dasharray:.5 .28}
+ .lab-legend i{border:1px solid CanvasText;background:LinkText}
+ .lab-legend [data-legend-b] i{border:1px dashed CanvasText;background:Highlight}
  .lab-plot :is(.lab-halo,.lab-impact){fill:none;stroke:CanvasText}
  .lab-plot :is(.lab-trail,.lab-reference,.lab-future,.lab-baseline,.lab-vector,.lab-boundary,.lab-boundary-b,.lab-arena-a,.lab-arena-b,.lab-axis,.lab-gridline){stroke:CanvasText}
  .lab-plot .lab-trail{stroke:LinkText}
