@@ -6,7 +6,7 @@ a{color:var(--violet);text-underline-offset:.2em}
 a:hover{text-decoration-thickness:2px}
 :focus-visible{outline:3px solid var(--violet);outline-offset:3px}
 .demo-shell{width:min(100% - 2rem,52rem);margin-inline:auto;min-width:0}
-.demo-skip{position:absolute;left:1rem;top:-8rem;z-index:2;background:var(--panel);padding:.6rem .95rem;border-radius:.5rem}
+.demo-skip{position:absolute;left:1rem;top:-8rem;z-index:2;display:inline-flex;align-items:center;min-height:2.75rem;background:var(--panel);padding:.6rem .95rem;border-radius:.5rem;touch-action:manipulation}
 .demo-skip:focus{top:1rem}
 .demo-mast{background:var(--panel);border-bottom:1px solid var(--line)}
 .demo-navbar{display:flex;align-items:center;justify-content:space-between;min-height:4rem;padding-block:.45rem;gap:.4rem 1rem;flex-wrap:wrap}
@@ -38,14 +38,18 @@ article.demo-shell+article{border-top:1px solid var(--line)}
 .demo-frames figcaption small{display:block;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:500}
 .demo-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.6rem;align-items:end}
 .demo-controls button{appearance:none;border:1px solid var(--violet);border-radius:.6rem;padding:.6rem .72rem;min-height:2.75rem;background:var(--tint);color:var(--theme-accent-strong);font:inherit;font-weight:700;cursor:pointer}
-.demo-controls button:enabled:hover{background:var(--theme-wash)}
+.demo-controls button:not([aria-disabled="true"]):hover{background:var(--theme-wash)}
 .demo-controls button:disabled{opacity:.57;cursor:default}
+.demo-skip,.demo-transport button,.demo-controls button,.demo-checkpoints button,.demo-toggle,.demo-switch a,.demo-next a,.demo-end-links a{touch-action:manipulation}
 .demo-range{display:grid;min-width:0}
 .demo-range label,.demo-toggle{font-size:.9rem;font-weight:650}
 .demo-range input[type="range"]{width:100%;min-width:0;margin:0;min-height:2.75rem;accent-color:var(--violet);cursor:pointer}
+.demo-range input[type="range"]:focus-visible{outline:3px solid var(--violet);outline-offset:3px;border-radius:.45rem}
 
-.demo-toggle{display:flex;align-items:center;gap:.45rem;width:max-content;max-width:100%;min-height:44px;margin-top:.35rem;cursor:pointer}
+.demo-toggle{display:flex;align-items:center;gap:.45rem;width:max-content;max-width:100%;min-height:44px;margin-top:.35rem;cursor:pointer;border-radius:.45rem}
 .demo-toggle input{width:1.15rem;height:1.15rem;flex:none;margin:0;accent-color:var(--violet)}
+.demo-toggle:has(input:focus-visible){outline:3px solid var(--violet);outline-offset:3px}
+.demo-toggle input:focus-visible{outline:none}
 .demo-chart{display:block;width:100%;height:auto;max-width:37rem;margin:.2rem auto 0;overflow:visible;background:var(--theme-panel);border:1px solid var(--theme-line);border-radius:.7rem;color:var(--ink)}
 .demo-chart .gridline{stroke:var(--theme-line);stroke-width:1}
 .demo-chart .axis{stroke:light-dark(#67758f,#a5b1cb);stroke-width:1.6}
@@ -77,14 +81,25 @@ article.demo-shell+article{border-top:1px solid var(--line)}
   .demo-navbar nav{gap:.05rem .65rem}
   .demo-frames figure{flex-direction:column;align-items:flex-start;padding:.5rem}
   .demo-frames figcaption{font-size:.83rem}
-  .demo-controls{gap:.38rem}
-  .demo-controls button{font-size:.8rem;padding:.35rem .44rem}
+  .demo-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .demo-range{grid-column:1/-1;order:-1}
+  .demo-controls button{width:100%;font-size:.88rem;padding:.5rem .55rem}
   .demo-chart .tick-label{font-size:11.5px}
 }
+@media(max-width:380px){.demo-frames{grid-template-columns:1fr}}
+
+/* Explicit step, state, and transport clarity. */
+.demo-progress{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .65rem;margin:0 0 .65rem}
+.demo-step-status{margin:0;font-size:.9rem;font-weight:720;font-variant-numeric:tabular-nums;color:var(--ink)}
+.demo-state{display:inline-flex;align-items:center;min-height:1.75rem;margin:0;padding:.12rem .6rem;border-radius:999px;background:var(--tint);color:var(--theme-accent-strong);font-size:.8rem;font-weight:750}
+.demo-state[data-state="playing"]{background:var(--violet);color:var(--theme-on-accent)}
+.demo-state[data-state="complete"]{border:1px solid var(--violet)}
+.demo-motion-note{display:none}
+@media(prefers-reduced-motion:reduce){.demo-motion-note{display:inline;color:var(--theme-accent-strong);font-weight:650}}
 
 /* Transport responds instantly; movement belongs only to the plotted example. */
 .demo-transport{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .65rem;margin:0 0 .85rem}
-.demo-transport p{margin:0;font-size:.84rem;color:var(--muted)}
+.demo-transport p{flex:1 1 15rem;min-width:0;margin:0;font-size:.84rem;color:var(--muted)}
 .demo-transport button{appearance:none;min-height:44px;min-width:44px;padding:.5rem .78rem;border:1px solid var(--line);border-radius:.55rem;background:var(--theme-surface);color:var(--ink);font:inherit;font-weight:720;cursor:pointer}
 .demo-transport button:hover{background:var(--tint);border-color:var(--violet)}
 .demo-transport .demo-play{min-width:6.4rem;border-color:var(--violet);background:var(--violet);color:var(--theme-on-accent)}
@@ -96,15 +111,15 @@ article.demo-shell+article{border-top:1px solid var(--line)}
 .demo-chart .checkpoint{fill:var(--theme-surface);stroke:var(--violet);stroke-width:1.45}
 .demo-skip-en{display:none}
 body:has(#demo-en:target, #demo-en :target) .demo-nav-en{display:flex}
-body:has(#demo-en:target, #demo-en :target) .demo-skip-en{display:block}
+body:has(#demo-en:target, #demo-en :target) .demo-skip-en{display:inline-flex}
 body:has(#demo-en:target, #demo-en :target) .demo-nav-zh,
 body:has(#demo-en:target, #demo-en :target) .demo-skip-zh,
 body:has(#demo-en:target, #demo-en :target) #demo-zh{display:none}
 body:not(:has(#demo-en:target, #demo-en :target)) #demo-en{display:none}
-@media(max-width:520px){.demo-transport p{flex-basis:100%}}
+@media(max-width:520px){.demo-transport button{flex:1 1 auto}.demo-transport p{flex-basis:100%}}
 @media(prefers-reduced-motion:no-preference){.demo-transport button,.demo-controls button{transition:background-color 140ms ease,border-color 140ms ease,transform 110ms ease}}
 @media(prefers-reduced-motion:reduce){.demo-transport button:active{transform:none}}
-.demo-controls button[aria-disabled="true"]{opacity:.57;cursor:default;background:var(--tint)}
+.demo-controls button[aria-disabled="true"],.demo-controls button[aria-disabled="true"]:hover{opacity:.57;cursor:default;background:var(--tint);border-color:var(--theme-control-line)}
 .demo-readout [hidden]{display:none}
 
 /* Large direct targets are independent of the fine-grained slider. */
@@ -131,8 +146,9 @@ body:not(:has(#demo-en:target, #demo-en :target)) #demo-en{display:none}
 .demo-checkpoints [aria-current="step"]:hover{border-color:var(--theme-accent-strong)}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
- .demo-controls button,.demo-checkpoints button,.demo-switch a,.demo-navbar a,.demo-end-links a,.demo-footer a{transition:none!important}
- .demo-controls button:active,.demo-checkpoints button:active{transform:none}
+ .demo-shell *,.demo-skip{scroll-behavior:auto!important}
+ .demo-transport button,.demo-controls button,.demo-checkpoints button,.demo-switch a,.demo-next a,.demo-end-links a,.demo-navbar a,.demo-footer a,.demo-toggle,.demo-skip{transition:none!important;animation:none!important}
+ .demo-transport button:active,.demo-controls button:active,.demo-checkpoints button:active{transform:none}
 }
 @media(forced-colors:active){
  .demo-controls button,.demo-transport button,.demo-checkpoints button,.demo-switch a,.demo-end-links a,.demo-footer a{border-color:ButtonText}
@@ -144,5 +160,8 @@ body:not(:has(#demo-en:target, #demo-en :target)) #demo-en{display:none}
  .demo-chart .p{stroke:Canvas}
  .demo-chart .base-marker{fill:LinkText;stroke:Canvas}
  .demo-chart .drift-marker{fill:Canvas;stroke:LinkText}
- .demo-readout,.demo-chip{border:1px solid CanvasText}
+ .demo-readout,.demo-chip,.demo-state{border:1px solid CanvasText}
+ .demo-state[data-state="playing"],.demo-state[data-state="complete"]{border-color:Highlight;forced-color-adjust:auto}
+ .demo-toggle:has(input:focus-visible){outline:2px solid Highlight;outline-offset:2px}
+ .demo-motion-note{color:CanvasText}
 }

@@ -6,6 +6,8 @@
   const translations = {
     zh: {
       step: n => n === 0 ? "第 0 步（当前帧）" : "第 " + n + " 步",
+      progress: n => n === 0 ? "第 0 / 5 步 · 当前帧" : "第 " + n + " / 5 步",
+      states: {ready: "就绪", playing: "播放中", paused: "已暂停", complete: "演示完成"},
       reference: "匀速参考",
       drift: "示意漂移",
       separation: "与参考相差",
@@ -14,6 +16,8 @@
     },
     en: {
       step: n => n === 0 ? "Step 0 (current frame)" : "Step " + n,
+      progress: n => n === 0 ? "Step 0 of 5 · current frame" : "Step " + n + " of 5",
+      states: {ready: "Ready", playing: "Playing", paused: "Paused", complete: "Complete"},
       reference: "Constant-velocity reference",
       drift: "Illustrative drift",
       separation: "Distance from reference",
@@ -41,6 +45,7 @@
   const coordinates = points => points.map(p => px(p.x) + "," + py(p.y)).join(" ");
   const fixed = n => n.toFixed(2);
   const position = p => "(" + fixed(p.x) + ", " + fixed(p.y) + ") m";
+  const setText = (node, text) => {if (node.textContent !== text) node.textContent = text;};
 
   function element(tag, attributes = {}, value) {
     const node = document.createElementNS(svgNS, tag);
@@ -108,18 +113,19 @@
   }
 
   function seek(value) {
-    stop();
+    stop(false);
     step = clamp(Math.round(value));
     progress = step;
     saveURL();
     paint();
   }
 
-  function stop() {
+  function stop(renderAfter = true) {
     if (frame === null) return;
     cancelAnimationFrame(frame);
     frame = null;
-    paint();
+    progress = step;
+    if (renderAfter) paint();
   }
 
   function tick(now) {
@@ -158,6 +164,8 @@
     const paths = section.querySelector(".demo-paths");
     const time = section.querySelector("[data-time]");
     const readout = section.querySelector("[data-readout]");
+    const progressText = section.querySelector("[data-progress-text]");
+    const stateLabel = section.querySelector("[data-state-label]");
     const completion = section.querySelector("[data-complete]");
     const legend = section.querySelector("[data-drift-legend]");
     const past = stroke(observed, "past");
@@ -198,6 +206,7 @@
     }
 
     function render(i, compare, playing) {
+      const stateKey = playing ? "playing" : i === 5 ? "complete" : i === 0 ? "ready" : "paused";
       range.value = String(i);
       completion.hidden = i !== 5;
       range.setAttribute("aria-valuetext", words.step(i));
@@ -208,16 +217,20 @@
       toggle.checked = compare;
       back.setAttribute("aria-disabled", String(i === 0));
       forward.setAttribute("aria-disabled", String(i === 5));
-      playButton.textContent = playing ? words.pause : i === 5 ? words.replay : words.play;
+      setText(playButton, playing ? words.pause : i === 5 ? words.replay : words.play);
+      setText(progressText, words.progress(i));
+      setText(stateLabel, words.states[stateKey]);
+      stateLabel.dataset.state = stateKey;
       const timeText = "t = " + (i > 0 ? "+" : "") + i + " s";
-      time.textContent = timeText;
+      setText(time, timeText);
       legend.hidden = !compare;
-      summary.textContent = i === 0 ? words.current : words.step(i) + " · " + timeText;
-      baseRow.textContent = words.reference + ": " + position(reference[i]);
+      const stepText = i === 0 ? words.current : words.step(i) + " · " + timeText;
+      setText(summary, stepText + " · " + words.states[stateKey]);
+      setText(baseRow, words.reference + ": " + position(reference[i]));
       driftRow.hidden = !compare;
       if (compare) {
         const delta = Math.hypot(reference[i].x - drift[i].x, reference[i].y - drift[i].y);
-        driftRow.textContent = words.drift + ": " + position(drift[i]) + " · " + words.separation + ": " + fixed(delta) + " m";
+        setText(driftRow, words.drift + ": " + position(drift[i]) + " · " + words.separation + ": " + fixed(delta) + " m");
       }
     }
 
@@ -226,7 +239,19 @@
     [back, forward].forEach(button => button.addEventListener("click", () => {
       if (button.getAttribute("aria-disabled") !== "true") seek(step + Number(button.dataset.step));
     }));
-    checkpoints.forEach(button => button.addEventListener("click", () => seek(Number(button.dataset.checkpoint))));
+    checkpoints.forEach((button, index) => {
+      button.addEventListener("click", () => seek(Number(button.dataset.checkpoint)));
+      button.addEventListener("keydown", event => {
+        const next = event.key === "ArrowLeft" || event.key === "ArrowUp" ? index - 1
+          : event.key === "ArrowRight" || event.key === "ArrowDown" ? index + 1
+          : event.key === "Home" ? 0
+          : event.key === "End" ? checkpoints.length - 1
+          : null;
+        if (next === null) return;
+        event.preventDefault();
+        checkpoints[Math.min(checkpoints.length - 1, Math.max(0, next))].focus();
+      });
+    });
     playButton.addEventListener("click", () => play(false));
     replay.addEventListener("click", () => play(true));
     section.querySelector("[data-panel]").hidden = false;
@@ -234,7 +259,7 @@
   }
 
   function restore() {
-    stop();
+    stop(false);
     readURL();
     paint();
   }
