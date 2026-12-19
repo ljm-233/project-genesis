@@ -19,7 +19,7 @@ The last two images are identical. A deterministic predictor with access only to
 
 ## Sequence of studies
 
-**V6, supervised horizon.** Both arms observe two frames. Compare three and five supervised steps after a common one-step phase. Score stability and paired benefit separately. Dot reported 8/8 tests and a successful RTX 5060 zero-update preflight at [dc3fc508](https://github.com/ljm-233/project-genesis/commit/dc3fc508c85e15bfad055536526543f4b0cb826c). The split, training and scoring are pending. Use that exact checkout for all V6 stages. Later studies are proposals.
+**V6, supervised horizon.** Both arms observe two frames. Compare three and five supervised steps after a common one-step phase. Score stability and paired benefit separately. Dot reported 8/8 tests and a successful RTX 5060 zero-update preflight at [dc3fc508](https://github.com/ljm-233/project-genesis/commit/dc3fc508c85e15bfad055536526543f4b0cb826c). V6 has since completed. [V6.1](motion-v6-1.md) awaits device preflight. V6.2 and later studies are proposals.
 
 **V6.1, observation length.** Generate 11 frames from −5 to +5 seconds. Train F2, F4 and F6 on nested histories ending at 0 and identical targets at +1 through +5. Split whole families once before selecting suffixes. Each arm starts from scratch with the same five seeds, schedules and 2,000 updates. Use one-step supervision for 1,000 updates, then 80/5/5/5/5 percent. Input lengths differ from the start, so midpoint weights need not match. Record the additional compute. Earlier segments can overlap historical public trajectories. Report that overlap independently of within-study isolation.
 
