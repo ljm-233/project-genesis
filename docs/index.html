@@ -17,7 +17,7 @@
   <a class="skip skip--zh" href="#guide-zh">跳到主要内容</a>
   <a class="skip skip--en" href="#guide-en" lang="en">Skip to main content</a>
 
-  <header class="pg-header" data-route="docs"><div class="pg-shell"><a class="pg-logo" lang="en" href="../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../#main-zh">首页</a><a href="../demo/sandbox/#sandbox-zh">实验台</a><a href="../research/#research-zh">研究结果</a><a href="../docs/#docs-zh" aria-current="page">文档</a><a href="../about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="../#main-en">Home</a><a href="../demo/sandbox/#sandbox-en">Lab</a><a href="../research/#research-en">Findings</a><a href="../docs/#docs-en" aria-current="page">Docs</a><a href="../about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a data-lang-to="en" href="#docs-en" lang="en">EN</a><a data-lang-to="zh" href="#docs-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
+  <header class="pg-header" data-route="docs"><div class="pg-shell"><a class="pg-logo" lang="en" href="../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../#main-zh">首页</a><a href="../">双帧教学</a><a href="../demo/sandbox/#sandbox-zh">实验台</a><a href="../research/#research-zh">研究结果</a><a href="../docs/#docs-zh" aria-current="page">文档</a><a href="../about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="../#main-en">Home</a><a href="../demo/#demo-en">Tutorial</a><a href="../demo/sandbox/#sandbox-en">Lab</a><a href="../research/#research-en">Findings</a><a href="../docs/#docs-en" aria-current="page">Docs</a><a href="../about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a data-lang-to="en" href="#docs-en" lang="en">EN</a><a data-lang-to="zh" href="#docs-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
 <main id="docs-zh" class="edition edition--zh" lang="zh-CN" tabindex="-1">
 <nav class="doc-tabs" aria-label="文档导航"><a href="./#docs-zh" aria-current="page">文档中心</a><a href="#learn-zh">教材与练习</a><a href="./reader.html">协议与参考</a><a href="#reproduce-zh">CPU 自检</a></nav>
 
@@ -197,6 +197,46 @@ python -B -m experiments.motion_v42 self-test</code></pre>
         : entry.textContent;
       return {title: heading?.textContent.trim(), href, text: heading?.textContent + " " + body};
     }).filter(entry => entry.title && entry.href);
+    const readerDocs = edition.lang === "en" ? [
+      ["V1 · Two-frame motion", "./reader.html?lang=en#two-frame-motion", "V1 two-frame motion first step free rollout protocol"],
+      ["V2 · One- and two-step supervision", "./reader.html?lang=en#motion-v2", "V2 paired supervision length experiment"],
+      ["V3 · Staged training", "./reader.html?lang=en#motion-v3", "V3 staged training protocol"],
+      ["V4 · Three-step supervision", "./reader.html?lang=en#motion-v4", "V4 three-step supervision protocol"],
+      ["V4.1 · Readout diagnostics", "./reader.html?lang=en#motion-v4-1", "V4.1 frozen readout rounding diagnostic"],
+      ["V4.2 · Recurrent-state diagnostics", "./reader.html?lang=en#motion-v4-2", "V4.2 latent features recurrent state diagnostic"],
+      ["V5 · Consistency design snapshot", "./reader.html?lang=en#motion-v5", "V5 hidden state consistency design snapshot"],
+      ["Prerequisites", "./reader.html?lang=en#genesis-prerequisites", "prerequisite checklist math units arrays error"],
+      ["CPU quickstart", "./reader.html?lang=en#start", "CPU quickstart first training python"],
+      ["Project roadmap", "./reader.html?lang=en#vision", "project roadmap design module connections"],
+      ["Experiment index", "./reader.html?lang=en#experiments", "experiment 00 01 02 index archived baseline"],
+      ["Shared visual world model", "./reader.html?lang=en#shared-visual-world-model", "shared visual world model latent rollout interface"],
+      ["Physical quantities and coordinates", "./reader.html?lang=en#physics-quantities", "physics quantities units coordinates provenance"],
+      ["Analytic wall contact", "./reader.html?lang=en#exact-wall-contact", "exact zero gravity wall contact reference"],
+      ["Curriculum preflight", "./reader.html?lang=en#curriculum-preflight", "curriculum preflight smoke scoring performance"],
+      ["Early visual ball training", "./reader.html?lang=en#ball-visual-training", "early discrete frame visual training"],
+      ["Curriculum training protocol", "./reader.html?lang=en#curriculum-training", "structured condition curriculum training"],
+      ["Genesis textbook (Chinese)", "./GENESIS_TEXTBOOK.html", "textbook chapters exercises workbook"]
+    ] : [
+      ["V1 · 双帧视觉运动", "./reader.html#two-frame-motion", "V1 双帧运动 首步 自由推演 协议"],
+      ["V2 · 一步和两步监督", "./reader.html#motion-v2", "V2 一步 两步 监督 配对 实验"],
+      ["V3 · 分阶段训练", "./reader.html#motion-v3", "V3 分阶段训练 协议"],
+      ["V4 · 三步监督", "./reader.html#motion-v4", "V4 三步监督 协议"],
+      ["V4.1 · 冻结读出诊断", "./reader.html#motion-v4-1", "V4.1 冻结读出 连续 取整 诊断"],
+      ["V4.2 · 内部状态诊断", "./reader.html#motion-v4-2", "V4.2 潜在特征 循环状态 诊断"],
+      ["V5 · 状态一致性设计快照", "./reader.html#motion-v5", "V5 隐藏状态一致性 设计快照"],
+      ["入门基础清单", "./reader.html#genesis-prerequisites", "入门 基础清单 数学 单位 数组 误差"],
+      ["CPU 快速入门", "./reader.html#start", "CPU 快速入门 第一次训练 Python"],
+      ["创世计划路线图", "./reader.html#vision", "创世计划 路线图 设计 模块"],
+      ["实验索引", "./reader.html#experiments", "实验 00 01 02 索引 归档 基线"],
+      ["共享视觉世界模型", "./reader.html#shared-visual-world-model", "共享 视觉 世界模型 潜在 推演 接口"],
+      ["物理量、单位与坐标", "./reader.html#physics-quantities", "物理量 单位 坐标 来源 可见性"],
+      ["解析墙面接触", "./reader.html#exact-wall-contact", "解析 墙面 接触 零重力 参考"],
+      ["课程预检", "./reader.html#curriculum-preflight", "课程 预检 烟测 评分 性能"],
+      ["早期小球视觉训练", "./reader.html#ball-visual-training", "早期 离散画面 小球 视觉训练"],
+      ["课程训练规程", "./reader.html#curriculum-training", "结构化条件 课程 训练规程"],
+      ["创世教材（站内全文）", "./GENESIS_TEXTBOOK.html", "教材 章节 练习 答案 离线"]
+    ].map(([title, href, text]) => ({title, href, text: title + " " + text}));
+    records.push(...readerDocs);
     const more = filter.querySelector(".search-more");
     const limit = 5;
     let showAll = false;
