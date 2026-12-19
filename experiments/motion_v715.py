@@ -16,6 +16,8 @@ RULES = dict(
     factors=("raw", "learned", "hidden"),
     effect_metrics=("hit_rate", "double_rate", "coverage", "mae_m", "direction", "stride"),
     noise_scale=.06,
+    energy_atol=1e-4,
+    energy_rtol=1e-4,
     caveat=("Interventions can create internal states outside the training distribution; "
             "factorial effects are descriptive, not a unique causal mechanism."),
 )
@@ -38,7 +40,11 @@ PROP_SCALAR_FIELDS = ("raw_rmse_vs_clear", "learned_rmse_vs_clear",
                       "hidden_rmse_vs_clear", "pred_delta_rmse_vs_clear",
                       "raw_rmse_vs_real", "learned_rmse_vs_real",
                       "pred_delta_rmse_vs_real")
-PROP_VECTOR_FIELDS = ("visual_cos", "visual_inner", "hidden_cos", "hidden_inner")
+PROP_VECTOR_FIELDS = ("visual_cos", "visual_inner")
+ENERGY_COMPONENTS = ("raw", "learned", "all")
+PROP_ENERGY_FIELDS = tuple(
+    f"{comp}_{key}" for comp in ENERGY_COMPONENTS
+    for key in ("actual_delta_e", "formula_delta_e"))
 
 
 def audit():
@@ -86,21 +92,46 @@ def _prop_block(data, step, mask, available):
     out = {key: mean_of(key) for key in PROP_SCALAR_FIELDS}
     out["hidden_rmse_vs_real"] = None
     if available:
-        for prefix in ("visual", "hidden"):
-            cos = data[f"{prefix}_cos"][step][mask]
-            inner = data[f"{prefix}_inner"][step][mask]
-            ok = torch.isfinite(cos) & torch.isfinite(inner)
-            valid = int(ok.sum())
-            out[f"{prefix}_cosine"] = float(cos[ok].mean()) if valid else None
-            out[f"{prefix}_inner_product"] = float(inner[ok].mean()) if valid else None
-            out[f"{prefix}_valid_rows"] = valid
-            out[f"{prefix}_zero_norm_rows"] = rows-valid
+        cos = data["visual_cos"][step][mask]
+        inner = data["visual_inner"][step][mask]
+        ok = torch.isfinite(cos) & torch.isfinite(inner)
+        valid = int(ok.sum())
+        out["visual_cosine"] = float(cos[ok].mean()) if valid else None
+        out["visual_inner_product"] = float(inner[ok].mean()) if valid else None
+        out["visual_valid_rows"] = valid
+        out["visual_zero_norm_rows"] = rows-valid
     else:
-        for prefix in ("visual", "hidden"):
-            out[f"{prefix}_cosine"] = None
-            out[f"{prefix}_inner_product"] = None
-            out[f"{prefix}_valid_rows"] = None
-            out[f"{prefix}_zero_norm_rows"] = None
+        out["visual_cosine"] = None
+        out["visual_inner_product"] = None
+        out["visual_valid_rows"] = None
+        out["visual_zero_norm_rows"] = None
+    for comp in ENERGY_COMPONENTS:
+        actual = data[f"{comp}_actual_delta_e"][step][mask]
+        formula = data[f"{comp}_formula_delta_e"][step][mask]
+        finite = torch.isfinite(actual) & torch.isfinite(formula)
+        valid = int(finite.sum())
+        if available and valid:
+            a, f = actual[finite], formula[finite]
+            error = (a-f).abs()
+            scale = torch.maximum(a.abs(), f.abs())
+            matches = bool((error <= RULES["energy_atol"]+RULES["energy_rtol"]*scale).all())
+            out[f"{comp}_delta_e"] = float(a.mean())
+            out[f"{comp}_formula_delta_e"] = float(f.mean())
+            out[f"{comp}_formula_max_abs_error"] = float(error.max())
+            out[f"{comp}_formula_matches"] = matches
+            out[f"{comp}_amplified_ratio"] = float((a > 0).double().mean())
+            out[f"{comp}_attenuated_ratio"] = float((a < 0).double().mean())
+            out[f"{comp}_unchanged_ratio"] = float((a == 0).double().mean())
+            out[f"{comp}_valid_samples"] = valid
+        else:
+            out[f"{comp}_delta_e"] = None
+            out[f"{comp}_formula_delta_e"] = None
+            out[f"{comp}_formula_max_abs_error"] = None
+            out[f"{comp}_formula_matches"] = None
+            out[f"{comp}_amplified_ratio"] = None
+            out[f"{comp}_attenuated_ratio"] = None
+            out[f"{comp}_unchanged_ratio"] = None
+            out[f"{comp}_valid_samples"] = 0
     out["next_increment_available"] = available
     return out
 
@@ -133,7 +164,7 @@ def evaluate_combos(model, probe, base_case, clean_forecasts, clean_states, real
             feature=[[] for _ in range(RULES["horizon"])],
             state=[[] for _ in range(RULES["horizon"])],
             prop={field: [[] for _ in range(RULES["horizon"])]
-                  for field in PROP_SCALAR_FIELDS + PROP_VECTOR_FIELDS},
+                  for field in PROP_SCALAR_FIELDS + PROP_VECTOR_FIELDS + PROP_ENERGY_FIELDS},
         )
     repro = {name: True for name in ENDPOINTS}
     for i in range(0, n, RULES["batch"]):
@@ -204,18 +235,29 @@ def evaluate_combos(model, probe, base_case, clean_forecasts, clean_states, real
                 bucket["prop"]["raw_rmse_vs_real"][t].append(raw_real)
                 bucket["prop"]["learned_rmse_vs_real"][t].append(learned_real)
                 bucket["prop"]["pred_delta_rmse_vs_real"][t].append(pred_real)
+                nan_rows = torch.full((len(clean),), float("nan"))
                 if t < RULES["horizon"]-1:
                     pv = fc-clean_f
-                    ph = st-clean_s
                     q = model.predict_delta(states[t+1])-clean_incs[t+1]
+                    p_next = forecasts[t+1]-clean_forecasts[t+1][sl]
                     vc, vi = _cos_inner(pv, q)
-                    hc, hi = _cos_inner(ph, q)
+                    for comp, channels in (("raw", slice(0, RULES["raw_channels"])),
+                                           ("learned", slice(RULES["raw_channels"], None)),
+                                           ("all", slice(None))):
+                        pc = pv[:, channels].double().flatten(1)
+                        nc = p_next[:, channels].double().flatten(1)
+                        qc = q[:, channels].double().flatten(1)
+                        actual = nc.square().sum(1)-pc.square().sum(1)
+                        formula = 2*(pc*qc).sum(1)+qc.square().sum(1)
+                        bucket["prop"][f"{comp}_actual_delta_e"][t].append(actual)
+                        bucket["prop"][f"{comp}_formula_delta_e"][t].append(formula)
                 else:
-                    vc = vi = hc = hi = torch.full((len(clean),), float("nan"))
+                    vc = vi = nan_rows
+                    for comp in ENERGY_COMPONENTS:
+                        bucket["prop"][f"{comp}_actual_delta_e"][t].append(nan_rows)
+                        bucket["prop"][f"{comp}_formula_delta_e"][t].append(nan_rows)
                 bucket["prop"]["visual_cos"][t].append(vc)
                 bucket["prop"]["visual_inner"][t].append(vi)
-                bucket["prop"]["hidden_cos"][t].append(hc)
-                bucket["prop"]["hidden_inner"][t].append(hi)
     exp1, exp2 = {}, {}
     for name in COMBO_NAMES:
         bucket = acc[name]

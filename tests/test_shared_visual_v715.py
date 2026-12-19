@@ -65,6 +65,31 @@ class FactorTests(unittest.TestCase):
         self.assertIn("slow", noisy_prop["by_speed"])
         self.assertIn("fast", noisy_prop["by_speed"])
 
+    def test_energy_delta_and_no_hidden_cosine(self):
+        for combo in s.COMBO_NAMES:
+            for step in range(1, 8):
+                prop = self.exp2[combo]["propagation"][str(step)]
+                self.assertNotIn("hidden_cosine", prop)
+                self.assertNotIn("hidden_inner_product", prop)
+                self.assertNotIn("hidden_cos", prop)
+                self.assertNotIn("hidden_inner", prop)
+                for comp in s.ENERGY_COMPONENTS:
+                    self.assertTrue(prop[f"{comp}_formula_matches"])
+                    self.assertEqual(prop[f"{comp}_valid_samples"], self.base["n"])
+                    self.assertIsNotNone(prop[f"{comp}_delta_e"])
+                    self.assertIsNotNone(prop[f"{comp}_formula_delta_e"])
+                    self.assertGreaterEqual(prop[f"{comp}_amplified_ratio"], 0.)
+                    self.assertGreaterEqual(prop[f"{comp}_attenuated_ratio"], 0.)
+                    self.assertLessEqual(
+                        prop[f"{comp}_amplified_ratio"] + prop[f"{comp}_attenuated_ratio"],
+                        1. + 1e-6)
+                    self.assertLessEqual(prop[f"{comp}_formula_max_abs_error"], 1e-3)
+            last = self.exp2[combo]["propagation"]["8"]
+            for comp in s.ENERGY_COMPONENTS:
+                self.assertIsNone(last[f"{comp}_delta_e"])
+                self.assertIsNone(last[f"{comp}_formula_matches"])
+                self.assertEqual(last[f"{comp}_valid_samples"], 0)
+
     def test_cos_inner_zero_norm(self):
         p = torch.zeros(4, 16, 32, 32)
         q = torch.ones(4, 16, 32, 32)
