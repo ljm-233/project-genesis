@@ -3,7 +3,7 @@
 <meta name="description" content="Genesis 浏览器物理沙盒：可配置运动、墙面反弹和 A/B 对照，不是模型推理。">
 <title>物理实验台 · Project Genesis</title><link rel="icon" href="data:,"><script src="../../theme.js?v=1"></script><link rel="stylesheet" href="../../theme.css?v=1">
 <link rel="stylesheet" href="../../site-flow.css?v=motion1"><link rel="stylesheet" href="sandbox.css?v=flow2">
-<script src="../../site-flow.js?v=motion1" defer></script><script type="module" src="sandbox.mjs?v=flow2"></script></head><body>
+<script src="../../site-flow.js?v=motion1" defer></script><script type="module" src="sandbox.mjs?v=compare-reset1"></script></head><body>
 <a class="lab-skip lab-skip-zh" href="#editor-zh">跳到实验条件</a><a class="lab-skip lab-skip-en" href="#editor-en" lang="en">Skip to experiment settings</a>
 <header class="pg-header" data-route="sandbox"><div class="pg-shell"><a class="pg-logo" lang="en" href="../../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../../#main-zh">首页</a><a data-scene-link href="../../demo/sandbox/#sandbox-zh" aria-current="page">实验台</a><a href="../../research/#research-zh">研究结果</a><a href="../../docs/#docs-zh">文档</a><a href="../../about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="../../#main-en">Home</a><a data-scene-link href="../../demo/sandbox/#sandbox-en" aria-current="page">Lab</a><a href="../../research/#research-en">Findings</a><a href="../../docs/#docs-en">Docs</a><a href="../../about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a data-lang-to="en" href="#sandbox-en" lang="en">EN</a><a data-lang-to="zh" href="#sandbox-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
 <main class="sandbox-page">
@@ -53,8 +53,8 @@
  </section>
  <section class="lab-controls lab-card" id="editor-zh" tabindex="-1" aria-labelledby="setup-zh">
   <h2 id="setup-zh">实验条件</h2>
-  <p>预设可直接改。先把当前条件固定为 B，再改 A 的一个量。</p>
-  <div class="lab-transport lab-comparison"><button data-pin type="button">固定 A 为 B</button><button data-clear type="button" disabled>移除 B</button><a class="lab-jump" href="#motion-field-zh">返回运动场 ↑</a></div>
+  <p>先固定 A 为 B，再改 A 的一个量。想换一个量试，先用 B 恢复 A，基准 B 不变。</p>
+  <div class="lab-transport lab-comparison"><button data-pin type="button">固定 A 为 B</button><button data-restore-a type="button" disabled>用 B 恢复 A</button><button data-clear type="button" disabled>移除 B</button><a class="lab-jump" href="#motion-field-zh">返回运动场 ↑</a></div>
   <div class="lab-presets" role="group" aria-label="预设"><button data-preset="still" type="button" aria-pressed="false">静止</button><button data-preset="drift" type="button" aria-pressed="false">匀速</button><button data-preset="gravity" type="button" aria-pressed="false">重力</button><button data-preset="bounce" type="button" aria-pressed="false">反弹</button></div>
   <form data-settings>
    <fieldset class="lab-fieldset"><legend>场地与小球</legend><div class="lab-fields"><label class="lab-field">场地宽 · 米<input name="width" type="number" step="any" value="64" required></label><label class="lab-field">场地高 · 米<input name="height" type="number" step="any" value="64" required></label><label class="lab-field">球半径 · 米<input name="radius" type="number" step="any" value="1" required></label><label class="lab-field">质量 · 千克<input name="mass" type="number" step="any" value="1" required></label></div></fieldset>
@@ -122,8 +122,8 @@
  </section>
  <section class="lab-controls lab-card" id="editor-en" tabindex="-1" aria-labelledby="setup-en">
   <h2 id="setup-en">Experiment settings</h2>
-  <p>Presets are editable. Pin the current setup as B, then change one value in A.</p>
-  <div class="lab-transport lab-comparison"><button data-pin type="button">Pin A as B</button><button data-clear type="button" disabled>Remove B</button><a class="lab-jump" href="#motion-field-en">Back to motion field ↑</a></div>
+  <p>Pin A as B, then change one value in A. To test a different value, restore A from B without changing B.</p>
+  <div class="lab-transport lab-comparison"><button data-pin type="button">Pin A as B</button><button data-restore-a type="button" disabled>Restore A from B</button><button data-clear type="button" disabled>Remove B</button><a class="lab-jump" href="#motion-field-en">Back to motion field ↑</a></div>
   <div class="lab-presets" role="group" aria-label="Presets"><button data-preset="still" type="button" aria-pressed="false">Still</button><button data-preset="drift" type="button" aria-pressed="false">Linear</button><button data-preset="gravity" type="button" aria-pressed="false">Gravity</button><button data-preset="bounce" type="button" aria-pressed="false">Bounce</button></div>
   <form data-settings>
    <fieldset class="lab-fieldset"><legend>Arena and ball</legend><div class="lab-fields"><label class="lab-field">Arena width · m<input name="width" type="number" step="any" value="64" required></label><label class="lab-field">Arena height · m<input name="height" type="number" step="any" value="64" required></label><label class="lab-field">Ball radius · m<input name="radius" type="number" step="any" value="1" required></label><label class="lab-field">Mass · kg<input name="mass" type="number" step="any" value="1" required></label></div></fieldset>

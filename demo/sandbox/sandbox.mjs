@@ -15,7 +15,7 @@ const all=[...document.querySelectorAll('[data-sandbox]')];
 const q=(s,k)=>s.querySelector('[data-'+k+']');
 const controls=all.map(root=>({
  root, en:root.lang==='en', form:q(root,'settings'), field:q(root,'plot'), impact:q(root,'impact'),
- keys:Object.fromEntries(['state','pos','vel','gap','hits','time','time-range','play','future','route-b','trail','vector','halo','ball','ball-b','boundary','legend-b','boundary-b','legend-walls-b','feedback','error','show-vector','rate','share-fallback','share-url','clear','pin','export','export-config','share','back','forward','rewind'].map(k=>[k,q(root,k)]))
+ keys:Object.fromEntries(['state','pos','vel','gap','hits','time','time-range','play','future','route-b','trail','vector','halo','ball','ball-b','boundary','legend-b','boundary-b','legend-walls-b','feedback','error','show-vector','rate','share-fallback','share-url','clear','pin','restore-a','export','export-config','share','back','forward','rewind'].map(k=>[k,q(root,k)]))
 }));
 let A,B,time,rate,vector,preset;
 let raf=0,running=false,started=0,from=0,lastDraw=-1,invalid=false;
@@ -214,6 +214,7 @@ function refresh(syncForm) {
    label.lastChild.textContent=tr(p,'已固定的 B','Pinned B')+` · ${short(B.width)} × ${short(B.height)} m`;
   }
   k.clear.disabled=invalid||!B;
+  k['restore-a'].disabled=!B;
   k['time-range'].max=String(A.duration);
   k['time-range'].step='any';
   const messages={
@@ -361,6 +362,16 @@ for(const p of controls){
  });
  listen('play',toggle);listen('back',()=>{const t=playhead();if(t>0)seek(t-stepTime());});listen('forward',()=>{const t=playhead();if(t<A.duration)seek(t+stepTime());});listen('rewind',()=>{if(playhead()>0)seek(0);});
  listen('pin',()=>{if(invalid)return;++editGeneration;stop(false);B={...A};refresh(false);persist();k.feedback.textContent=tr(p,'已固定当前条件。现在修改 A 做对照。','Setup pinned. Change A to compare.');confirmScene(k['legend-b']);});
+ listen('restore-a',()=>{
+  if(!B)return;
+  ++editGeneration;stop(false);
+  A={...B};time=clampTime(time);
+  invalid=false;invalidReason='';unfinished=null;
+  preset=Object.keys(presets).find(key=>pack(presets[key])===pack(A))??null;
+  refresh(true);persist();
+  k.feedback.textContent=tr(p,'已用 B 恢复 A，基准 B 未变。','A restored from B; baseline B is unchanged.');
+  confirmScene(k.feedback);
+ });
  listen('clear',()=>{if(invalid)return;++editGeneration;stop(false);B=null;refresh(false);persist();k.feedback.textContent=tr(p,'已移除 B。','B removed.');confirmScene(k.feedback);});
  listen('share',async()=>{
   if(invalid)return;
