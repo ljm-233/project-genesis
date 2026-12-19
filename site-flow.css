@@ -4,7 +4,13 @@
  --pg-edge:var(--theme-line);--pg-hover:var(--theme-wash);
  /* Motion tokens: shared durations, easing, distance and press scale.
     Every transition/animation in this file references these tokens so the
-    reduced-motion overrides below can neutralise all of them in one place. */
+    reduced-motion overrides below can neutralise all of them in one place.
+    Motion policy (single source of truth; every stylesheet must follow it):
+    theme.js writes data-motion="full"|"reduce" from the explicit setting, so
+    data-motion="full" overrides the OS prefers-reduced-motion: reduce. Without
+    data-motion (no JS) the OS media query decides. Reduce rules are therefore
+    scoped to :root[data-motion="reduce"] and to
+    @media (prefers-reduced-motion: reduce) under :root:not([data-motion="full"]). */
  --pg-motion-fast:120ms;
  --pg-motion-base:190ms;
  --pg-motion-slow:280ms;
@@ -14,18 +20,12 @@
  --pg-motion-press:.985;
  --pg-focus-width:2px;
 }
-@media (prefers-reduced-motion:reduce){
- :root{
-  --pg-motion-fast:1ms;--pg-motion-base:1ms;--pg-motion-slow:1ms;
-  --pg-motion-shift:0px;--pg-motion-lift:0px;--pg-motion-press:1;
- }
- html{scroll-behavior:auto!important}
- *,*::before,*::after{
-  animation-duration:1ms!important;animation-iteration-count:1!important;
-  transition-duration:1ms!important;transition-delay:0s!important;
- }
-}
-:root[data-motion="reduce"],:root:has(body[data-motion="reduce"]){
+html{scroll-behavior:smooth}
+:root[data-motion="full"],
+:root:not([data-motion="reduce"]):has(body[data-motion="full"]){scroll-behavior:smooth!important}
+
+:root[data-motion="reduce"],
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]){
  --pg-motion-fast:1ms;--pg-motion-base:1ms;--pg-motion-slow:1ms;
  --pg-motion-shift:0px;--pg-motion-lift:0px;--pg-motion-press:1;
  scroll-behavior:auto!important;
@@ -33,15 +33,39 @@
 :root[data-motion="reduce"] *,
 :root[data-motion="reduce"] *::before,
 :root[data-motion="reduce"] *::after,
-:root:has(body[data-motion="reduce"]) *,
-:root:has(body[data-motion="reduce"]) *::before,
-:root:has(body[data-motion="reduce"]) *::after{
- animation-duration:1ms!important;animation-iteration-count:1!important;
- transition-duration:1ms!important;transition-delay:0s!important;
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) *,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) *::before,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) *::after{
+ animation:none!important;transition:none!important;scroll-behavior:auto!important;
 }
 :root[data-motion="reduce"] :is(a:not([class*="skip"]),button:not([class*="skip"]),summary):active,
-:root:has(body[data-motion="reduce"]) :is(a:not([class*="skip"]),button:not([class*="skip"]),summary):active{
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) :is(a:not([class*="skip"]),button:not([class*="skip"]),summary):active,
+:root[data-motion="reduce"] :is(.flow-path a:hover i,.demo-transport button:active,.demo-controls button:active,.demo-checkpoints button:active,.sandbox button:enabled:not([aria-disabled="true"]):active),
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) :is(.flow-path a:hover i,.demo-transport button:active,.demo-controls button:active,.demo-checkpoints button:active,.sandbox button:enabled:not([aria-disabled="true"]):active){
  transform:none!important;
+}
+@media (prefers-reduced-motion:reduce){
+ :root:not([data-motion="full"]){
+  --pg-motion-fast:1ms;--pg-motion-base:1ms;--pg-motion-slow:1ms;
+  --pg-motion-shift:0px;--pg-motion-lift:0px;--pg-motion-press:1;
+  scroll-behavior:auto!important;
+ }
+ :root:not([data-motion="full"]) *,
+ :root:not([data-motion="full"]) *::before,
+ :root:not([data-motion="full"]) *::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important;
+ }
+ :root:not([data-motion="full"]) :is(a:not([class*="skip"]),button:not([class*="skip"]),summary):active,
+ :root:not([data-motion="full"]) :is(.flow-path a:hover i,.demo-transport button:active,.demo-controls button:active,.demo-checkpoints button:active,.sandbox button:enabled:not([aria-disabled="true"]):active){
+  transform:none!important;
+ }
+}
+@supports selector(details::details-content){
+ :root[data-motion="reduce"] *::details-content,
+ :root:not([data-motion="full"]):has(body[data-motion="reduce"]) *::details-content{transition:none!important}
+ @media (prefers-reduced-motion:reduce){
+  :root:not([data-motion="full"]) *::details-content{transition:none!important}
+ }
 }
 .pg-header{position:sticky;top:0;z-index:30;background:var(--theme-surface);border-bottom:1px solid var(--pg-edge)}
 .pg-shell{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.1rem;width:min(72rem,calc(100% - 2rem));margin-inline:auto;min-height:3.7rem}
@@ -136,30 +160,29 @@
  transition:opacity var(--pg-motion-slow) var(--pg-motion-ease),transform var(--pg-motion-slow) var(--pg-motion-ease);
 }
 @media (prefers-reduced-motion:reduce){
- :root.pg-motion-ready .pg-reveal{opacity:1!important;transform:none!important;transition:none!important}
+ :root:not([data-motion="full"]).pg-motion-ready .pg-reveal{opacity:1!important;transform:none!important;transition:none!important}
 }
 :root[data-motion="reduce"] .pg-reveal,
-:root:has(body[data-motion="reduce"]) .pg-reveal{
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) .pg-reveal{
  opacity:1!important;transform:none!important;transition:none!important;
 }
 
 /* Animate live content rather than a full-page snapshot: the header and
-   links stay interactive even when the next click arrives mid-transition. */
-@media(prefers-reduced-motion:no-preference){
- html{scroll-behavior:smooth}
- .pg-header~main{animation:pg-arrival 220ms cubic-bezier(.2,.72,.25,1)}
- @keyframes pg-arrival{from{opacity:.76}}
- @media(max-width:45rem){
-  .pg-header~main{animation-duration:165ms}
-  @keyframes pg-arrival{from{opacity:.84}}
- }
+   links stay interactive even when the next click arrives mid-transition.
+   Base motion is on; the unified reduce blocks above turn it off.
+   data-motion="full" keeps it on even when the OS requests reduced motion. */
+.pg-header~main{animation:pg-arrival 220ms cubic-bezier(.2,.72,.25,1)}
+@keyframes pg-arrival{from{opacity:.76}}
+@media(max-width:45rem){
+ .pg-header~main{animation-duration:165ms}
+ @keyframes pg-arrival{from{opacity:.84}}
 }
 :root[data-motion="reduce"] .pg-header~main,
-:root:has(body[data-motion="reduce"]) .pg-header~main{animation:none!important}
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) .pg-header~main{animation:none!important}
 
 /* Keep native details/summary behavior; enhance only in supporting browsers. */
 @supports selector(details::details-content) and (interpolate-size:allow-keywords){
- @media screen and (prefers-reduced-motion:no-preference){
+ @media screen{
   :is(.toc-mobile,.reader-navigation,.in-page,.finding-method,.lab-limits)::details-content{
    interpolate-size:allow-keywords;block-size:0;overflow:clip;opacity:0;
    transition:block-size var(--pg-motion-base) var(--pg-motion-ease),opacity var(--pg-motion-base) ease,content-visibility var(--pg-motion-base) allow-discrete;
@@ -168,20 +191,8 @@
  }
 }
 :root[data-motion="reduce"] :is(.toc-mobile,.reader-navigation,.in-page,.finding-method,.lab-limits)::details-content,
-:root:has(body[data-motion="reduce"]) :is(.toc-mobile,.reader-navigation,.in-page,.finding-method,.lab-limits)::details-content{
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) :is(.toc-mobile,.reader-navigation,.in-page,.finding-method,.lab-limits)::details-content{
  transition:none!important;
-}
-@media(prefers-reduced-motion:reduce){
- html{scroll-behavior:auto!important}
- .pg-header a,.flow-play,.flow-path a,.flow-path a i,.cta,
- :where(.home-cta,.home-routes a,.button,.action,.action-main,.research-primary,.doc-read-link,
-  .primary,.secondary,.lab-jump,.reader-search-clear,.doc-tabs a,.search-more,.pg-foot-nav a,
-  .pg-nav a,.pg-tools a,.pg-header .pg-strong){transition:none!important}
- .flow-path a:hover i{transform:none}
- .pg-nav a:active,.pg-tools a:active,:where(summary):active,
- :where(.home-cta,.home-routes a,.button,.action,.action-main,.research-primary,.doc-read-link,
-  .primary,.secondary,.lab-jump,.reader-search-clear,.doc-tabs a,.search-more,
-  .pg-header .pg-strong,.pg-foot-nav a):active{transform:none}
 }
 .pg-footer{border-top:1px solid var(--pg-edge);background:var(--theme-page);color:var(--pg-sub);margin-top:2.2rem}
 .pg-footer .pg-shell{padding:1.4rem 0;min-height:5rem}
@@ -203,6 +214,26 @@ body>a.skip:focus,body>a.demo-skip:focus,main a.research-skip:focus{z-index:40}
 @media(max-width:45rem){
  :root:has(.pg-header) [id]{scroll-margin-top:calc(var(--pg-header-height, 86px) + .55rem)}
  .pg-nav a,.pg-tools a{min-height:2.75rem}
+}
+@media (prefers-contrast: more){
+ :root{--pg-edge:var(--theme-control-line)}
+ .pg-header{border-bottom-color:var(--theme-control-line)}
+ .pg-header a,.pg-foot-nav a{color:var(--theme-text);text-decoration-thickness:.14em}
+ .pg-header a:hover,.pg-header a:focus-visible,
+ .pg-foot-nav a:hover,.pg-foot-nav a:focus-visible{color:var(--theme-accent-strong)}
+ .pg-nav a[aria-current="page"]{color:var(--theme-accent-strong);text-decoration:underline;text-decoration-thickness:.12em}
+ .pg-nav a:focus-visible,.pg-tools a:focus-visible,
+ .pg-foot-nav a:focus-visible{outline:3px solid var(--theme-control-line);outline-offset:2px}
+ .pg-footer{border-top-color:var(--theme-control-line)}
+ .pg-footer span{color:var(--theme-muted)}
+ :where(a:not([class*="skip"])){text-decoration-thickness:.14em;text-decoration-color:currentColor}
+ :where(.cards > article,.home-routes > li,.home-evidence,.lab-card,.research-entry,
+  .research-note,.proposal,.finding-graph,.book){border-color:var(--theme-control-line)}
+ :where(.cards > article,.home-routes > li,.home-evidence,.lab-card,.research-entry,
+  .research-note,.proposal,.finding-graph,.book):focus-within{border-color:var(--theme-accent-strong)}
+ :where(table) :is(th,td){border-color:var(--theme-control-line)}
+ :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea){border-color:var(--theme-control-line)}
+ :where(input,select,textarea){accent-color:var(--theme-accent-strong)}
 }
 @media(forced-colors:active){
  .pg-nav a[aria-current="page"]{border:1px solid Highlight}

@@ -7,9 +7,16 @@
  const motion = matchMedia('(prefers-reduced-motion: reduce)');
  const route = document.querySelector('.pg-header')?.dataset.route;
  const routes = {home:'main',demo:'demo',research:'research',docs:'docs',about:'about',sandbox:'sandbox'};
- const prefersReduce = () => motion.matches
-   || root.dataset.motion === 'reduce'
-   || document.body?.dataset.motion === 'reduce';
+ // Single motion decision shared with theme.js/theme.css/site-flow.css:
+ // theme.js writes data-motion="full"|"reduce" from the visitor's explicit
+ // setting (full overrides the OS preference); without that attribute, fall
+ // back to the OS media query. CSS scopes its reduce rules the same way.
+ const prefersReduce = () => {
+   const setting = root.dataset.motion || document.body?.dataset.motion || '';
+   if (setting === 'full') return false;
+   if (setting === 'reduce') return true;
+   return motion.matches;
+ };
  const locale = () => {
    const target=document.getElementById(location.hash.slice(1));
    if (/-en$/.test(location.hash)) return 'en';
@@ -63,10 +70,7 @@
  addEventListener('popstate',syncRoute);
  addEventListener('pageshow',syncRoute);
  addEventListener('genesis:scene-url-changed',syncHeader);
- motion.addEventListener('change',() => {
-   if (prefersReduce()) languageMotion?.cancel();
-   syncMotionPreference();
- });
+ motion.addEventListener('change',syncMotionPreference);
  // Leave normal link navigation, history, and scrolling to the browser.
  for (const link of document.querySelectorAll('[data-lang-to]')) {
    for (const type of ['pointerdown','focus','auxclick','contextmenu']) link.addEventListener(type,syncHeader);
@@ -119,7 +123,7 @@
    const vh = innerHeight || root.clientHeight;
    return r.bottom > 0 && r.top < vh * .95;
  };
- function teardownRevealState(state) {
+ function teardownRevealState(state, markRevealed = false) {
    if (!state) return;
    if (revealState === state) revealState = null;
    state.observer?.disconnect();
@@ -127,14 +131,16 @@
    removeEventListener('resize', state.onScroll);
    clearTimeout(state.fallbackTimer);
    for (const el of state.targets) {
-     el.dataset.pgRevealed = '1';
+     // Reduced motion restores visibility without permanently retiring pending
+     // targets, so switching back to full motion can initialize them again.
+     if (markRevealed) el.dataset.pgRevealed = '1';
      el.classList.remove('pg-reveal','pg-reveal-in');
    }
    state.targets.clear();
    root.classList.remove('pg-motion-ready');
  }
- function revealAllNow() {
-   teardownRevealState(revealState);
+ function revealAllNow(markRevealed = false) {
+   teardownRevealState(revealState, markRevealed);
  }
  function initReveal() {
    if (prefersReduce() || revealState) return;
@@ -225,15 +231,15 @@
      languageMotion?.cancel();
      revealAllNow();
    } else {
-     try { initReveal(); } catch { revealAllNow(); }
+     try { initReveal(); } catch { revealAllNow(true); }
    }
  }
  const motionAttributes = new MutationObserver(syncMotionPreference);
  motionAttributes.observe(root, { attributes: true, attributeFilter: ['data-motion'] });
  if (document.body) motionAttributes.observe(document.body, { attributes: true, attributeFilter: ['data-motion'] });
- addEventListener('error', revealAllNow);
- addEventListener('unhandledrejection', revealAllNow);
- try { initReveal(); } catch { revealAllNow(); }
+ addEventListener('error', () => revealAllNow(true));
+ addEventListener('unhandledrejection', () => revealAllNow(true));
+ try { initReveal(); } catch { revealAllNow(true); }
  api.sync = syncRoute;
  api.refreshReveal = () => { syncMotionPreference(); };
  api.ready = true;

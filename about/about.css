@@ -138,13 +138,18 @@ section { margin: var(--section-gap) 0 0; }
   .intro { margin-top: 1.25rem; padding: 1.25rem; }
   :root { scroll-padding-top: 7.5rem; }
 }
+/* Motion is governed globally by site-flow.css (see its motion policy). */
+@media (prefers-contrast: more) {
+  a { text-decoration-thickness: .14em; text-decoration-color: currentColor; }
+  .primary, .secondary { border-color: var(--theme-control-line); }
+  .primary { border-color: var(--theme-accent-strong); }
+  .intro, .cards article, .notice { border-color: var(--theme-control-line); }
+  .cards a { text-decoration-thickness: .14em; }
+  .page p { color: var(--theme-muted); }
+}
 @media print {
   .pg-header, .pg-footer, .skip { display: none; }
   .intro, .cards article, .notice { box-shadow: none; break-inside: avoid; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .primary, .secondary, .cards a { transition: none; }
 }
 @media (forced-colors: active) {
   .secondary, .skip { border-color: ButtonText; }

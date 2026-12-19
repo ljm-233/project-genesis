@@ -55,6 +55,7 @@
   --theme-panel: light-dark(#f9faff, #1d2539);
   --theme-wash: light-dark(#eeebff, #272443);
   --theme-line: light-dark(#dce0ec, #3a4561);
+  --theme-control-line: light-dark(#74829a, #7d8baa);
   --theme-text: light-dark(#17223a, #edf0fa);
   --theme-muted: light-dark(#4d5a72, #b9c5db);
   --theme-accent: light-dark(#5143d8, #c5baff);
@@ -181,6 +182,57 @@ nav#index a{color:var(--doc-quiet)}
 .book-index-return{margin:.3rem 0 .75rem;font-size:.82rem}
 .book-index-return a{display:inline-flex;align-items:center;min-height:2.75rem}
 @media print{.book-index-return{display:none!important}}
+/* Motion fallback for the offline single-file edition. Keep in sync with the
+   shared policy in site-flow.css: explicit data-motion="full" wins over the
+   OS preference (the inline edition has no settings panel, so normally only
+   the OS media query applies); reduce always leaves content visible. */
+:root[data-motion="reduce"]{scroll-behavior:auto!important}
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media screen and (prefers-reduced-motion: reduce){
+ :root:not([data-motion="full"]){scroll-behavior:auto!important}
+ :root:not([data-motion="full"]) *,
+ :root:not([data-motion="full"]) *::before,
+ :root:not([data-motion="full"]) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+/* High-contrast tokens mirror theme.css; screen-only so print keeps its
+   black-on-white rules. */
+@media screen and (prefers-contrast: more){
+ :root{
+  --theme-line: light-dark(#6b7690, #8d99b5);
+  --theme-control-line: light-dark(#2b3650, #d2dbf0);
+  --theme-muted: light-dark(#263047, #dde5f4);
+  --teal: var(--theme-accent-strong);
+  --doc-stroke: var(--theme-control-line);
+  --doc-accent: var(--theme-accent-strong);
+  --doc-quiet: var(--theme-muted);
+ }
+ a{text-decoration-thickness:.14em;text-decoration-color:currentColor}
+ a,strong{color:var(--teal)}
+ nav#index a{color:var(--theme-text);border-bottom-color:var(--theme-control-line)}
+ header{border-bottom-color:var(--teal)}
+ th,td{border-color:var(--theme-control-line)}
+ p:has(>strong:first-child){border-left-color:var(--teal)}
+ pre{border-color:var(--theme-control-line);border-left-color:var(--teal)}
+ code{background:var(--theme-wash)}
+ .book-site,.doc-tabs{border-color:var(--theme-control-line)}
+ .book-brand,.book-site a,.book-site [aria-current],.doc-tabs a{color:var(--theme-text)}
+ .book-site [aria-current],.doc-tabs a[aria-current=page]{color:var(--teal);box-shadow:inset 0 0 0 1px var(--theme-control-line)}
+ .doc-tabs a:hover{color:var(--teal)}
+ .doc-book-title,.doc-reader-title,.book-layout>main>header{border-bottom-color:var(--theme-control-line)}
+ .book-layout>main{border-color:var(--theme-control-line)}
+ nav#index{border-color:var(--theme-control-line)}
+ #textbook-content details{border-color:var(--theme-control-line)}
+ #textbook-content details[open] summary{border-bottom-color:var(--theme-control-line)}
+ #textbook-content summary{color:var(--teal)}
+ .pg-theme-toggle{border:1px solid var(--theme-control-line);box-sizing:border-box;color:var(--theme-text)}
+ .pg-theme-toggle:focus-visible{outline:3px solid var(--theme-control-line);outline-offset:1px}
+}
+/* Keep the print body rules effective after the later screen body layout rule. */
+@media print{
+ body{display:block;color:black;background:white;font-size:10.5pt;padding:0}
+}
 </style></head>
 <body><a class="book-skip" href="#textbook-content">跳到教材正文</a>
 <div id="book-site" hidden><header class="pg-header"><div class="pg-shell"><a class="pg-logo" lang="en" href="../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../#main-zh">首页</a><a href="../demo/sandbox/#sandbox-zh">实验台</a><a href="../research/#research-zh">研究结果</a><a href="../docs/#docs-zh" aria-current="page">文档</a><a href="../about/#about-zh">参与</a></nav><div class="pg-tools"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a href="./#docs-en" lang="en" aria-label="English documentation">EN</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></div></div></header><nav class="doc-tabs" aria-label="文档导航"><a href="./#docs-zh">文档中心</a><a href="./reader.html">协议与参考</a><a id="book-reader-return" href="./reader.html" hidden>返回阅读 / Back to reading</a><a href="./GENESIS_TEXTBOOK.html" aria-current="page">教材</a></nav></div>

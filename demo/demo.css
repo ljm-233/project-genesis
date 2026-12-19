@@ -95,6 +95,8 @@ article.demo-shell+article{border-top:1px solid var(--line)}
 .demo-state[data-state="playing"]{background:var(--violet);color:var(--theme-on-accent)}
 .demo-state[data-state="complete"]{border:1px solid var(--violet)}
 .demo-motion-note{display:none}
+:root[data-motion="reduce"] .demo-motion-note,
+:root:not([data-motion="full"]):has(body[data-motion="reduce"]) .demo-motion-note{display:inline;color:var(--theme-accent-strong);font-weight:650}
 @media(prefers-reduced-motion:reduce){.demo-motion-note{display:inline;color:var(--theme-accent-strong);font-weight:650}}
 
 /* Transport responds instantly; movement belongs only to the plotted example. */
@@ -117,8 +119,8 @@ body:has(#demo-en:target, #demo-en :target) .demo-skip-zh,
 body:has(#demo-en:target, #demo-en :target) #demo-zh{display:none}
 body:not(:has(#demo-en:target, #demo-en :target)) #demo-en{display:none}
 @media(max-width:520px){.demo-transport button{flex:1 1 auto}.demo-transport p{flex-basis:100%}}
-@media(prefers-reduced-motion:no-preference){.demo-transport button,.demo-controls button{transition:background-color 140ms ease,border-color 140ms ease,transform 110ms ease}}
-@media(prefers-reduced-motion:reduce){.demo-transport button:active{transform:none}}
+.demo-transport button,.demo-controls button{transition:background-color 140ms ease,border-color 140ms ease,transform 110ms ease}
+/* Reduced motion is neutralized globally in site-flow.css. */
 .demo-controls button[aria-disabled="true"],.demo-controls button[aria-disabled="true"]:hover{opacity:.57;cursor:default;background:var(--tint);border-color:var(--theme-control-line)}
 .demo-readout [hidden]{display:none}
 
@@ -129,7 +131,7 @@ body:not(:has(#demo-en:target, #demo-en :target)) #demo-en{display:none}
 .demo-checkpoints [aria-current="step"]{background:var(--violet);border-color:var(--violet);color:var(--theme-on-accent)}
 .demo-checkpoints [aria-current="step"]:hover{background:var(--theme-accent-strong);color:var(--theme-on-accent)}
 @media(max-width:375px){.demo-checkpoints{grid-template-columns:repeat(3,minmax(44px,1fr))}}
-@media(prefers-reduced-motion:no-preference){.demo-checkpoints button{transition:background-color 140ms ease,border-color 140ms ease}}
+.demo-checkpoints button{transition:background-color 140ms ease,border-color 140ms ease}
 
 .demo-switch{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}.demo-switch a{display:inline-flex;align-items:center;min-height:2.75rem;padding:.35rem .7rem;border:1px solid var(--theme-control-line);border-radius:.6rem;font-size:.85rem;font-weight:710;text-decoration:none}.demo-switch a[aria-current=page]{background:var(--theme-wash);color:var(--theme-accent-strong)}.demo-switch a:hover{border-color:var(--theme-accent);background:var(--theme-wash)}
 
@@ -144,11 +146,30 @@ body:not(:has(#demo-en:target, #demo-en :target)) #demo-en{display:none}
 .demo-transport .demo-play,.demo-checkpoints [aria-current="step"]{border-color:var(--violet)}
 .demo-transport .demo-play:hover{border-color:var(--theme-accent-strong)}
 .demo-checkpoints [aria-current="step"]:hover{border-color:var(--theme-accent-strong)}
-@media(prefers-reduced-motion:reduce){
- html{scroll-behavior:auto}
- .demo-shell *,.demo-skip{scroll-behavior:auto!important}
- .demo-transport button,.demo-controls button,.demo-checkpoints button,.demo-switch a,.demo-next a,.demo-end-links a,.demo-navbar a,.demo-footer a,.demo-toggle,.demo-skip{transition:none!important;animation:none!important}
- .demo-transport button:active,.demo-controls button:active,.demo-checkpoints button:active{transform:none}
+@media(prefers-contrast:more){
+ a{text-decoration-thickness:.14em;text-decoration-color:currentColor}
+ .demo-observe,.demo-panel,.demo-frames figure,.demo-chart{border-color:var(--theme-control-line)}
+ .demo-readout,.demo-chip,.demo-state{box-shadow:inset 0 0 0 1px var(--theme-control-line)}
+ .demo-transport button,.demo-controls button,.demo-checkpoints button,
+ .demo-switch a,.demo-next .demo-results-link{border-color:var(--theme-control-line)}
+ .demo-transport .demo-play,.demo-checkpoints [aria-current="step"],
+ .demo-transport .demo-play:hover,.demo-checkpoints [aria-current="step"]:hover{border-color:var(--theme-accent-strong)}
+ .demo-toggle input,.demo-range input[type="range"]{accent-color:var(--theme-accent-strong)}
+ .demo-toggle input{outline:1px solid var(--theme-control-line);outline-offset:2px}
+ .demo-range input[type="range"]{outline:1px solid var(--theme-control-line);outline-offset:2px}
+ .demo-chart .gridline{stroke:var(--theme-control-line)}
+ .demo-chart .axis,.demo-chart .tick-label,.demo-chart .axis-label,.demo-chart .p{fill:var(--theme-text)}
+ .demo-chart .axis,.demo-chart .past{stroke:var(--theme-text)}
+ .demo-chart .p{stroke:var(--theme-surface)}
+ .demo-chart .baseline{stroke:var(--theme-accent-strong)}
+ .demo-chart .drift{stroke:light-dark(#7a3204,#ffd7a8)}
+ .demo-chart .base-marker{fill:var(--theme-accent-strong)}
+ .demo-chart .drift-marker{stroke:light-dark(#7a3204,#ffd7a8)}
+ .demo-legend,.demo-lead,.demo-notes p,.demo-transport p{color:var(--theme-muted)}
+ .demo-dot{background:var(--theme-text)}
+ .demo-stroke{border-color:var(--theme-accent-strong)}
+ .demo-dash{border-color:light-dark(#7a3204,#ffd7a8)}
+ .demo-motion-note{color:var(--theme-text)}
 }
 @media(forced-colors:active){
  .demo-controls button,.demo-transport button,.demo-checkpoints button,.demo-switch a,.demo-end-links a,.demo-footer a{border-color:ButtonText}

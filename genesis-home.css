@@ -124,7 +124,22 @@ a:hover{text-decoration-thickness:.14em}
   .home-bars code{min-width:2.95rem}
   .home-index-list a{padding:.65rem .68rem}
 }
-@media(prefers-reduced-motion:reduce){.home-cta,.home-index-list a,.home-routes a{transition:none}}
+/* Motion is governed globally by site-flow.css (see its motion policy). */
+@media(prefers-contrast:more){
+  a{text-decoration-thickness:.14em;text-decoration-color:currentColor}
+  .home-cta{border-color:var(--theme-control-line)}
+  .home-cta-primary{border-color:var(--theme-accent-strong)}
+  .home-facts>div,.home-evidence,.home-evidence-head,.home-evidence figcaption,
+  .home-index,.home-index-list a,.home-section,.home-layer-primary,
+  .home-stat-row>div,.home-routes li,.home-next,.home-track{border-color:var(--theme-control-line)}
+  .home-tag{border-color:var(--theme-control-line);color:var(--theme-text)}
+  .home-bars code{border:1px solid var(--theme-control-line)}
+  .home-lead,.home-index-desc,.home-index-hint,.home-evidence-lead,
+  .home-section>p:not(.kicker),.home-routes p:last-child,
+  .home-stat-row span,.home-evidence figcaption,.home-facts dt{color:var(--theme-muted)}
+  .home-bars .is-autonomous .home-track i{background:var(--theme-accent-strong)}
+  .home-bars li:not(.is-autonomous) .home-track i{background:light-dark(#7a3204,#ffd7a8)}
+}
 @media(forced-colors:active){
   .home-cta,.home-cta-primary,.home-tag,.home-index,.home-section,.home-routes li,.home-stat-row>div,.home-evidence{border-color:CanvasText}
   .home-cta-primary{background:ButtonFace;color:ButtonText;border-color:ButtonText}

@@ -224,14 +224,27 @@ body:has(.edition-en:target, .edition-en :target) .edition-en { display: block; 
   .research-entry, .research-note { padding: .95rem; }
   .research-version { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .5rem; }
 }
+/* Motion is governed globally by site-flow.css (see its motion policy). */
+@media (prefers-contrast: more) {
+  a { text-decoration-thickness: .14em; text-decoration-color: currentColor; }
+  .research-actions a { border-color: var(--theme-control-line); }
+  .research-actions .research-primary { border-color: var(--theme-accent-strong); }
+  .research-section { border-top-color: var(--theme-control-line); }
+  .research-callout, .research-entry, .research-note, .finding-graph,
+  .finding-method, .finding-caveat { border-color: var(--theme-control-line); }
+  .finding-caveat { border-left-color: var(--theme-accent-strong); }
+  .research-tag { border-color: var(--theme-control-line); }
+  .research-claim > div, .finding-graph figcaption, .finding-method dl div { border-top-color: var(--theme-control-line); }
+  .finding-track { border-color: var(--theme-control-line); }
+  .finding-track span { background: light-dark(#7a3204, #ffd7a8); }
+  .finding-autonomous .finding-track span { background: var(--brand-deep); }
+  .finding-method summary { color: var(--theme-accent-strong); }
+  .research-entry-links a, .research-note > a, .research-callout a { text-decoration-thickness: .14em; }
+}
 @media print {
   :root { background: #fff; }
   .pg-header, .pg-footer, .research-skip, .research-actions { display: none; }
   .research-entry, .research-note, .finding-graph, .finding-method { break-inside: avoid; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .research-edition * { transition: none !important; animation: none !important; }
 }
 @media (forced-colors: active) {
   .research-skip, .research-actions a, .finding-method { border-color: ButtonText; }
