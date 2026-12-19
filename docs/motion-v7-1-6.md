@@ -1,8 +1,8 @@
 # Genesis V7.1.6 鲁棒视觉预测训练实验
 
-[研究路线](genesis-memory-roadmap.md) · [V7.1.5 协议](motion-v7-1-5.md) · [V7.1.5 发现](motion-v7-1-5-findings.md)
+[研究路线](genesis-memory-roadmap.md) · [V7.1.5 协议](motion-v7-1-5.md) · [V7.1.5 发现](motion-v7-1-5-findings.md) · [V7.1.6 发现](motion-v7-1-6-findings.md)
 
-**状态：正式实施协议，等待 Astra 审查。** 基线提交 `8e02f7a870c96643ceda1e2a3ccf53234da944a1`，独立分支 `experiment/motion-v7-1-6`。本分支只包含实现、公开测试、协议与交接手册；**不启动正式分卷或训练**，不读取旧封存卷，不修改旧存档，不合并 PR。
+**状态：正式实施协议，已执行；正式结论保持 0/5。** 基线提交 `8e02f7a870c96643ceda1e2a3ccf53234da944a1`，独立分支 `experiment/motion-v7-1-6`。原命令与阈值未改；公开汇总见 [V7.1.6 发现](motion-v7-1-6-findings.md)。本分支只包含实现、公开测试、协议与交接手册；不读取旧封存卷，不修改旧存档，不合并 PR。
 
 ## 训练协议
 
