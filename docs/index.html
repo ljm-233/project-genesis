@@ -242,7 +242,8 @@ python -B -m experiments.motion_v42 self-test</code></pre>
     const resultList = filter.querySelector(".search-results");
     const records = Array.from(edition.querySelectorAll(".section[id], .ledger li, .library li, .proposal"), entry => {
       const heading = entry.querySelector(entry.matches(".section") ? "h2" : "h3");
-      const href = entry.matches(".section") ? "#" + entry.id : entry.querySelector("a")?.getAttribute("href");
+      const primaryLink = entry.querySelector(".doc-read-link, .doc-card-link") || entry.querySelector("a");
+      const href = entry.matches(".section") ? "#" + entry.id : primaryLink?.getAttribute("href");
       const body = entry.matches(".section")
         ? (entry.querySelector(".section-heading > p:last-child")?.textContent || "")
         : entry.textContent;
@@ -257,9 +258,9 @@ python -B -m experiments.motion_v42 self-test</code></pre>
       ["V4.2 · Recurrent-state diagnostics", "./reader.html?lang=en#motion-v4-2", "V4.2 latent features recurrent state diagnostic"],
       ["V5 · Consistency design snapshot", "./reader.html?lang=en#motion-v5", "V5 hidden state consistency design snapshot"],
       ["Prerequisites", "./reader.html?lang=en#genesis-prerequisites", "prerequisite checklist math units arrays error"],
-      ["CPU quickstart", "./reader.html?lang=en#start", "CPU quickstart first training python"],
-      ["Project roadmap", "./reader.html?lang=en#vision", "project roadmap design module connections"],
-      ["Experiment index", "./reader.html?lang=en#experiments", "experiment 00 01 02 index archived baseline"],
+      ["CPU quickstart", "./reader.html?lang=en#start-en", "CPU quickstart first training python"],
+      ["Project roadmap", "./reader.html?lang=en#vision-en", "project roadmap design module connections"],
+      ["Experiment index", "./reader.html?lang=en#experiments-en", "experiment 00 01 02 index archived baseline"],
       ["Shared visual world model", "./reader.html?lang=en#shared-visual-world-model", "shared visual world model latent rollout interface"],
       ["Physical quantities and coordinates", "./reader.html?lang=en#physics-quantities", "physics quantities units coordinates provenance"],
       ["Analytic wall contact", "./reader.html?lang=en#exact-wall-contact", "exact zero gravity wall contact reference"],
