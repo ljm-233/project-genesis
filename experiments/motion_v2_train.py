@@ -16,7 +16,14 @@ LR, DECAY, CLIP, EMA = .001, .01, 5., .99
 def configure(device):
     workspace = None
     if device == "cuda":
-        workspace = configure_deterministic_cuda()
+        try:
+            workspace = configure_deterministic_cuda()
+        except ValueError:
+            # Report an unavailable device clearly even if a previous caller has
+            # already initialized CUDA without a valid workspace setting.
+            if not torch.cuda.is_available():
+                raise ValueError("CUDA unavailable; no CPU fallback") from None
+            raise
         require(torch.cuda.is_available(), "CUDA unavailable; no CPU fallback")
         torch.set_float32_matmul_precision("highest")
         torch.backends.cudnn.allow_tf32 = False
