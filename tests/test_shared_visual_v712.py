@@ -163,12 +163,20 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(self.f2["audit"]["correct_ranks"],
                          [2*x for x in self.f2["audit"]["correct_rank_pairs"]])
         self.assertEqual(sum(self.f2["audit"]["correct_rank_pairs"]), 8)
+        balance = self.f2["audit"]["slot_order_balance"]
+        self.assertEqual(set(balance), {"correct", "direction", "speed", "irrelevant", "expired"})
+        self.assertTrue(all(sum(v) == 16 for v in balance.values()))
         self.assertEqual(self.fa["audit"]["pair_checks"], 4)
         self.assertTrue(self.fa["audit"]["pair_identical"])
         for vals in self.fa["recall_ok"].values():
             self.assertEqual(int(vals.sum()), 4)
         self.assertEqual(self.fa["audit"]["theoretical_ceiling_recall"], .5)
         self.assertEqual(self.fa["audit"]["theoretical_ceiling_double_h2"], 0.)
+
+    def test_slot_order_balance(self):
+        row = s.fixture2(False, limit=10)
+        for slots in row["audit"]["slot_order_balance"].values():
+            self.assertEqual(slots, [2, 2, 2, 2, 2])
 
     def test_step_metrics(self):
         case = self.f1

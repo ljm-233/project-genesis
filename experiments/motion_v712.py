@@ -218,7 +218,8 @@ def fixture2(noisy, limit=None):
     calls = {k: 0 for k in (*EXP2_MODES, "oracle")}
     correct_ranks = [0, 0, 0]
     correct_rank_pairs = [0, 0, 0]
-    order_counts = [[0]*5 for _ in range(5)]
+    kinds = ("correct", "direction", "speed", "irrelevant", "expired")
+    order_counts = {kind: [0]*5 for kind in kinds}
     for i in range(n):
         path = paths[i]
         ci = i // 200
@@ -246,7 +247,7 @@ def fixture2(noisy, limit=None):
         ]
         entries = entries[i % 5:] + entries[:i % 5]
         for slot, (kind, cand_idx, end, visit) in enumerate(entries):
-            order_counts[i % 5][slot] += 1
+            order_counts[kind][slot] += 1
         scope = Scope("clear", "public", "v712-exp2", str(i))
         ledger = Ledger()
         for kind, cand_idx, end, visit in entries:

@@ -1,6 +1,6 @@
 # Genesis V7.1.2　连续事件记忆与内容检索
 
-[研究路线](genesis-memory-roadmap.md) · [V7.1.1 协议](motion-v7-1-1.md) · [V7.1.1 / V7.1.1.1 发现](motion-v7-1-1-findings.md) · [记录库](../experiments/observation_memory.py) · [实验](../experiments/motion_v712.py) · [入口](../experiments/motion_v712_run.py)
+[研究路线](genesis-memory-roadmap.md) · [V7.1.1 协议](motion-v7-1-1.md) · [V7.1.1–V7.1.2 发现](motion-v7-1-1-findings.md) · [V7.1.3 设计草案](motion-v7-1-3.md) · [记录库](../experiments/observation_memory.py) · [实验](../experiments/motion_v712.py) · [入口](../experiments/motion_v712_run.py)
 
 **English summary.** Recall 2/4/6 consecutive frames from a single past visit with explicit max-age, visit, visibility, time-continuity and scope checks. Compare reconstructed history, repeated two-frame controls, reordered six frames and a simulator six-frame reference. Separately compare fixed-latest, end-frame SSE and visible-sequence matching on identifiable distractor sets; report strict-ambiguity ceilings without including them in the gates.
 
@@ -46,7 +46,7 @@
 4. 较新但位置无关的片段；
 5. 已过期（超出 `max_age=50`）的高相似片段。
 
-四种有效候选的结束时间块为 `-14/-26/-38` 与最新无关片段 `-2`；正确片段按轨迹对平衡，`rank=(i//2)%3`（每对共享同一排名；完整 300 对时三个排名各 100 对、各行各 200 条），候选插入顺序按五槽轮转。当前可见后缀为 `[f4, q]`（前一可见帧与当前帧）。比较 `latest`（固定最近）、`sse`（末帧像素 SSE）和 `sequence`（可见连续后缀序列匹配，2 帧）。另加 `pixel_cv` 参考：只用当前两张可见画面 `[f4, q]` 的像素定位做匀速外推 H1/H2，不参与原门槛。过期片段必须被 `max_age` 排除；候选顺序和时间位置做平衡。
+四种有效候选的结束时间块为 `-14/-26/-38` 与最新无关片段 `-2`；正确片段按轨迹对平衡，`rank=(i//2)%3`（每对共享同一排名；完整 300 对时三个排名各 100 对、各行各 200 条），候选插入顺序按五槽轮转，并审计 `slot_order_balance` 中每种候选类型与五个插入位置的交叉计数（完整数据每格 120 次）。当前可见后缀为 `[f4, q]`（前一可见帧与当前帧）。比较 `latest`（固定最近）、`sse`（末帧像素 SSE）和 `sequence`（可见连续后缀序列匹配，2 帧）。另加 `pixel_cv` 参考：只用当前两张可见画面 `[f4, q]` 的像素定位做匀速外推 H1/H2，不参与原门槛。过期片段必须被 `max_age` 排除；候选顺序和时间位置做平衡。
 
 严格歧义组单独构造：当前只有一帧 `q` 可见，同对的两个候选具有完全相同的候选内容、时间、插入顺序和当前输入；候选末帧逐值相同、之前历史相反，较晚候选按轨迹对奇偶交替轮转，逐对验证记录一致。报告理论上限（召回 0.5，H2 双对 0），单独计分，不进入判定门槛；正式运行断言各策略召回率不超过 50%、H2 双对为零。
 
