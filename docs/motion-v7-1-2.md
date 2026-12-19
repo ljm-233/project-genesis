@@ -1,6 +1,6 @@
 # Genesis V7.1.2　连续事件记忆与内容检索
 
-[研究路线](genesis-memory-roadmap.md) · [V7.1.1 协议](motion-v7-1-1.md) · [V7.1.1–V7.1.2 发现](motion-v7-1-1-findings.md) · [V7.1.3 设计草案](motion-v7-1-3.md) · [记录库](../experiments/observation_memory.py) · [实验](../experiments/motion_v712.py) · [入口](../experiments/motion_v712_run.py)
+[研究路线](genesis-memory-roadmap.md) · [V7.1.1 协议](motion-v7-1-1.md) · [V7.1.1–V7.1.2 发现](motion-v7-1-1-findings.md) · [V7.1.3 协议](motion-v7-1-3.md) · [记录库](../experiments/observation_memory.py) · [实验](../experiments/motion_v712.py) · [入口](../experiments/motion_v712_run.py)
 
 **English summary.** Recall 2/4/6 consecutive frames from a single past visit with explicit max-age, visit, visibility, time-continuity and scope checks. Compare reconstructed history, repeated two-frame controls, reordered six frames and a simulator six-frame reference. Separately compare fixed-latest, end-frame SSE and visible-sequence matching on identifiable distractor sets; report strict-ambiguity ceilings without including them in the gates.
 
