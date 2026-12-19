@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 (() => {
+  const api = window.__genesisTheme || (window.__genesisTheme = {});
+  // Idempotent init: a second copy of this script only re-syncs existing state.
+  if (api.ready) { api.sync?.(); return; }
   const root = document.documentElement;
   const THEME_KEY = 'genesis.theme';
   const MOTION_KEY = 'genesis.motion';
@@ -25,10 +28,83 @@
   let themePref = validTheme(read(THEME_KEY));
   let motionPref = validMotion(read(MOTION_KEY));
 
+  // Keep the browser UI colour (theme-color meta) in step with the effective
+  // theme, including an explicit light/dark choice that differs from the OS
+  // preference. Colour values and the color-scheme hint are read from the
+  // page's existing metadata so no HTML changes are needed.
+  let themeColorState = null;
+  function collectThemeColorState() {
+    if (themeColorState) return themeColorState;
+    const themeMetas = Array.from(document.querySelectorAll('meta[name="theme-color"]'));
+    if (!themeMetas.length) return null;
+    const entries = themeMetas.map(meta => ({
+      meta,
+      content: meta.getAttribute('content'),
+      media: (meta.getAttribute('media') || '').toLowerCase()
+    }));
+    const lightEntry = entries.find(entry => entry.media.includes('light')) || entries.find(entry => !entry.media);
+    const darkEntry = entries.find(entry => entry.media.includes('dark')) || entries.find(entry => !entry.media);
+    const schemeMetas = Array.from(document.querySelectorAll('meta[name="color-scheme"]')).map(meta => ({
+      meta,
+      content: meta.getAttribute('content')
+    }));
+    themeColorState = {
+      entries,
+      schemeMetas,
+      colors: {
+        light: lightEntry?.content || '#f6f7fb',
+        dark: darkEntry?.content || '#101521'
+      }
+    };
+    return themeColorState;
+  }
+  function syncThemeColor(theme) {
+    const state = collectThemeColorState();
+    if (!state) return;
+    if (themePref === 'system') {
+      for (const entry of [...state.entries, ...state.schemeMetas]) {
+        if (entry.content !== null && entry.meta.getAttribute('content') !== entry.content) {
+          entry.meta.setAttribute('content', entry.content);
+        }
+      }
+      return;
+    }
+    const color = state.colors[theme] || state.colors.light;
+    for (const entry of state.entries) {
+      if (entry.meta.getAttribute('content') !== color) entry.meta.setAttribute('content', color);
+    }
+    for (const entry of state.schemeMetas) {
+      if (entry.meta.getAttribute('content') !== theme) entry.meta.setAttribute('content', theme);
+    }
+  }
+
+  const initialLang = (root.getAttribute('lang') || '').toLowerCase();
   const isEnglish = () => {
     const lang = (root.getAttribute('lang') || '').toLowerCase();
+    const readerLocale = root.dataset.readerLocale;
+    if (readerLocale === 'en' || readerLocale === 'zh') {
+      return lang ? lang.startsWith('en') : readerLocale === 'en';
+    }
+    const locale = root.dataset.locale;
+    if (locale === 'en' || locale === 'zh') {
+      return lang ? lang.startsWith('en') : locale === 'en';
+    }
+    // A page-local script (such as the docs hub) may already have set lang.
+    if (lang && initialLang && lang !== initialLang) return lang.startsWith('en');
+    // Before site-flow (deferred) updates root lang/locale, derive the target
+    // language from the hash so early settings UI matches the final state.
+    const hash = location.hash || '';
+    if (hash) {
+      if (/-en$/.test(hash)) return true;
+      if (/-zh$/.test(hash)) return false;
+      let id = hash.slice(1);
+      try { id = decodeURIComponent(id); } catch {}
+      const target = id ? document.getElementById(id) : null;
+      const targetLang = target?.closest?.('[lang]')?.getAttribute('lang') || '';
+      if (targetLang) return targetLang.toLowerCase().startsWith('en');
+    }
     if (lang) return lang.startsWith('en');
-    return root.dataset.locale === 'en' || root.dataset.readerLocale === 'en';
+    return false;
   };
   const effectiveTheme = () => themePref === 'system' ? (systemDark.matches ? 'dark' : 'light') : themePref;
   const effectiveMotion = () => motionPref === 'system' ? (systemMotion.matches ? 'reduce' : 'full') : motionPref;
@@ -38,6 +114,7 @@
     const motion = effectiveMotion();
     if (root.dataset.theme !== theme) root.dataset.theme = theme;
     if (root.dataset.motion !== motion) root.dataset.motion = motion;
+    syncThemeColor(theme);
   }
 
   const copy = {
@@ -71,6 +148,7 @@
   let panel = null;
   let ui = null;
   let activeTrigger = null;
+  let initialized = false;
 
   function ensurePanel() {
     if (panel) return;
@@ -221,9 +299,12 @@
     for (const value of MOTION_VALUES) ui.motionLabels[value].textContent = t.motionOptions[value];
     for (const input of ui.themeInputs) input.checked = input.value === themePref;
     for (const input of ui.motionInputs) input.checked = input.value === motionPref;
+    if (!panel.hidden && activeTrigger) positionPanel(activeTrigger);
   }
 
   function init() {
+    if (initialized) return;
+    initialized = true;
     const toolSets = Array.from(document.querySelectorAll('.pg-tools'));
     if (toolSets.length) {
       ensurePanel();
@@ -247,13 +328,6 @@
     document.addEventListener('click', event => {
       const target = event.target instanceof Element ? event.target : null;
       if (!target) return;
-      const themeButton = target.closest('[data-theme-toggle]');
-      if (themeButton) {
-        themePref = effectiveTheme() === 'dark' ? 'light' : 'dark';
-        store(THEME_KEY, themePref);
-        sync();
-        return;
-      }
       const settingsButton = target.closest('[data-settings-toggle]');
       if (settingsButton) {
         togglePanel(settingsButton);
@@ -261,6 +335,12 @@
       }
       if (panel && !panel.hidden && !panel.contains(target)) {
         closePanel(panel.contains(document.activeElement));
+      }
+      const themeButton = target.closest('[data-theme-toggle]');
+      if (themeButton) {
+        themePref = effectiveTheme() === 'dark' ? 'light' : 'dark';
+        store(THEME_KEY, themePref);
+        sync();
       }
     });
 
@@ -291,8 +371,20 @@
   applyState();
   sync();
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once: true});
-  else init();
+  // Initialize as soon as the DOM is parsed (before deferred site-flow) so
+  // the panel and toggles have the same state before and after DCL.
+  function start() {
+    if (document.readyState === 'loading') return;
+    document.removeEventListener('readystatechange', start);
+    document.removeEventListener('DOMContentLoaded', start);
+    init();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('readystatechange', start);
+    document.addEventListener('DOMContentLoaded', start, {once: true});
+  } else {
+    start();
+  }
 
   systemDark.addEventListener('change', sync);
   systemMotion.addEventListener('change', sync);
@@ -317,4 +409,7 @@
     motionPref = validMotion(read(MOTION_KEY));
     sync();
   });
+
+  api.sync = sync;
+  api.ready = true;
 })();

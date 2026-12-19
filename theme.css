@@ -17,6 +17,12 @@
 :root[data-theme="dark"] { color-scheme: dark; }
 
 .pg-theme-toggle,
+.pg-settings-toggle,
+.pg-settings-close,
+.pg-settings-panel {
+  box-sizing:border-box;
+}
+.pg-theme-toggle,
 .pg-settings-toggle {
   display:inline-grid; place-items:center;
   inline-size:2.75rem; block-size:2.75rem; padding:0;
@@ -35,7 +41,9 @@
 .pg-settings-panel {
   position:fixed; z-index:100;
   inline-size:min(19rem, calc(100vw - 1rem));
-  max-block-size:calc(100vh - 1rem); overflow:auto;
+  max-block-size:calc(100vh - 1rem);
+  max-block-size:calc(100dvh - 1rem);
+  overflow:auto;
   padding:.95rem;
   border:1px solid var(--theme-line); border-radius:.7rem;
   background:var(--theme-surface); color:var(--theme-text);

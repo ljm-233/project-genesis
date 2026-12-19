@@ -45,18 +45,18 @@ html{scroll-behavior:smooth}
  transform:none!important;
 }
 @media (prefers-reduced-motion:reduce){
- :root:not([data-motion="full"]){
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])){
   --pg-motion-fast:1ms;--pg-motion-base:1ms;--pg-motion-slow:1ms;
   --pg-motion-shift:0px;--pg-motion-lift:0px;--pg-motion-press:1;
   scroll-behavior:auto!important;
  }
- :root:not([data-motion="full"]) *,
- :root:not([data-motion="full"]) *::before,
- :root:not([data-motion="full"]) *::after{
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) *,
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) *::before,
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) *::after{
   animation:none!important;transition:none!important;scroll-behavior:auto!important;
  }
- :root:not([data-motion="full"]) :is(a:not([class*="skip"]),button:not([class*="skip"]),summary):active,
- :root:not([data-motion="full"]) :is(.flow-path a:hover i,.demo-transport button:active,.demo-controls button:active,.demo-checkpoints button:active,.sandbox button:enabled:not([aria-disabled="true"]):active){
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) :is(a:not([class*="skip"]),button:not([class*="skip"]),summary):active,
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) :is(.flow-path a:hover i,.demo-transport button:active,.demo-controls button:active,.demo-checkpoints button:active,.sandbox button:enabled:not([aria-disabled="true"]):active){
   transform:none!important;
  }
 }
@@ -64,7 +64,7 @@ html{scroll-behavior:smooth}
  :root[data-motion="reduce"] *::details-content,
  :root:not([data-motion="full"]):has(body[data-motion="reduce"]) *::details-content{transition:none!important}
  @media (prefers-reduced-motion:reduce){
-  :root:not([data-motion="full"]) *::details-content{transition:none!important}
+  :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) *::details-content{transition:none!important}
  }
 }
 .pg-header{position:sticky;top:0;z-index:30;background:var(--theme-surface);border-bottom:1px solid var(--pg-edge)}
@@ -160,7 +160,7 @@ html{scroll-behavior:smooth}
  transition:opacity var(--pg-motion-slow) var(--pg-motion-ease),transform var(--pg-motion-slow) var(--pg-motion-ease);
 }
 @media (prefers-reduced-motion:reduce){
- :root:not([data-motion="full"]).pg-motion-ready .pg-reveal{opacity:1!important;transform:none!important;transition:none!important}
+ :root:not([data-motion="full"]):not(:has(body[data-motion="full"])).pg-motion-ready .pg-reveal{opacity:1!important;transform:none!important;transition:none!important}
 }
 :root[data-motion="reduce"] .pg-reveal,
 :root:not([data-motion="full"]):has(body[data-motion="reduce"]) .pg-reveal{
