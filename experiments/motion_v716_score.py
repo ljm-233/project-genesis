@@ -138,14 +138,14 @@ def _block_metrics(base_case, h, xy, prev_xy, feature_dev, state_dev, mask):
     unit = base_case["velocity"]/base_case["speed"][:, None]
     step = xy-prev_xy
     forward = (step*unit).sum(1)
-    side = (step*unit.flip(1)).sum(1).abs()
+    side = (step[:, 0]*unit[:, 1] - step[:, 1]*unit[:, 0]).abs()
     valid_trans = valid & valid_prev
     direction_ok = valid_trans & (forward > side)
     stride = forward/base_case["speed"]
     err_vals = error[mask & valid]
     valid_adjacent = int((valid_trans & mask).sum())
     stride_vals = stride[mask & valid_trans & torch.isfinite(stride)]
-    full_coverage = rows > 0 and bool((valid & mask).all())
+    full_coverage = rows > 0 and bool(valid[mask].all())
     return dict(
         n=rows,
         coverage=float((valid & mask).sum())/rows if rows else None,
@@ -168,11 +168,20 @@ def _block_metrics(base_case, h, xy, prev_xy, feature_dev, state_dev, mask):
     )
 
 
+def _speed_groups(base_case):
+    speed = base_case["speed"]
+    if bool((base_case["velocity"] != 0).all(dim=1).all()):
+        require(bool((speed == speed[0]).all()), "expected one diagonal speed")
+        return {"diagonal": (speed == speed[0], float(speed[0]))}
+    require(bool(((speed == .5) | (speed == 1.)).all()), "unexpected axial speed")
+    return {"slow": (speed == .5, .5), "fast": (speed == 1., 1.)}
+
+
 def summarize_steps(base_case, xys, feature_dev, state_dev, start_from_truth=False):
     """Same missing-answer rules as V7.1.4; teacher-forced branches may use true starts."""
     n = base_case["n"]
     all_mask = torch.ones(n, dtype=torch.bool)
-    slow, fast = base_case["slow"], ~base_case["slow"]
+    groups = _speed_groups(base_case)
     steps = {}
     prev_xy = base_case["center"]
     for h in range(RULES["horizon"]):
@@ -188,14 +197,11 @@ def summarize_steps(base_case, xys, feature_dev, state_dev, start_from_truth=Fal
         block["n_pairs"] = len(pairs)
         block["stride_start"] = ("truth_previous_target" if start_from_truth
                                  else "previous_prediction")
-        block["by_speed"] = dict(
-            slow=_block_metrics(base_case, h, xy, step_start,
-                                feature_dev[h], state_dev[h], slow),
-            fast=_block_metrics(base_case, h, xy, step_start,
-                                feature_dev[h], state_dev[h], fast),
-        )
-        block["by_speed"]["slow"]["speed_m_s"] = .5
-        block["by_speed"]["fast"]["speed_m_s"] = 1.
+        block["by_speed"] = {}
+        for name, (mask, speed) in groups.items():
+            group = _block_metrics(base_case, h, xy, step_start, feature_dev[h], state_dev[h], mask)
+            group["speed_m_s"] = speed
+            block["by_speed"][name] = group
         steps[str(h+1)] = block
         prev_xy = xy
     return steps
@@ -226,13 +232,12 @@ def rollout_and_summary(model, probe, base_case, observed, reference_states=None
             state_dev.append(_rms(states[h]-reference_states[h]))
     summary = summarize_steps(base_case, xys, feature, state_dev, start_from_truth)
     all_mask = torch.ones(base_case["n"], dtype=torch.bool)
-    slow, fast = base_case["slow"], ~base_case["slow"]
+    groups = _speed_groups(base_case)
     for h in range(RULES["horizon"]):
         block = summary[str(h+1)]
         block["rejections"] = dict(
             overall=_rejections(flags[h], all_mask),
-            slow=_rejections(flags[h], slow),
-            fast=_rejections(flags[h], fast),
+            **{name: _rejections(flags[h], mask) for name, (mask, _) in groups.items()},
         )
     return dict(summary=summary, forecasts=forecasts, states=states, xys=xys)
 
@@ -294,7 +299,7 @@ def _prop_block(metrics, mask, available):
 def propagation(model, base_case, clear_f, clear_s, noisy_f, noisy_s):
     n = base_case["n"]
     all_mask = torch.ones(n, dtype=torch.bool)
-    slow, fast = base_case["slow"], ~base_case["slow"]
+    groups = _speed_groups(base_case)
     real = [model.encode_frame(base_case["future_frames"][:, h])
             for h in range(RULES["horizon"])]
     clean_incs = [model.predict_delta(clear_s[h]) for h in range(RULES["horizon"])]
@@ -353,9 +358,8 @@ def propagation(model, base_case, clear_f, clear_s, noisy_f, noisy_s):
         def b(m):
             return _prop_block(one, m, available)
         block = b(all_mask)
-        block["by_speed"] = dict(slow=b(slow), fast=b(fast))
-        block["by_speed"]["slow"]["speed_m_s"] = .5
-        block["by_speed"]["fast"]["speed_m_s"] = 1.
+        block["by_speed"] = {name: dict(b(mask), speed_m_s=speed)
+                             for name, (mask, speed) in groups.items()}
         out[str(h+1)] = block
     return out
 
@@ -427,23 +431,32 @@ def evaluate_main(model, probe, base_case):
 def evaluate_exploratory(model, probe, base_case):
     out = {}
     start = perf_counter()
+    # Each fixture needs its own clean reference. Reuse the first (clear) rollout.
+    reference = None
+    require(RULES["exploratory_levels"][0] == 0, "clean reference must run first")
     for scale in RULES["exploratory_levels"]:
         name = f"positive_{scale:.2f}"
         obs, stats = observed_history(base_case, "positive" if scale else "clear",
                                       scale, base_case["noise_seed"]+int(round(scale*1000)))
-        summary, _ = score_condition(model, probe, base_case, obs)
+        summary, result = score_condition(model, probe, base_case, obs, reference)
+        if scale == 0:
+            reference = result["states"]
+        del result
         out[name] = dict(metrics=summary["metrics"], noise_stats=stats)
     for kind in ("zero_mean", "six_frame_independent", "fixed_background"):
         name = f"{kind}_{RULES['noise_scale']:.2f}"
         obs, stats = observed_history(base_case, kind, RULES["noise_scale"],
                                       base_case["noise_seed"]+17)
-        summary, _ = score_condition(model, probe, base_case, obs)
+        summary, _ = score_condition(model, probe, base_case, obs, reference)
         out[name] = dict(metrics=summary["metrics"], noise_stats=stats)
     diagonal = make_base(data.diagonal_paths(), base_case["noise_seed"]+29)
+    reference = None
     for kind, scale in (("clear", 0.), ("positive", RULES["noise_scale"])):
         name = "diagonal_"+("clear" if kind == "clear" else f"positive_{scale:.2f}")
         obs, stats = observed_history(diagonal, kind, scale, diagonal["noise_seed"])
-        summary, _ = score_condition(model, probe, diagonal, obs)
+        summary, result = score_condition(model, probe, diagonal, obs, reference)
+        if kind == "clear":
+            reference = result["states"]
         out[name] = dict(metrics=summary["metrics"], noise_stats=stats)
     out["wall_s"] = perf_counter()-start
     return out

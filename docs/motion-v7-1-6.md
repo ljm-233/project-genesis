@@ -27,7 +27,7 @@
 - 平移等价运动类型为 8 种（4 方向 × 2 速度），8 个新家族全部复用，故运动类型重叠 8/8 为**不可避免**；
 - 因像素半米格与历史公开锚点密集，历史帧重叠同样不为零，全部在 `audit.overlap` 与 `per_family` 中逐项报告，不声称数据帧完全独立。训练、校准、评测之间仍严格按家族隔离（跨家族帧重叠 0）。
 - 训练窗口使用完整六帧输入 `p[:6]`（`TRAIN_HISTORY=6`），未来目标为 `p[6:11]`；评测历史为 `history_points` 的六帧并按有序帧摘要 `eval_history` 锁定。
-- 配对语义明确区分且不改设计：训练使用同家族相邻的**同速反向**配对（共享末帧、速度相反且模长相同），训练噪声在这些配对内共享；评测使用 `PAIR_VELS` 的**快慢反向**配对（同一末帧，一快一慢、方向相反），评测噪声在这些配对内共享。两者统计与噪声共享口径不同，按各自协议执行。`audit.pairing` 如实记录。
+- 配对语义明确区分且不改设计：训练使用同家族相邻的**同速反向**配对（共享 p[4]，末帧 p[5] 不同，速度相反且模长相同），训练噪声在这些配对内共享；评测使用 `PAIR_VELS` 的**快慢反向**配对（同一末帧，一快一慢、方向相反），评测噪声在这些配对内共享。两者统计与噪声共享口径不同，按各自协议执行。`audit.pairing` 如实记录。
 
 ## 评测与探索
 
@@ -37,6 +37,8 @@
 - 全部主指标沿用 V7.1.4 缺答协议：覆盖不足时正式 `mae_m`/`p95_m` 为 `null`，另报 `valid_only_mae_m`/`valid_only_p95_m`、有效相邻端点、方向/步幅分母；逐步报告命中率、双对率、覆盖率、方向、归一化步幅、学习特征 RMS、隐藏状态偏离（相对清晰自主状态）、拒答分类计数、快慢球分层；另报扰动传播统计：原始/学习/隐藏/预测增量 RMS、相对真实未来编码 RMS、视觉扰动余弦/内积（零范数缺失）、按原始 4/学习 12/全部 16 通道的 `ΔE=2⟨p,q⟩+‖q‖²`、公式匹配、放大/减弱比例及有效样本；并记录评分墙时。
 - 保留基线：解析外推、真实帧读出、像素外推、静止基线。真实帧读出属于教师强制分支，方向/步幅以**该步真实起点**（`t=0` 中心或上一真实目标）计算，不再使用上一预测端点；其余自主分支仍以相邻预测端点计算。
 - 探索组（不参与主判定）：不同正噪声强度（0、0.01、0.03、0.12）、零均值 0.06、六帧独立噪声 0.06、固定背景噪声 0.06（同一固定噪声图施加到所有六帧与样本）、未训练斜向运动（清晰与 0.06 正噪声）。固定背景与斜向仅作探索性诊断。
+
+完整作答按各自统计组判断。某档缺答只影响该档及总组的正式 MAE 和 P95。方向按前向投影大于垂直投影绝对值判定。斜向探索的两个轴分量各为 ±1 m/s，速度为 √2 m/s，单列在 `by_speed.diagonal`。探索条件的状态偏离均相对同一批轨迹的清晰自主状态计算。
 
 ## 预注册验收
 
@@ -63,12 +65,14 @@
 
 ```fish
 set py /home/link/trainvenv/bin/python
-set sha 06709ffe6cc481c62221d641dda47e9fb2069fca
+# 执行前将本轮审核通过的完整 40 位提交写入 fish 变量 GENESIS_V716_SHA
+set sha "$GENESIS_V716_SHA"
 set out (mktemp -d ~/genesis-v716.XXXXXXXX)
 set archive "$out/private"
 set log "$out/logs"
 mkdir -p "$log"
 cd /home/link/project-genesis
+and string match -qr '^[0-9a-f]{40}$' -- "$sha"
 and git fetch origin experiment/motion-v7-1-6
 and git worktree add --detach "$out/wt" "$sha"
 and cd "$out/wt"
@@ -79,6 +83,7 @@ and git diff --quiet HEAD --
 and $py -B -m unittest discover -s tests -p 'test_shared_visual_v71*.py' -v > "$log/tests.log" 2>&1
 or begin; cat "$log/tests.log"; false; end
 and cat "$log/tests.log"
+and grep -qx 'OK' "$log/tests.log"
 and $py -B -m experiments.motion_v716_run preflight --device cuda > "$log/preflight.json"
 or begin; cat "$log/preflight.json"; false; end
 and cat "$log/preflight.json"

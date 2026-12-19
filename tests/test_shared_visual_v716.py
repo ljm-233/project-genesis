@@ -182,6 +182,29 @@ class ScoreTests(unittest.TestCase):
             self.assertIn(name, out)
             self.assertIn("1", out[name]["metrics"])
 
+        self.assertEqual(out["positive_0.00"]["metrics"]["1"]["state_deviation"], 0.)
+        for name in ("positive_0.12", "fixed_background_0.06", "diagonal_positive_0.06"):
+            self.assertGreater(out[name]["metrics"]["1"]["state_deviation"], 0.)
+
+    def test_speed_coverage_is_local_to_each_group(self):
+        truth = [xy.clone() for xy in self.base["targets"]]
+        truth[0][self.base["slow"]] = float("nan")
+        steps = score.summarize_steps(self.base, truth, [None]*8, [None]*8)
+        for key in ("mae_m", "p95_m"):
+            self.assertIsNone(steps["1"][key])
+            self.assertIsNone(steps["1"]["by_speed"]["slow"][key])
+            self.assertEqual(steps["1"]["by_speed"]["fast"][key], 0.)
+            self.assertEqual(steps["2"]["by_speed"]["slow"][key], 0.)
+
+    def test_perfect_diagonal_direction_and_speed(self):
+        diag = score.make_base(data.diagonal_paths())
+        steps = score.summarize_steps(diag, diag["targets"], [None]*8, [None]*8)
+        for block in steps.values():
+            self.assertEqual(block["direction"], 1.)
+            self.assertAlmostEqual(block["stride"], 1.)
+            self.assertEqual(set(block["by_speed"]), {"diagonal"})
+            self.assertAlmostEqual(block["by_speed"]["diagonal"]["speed_m_s"], 2**.5)
+
     def test_pre_registered_gate_and_h8(self):
         def make_main(clear_boost=0., noisy_boost=0.):
             out = {"clear": {}, "noisy": {}}
