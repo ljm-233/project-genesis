@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import {simulate} from './physics.mjs?v=scene2';
+import {simulate} from './physics.mjs?v=wallrange1';
 import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperimentText,csvTimes,isUnderflow} from './scenario.mjs?v=import2';
 
 const initial={...DEFAULTS,x:32,y:32,vx:-3,vy:0,ax:0,ay:0,duration:5,walls:false};
@@ -27,6 +27,8 @@ let unfinished=null; // Local form values only; never serialized to a shared lin
 const traces=new WeakMap();
 function checkRun(c){
  checkScenario(c);
+ // Between preview samples, a seek still must have a representable wall-contact window.
+ if(c.walls&&!Number.isFinite(c.duration+8*Number.EPSILON*c.duration))throw new Error('wall-range');
  traces.set(c,samples(c,c.duration,180));
  return c;
 }
@@ -195,6 +197,7 @@ function refresh(syncForm) {
    clearance:tr(p,'场地宽和高都必须大于球的直径。','Both dimensions must exceed the ball diameter.'),
    launch:tr(p,'起点侵入了墙面，请改坐标或关闭墙面。','The starting disk overlaps a wall. Change its center or turn walls off.'),
    'force-order':tr(p,'施力开始不能小于零，结束不能早于开始。','Force start must be nonnegative and stop cannot be earlier than start.'),
+   'wall-range':tr(p,'开启墙面时，这个时长超出了可可靠判断碰壁的范围。请缩短时长或关闭墙面。','With walls on, this duration exceeds the reliable wall-contact range. Shorten it or turn off walls.'),
    shape:tr(p,'这不是有效的场景数据。','This is not valid scene data.'),
    view:tr(p,'链接中的时间、播放速度或箭头设置无效。请选择预设或导入 JSON 修复。','The link has an invalid time, rate or arrow setting. Use a preset or import JSON to repair it.')
   };

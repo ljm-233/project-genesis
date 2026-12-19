@@ -126,3 +126,19 @@ test('extreme but finite trajectories do not accept an infinite collision tolera
  assert.ok(Math.abs(hit.x/3.27786404500042e307-1)<1e-12);
  assert.ok(Math.abs(hit.vx/(-1.394427191e100)-1)<1e-9);
 });
+
+
+test('tiny linear wall impacts survive speed-squared underflow',()=>{
+  const vx=2**-600,t=2**600,c={width:3,x:1,vx};
+  assert.deepEqual(run(c,t/2),{x:1.5,y:32,vx,vy:0,hits:0});
+  assert.deepEqual(run(c,t),{x:2,y:32,vx:-vx,vy:0,hits:1});
+  assert.deepEqual(run(c,1.5*t),{x:1.5,y:32,vx:-vx,vy:0,hits:1});
+  assert.deepEqual(run({...c,x:2,vx:-vx},t),{x:1,y:32,vx,vy:0,hits:1});
+});
+
+test('overflowing wall-contact slack does not claim a future rebound',()=>{
+  const width=Number.MAX_VALUE,before=width*(1-4*Number.EPSILON),c={width,x:1,vx:1};
+  assert.throws(()=>run(c,before),/Wall contact could not be resolved at this numerical scale/);
+  assert.deepEqual(run(c,width),{x:width,y:32,vx:-1,vy:0,hits:1});
+  assert.deepEqual(run({...c,walls:false},before),{x:before,y:32,vx:1,vy:0,hits:0});
+});

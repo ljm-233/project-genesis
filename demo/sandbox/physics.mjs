@@ -23,6 +23,8 @@ function contact(p,v,a,wall,direction) {
     if(vOut<0 && aOut>0)return [-2*vOut/aOut,-vOut];
     return [Infinity,0];
   }
+  // For tiny linear motion, squaring speed can erase a reachable contact.
+  if(aOut===0 && vOut>0 && vOut*vOut===0)return [d/vOut,vOut];
   const [discriminant]=computed(vOut*vOut+2*aOut*d);
   // Include subtraction roundoff near the boundary: a decimal tangency
   // is a turning point, not an elastic impact with a tiny normal speed.
@@ -60,6 +62,10 @@ function solveAxis(p,v,a,t,walls,LO,HI){
     const [hiT,hiS]=contact(p,v,a,HI,1);
     const left=loT<hiT, next=left?loT:hiT;
     const eps=Number.EPSILON*8*Math.max(Math.abs(t), Number.MIN_VALUE);
+    // An infinite comparison horizon cannot establish pre-end contact.
+    if(Number.isFinite(next) && next>t && !Number.isFinite(t+eps)){
+      throw new RangeError("Wall contact could not be resolved at this numerical scale");
+    }
     const wall=left?LO:HI, normal=left?-1:1;
     const after=p+(v+a*t/2)*t, endSpeed=v+a*t;
     const epsScale=8*Number.EPSILON;
