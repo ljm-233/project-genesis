@@ -15,7 +15,10 @@
 @media(max-width:57rem){:root{--doc-rail:10rem;--doc-gap:.85rem}}
 @media(max-width:43rem){:root{--doc-frame:calc(100% - 1.15rem)}.doc-tabs{gap:.2rem}.doc-tabs a{padding-inline:.58rem;min-height:2.75rem}}
 @media print{.doc-tabs{display:none!important}}
-:root:has(.pg-header) .document[id]{scroll-margin-top:18rem}
+/* One shared fragment offset for docs pages: measured sticky header + gap. */
+:root{--doc-fragment-gap:16px}
+:root:has(.pg-header) body [id]{scroll-margin-top:calc(var(--pg-header-height, 4rem) + var(--doc-fragment-gap))}
+:root.pg-motion-ready :is(.section,.proposal,.book).pg-reveal:is(:target,:has(:target)){transform:none}
 
 /* Docs hub: shared entry cards, status notes, and step links. */
 .doc-read-link:hover{border-color:var(--doc-accent)}

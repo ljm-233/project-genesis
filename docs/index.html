@@ -248,7 +248,7 @@ python -B -m experiments.motion_v42 self-test</code></pre>
         : entry.textContent;
       return {title: heading?.textContent.trim(), href, text: heading?.textContent + " " + body};
     }).filter(entry => entry.title && entry.href);
-    const readerDocs = edition.lang === "en" ? [
+    const readerDocs = (edition.lang === "en" ? [
       ["V1 · Two-frame motion", "./reader.html?lang=en#two-frame-motion", "V1 two-frame motion first step free rollout protocol"],
       ["V2 · One- and two-step supervision", "./reader.html?lang=en#motion-v2", "V2 paired supervision length experiment"],
       ["V3 · Staged training", "./reader.html?lang=en#motion-v3", "V3 staged training protocol"],
@@ -286,7 +286,7 @@ python -B -m experiments.motion_v42 self-test</code></pre>
       ["早期小球视觉训练", "./reader.html#ball-visual-training", "早期 离散画面 小球 视觉训练"],
       ["课程训练规程", "./reader.html#curriculum-training", "结构化条件 课程 训练规程"],
       ["创世教材（站内全文）", "./GENESIS_TEXTBOOK.html", "教材 章节 练习 答案 离线"]
-    ].map(([title, href, text]) => ({title, href, text: title + " " + text}));
+    ]).map(([title, href, text]) => ({title, href, text: title + " " + text}));
     records.push(...readerDocs);
     const more = filter.querySelector(".search-more");
     const limit = 5;

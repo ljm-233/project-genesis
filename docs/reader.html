@@ -2766,21 +2766,50 @@ requirement. Check stability across multiple runs on real devices.</p>
  };
  const openDocument=()=>fragmentTarget()?.closest('article.document');
  const stickyBar=document.querySelector('.pg-header');
+ const docRoot=document.documentElement;
+ const syncHeaderHeight=()=>{
+  if(!stickyBar)return;
+  docRoot.style.setProperty('--pg-header-height',stickyBar.getBoundingClientRect().height+'px');
+ };
+ syncHeaderHeight();
+ if(stickyBar&&'ResizeObserver' in window)new ResizeObserver(syncHeaderHeight).observe(stickyBar);
+ else addEventListener('resize',syncHeaderHeight);
+ const fragmentGap=()=>{
+  const gap=parseFloat(getComputedStyle(docRoot).getPropertyValue('--doc-fragment-gap'));
+  return Number.isFinite(gap)?gap:16;
+ };
  let alignFrame=0;
+ // Single alignment rule for every in-page jump: land below the measured
+ // sticky header plus the shared fragment gap. Skip, #contents, search-result
+ // anchors and direct hashes all flow through this helper.
+ const alignToHeader=(element,{focus=false}={})=>{
+  if(!element||!element.getClientRects().length)return;
+  if(focus){
+   element.tabIndex=-1;
+   element.focus({preventScroll:true});
+  }
+  syncHeaderHeight();
+  const headerBottom=stickyBar?stickyBar.getBoundingClientRect().bottom:0;
+  const top=window.scrollY+element.getBoundingClientRect().top-headerBottom-fragmentGap();
+  window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+ };
+ const fragmentAnchor=target=>{
+  if(!target)return null;
+  const doc=target.closest('article.document');
+  if(target===doc)return {element:doc.querySelector('h1'),focus:true};
+  if(target.matches('h2,h3,h4,h5,h6'))return {element:target,focus:true};
+  if(target.id==='contents')return {element:target,focus:false};
+  return null;
+ };
  const alignFragment=()=>{
   cancelAnimationFrame(alignFrame);
   const target=fragmentTarget();
-  const doc=target?.closest('article.document');
-  const heading=target===doc?doc?.querySelector('h1'):target?.matches('h2,h3,h4,h5,h6')?target:null;
-  if(!doc||!heading)return;
+  const anchor=fragmentAnchor(target);
+  if(!anchor?.element)return;
   // Align after the compact index and localized notice have settled, not before native fragment scrolling.
   alignFrame=requestAnimationFrame(()=>{alignFrame=requestAnimationFrame(()=>{
-   if(fragmentTarget()!==target||!heading.getClientRects().length)return;
-   heading.tabIndex=-1;
-   heading.focus({preventScroll:true});
-   const gap=16;
-   const top=window.scrollY+heading.getBoundingClientRect().top-stickyBar.getBoundingClientRect().bottom-gap;
-   window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+   if(fragmentTarget()!==target)return;
+   alignToHeader(anchor.element,{focus:anchor.focus});
   });});
  };
  document.querySelector('.skip').addEventListener('click',(event)=>{
@@ -2789,9 +2818,8 @@ requirement. Check stability across multiple runs on real devices.</p>
   const heading=doc?.querySelector('h1');
   if(!heading)return;
   event.preventDefault();
-  heading.tabIndex=-1;
-  heading.focus({preventScroll:true});
-  doc.scrollIntoView({block:'start',behavior:'instant'});
+  cancelAnimationFrame(alignFrame);
+  alignToHeader(heading,{focus:true});
  });
  const setRailOpen=open=>{
   if(rail.open===open)return;
