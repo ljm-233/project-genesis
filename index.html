@@ -8,7 +8,7 @@
 <title>创世计划 · Project Genesis | 视觉世界模型</title>
 <link rel="icon" href="data:,">
 <script src="./theme.js?v=1"></script><link rel="stylesheet" href="./theme.css?v=1">
-<link rel="stylesheet" href="./genesis-home.css?v=evidence2">
+<link rel="stylesheet" href="./genesis-home.css?v=evidence3">
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <link rel="stylesheet" href="./site-flow.css?v=site2">
 <script src="./site-flow.js?v=site2" defer></script>
@@ -24,7 +24,7 @@
       <p class="kicker">PROJECT GENESIS / 视觉世界模型</p>
       <h1 id="hero-zh">让模型从画面里学会预测</h1>
       <p class="home-lead">创世计划从一个受控的小球实验开始：给模型看过去的画面，让它预测下一刻，再检查它能把运动推演多远。先看公开证据，再进实验台或教材。</p>
-      <div class="home-actions"><a class="home-cta home-cta-primary" data-journey href="./research/#timeline-zh">查看实测结果 <span aria-hidden="true">→</span></a><a class="home-cta" data-journey href="./demo/sandbox/#sandbox-zh">打开物理实验台</a><a class="home-cta" data-journey href="./demo/#demo-zh">看双帧教学</a></div>
+      <div class="home-actions"><a class="home-cta home-cta-primary" data-journey href="./research/#timeline-zh">查看实测结果 <span aria-hidden="true">→</span></a><a class="home-cta home-cta-secondary" data-journey href="./demo/sandbox/#sandbox-zh">打开物理实验台</a><a class="home-cta home-cta-secondary" data-journey href="./demo/#demo-zh">看双帧教学</a></div>
       <dl class="home-facts">
         <div><dt>当前研究范围</dt><dd>匀速小球 · 无外力 / 无碰撞</dd></div>
         <div><dt>证据分层</dt><dd>V1–V4 正式实验 · V4.2 冻结诊断 · V5 设计快照</dd></div>
@@ -44,28 +44,56 @@
       <figcaption>数据来自研究页已公开的 V4.2 冻结诊断；不是正式考试，也不是新训练。 <a href="./research/#finding-zh">查看完整说明与条件 →</a></figcaption>
     </figure>
   </header>
-  <ul class="home-routes">
-    <li class="home-route-primary"><p class="kicker">01 / 查验证据</p><h2><a data-journey href="./research/#timeline-zh">先看实测结果 <span aria-hidden="true">↗</span></a></h2><p>按版本区分正式实验、冻结诊断和设计快照；先看哪些结果通过了预注册门槛，再读诊断解释。</p></li>
-    <li><p class="kicker">02 / 动手实验</p><h2><a data-journey href="./demo/sandbox/#sandbox-zh">打开物理实验台 <span aria-hidden="true">↗</span></a></h2><p>自己设定初始条件、施力和墙面，再固定一组条件做对照。实验台按已知规则计算，不运行模型。</p></li>
-    <li><p class="kicker">03 / 了解原理</p><h2><a class="anchor" id="lab-grid-zh" data-journey href="./demo/#demo-zh">看双帧教学演示 <span aria-hidden="true">↗</span></a></h2><p>跟着五个检查点，看小偏差怎样累积。这里的轨迹是教学示意，不是实验数据。</p></li>
-  </ul>
-  <section class="home-section anchor" id="results-zh" aria-labelledby="diag-zh">
-    <p class="kicker">FORMAL SCOPE</p><h2 class="anchor" id="diag-zh">单步准确，不等于能连续推演</h2>
-    <p>在 V1 的受控场景里，五个种子都通过了第一步；接下来不给真实画面，模型必须用自己的预测继续推演，误差随步数增长。后来实验把自主预测、额外观测干预和无效输出分别记录。</p>
-    <div class="home-stat-row" role="list" aria-label="V1 正式实验平均坐标误差">
-      <div role="listitem"><strong>0.001 m</strong><span>第一步</span></div><div role="listitem"><strong>0.519 m</strong><span>第二步</span></div><div role="listitem"><strong>1.889 m</strong><span>第五步</span></div>
+
+  <nav class="home-index" aria-label="本页证据路径">
+    <div class="home-index-head">
+      <div>
+        <p class="kicker">EVIDENCE LAYERS</p>
+        <h2 class="home-index-title">按证据层级继续读</h2>
+      </div>
+      <p class="home-index-hint">从首屏的冻结诊断继续：先看正式记录，再看范围限定，最后查设计与复现。</p>
     </div>
-    <a href="./research/#finding-zh" data-journey>查看正式记录和公开样例诊断 <span aria-hidden="true">→</span></a>
-  </section>
-  <section class="home-section anchor" id="experiment-01-zh" aria-labelledby="scope-zh">
-    <p class="kicker">RESEARCH SCOPE</p><h2 class="anchor" id="scope-zh">现在实际在研究什么？</h2>
-    <p>先只研究无外力、无碰撞的匀速小球。模型从灰度历史画面学习，不直接读取坐标和速度；冻结后再用读出器把预测特征转成可评分的球心。当前结果不能证明模型会处理重力、碰撞或规划。</p>
-  </section>
-  <section class="home-section anchor" id="reproduce-zh" aria-labelledby="source-zh">
-    <p class="kicker">OPEN NOTEBOOK</p><h2 class="anchor" id="source-zh">设计、教材和复现</h2>
-    <p>在站内阅读研究协议和创世教材；旧坐标实验与 8×8 原型保存在文档归档中，不与当前视觉成绩混算。</p>
-    <a href="./docs/#docs-zh" data-journey>打开站内文档 <span aria-hidden="true">→</span></a><a href="./docs/#archive-zh" data-journey>查看历史归档 <span aria-hidden="true">→</span></a>
-  </section>
+    <ol class="home-index-list">
+      <li><a href="#results-zh"><span class="home-index-label">正式记录</span><span class="home-index-desc">第一步准确，不等于能连续推演</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
+      <li><a href="#experiment-01-zh"><span class="home-index-label">当前研究范围</span><span class="home-index-desc">限定在无外力、无碰撞的匀速小球</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
+      <li><a href="#reproduce-zh"><span class="home-index-label">设计与复现</span><span class="home-index-desc">站内文档、研究协议和历史归档</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
+    </ol>
+  </nav>
+
+  <div class="home-layers">
+    <section class="home-section home-layer home-layer-primary anchor" id="results-zh" aria-labelledby="diag-zh">
+      <div class="home-layer-head"><p class="kicker">FORMAL SCOPE</p><span class="home-tag">正式记录</span></div>
+      <h2 class="anchor" id="diag-zh">单步准确，不等于能连续推演</h2>
+      <p>在 V1 的受控场景里，五个种子都通过了第一步；接下来不给真实画面，模型必须用自己的预测继续推演，误差随步数增长。后来实验把自主预测、额外观测干预和无效输出分别记录。</p>
+      <div class="home-stat-row" role="list" aria-label="V1 正式实验平均坐标误差">
+        <div role="listitem"><strong>0.001 m</strong><span>第一步</span></div><div role="listitem"><strong>0.519 m</strong><span>第二步</span></div><div role="listitem"><strong>1.889 m</strong><span>第五步</span></div>
+      </div>
+      <div class="home-layer-actions"><a href="./research/#finding-zh" data-journey>查看正式记录和公开样例诊断 <span aria-hidden="true">→</span></a></div>
+    </section>
+    <section class="home-section home-layer anchor" id="experiment-01-zh" aria-labelledby="scope-zh">
+      <div class="home-layer-head"><p class="kicker">RESEARCH SCOPE</p><span class="home-tag">范围与限制</span></div>
+      <h2 class="anchor" id="scope-zh">现在实际在研究什么？</h2>
+      <p>先只研究无外力、无碰撞的匀速小球。模型从灰度历史画面学习，不直接读取坐标和速度；冻结后再用读出器把预测特征转成可评分的球心。当前结果不能证明模型会处理重力、碰撞或规划。</p>
+    </section>
+    <section class="home-section home-layer anchor" id="reproduce-zh" aria-labelledby="source-zh">
+      <div class="home-layer-head"><p class="kicker">OPEN NOTEBOOK</p><span class="home-tag">设计与复现</span></div>
+      <h2 class="anchor" id="source-zh">设计、教材和复现</h2>
+      <p>在站内阅读研究协议和创世教材；旧坐标实验与 8×8 原型保存在文档归档中，不与当前视觉成绩混算。</p>
+      <div class="home-layer-actions"><a href="./docs/#docs-zh" data-journey>打开站内文档 <span aria-hidden="true">→</span></a><a href="./docs/#archive-zh" data-journey>查看历史归档 <span aria-hidden="true">→</span></a></div>
+    </section>
+  </div>
+
+  <div class="home-next">
+    <div class="home-next-head">
+      <p class="kicker">NEXT STEPS</p>
+      <h2>从证据进入实验或教学</h2>
+    </div>
+    <ul class="home-routes">
+      <li class="home-route home-route-primary"><p class="kicker">01 / 查验证据</p><h2><a data-journey href="./research/#timeline-zh">先看实测结果 <span aria-hidden="true">↗</span></a></h2><p>按版本区分正式实验、冻结诊断和设计快照；先看哪些结果通过了预注册门槛，再读诊断解释。</p></li>
+      <li class="home-route"><p class="kicker">02 / 动手实验</p><h2><a data-journey href="./demo/sandbox/#sandbox-zh">打开物理实验台 <span aria-hidden="true">↗</span></a></h2><p>自己设定初始条件、施力和墙面，再固定一组条件做对照。实验台按已知规则计算，不运行模型。</p></li>
+      <li class="home-route"><p class="kicker">03 / 了解原理</p><h2><a class="anchor" id="lab-grid-zh" data-journey href="./demo/#demo-zh">看双帧教学演示 <span aria-hidden="true">↗</span></a></h2><p>跟着五个检查点，看小偏差怎样累积。这里的轨迹是教学示意，不是实验数据。</p></li>
+    </ul>
+  </div>
 </article>
 <article lang="en" id="main-en" class="anchor home-edition" tabindex="-1">
   <header class="home-hero" aria-labelledby="hero-en">
@@ -73,7 +101,7 @@
       <p class="kicker">PROJECT GENESIS / VISUAL WORLD MODEL</p>
       <h1 id="hero-en">Learning to predict from images</h1>
       <p class="home-lead">Project Genesis starts with a controlled ball experiment: show the model past frames, ask it what comes next, and check how far it can roll the motion forward. Start with public evidence, then try the lab or the tutorial.</p>
-      <div class="home-actions"><a class="home-cta home-cta-primary" data-journey href="./research/#timeline-en">View measured results <span aria-hidden="true">→</span></a><a class="home-cta" data-journey href="./demo/sandbox/#sandbox-en">Open the physics lab</a><a class="home-cta" data-journey href="./demo/#demo-en">Explore the two-frame tutorial</a></div>
+      <div class="home-actions"><a class="home-cta home-cta-primary" data-journey href="./research/#timeline-en">View measured results <span aria-hidden="true">→</span></a><a class="home-cta home-cta-secondary" data-journey href="./demo/sandbox/#sandbox-en">Open the physics lab</a><a class="home-cta home-cta-secondary" data-journey href="./demo/#demo-en">Explore the two-frame tutorial</a></div>
       <dl class="home-facts">
         <div><dt>Current scope</dt><dd>Constant-velocity ball · no forces / no collisions</dd></div>
         <div><dt>Evidence layers</dt><dd>V1–V4 formal runs · V4.2 frozen diagnosis · V5 design snapshot</dd></div>
@@ -93,28 +121,56 @@
       <figcaption>Data from the public V4.2 frozen diagnosis already on the research page; it is not a formal exam or new training. <a href="./research/#finding-en">Read the full conditions →</a></figcaption>
     </figure>
   </header>
-  <ul class="home-routes">
-    <li class="home-route-primary"><p class="kicker">01 / Read the evidence</p><h2><a data-journey href="./research/#timeline-en">View measured results <span aria-hidden="true">↗</span></a></h2><p>Separate formal runs, frozen diagnostics, and design snapshots by version; see which results met preregistered gates before reading the diagnosis.</p></li>
-    <li><p class="kicker">02 / Try an experiment</p><h2><a data-journey href="./demo/sandbox/#sandbox-en">Open the physics lab <span aria-hidden="true">↗</span></a></h2><p>Set initial conditions, forces and walls, then pin one setup for comparison. The lab uses known rules, not a learned model.</p></li>
-    <li><p class="kicker">03 / Learn the idea</p><h2><a class="anchor" id="lab-grid-en" data-journey href="./demo/#demo-en">Explore the two-frame tutorial <span aria-hidden="true">↗</span></a></h2><p>Use five checkpoints to see how small errors can compound. The trajectories are illustrations, not experimental data.</p></li>
-  </ul>
-  <section class="home-section anchor" id="results-en" aria-labelledby="diag-en">
-    <p class="kicker">FORMAL SCOPE</p><h2 class="anchor" id="diag-en">An accurate first step does not guarantee a stable rollout</h2>
-    <p>All five seeds passed the first step in the controlled V1 setting. When the model had to roll forward on its own predictions without new true frames, error grew over time. Later experiments report autonomous predictions, extra-observation interventions, and invalid outputs separately.</p>
-    <div class="home-stat-row" role="list" aria-label="V1 formal mean coordinate error">
-      <div role="listitem"><strong>0.001 m</strong><span>Step one</span></div><div role="listitem"><strong>0.519 m</strong><span>Step two</span></div><div role="listitem"><strong>1.889 m</strong><span>Step five</span></div>
+
+  <nav class="home-index" aria-label="Evidence path on this page">
+    <div class="home-index-head">
+      <div>
+        <p class="kicker">EVIDENCE LAYERS</p>
+        <h2 class="home-index-title">Continue by evidence layer</h2>
+      </div>
+      <p class="home-index-hint">Continue from the frozen diagnosis above: formal record first, then scope and limits, then design and replication.</p>
     </div>
-    <a href="./research/#finding-en" data-journey>See formal results and public diagnostics <span aria-hidden="true">→</span></a>
-  </section>
-  <section class="home-section anchor" id="experiment-01-en" aria-labelledby="scope-en">
-    <p class="kicker">RESEARCH SCOPE</p><h2 class="anchor" id="scope-en">What are we testing now?</h2>
-    <p>We start with a ball moving at constant velocity, with no external forces or collisions. The model learns from grayscale frame history without direct access to coordinates or velocity. After training, a frozen-model readout maps predicted features to ball centers. Current results do not establish competence with gravity, collisions, or planning.</p>
-  </section>
-  <section class="home-section anchor" id="reproduce-en" aria-labelledby="source-en">
-    <p class="kicker">OPEN NOTEBOOK</p><h2 class="anchor" id="source-en">Design, textbook and replication</h2>
-    <p>Read research protocols and the Genesis textbook on this site. The old coordinate experiment and 8×8 prototype are kept in the documentation archive and are not mixed with current visual results.</p>
-    <a href="./docs/#docs-en" data-journey>Browse on-site documentation <span aria-hidden="true">→</span></a><a href="./docs/#archive-en" data-journey>View the archive <span aria-hidden="true">→</span></a>
-  </section>
+    <ol class="home-index-list">
+      <li><a href="#results-en"><span class="home-index-label">Formal record</span><span class="home-index-desc">An accurate first step does not guarantee a stable rollout</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
+      <li><a href="#experiment-01-en"><span class="home-index-label">Current research scope</span><span class="home-index-desc">Constant-velocity balls with no forces or collisions</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
+      <li><a href="#reproduce-en"><span class="home-index-label">Design and replication</span><span class="home-index-desc">On-site documentation, research protocols and archive</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
+    </ol>
+  </nav>
+
+  <div class="home-layers">
+    <section class="home-section home-layer home-layer-primary anchor" id="results-en" aria-labelledby="diag-en">
+      <div class="home-layer-head"><p class="kicker">FORMAL SCOPE</p><span class="home-tag">Formal record</span></div>
+      <h2 class="anchor" id="diag-en">An accurate first step does not guarantee a stable rollout</h2>
+      <p>All five seeds passed the first step in the controlled V1 setting. When the model had to roll forward on its own predictions without new true frames, error grew over time. Later experiments report autonomous predictions, extra-observation interventions, and invalid outputs separately.</p>
+      <div class="home-stat-row" role="list" aria-label="V1 formal mean coordinate error">
+        <div role="listitem"><strong>0.001 m</strong><span>Step one</span></div><div role="listitem"><strong>0.519 m</strong><span>Step two</span></div><div role="listitem"><strong>1.889 m</strong><span>Step five</span></div>
+      </div>
+      <div class="home-layer-actions"><a href="./research/#finding-en" data-journey>See formal results and public diagnostics <span aria-hidden="true">→</span></a></div>
+    </section>
+    <section class="home-section home-layer anchor" id="experiment-01-en" aria-labelledby="scope-en">
+      <div class="home-layer-head"><p class="kicker">RESEARCH SCOPE</p><span class="home-tag">Scope and limits</span></div>
+      <h2 class="anchor" id="scope-en">What are we testing now?</h2>
+      <p>We start with a ball moving at constant velocity, with no external forces or collisions. The model learns from grayscale frame history without direct access to coordinates or velocity. After training, a frozen-model readout maps predicted features to ball centers. Current results do not establish competence with gravity, collisions, or planning.</p>
+    </section>
+    <section class="home-section home-layer anchor" id="reproduce-en" aria-labelledby="source-en">
+      <div class="home-layer-head"><p class="kicker">OPEN NOTEBOOK</p><span class="home-tag">Design and replication</span></div>
+      <h2 class="anchor" id="source-en">Design, textbook and replication</h2>
+      <p>Read research protocols and the Genesis textbook on this site. The old coordinate experiment and 8×8 prototype are kept in the documentation archive and are not mixed with current visual results.</p>
+      <div class="home-layer-actions"><a href="./docs/#docs-en" data-journey>Browse on-site documentation <span aria-hidden="true">→</span></a><a href="./docs/#archive-en" data-journey>View the archive <span aria-hidden="true">→</span></a></div>
+    </section>
+  </div>
+
+  <div class="home-next">
+    <div class="home-next-head">
+      <p class="kicker">NEXT STEPS</p>
+      <h2>From evidence to experiment or tutorial</h2>
+    </div>
+    <ul class="home-routes">
+      <li class="home-route home-route-primary"><p class="kicker">01 / Read the evidence</p><h2><a data-journey href="./research/#timeline-en">View measured results <span aria-hidden="true">↗</span></a></h2><p>Separate formal runs, frozen diagnostics, and design snapshots by version; see which results met preregistered gates before reading the diagnosis.</p></li>
+      <li class="home-route"><p class="kicker">02 / Try an experiment</p><h2><a data-journey href="./demo/sandbox/#sandbox-en">Open the physics lab <span aria-hidden="true">↗</span></a></h2><p>Set initial conditions, forces and walls, then pin one setup for comparison. The lab uses known rules, not a learned model.</p></li>
+      <li class="home-route"><p class="kicker">03 / Learn the idea</p><h2><a class="anchor" id="lab-grid-en" data-journey href="./demo/#demo-en">Explore the two-frame tutorial <span aria-hidden="true">↗</span></a></h2><p>Use five checkpoints to see how small errors can compound. The trajectories are illustrations, not experimental data.</p></li>
+    </ul>
+  </div>
 </article>
 </main>
 
