@@ -7,6 +7,11 @@
  const motion = matchMedia('(prefers-reduced-motion: reduce)');
  const route = document.querySelector('.pg-header')?.dataset.route;
  const routes = {home:'main',demo:'demo',research:'research',docs:'docs',about:'about',sandbox:'sandbox'};
+ const header = document.querySelector('.pg-header');
+ function syncHeight() {
+   if (!header) return;
+   root.style.setProperty('--pg-header-height', Math.ceil(header.getBoundingClientRect().height)+'px');
+ }
  // Single motion decision shared with theme.js/theme.css/site-flow.css:
  // theme.js writes data-motion="full"|"reduce" from the visitor's explicit
  // setting (full overrides the OS preference); without that attribute, fall
@@ -17,21 +22,36 @@
    if (setting === 'reduce') return true;
    return motion.matches;
  };
+ const hashId = () => {
+   const raw = location.hash.slice(1);
+   if (!raw) return '';
+   try { return decodeURIComponent(raw); } catch { return raw; }
+ };
+ const hashTarget = () => {
+   const id = hashId();
+   return id ? document.getElementById(id) : null;
+ };
  const locale = () => {
-   const target=document.getElementById(location.hash.slice(1));
-   if (/-en$/.test(location.hash)) return 'en';
-   if (/-zh$/.test(location.hash)) return 'zh';
-   return target?.closest('[lang]')?.lang === 'en' ? 'en' : 'zh';
+   const target = hashTarget();
+   if (!target) return 'zh';
+   const lang = target.closest('[lang]')?.getAttribute('lang') || '';
+   if (lang) return lang.toLowerCase().startsWith('en') ? 'en' : 'zh';
+   const id = hashId();
+   if (/-en$/.test(id)) return 'en';
+   if (/-zh$/.test(id)) return 'zh';
+   return 'zh';
  };
  function syncHeader() {
    const lang=locale();
    root.dataset.locale=lang;
    root.lang=lang==='en'?'en':'zh-CN';
+   syncHeight();
    for (const link of document.querySelectorAll('[data-lang-to]')) {
      const to=link.dataset.langTo;
-     const hash=location.hash.slice(1).replace(/-(?:zh|en)$/, '-'+to);
-     const peer=document.getElementById(hash);
-     const target=peer?.closest('[lang]')?.lang?.startsWith(to) ? hash : routes[route]+'-'+to;
+     const base=hashId().replace(/-(?:zh|en)$/, '-'+to);
+     const peer=base?document.getElementById(base):null;
+     const routeBase=routes[route]||'main';
+     const target=peer?.closest('[lang]')?.lang?.toLowerCase().startsWith(to) ? base : routeBase+'-'+to;
      const u=new URL(location.href);u.hash=target;
      link.href=u.pathname+u.search+u.hash;
    }
@@ -50,16 +70,17 @@
      link.href = next.pathname + next.search + next.hash;
    }
  }
- const header = document.querySelector('.pg-header');
  if (header && 'ResizeObserver' in window) {
-   const syncHeight = () => root.style.setProperty('--pg-header-height', Math.ceil(header.getBoundingClientRect().height)+'px');
    new ResizeObserver(syncHeight).observe(header);
    syncHeight();
-   api.syncHeight = syncHeight;
+ } else if (header) {
+   addEventListener('resize', syncHeight);
+   syncHeight();
  }
+ if (header) api.syncHeight = syncHeight;
  let languageMotion;
  const incomingHeading = () => {
-   const target = document.getElementById(location.hash.slice(1));
+   const target = hashTarget();
    if (!target?.closest('main') || !/-(?:zh|en)$/.test(target.id)) return null;
    const heading = target.matches('h1,h2,h3') ? target : target.querySelector('h1,h2,h3');
    return heading?.getClientRects().length ? heading : null;
@@ -69,7 +90,7 @@
  addEventListener('hashchange',syncRoute);
  addEventListener('popstate',syncRoute);
  addEventListener('pageshow',syncRoute);
- addEventListener('genesis:scene-url-changed',syncHeader);
+ addEventListener('genesis:scene-url-changed',syncRoute);
  motion.addEventListener('change',syncMotionPreference);
  // Leave normal link navigation, history, and scrolling to the browser.
  for (const link of document.querySelectorAll('[data-lang-to]')) {
@@ -94,7 +115,30 @@
  for (const [link] of contextLinks) {
    for (const type of ['pointerdown','focus','click','auxclick','contextmenu']) link.addEventListener(type,syncJourney);
  }
- addEventListener('genesis:lab-progress',syncJourney);
+ addEventListener('genesis:lab-progress',syncRoute);
+
+ // Deep links are scrolled natively before deferred scripts measure the sticky
+ // header (and before hidden/animated layout settles). Re-align once on load
+ // using the measured header height and each target's scroll-margin.
+ let initialHashAligned = false;
+ function alignInitialHash() {
+   if (initialHashAligned || !location.hash) return;
+   const target = hashTarget();
+   if (!target || !target.getClientRects().length) return;
+   syncHeight();
+   initialHashAligned = true;
+   try { target.scrollIntoView({block:'start', inline:'nearest', behavior:'instant'}); }
+   catch { target.scrollIntoView(); }
+ }
+ if (document.readyState === 'complete') {
+   alignInitialHash();
+   requestAnimationFrame(alignInitialHash);
+ } else {
+   addEventListener('load', () => {
+     alignInitialHash();
+     requestAnimationFrame(alignInitialHash);
+   }, {once:true});
+ }
 
  // Section/card reveal is progressive enhancement only: nothing is hidden in
  // CSS until this script has added .pg-motion-ready, and every path below
