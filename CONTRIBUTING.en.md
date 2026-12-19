@@ -1,0 +1,36 @@
+# Contributing to Project Genesis
+
+[简体中文](CONTRIBUTING.md) · [Conduct](CODE_OF_CONDUCT.en.md) · [Review](REVIEW.en.md) · [Agents](AGENTS.en.md) · [Licensing](COPYING.en.md)
+
+We welcome small failing examples, replications, negative findings, patches, translations and textbook corrections. Documentation needs no GPU. A reproducible experiment is worth submitting even when its hypothesis fails.
+
+## Start from the right version
+
+Use current main for general fixes. Research branches may depend on an open parent PR. Verify the requested full SHA before creating a separate worktree at that commit. This example is for general documentation. Adjust the branch name and path.
+
+```sh
+git fetch origin main
+git worktree add -b docs/example ../genesis-example origin/main
+cd ../genesis-example
+git rev-parse HEAD
+git status --short --branch
+```
+
+## Validate the change
+
+Run from the repository root. For documentation run the first and last commands. For code add focused regressions and the applicable full suite. See the [CPU workflow](.github/workflows/ci.yml), [requirements](lesson-requirements.txt) and [visual PyTorch workflow](.github/workflows/torch-visual-cpu.yml).
+
+```sh
+python -B -m unittest discover -s tests -p 'test_languages.py' -v
+python -B -m unittest discover -s tests -v
+git diff --check HEAD
+```
+
+Public tests may train small fixtures in temporary directories. Inspect skipped tests and identify missing dependencies. Formal runs require their own authorization and versioned runbook. Keep outputs outside the checkout.
+
+## Make the research reproducible
+
+- Define the question, visible inputs, units, time origin, controls, data isolation, seeds, budget and pass criteria before running. Distinguish exploration from formal decisions. See [experiment protocols](docs/experiments.en.md).
+- Cover new behavior with a minimal regression. Report each seed, valid counts and full denominators. Identify incomparable pairs. Version changes to a locked protocol and preserve earlier conclusions and limitations.
+- Inspect `git diff --cached` and `git status --short`. Submit public material only. Remove personal paths, credentials, private data and per-item records from reports. Document third-party sources, modifications and licensing.
+- Give each PR one primary purpose. Include parent branch, baseline SHA, reproduction commands, results and remaining gaps. Check bilingual navigation. Distinguish implementation, review, hardware validation, experimental success and merge status.

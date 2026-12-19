@@ -1,0 +1,36 @@
+# 参与 Project Genesis
+
+[English](CONTRIBUTING.en.md) · [行为准则](CODE_OF_CONDUCT.md) · [审查清单](REVIEW.md) · [智能体协作](AGENTS.md) · [许可导读](COPYING.md)
+
+欢迎提交最小失败样例、复现记录、负结果、代码、翻译和教材勘误。只修改文档无需 GPU。即使研究假设未通过，也可以提交可复现的实验。
+
+## 从正确的版本开始
+
+通用修复从最新 main 开始。在研实验可能依赖尚未合并的父 PR。先核对任务给出的完整 SHA，再从该提交新建工作树。以下示例用于通用文档，分支名和目录请按任务调整。
+
+```sh
+git fetch origin main
+git worktree add -b docs/example ../genesis-example origin/main
+cd ../genesis-example
+git rev-parse HEAD
+git status --short --branch
+```
+
+## 验证改动
+
+在仓库根目录运行。文档修改运行第一项和最后一项。代码修改增加相关专项和适用的完整测试。CPU 依赖参见 [CI 配置](.github/workflows/ci.yml) 和 [依赖清单](lesson-requirements.txt)。视觉测试所需的 PyTorch 环境见[视觉工作流](.github/workflows/torch-visual-cpu.yml)。
+
+```sh
+python -B -m unittest discover -s tests -p 'test_languages.py' -v
+python -B -m unittest discover -s tests -v
+git diff --check HEAD
+```
+
+公开测试可能使用临时目录进行小规模训练。检查跳过项，注明缺少的依赖。正式实验另按版本手册授权执行。结果目录放在工作树之外。
+
+## 让研究可以复核
+
+- 先写明研究问题、模型可见信息、单位、时间起点、对照、数据隔离、种子、资源预算和通过条件。把探索指标与正式判定分开。详见[实验协议](docs/experiments.md)。
+- 新行为增加最小回归样例。报告逐种子结果、有效数和总数。不能比较的配对单列。改动已锁定协议时另开版本，保留旧结论及其边界。
+- 开 PR 前检查 `git diff --cached` 和 `git status --short`。仅提交可公开内容。清理报告中的机器路径、凭据、私人数据及逐题材料。标明第三方来源、修改和许可。
+- 一个 PR 说明一个主要目的。写明父分支、基线 SHA、复现命令、实际结果和未验证项。检查双语导航。实现提交、审核通过、实机验收、研究门槛和合并状态分别报告。
