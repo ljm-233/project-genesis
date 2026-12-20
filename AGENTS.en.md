@@ -21,3 +21,8 @@ These instructions apply to this repository. Read the task, the experiment proto
 ## One handoff
 
 Give the target branch, full SHA, files, commands, environment, checks and limitations. For local validation, supply one runbook with inputs, outputs, budget, stop conditions and permitted aggregate results. When the same authorization and runbook apply, link them and state only what changed.
+
+## Asynchronous CI and review
+
+- After local checks and an authorized PR creation or update, immediately hand off the PR link, full head SHA, local results and known CI status. Mark queued or running checks as `pending` and skip polling. Mark unconfirmed runs as unverified and list known failures.
+- Review can proceed while CI runs. Before clearing a hardware experiment, verify that review and required CI passed on the same current head SHA. Recheck after each push. Existing testing, authorization and merge requirements still apply.
