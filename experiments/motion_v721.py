@@ -6,6 +6,7 @@ from torch.nn import functional as F
 
 from experiments import motion_v710 as old
 from experiments import motion_v714 as fixture
+from experiments import motion_v720 as previous
 from experiments.motion_v710 import require, v7
 
 VERSION = "genesis-motion-v7.2.1"
@@ -170,7 +171,11 @@ def prepare_inputs(case):
     require(n > 0 and n % 2 == 0 and len(case["slow"]) == n, "paired trajectories required")
     require(torch.equal(case["slow"][::2], ~case["slow"][1::2]), "expected speed pairs")
     require(torch.equal(case["noisy_last"][::2], case["noisy_last"][1::2]), "unpaired noise")
+    require(torch.equal(clean[:, -1:], previous.correct_last(clean[:, -1:])),
+            "clean median control changed")
     units = {seed: fixture._noise_unit(n, seed) for seed in RULES["new_noise_seeds"]}
+    for unit in units.values():
+        require(torch.equal(unit[::2], unit[1::2]), "unpaired new noise")
     constant_last = old.camera(clean[:, 5], RULES["constant_jitter"])
     require(torch.equal(constant_last[::2], constant_last[1::2]), "unpaired constant control")
     stats = {}
@@ -229,6 +234,8 @@ def _process_prediction(model, probe, energy, z, h, case, sl, bucket,
     xy = xy.reshape(batch, 8, 2)
     valid = xy.isfinite().all(-1)
     require(bool((valid | xy.isnan().all(-1)).all()), "malformed rejection coordinates")
+    reject_any = torch.stack([flags[key].reshape(batch, 8) for key in REJECT_KEYS]).any(0)
+    require(torch.equal(valid, ~reject_any), "rejection flags do not match coordinates")
     xy_cpu = xy.detach().double().cpu()
     target = torch.stack([case["targets"][j][sl].to(torch.float64) for j in range(8)], 1)
     valid = xy_cpu.isfinite().all(-1)
@@ -240,20 +247,14 @@ def _process_prediction(model, probe, energy, z, h, case, sl, bucket,
         bucket["reject"][key].append(flags[key].detach().cpu().bool().reshape(batch, 8))
     if aux:
         e_rms = rms_last(consistency_residual(model, z)).cpu()
+        require(bool(torch.isfinite(e_rms).all()), "nonfinite consistency residual")
         bucket["e"].append(e_rms)
         require(h0 is not None, "H0 residual required")
         bucket["h0"].append(h0.detach().cpu())
     if raw:
-        r = z[:, :, :4]
-        lower_frac = (r < 0).double().flatten(2).mean(2)
-        upper_frac = (r > 1).double().flatten(2).mean(2)
-        lower_mag = (-r).clamp_min(0)
-        upper_mag = (r-1).clamp_min(0)
-        excess = r-r.clamp(0, 1)
-        values = torch.stack((lower_frac, upper_frac,
-                              rms_last(lower_mag), rms_last(upper_mag),
-                              rms_last(excess)), -1)
-        bucket["raw"].append(values.cpu())
+        values = raw_metrics(z).cpu()
+        require(bool(torch.isfinite(values).all()), "nonfinite raw-channel metric")
+        bucket["raw"].append(values)
 
 
 def _concat(bucket):
@@ -526,26 +527,30 @@ def _summarize_probes(arrays, scores, slow):
     return out
 
 
-def _noise_recheck(clear_hits, clear_valid, rep_arrays, slow):
+def _noise_recheck(clear_hits, clear_valid, noisy_a, rep_arrays, slow):
     new_names = [f"noise_{seed}" for seed in RULES["new_noise_seeds"]]
-    per_condition = {}
-    for name in [*new_names, "constant_003"]:
-        arr = rep_arrays[name]
-        per_condition[name] = {}
+
+    def condition_summary(arr):
+        out = {}
         for step_label, idx in (("6", 5), ("8", 7)):
-            per_condition[name][step_label] = {}
+            out[step_label] = {}
             for speed_name, select in (("overall", torch.ones(len(slow), dtype=torch.bool)),
                                        ("slow", slow), ("fast", ~slow)):
                 c = clear_hits[select, idx]
                 h = arr["hits"][select, idx]
                 v = arr["valid"][select, idx]
                 cv = clear_valid[select, idx]
-                per_condition[name][step_label][speed_name] = dict(
+                out[step_label][speed_name] = dict(
                     gained=int((h & ~c).sum()),
                     lost=int((c & ~h).sum()),
                     net=int(h.sum()-c.sum()),
                     valid_change=int(v.sum()-cv.sum()),
                 )
+        return out
+
+    per_condition = {name: condition_summary(rep_arrays[name])
+                     for name in [*new_names, "constant_003"]}
+    historical = condition_summary(noisy_a)
     hist = {}
     for step_label, idx in (("6", 5), ("8", 7)):
         k = sum(rep_arrays[name]["hits"][:, idx].long() for name in new_names)
@@ -562,13 +567,29 @@ def _noise_recheck(clear_hits, clear_valid, rep_arrays, slow):
                 base = select & mask
                 hist[step_label][speed_name][key] = [
                     int((base & (k == j)).sum()) for j in range(4)]
-    return dict(per_condition=per_condition, histograms=hist)
+    return dict(per_condition=per_condition, historical_715_reference=historical,
+                histograms=hist)
 
 
-def _append_true_gap(model, z, true_z, bucket):
+def raw_metrics(z):
+    r = z[:, :, :4]
+    lower_frac = (r < 0).double().flatten(2).mean(2)
+    upper_frac = (r > 1).double().flatten(2).mean(2)
+    lower_mag = (-r).clamp_min(0)
+    upper_mag = (r-1).clamp_min(0)
+    excess = r-r.clamp(0, 1)
+    return torch.stack((lower_frac, upper_frac, rms_last(lower_mag),
+                        rms_last(upper_mag), rms_last(excess)), -1)
+
+
+def _append_true_gap(z, true_z, bucket):
     require(bool(torch.isfinite(true_z).all()), "nonfinite true future encoding")
-    bucket["true_r"].append(rms_last(z[:, :, :4]-true_z[:, :, :4]).cpu())
-    bucket["true_l"].append(rms_last(z[:, :, 4:]-true_z[:, :, 4:]).cpu())
+    true_r = rms_last(z[:, :, :4]-true_z[:, :, :4]).cpu()
+    true_l = rms_last(z[:, :, 4:]-true_z[:, :, 4:]).cpu()
+    require(bool(torch.isfinite(true_r).all() and torch.isfinite(true_l).all()),
+            "nonfinite true-future deviation")
+    bucket["true_r"].append(true_r)
+    bucket["true_l"].append(true_l)
 
 
 def anchor_counts(result):
@@ -634,7 +655,7 @@ def evaluate(model, probe, case, prepared=None):
             future = case["future_frames"][sl].to(device, dtype=torch.float32)
             true_z = torch.stack([model._encode(future[:, j]) for j in range(8)], 1)
             for arm in MAIN_ARMS:
-                _append_true_gap(model, main_z[arm], true_z, buckets[cond, arm])
+                _append_true_gap(main_z[arm], true_z, buckets[cond, arm])
             del main_z, z_a, h_a
         for cond in REPLICATION_CONDITIONS:
             x = history(case, cond, prep, sl).to(device)
@@ -678,6 +699,7 @@ def evaluate(model, probe, case, prepared=None):
     for cond in ("clean", "noisy"):
         aux[cond] = {arm: _summarize_aux(arrays[cond, arm], slow) for arm in MAIN_ARMS}
     noise = _noise_recheck(arrays["clean", "A"]["hits"], arrays["clean", "A"]["valid"],
+                           arrays["noisy", "A"],
                            {cond: arrays["rep", cond] for cond in REPLICATION_CONDITIONS}, slow)
     result = {
         "noise_stats": prep["stats"],

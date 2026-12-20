@@ -128,8 +128,15 @@ def self_test(device="cpu"):
     replaced = dict(case)
     replaced["future_frames"] = torch.zeros_like(case["future_frames"])
     result_replaced = study.evaluate(model, probe, replaced, prepared=prep)
-    require(result["scores"] == result_replaced["scores"],
-            "future replacement changed predictions")
+    for key in ("scores", "main", "sign", "probes", "qj", "noise_recheck", "anchors"):
+        require(result[key] == result_replaced[key],
+                f"future replacement changed {key}")
+    for cond in ("clean", "noisy"):
+        for arm in study.MAIN_ARMS:
+            require(result["aux"][cond][arm]["e"] == result_replaced["aux"][cond][arm]["e"]
+                    and result["aux"][cond][arm]["hit_transitions"]
+                    == result_replaced["aux"][cond][arm]["hit_transitions"],
+                    "future replacement changed auxiliary prediction statistics")
     require(result["main"]["damage"]["sum_check"], "interaction formula")
     # Threshold and seed-count boundaries.
     require(study.main_assess_counts(100, 81, 95, 84)["votes"]["update"] is False,
@@ -138,6 +145,18 @@ def self_test(device="cpu"):
             "15-pair boundary")
     require(study.main_assess_counts(100, 79, 95, 84)["votes"]["update"] is True,
             "16-pair boundary")
+    require(study.main_assess_counts(100, 80, 95, 86)["votes"]["update"] is False,
+            "a-c 14-pair boundary")
+    require(study.main_assess_counts(100, 80, 95, 85)["votes"]["update"] is True,
+            "a-c 15-pair boundary")
+    require(study.main_assess_counts(100, 101, 95, 84)["votes"]["update"] is False,
+            "negative a-u boundary")
+    require(study.main_assess_counts(100, 100, 105, 84)["votes"]["base"] is False,
+            "negative a-p boundary")
+    require(study.main_assess_counts(100, 94, 80, 84)["votes"]["base"] is False,
+            "base 14-pair boundary")
+    require(study.main_assess_counts(100, 95, 80, 84)["votes"]["base"] is True,
+            "base 15-pair boundary")
     require(study.main_assess_counts(100, 50, 50, 14)["strong_interaction"] is False,
             "14-pair interaction boundary")
     require(study.main_assess_counts(100, 50, 50, 15)["strong_interaction"] is True,
@@ -149,10 +168,27 @@ def self_test(device="cpu"):
     require(study.main_screen(rows)["follow_up"]["update"] is False, "3/5 boundary")
     rows[3]["main"]["direction"] = "update"
     require(study.main_screen(rows)["follow_up"]["update"] is True, "4/5 boundary")
+    strong_rows = [dict(seed=i, main=dict(direction="unresolved",
+                                          strong_interaction=i <= 3)) for i in range(1, 6)]
+    require(study.main_screen(strong_rows)["strong_interaction"]["joint_follow_up"] is False,
+            "3/5 interaction boundary")
+    strong_rows[3]["main"]["strong_interaction"] = True
+    require(study.main_screen(strong_rows)["strong_interaction"]["joint_follow_up"] is True,
+            "4/5 interaction boundary")
     probe_rows = [dict(seed=i, qj=dict(forward=i <= 3, reverse=False)) for i in range(1, 6)]
     require(study.qj_screen(probe_rows)["forward"]["follow_up"] is False, "3/5 probe boundary")
     probe_rows[3]["qj"]["forward"] = True
     require(study.qj_screen(probe_rows)["forward"]["follow_up"] is True, "4/5 probe boundary")
+    require(study.qj_assess_counts(115, 100, 86)["forward"] is False, "J 14-pair boundary")
+    require(study.qj_assess_counts(115, 100, 85)["forward"] is True, "J 15-pair boundary")
+    require(study.qj_assess_counts(86, 100, 115)["reverse"] is False, "Q 14-pair reverse boundary")
+    require(study.qj_assess_counts(85, 100, 115)["reverse"] is True, "Q 15-pair reverse boundary")
+    reverse_rows = [dict(seed=i, qj=dict(forward=False, reverse=i <= 3)) for i in range(1, 6)]
+    require(study.qj_screen(reverse_rows)["reverse"]["follow_up"] is False,
+            "3/5 reverse probe boundary")
+    reverse_rows[3]["qj"]["reverse"] = True
+    require(study.qj_screen(reverse_rows)["reverse"]["follow_up"] is True,
+            "4/5 reverse probe boundary")
     _synthetic_summary_checks()
     return dict(environment=env, reference_match=True, h1_match=True, h2_identity=True,
                 p_first_h3=True, fork_prefix=True, non_mutating=True,
@@ -185,6 +221,9 @@ def check_anchors(rows):
 def run(args):
     start = perf_counter()
     out = args.out
+    require(args.device == "cuda", "formal run requires CUDA; no CPU fallback")
+    require(bool(getattr(args, "execute_diagnostic", False)),
+            "--execute-diagnostic is required for formal run")
     require(not out.exists() and not out.is_symlink() and out.parent.is_dir()
             and all(not out.resolve().is_relative_to(p.resolve())
                     for p in (args.root, args.pins, REPO)),
@@ -266,7 +305,8 @@ def run(args):
     )
     digest = save(out/"summary.json", summary)
     return dict(protocol_sha256=pin, summary_sha256=digest,
-                main_screen=main_screen, qj_screen=qj_screen)
+                main_screen=main_screen, qj_screen=qj_screen,
+                stage_wall_s=stage_wall_s, cuda_peak_bytes=memory, exit_code=0)
 
 
 def main(argv=None):
@@ -278,7 +318,7 @@ def main(argv=None):
     for key in ("root", "pins", "out"):
         diag.add_argument("--"+key, type=Path, required=True)
     diag.add_argument("--commit", required=True)
-    diag.add_argument("--device", required=True, choices=("cpu", "cuda"))
+    diag.add_argument("--device", required=True, choices=("cuda",))
     diag.add_argument("--execute-diagnostic", required=True, action="store_true")
     args = parser.parse_args(argv)
     result = run(args) if args.stage == "run" else self_test(getattr(args, "device", "cpu"))

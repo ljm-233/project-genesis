@@ -109,6 +109,17 @@ class ConsistencyScreen(unittest.TestCase):
         self.assertTrue(torch.equal(lower[:, :4], z[:, :4].clamp_min(0)))
         self.assertTrue(torch.equal(upper[:, :4], z[:, :4].clamp_max(1)))
         self.assertFalse(torch.equal(lower, upper))
+        raw_z = torch.zeros(1, 8, 16, 2, 2)
+        raw_z[0, :, 0] = -2.0
+        raw_z[0, :, 1] = 0.5
+        raw_z[0, :, 2] = 2.0
+        raw_z[0, :, 3] = 0.0
+        metrics = study.raw_metrics(raw_z)
+        self.assertEqual(tuple(metrics.shape), (1, 8, 5))
+        values = metrics[0, 0].tolist()
+        expected = [0.25, 0.25, 1.0, 0.5, (20.0/16.0)**0.5]
+        for got, want in zip(values, expected, strict=True):
+            self.assertAlmostEqual(got, want, places=6)
         stats = self.prep["stats"]
         self.assertEqual(set(stats), {"clean", "noisy", "noise_72101", "noise_72102",
                                      "noise_72103", "constant_003"})
@@ -121,6 +132,10 @@ class ConsistencyScreen(unittest.TestCase):
         self.assertTrue(study.main_assess_counts(100, 80, 95, 84)["votes"]["update"])
         self.assertFalse(study.main_assess_counts(100, 81, 95, 84)["votes"]["update"])
         self.assertTrue(study.main_assess_counts(100, 79, 95, 84)["votes"]["update"])
+        self.assertFalse(study.main_assess_counts(100, 80, 95, 86)["votes"]["update"])
+        self.assertTrue(study.main_assess_counts(100, 80, 95, 85)["votes"]["update"])
+        self.assertFalse(study.main_assess_counts(100, 101, 95, 84)["votes"]["update"])
+        self.assertFalse(study.main_assess_counts(100, 100, 105, 84)["votes"]["base"])
         self.assertFalse(study.main_assess_counts(100, 50, 50, 14)["strong_interaction"])
         self.assertTrue(study.main_assess_counts(100, 50, 50, 15)["strong_interaction"])
         self.assertTrue(study.main_assess_counts(100, 50, 50, 16)["strong_interaction"])
@@ -133,13 +148,26 @@ class ConsistencyScreen(unittest.TestCase):
         self.assertFalse(study.main_screen(rows)["follow_up"]["update"])
         rows[3]["main"]["direction"] = "update"
         self.assertTrue(study.main_screen(rows)["follow_up"]["update"])
+        strong_rows = [dict(seed=i, main=dict(direction="unresolved",
+                                              strong_interaction=i <= 3)) for i in range(1, 6)]
+        self.assertFalse(study.main_screen(strong_rows)["strong_interaction"]["joint_follow_up"])
+        strong_rows[3]["main"]["strong_interaction"] = True
+        self.assertTrue(study.main_screen(strong_rows)["strong_interaction"]["joint_follow_up"])
         probe_rows = [dict(seed=i, qj=dict(forward=i <= 3, reverse=False)) for i in range(1, 6)]
         self.assertFalse(study.qj_screen(probe_rows)["forward"]["follow_up"])
         probe_rows[3]["qj"]["forward"] = True
         self.assertTrue(study.qj_screen(probe_rows)["forward"]["follow_up"])
+        reverse_rows = [dict(seed=i, qj=dict(forward=False, reverse=i <= 3))
+                        for i in range(1, 6)]
+        self.assertFalse(study.qj_screen(reverse_rows)["reverse"]["follow_up"])
+        reverse_rows[3]["qj"]["reverse"] = True
+        self.assertTrue(study.qj_screen(reverse_rows)["reverse"]["follow_up"])
         self.assertFalse(study.qj_assess_counts(114, 100, 100)["forward"])
         self.assertTrue(study.qj_assess_counts(115, 100, 85)["forward"])
         self.assertTrue(study.qj_assess_counts(116, 100, 84)["forward"])
+        self.assertFalse(study.qj_assess_counts(115, 100, 86)["forward"])
+        self.assertFalse(study.qj_assess_counts(86, 100, 115)["reverse"])
+        self.assertTrue(study.qj_assess_counts(85, 100, 115)["reverse"])
         self.assertFalse(study.qj_assess_counts(116, 100, 85)["reverse"])
 
     def test_evaluate_structure_and_noise_recheck(self):
@@ -167,6 +195,9 @@ class ConsistencyScreen(unittest.TestCase):
                          set(study.REPLICATION_CONDITIONS))
         for name in study.REPLICATION_CONDITIONS:
             self.assertEqual(set(result["noise_recheck"]["per_condition"][name]), {"6", "8"})
+            self.assertEqual(set(result["noise_recheck"]["per_condition"][name]["6"]),
+                             {"overall", "slow", "fast"})
+        self.assertEqual(set(result["noise_recheck"]["historical_715_reference"]), {"6", "8"})
         hist = result["noise_recheck"]["histograms"]["6"]
         for speed in ("overall", "slow", "fast"):
             for key in ("clear_hit", "clear_valid_miss", "clear_rejection"):
@@ -221,7 +252,7 @@ class ConsistencyScreen(unittest.TestCase):
             root = Path(tmp)
             out = root/"result"
             args = SimpleNamespace(out=out, root=root/"unused", pins=root/"unused-pins",
-                                   device="cpu", commit="mock")
+                                   device="cuda", commit="mock", execute_diagnostic=True)
             calls = {"status": 0}
 
             def call(cmd, **kwargs):
@@ -237,14 +268,23 @@ class ConsistencyScreen(unittest.TestCase):
                   patch.object(study.fixture, "base", return_value={"n": 600}),
                   patch.object(study, "prepare_inputs", return_value={"stats": {}}),
                   patch.object(runner, "archive", return_value=dict.fromkeys(range(1, 6))),
-                  patch.object(runner, "deserialize", return_value=(self.model, ())),
+                  patch.object(runner, "deserialize",
+                               side_effect=lambda _blob: (
+                                   SimpleNamespace(to=lambda _device: None), ())),
                   patch.object(study, "evaluate", return_value=example_result()),
-                  patch.object(runner, "check_anchors", return_value=None)):
+                  patch.object(runner, "check_anchors", return_value=None),
+                  patch.object(runner.torch.cuda, "synchronize", return_value=None),
+                  patch.object(runner.torch.cuda, "reset_peak_memory_stats", return_value=None),
+                  patch.object(runner.torch.cuda, "max_memory_allocated", return_value=0),
+                  patch.object(runner.torch.cuda, "max_memory_reserved", return_value=0)):
                 report = runner.run(args)
                 summary = json.loads((out/"summary.json").read_text())
                 self.assertEqual(summary["protocol_pin"], report["protocol_sha256"])
                 self.assertEqual(len(summary["runs"]), 5)
                 self.assertTrue(summary["main_screen"]["follow_up"]["update"])
+                self.assertIn("stage_wall_s", report)
+                self.assertIn("cuda_peak_bytes", report)
+                self.assertEqual(report["exit_code"], 0)
                 with self.assertRaises(ValueError):
                     runner.run(args)
             self.assertEqual(calls["status"], 1)

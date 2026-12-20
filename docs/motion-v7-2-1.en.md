@@ -32,7 +32,7 @@ z_next = b + model.predict_delta(h_next)
 
 All four arms run on clean and original noisy inputs. U and P input combinations may be out of distribution; interpret comparisons as intervention effects of these two switches, not as evidence that the model encodes velocity.
 
-**Additional localization, clean only.** N removes only negative values (`R.clamp_min(0)`); G removes only excess above 1 (`R.clamp_max(1)`); both act on both paths with the same timing as C. Record negative/upper out-of-range fractions and excess RMS by step, plus double hits `A−N`, `A−G`, `C−N−G+A`. Describe magnitude and task impact separately; a drop after removing one class of values must not be interpreted directly as those values carrying motion information.
+**Additional localization, clean only.** N removes only negative values (`R.clamp_min(0)`); G removes only excess above 1 (`R.clamp_max(1)`); both act on both paths with the same timing as C. Record negative/upper out-of-range fractions and excess RMS by step (per-question RMS then averaged by speed/row), plus double hits `A−N`, `A−G`, `C−N−G+A`. Describe magnitude and task impact separately; a drop after removing one class of values must not be interpreted directly as those values carrying motion information.
 
 ## 3. Main decision: one vote per seed
 
@@ -70,7 +70,7 @@ For each model seed separately report H6/H8 slow/fast same-question hit gains, l
 - Fixed budget: `2 conditions × (4 main arms + 2 one-time probes) + 2 clear sign groups + 4 A replications = 18 paths/seed`, upper bound 54,000 eight-step-window equivalents; reusing the H3 prefix can be less. No automatic budget expansion.
 - Write thresholds and rules to pre-run `protocol.json`, recording code SHA, four old locks, configuration, branch, noise streams, environment and run budget. Use a fresh output directory; independently save and verify the initial digest. Archive only aggregates, per-stage wall time, GPU allocated/reserved peak, exit code and initial SHA-256; no old exams, private weights or per-question public data. Use batch residency and batched reductions; do not keep all branches' full states simultaneously in VRAM.
 - Exactly 300 pairs for double hits; any rejection counts as a miss; 300 questions per speed. Euclidean error ≤0.25 m. Report double, single hits, coverage, rejection reasons and slow/fast groups by seed, condition, arm and H1–H8; MAE/P95 only for full-coverage units. Any non-finite prediction/state/score stops immediately except legal double-NaN rejection coordinates. Missing seed, condition, order, hash change, baseline mismatch or overwrite risk stops.
-- Public self-test verifies A/C match the original V7.2.0 rollout same-device bitwise, all four arms share H1, H2 A=P and U=C share hidden states and learned channels (raw channels may differ), corresponding readout/rejection agree, P can first affect readout at H3, H3 fork prefixes, raw tensors not mutated in place, future replacement does not change predictions, lower and upper bounds are distinct, interaction formulas, 14/15/16-pair and 3/5, 4/5 boundaries, mismatched/tail batches and rejection denominators. Public self-tests do not touch private archives.
+- Public self-tests and tests verify A/C match the original V7.2.0 rollout same-device bitwise, all four arms share H1, H2 A=P and U=C share hidden states and learned channels (raw channels may differ), corresponding readout/rejection agree, P can first affect readout at H3, H3 fork prefixes, raw tensors not mutated in place, future replacement does not change predictions, lower and upper bounds are distinct, interaction formulas, 14/15/16-pair and 3/5, 4/5 boundaries, mismatched/tail batches and rejection denominators. Public self-tests do not touch private archives.
 - In the same CUDA run verify main-group historical anchors: clean H6 A=`[134,196,100,243,143]`, C=`[97,104,44,116,108]`; clean H8 A=`[8,90,17,165,56]`, C=`[0,10,2,0,10]`; noisy H6 A=`[2,12,8,0,63]`, C=`[0,8,2,0,50]` (seeds 1–5). Reuse computed main groups; do not launch a separate control run. These are historical anchor checks, not a claim that every per-question value reproduces.
 
 ### One-shot handoff command chain
@@ -79,7 +79,6 @@ Dot sets `expected` to the full 40-character locked commit SHA from the independ
 
 ```fish
 set py /home/link/trainvenv/bin/python
-set expected <locked-full-sha>
 set work (mktemp -d ~/genesis-v721.XXXXXXXX)
 and test -n "$expected"
 and test (git rev-parse HEAD) = "$expected"
