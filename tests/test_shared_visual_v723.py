@@ -105,11 +105,11 @@ class VisualContractV723(unittest.TestCase):
             self.assertEqual(combined_arrays[condition]["xy"].shape, (26, 8, 2))
             self.assertEqual(tail_arrays[condition]["xy"].shape, (2, 8, 2))
 
-    @unittest.skipUnless(torch.cuda.is_available(), "CUDA not available")
-    def test_cuda_preflight_branches(self):
-        result = runner.preflight("cuda")
+    def test_candidate_preflight_branches(self):
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        result = runner.preflight(device)
         checks = result["checks"]
-        self.assertEqual(checks["device"], "cuda")
+        self.assertEqual(checks["device"], device)
         self.assertEqual(checks["optimizer_updates"], 0)
         self.assertTrue(checks["noisy_backward"])
         self.assertTrue(checks["online_unchanged"])
@@ -654,22 +654,66 @@ class VisualContractV723(unittest.TestCase):
             self.assertEqual(arrays["hits"].shape, (2, 8))
             self.assertEqual(set(arrays["reject"]), set(score.REJECT_KEYS))
 
-    @unittest.skipUnless(torch.cuda.is_available(), "CUDA not available")
-    def test_cpu_cuda_tiny_parity(self):
+    def test_cpu_candidate_tiny_parity(self):
+        device = "cuda" if torch.cuda.is_available() else "cpu"
         from copy import deepcopy
         paths = data.parity_paths()["main"][:4]
         fast_env_cpu = runner.fast.configure_fast("cpu", cpu_threads=1, batch_size=24)
         cpu = score.evaluate_parity_fixture(self.model, self.probe, paths, "cpu", 24)
-        model_cuda = deepcopy(self.model).to("cuda").eval().requires_grad_(False)
-        probe_cuda = tuple(p.to("cuda") for p in self.probe)
-        runner.fast.configure_fast("cuda", cpu_threads=1, batch_size=24)
-        cuda = score.evaluate_parity_fixture(model_cuda, probe_cuda, paths, "cuda", 24)
+        model_candidate = deepcopy(self.model).to(device).eval().requires_grad_(False)
+        probe_candidate = tuple(p.to(device) for p in self.probe)
+        runner.fast.configure_fast(device, cpu_threads=1, batch_size=24)
+        candidate = score.evaluate_parity_fixture(model_candidate, probe_candidate, paths, device, 24)
         for condition in ("clear", "noisy"):
-            compare = runner._compare_arrays(cpu[condition], cuda[condition])
+            compare = runner._compare_arrays(cpu[condition], candidate[condition])
             self.assertTrue(compare["discrete_equal"], condition)
             self.assertLessEqual(compare["coord_max_abs_error"], 1e-4)
         self.assertIn("device", fast_env_cpu)
         torch.set_num_threads(1)
+
+    def test_real_protocol_roundtrip_and_budget(self):
+        cfg = runner.protocol()
+        self.assertEqual(json.loads(json.dumps(cfg)), cfg)
+        self.assertEqual(runner._expected_updates(dict(protocol=cfg)), 40000)
+
+    def test_coordinate_drift_on_two_misses(self):
+        mask = torch.zeros(2, 8, dtype=torch.bool)
+        ref = dict(xy=torch.zeros(2, 8, 2), valid=~mask, hits=mask,
+                   reject={k: mask for k in score.REJECT_KEYS})
+        for axis in (0, 1):
+            trial = deepcopy(ref)
+            trial["xy"][0, 0, axis] += .5
+            self.assertFalse(runner._compare_arrays(ref, trial)["discrete_equal"])
+
+    def test_binding_preserves_original_and_rechecks_sources(self):
+        cfg = dict(runner.protocol(), commit="1"*40, worktree_clean=True)
+        env = dict(device="cuda", torch=str(torch.__version__))
+        original = dict(protocol=runner._original_protocol(cfg), environment=env,
+                        groups=dict(train=[0, 1, 2, 3], calibration=[4], evaluation=[5, 6, 7]))
+        with TemporaryDirectory() as tmp, patch.object(runner, "protocol", return_value=cfg), \
+                patch.object(runner.subprocess, "check_output",
+                             return_value=cfg["commit"]+" "+runner.PREPARED_AT), \
+                patch.object(runner.fast, "configure_fast", return_value=env), \
+                patch.object(data, "draw_groups", side_effect=AssertionError):
+            root = Path(tmp)
+            (root/"locks").mkdir()
+            pin = runner._write_lock(root/"plan.json", original)
+            runner._write_pin(root/"plan.sha256", pin)
+            with self.assertRaises(ValueError):
+                runner.bind_existing(root, "0"*64, cfg["commit"])
+            link = runner.bind_existing(root, pin, cfg["commit"])["plan_pin"]
+            self.assertEqual(runner.read_plan(root, link), dict(original, protocol=cfg))
+            self.assertEqual(runner._read_lock(root/"plan.json", pin), original)
+            with self.assertRaises(ValueError):
+                runner.bind_existing(root, pin, cfg["commit"])
+            changed = deepcopy(cfg)
+            changed["source_files"]["experiments/motion_v723_train.py"] = "0"*64
+            with self.assertRaises(ValueError):
+                runner._rebind(original, changed)
+            with self.assertRaises(ValueError):
+                runner._rebind(original, dict(cfg, rules={}))
+            with self.assertRaises(ValueError):
+                runner.read_plan(root, pin)
 
     def test_lock_refusals_and_micro_runner_chain(self):
         # Small helper locks refuse overwrite and mismatches.

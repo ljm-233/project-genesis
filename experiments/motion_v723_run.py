@@ -86,7 +86,7 @@ def protocol():
     cfg["source_files"] = {
         path.relative_to(REPO).as_posix(): v1.digest(path)
         for path in closure}
-    return cfg
+    return json.loads(json.dumps(cfg, allow_nan=False))
 
 
 def _tensor_digest_update(digest, tensor):
@@ -267,10 +267,74 @@ def prepare(root, env):
     return dict(plan_pin=pin, groups=groups, lock=str(root/"plan.sha256"))
 
 
+PREPARED_AT = "c581de051b421d59fa80523d926574e7323b2114"
+PREPARED_FILES = {
+    "experiments/motion_v723_run.py": "97e94ac6f91ab9c7ab0540d503620ab8b3aa967dbe1bc1dc5dd4ae552a1bde52",
+    "tests/test_shared_visual_v723.py": "6396f6f163c3acd6d0cb036c030bf7ed15a7c5e90ad306acbdeb4d39231ef7ae",
+}
+
+
+def _original_protocol(cfg):
+    return dict(cfg, commit=PREPARED_AT,
+                sources=dict(cfg["sources"], motion_v723_run=PREPARED_FILES[
+                    "experiments/motion_v723_run.py"]),
+                source_files={**cfg["source_files"], **PREPARED_FILES})
+
+
+def _rebind(plan, cfg):
+    require(cfg["worktree_clean"] and cfg["commit"] != PREPARED_AT
+            and set(PREPARED_FILES) <= cfg["source_files"].keys()
+            and plan["protocol"] == _original_protocol(cfg),
+            "unapproved source or protocol change")
+    return dict(plan, protocol=cfg)
+
+
+def bind_existing(root, pin, commit):
+    """Bridge only the untouched pre-training archive. Never draw a split."""
+    require(root.is_dir() and not root.is_symlink()
+            and (root/"locks").is_dir() and not (root/"locks").is_symlink()
+            and not any((root/"locks").iterdir())
+            and {p.name for p in root.iterdir()} == {"plan.json", "plan.sha256", "locks"},
+            "expected an untouched prepare directory")
+    original = _read_lock(root/"plan.json", pin)
+    receipt = root/"plan.sha256"
+    require(not receipt.is_symlink() and receipt.read_text() == f"{pin}  plan.json\n",
+            "original receipt mismatch")
+    cfg = protocol()
+    ancestry = subprocess.check_output(
+        ["git", "rev-list", "--parents", "-n", "1", "HEAD"], cwd=REPO, text=True)
+    require(cfg["commit"] == commit and ancestry.split() == [commit, PREPARED_AT],
+            "expected the audited single repair commit")
+    plan = _rebind(original, cfg)
+    _validate_plan(plan)
+    require(plan["environment"] == fast.configure_fast("cuda", cpu_threads=1, batch_size=BATCH),
+            "original CUDA environment required")
+    link = dict(original_plan_pin=pin, protocol=cfg)
+    digest = _write_lock(root/"binding.json", link)
+    _write_pin(root/"binding.sha256", digest)
+    require(read_plan(root, digest) == plan, "binding readback failed")
+    return dict(original_plan_pin=pin, plan_pin=digest, commit=commit,
+                optimizer_updates=0, formal_split_drawn=False)
+
+
 def read_plan(root, pin):
     require(root.is_dir() and not root.is_symlink(), "invalid archive root")
-    plan = _read_lock(root/"plan.json", pin)
-    require(plan["protocol"] == protocol(), "source, commit or protocol changed")
+    cfg = protocol()
+    if (root/"binding.json").exists() or (root/"binding.sha256").exists():
+        link = _read_lock(root/"binding.json", pin)
+        require(link["protocol"] == cfg, "binding protocol changed")
+        plan = _rebind(_read_lock(root/"plan.json", link["original_plan_pin"]), cfg)
+    else:
+        plan = _read_lock(root/"plan.json", pin)
+        require(plan["protocol"] == cfg, "source, commit or protocol changed")
+    return _validate_plan(plan)
+
+
+def _expected_updates(plan):
+    return sum(plan["protocol"]["budget"][arm]["steps"] for _, arm in train.runs())
+
+
+def _validate_plan(plan):
     require(plan["environment"]["torch"] == str(torch.__version__), "PyTorch changed")
     data.validate_groups(plan["groups"])
     for split, lock in plan.get("split_locks", {}).items():
@@ -403,8 +467,7 @@ def calibrate_all(root, pin, frozen_pin, public_test=False):
     plan = read_plan(root, pin)
     frozen = _read_lock(root/"frozen.json", frozen_pin)
     require(frozen["plan_pin"] == pin, "frozen lock belongs to another plan")
-    expected_updates = sum(plan["protocol"]["budget"][arm]["steps"]
-                           for arm in train.ARMS)
+    expected_updates = _expected_updates(plan)
     require(frozen["optimizer_updates"] == expected_updates,
             "wrong training update count")
     expected_names = {f"{s}-{a}.pt" for s, a in train.runs()}
@@ -462,8 +525,8 @@ def _compare_arrays(cpu, cuda):
     require(bool(torch.isfinite(torch.tensor(err))), "nonfinite parity error")
     double_c = cpu["hits"][::2] & cpu["hits"][1::2]
     double_g = cuda["hits"][::2] & cuda["hits"][1::2]
-    discrete = discrete and torch.equal(double_c, double_g)
-    return dict(discrete_equal=bool(discrete), coord_max_abs_error=float(err),
+    discrete = discrete and err == 0.0 and torch.equal(double_c, double_g)
+    return dict(discrete_equal=bool(discrete), coord_equal=err == 0.0, coord_max_abs_error=float(err),
                 valid_equal=bool(torch.equal(valid_c, valid_g)),
                 hits_equal=bool(torch.equal(cpu["hits"], cuda["hits"])),
                 double_equal=bool(torch.equal(double_c, double_g)),
@@ -482,6 +545,7 @@ def parity_all(root, pin, frozen_pin, calibration_pin, device="cuda", public_tes
     calibration = _read_lock(root/"calibration.json", calibration_pin)
     require(frozen["plan_pin"] == pin and calibration["plan_pin"] == pin
             and calibration["frozen_pin"] == frozen_pin, "lock chain broken")
+    require(frozen["optimizer_updates"] == _expected_updates(plan), "wrong training update count")
     _verify_weights_probes(root, frozen, calibration)
     if device == "cpu":
         require(public_test, "CPU parity is allowed only in explicit public_test mode")
@@ -667,6 +731,7 @@ def score_all(root, pin, frozen_pin, calibration_pin, parity_pin,
             "lock chain broken")
     require(parity.get("ok") is True, "parity did not pass")
     _verify_weights_probes(root, frozen, calibration)
+    require(frozen["optimizer_updates"] == _expected_updates(plan), "wrong training update count")
     _claim(root, "score", pin)
     evaluation_ids = plan["groups"]["evaluation"]
     paths = data.checked(plan, "evaluation")
@@ -700,10 +765,6 @@ def score_all(root, pin, frozen_pin, calibration_pin, parity_pin,
         print(f"scored seed {seed}", file=sys.stderr, flush=True)
     ordered = sorted(runs, key=lambda r: r["seed"])
     verdict = score.verdict([r["comparison"] for r in ordered])
-    expected_updates = sum(plan["protocol"]["budget"][arm]["steps"]
-                           for arm in train.ARMS)
-    require(frozen["optimizer_updates"] == expected_updates,
-            "wrong training update count")
     checklist = dict(
         rules=score.RULES, items=list(score.CHECKLIST),
         per_seed={str(r["seed"]): dict(
@@ -794,8 +855,7 @@ def verify_all(root, pin, frozen_pin, calibration_pin, parity_pin, manifest_pin)
     require(manifest["plan_pin"] == pin and manifest["frozen_pin"] == frozen_pin
             and manifest["calibration_pin"] == calibration_pin
             and manifest["parity_pin"] == parity_pin, "manifest chain broken")
-    expected_updates = sum(plan["protocol"]["budget"][arm]["steps"]
-                           for arm in train.ARMS)
+    expected_updates = _expected_updates(plan)
     require(frozen["optimizer_updates"] == expected_updates,
             "wrong training updates")
     _verify_weights_probes(root, frozen, calibration)
@@ -862,6 +922,10 @@ def main(argv=None):
     prep = stages.add_parser("prepare", allow_abbrev=False)
     prep.add_argument("--root", type=Path, required=True)
     prep.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    bind = stages.add_parser("bind", allow_abbrev=False)
+    bind.add_argument("--root", type=Path, required=True)
+    bind.add_argument("--pin", required=True)
+    bind.add_argument("--commit", required=True)
     tr = stages.add_parser("train", allow_abbrev=False)
     tr.add_argument("--root", type=Path, required=True)
     tr.add_argument("--pin", required=True)
@@ -900,6 +964,8 @@ def main(argv=None):
     elif args.stage == "prepare":
         env = fast.configure_fast(args.device, cpu_threads=1, batch_size=BATCH)
         print(json.dumps(prepare(args.root, env), allow_nan=False))
+    elif args.stage == "bind":
+        print(json.dumps(bind_existing(args.root, args.pin, args.commit), allow_nan=False))
     elif args.stage == "train":
         env = fast.configure_fast(args.device, cpu_threads=1, batch_size=BATCH)
         print(json.dumps(train_all(args.root, args.pin, env), allow_nan=False))
