@@ -7,6 +7,7 @@ self-test -> preflight -> prepare -> train -> calibrate -> parity -> score -> ve
 import argparse
 from copy import deepcopy
 from hashlib import sha256
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -227,27 +228,134 @@ def _stage_setup(out_dir, pin, stage, device, public_test):
     return plan, env
 
 
-def _load_model_state(path, seed, expected_sha, device):
-    require(path.is_file() and not path.is_symlink()
-            and v1.digest(path) == expected_sha, "model SHA mismatch")
-    state = torch.load(path, map_location="cpu", weights_only=True)
-    require(isinstance(state, dict) and state, "model state invalid")
+def _is_sha(value):
+    return (isinstance(value, str) and len(value) == 64
+            and all(ch in "0123456789abcdef" for ch in value))
+
+
+def _read_asset_bytes(path, expected_sha, label):
+    require(_is_sha(expected_sha), f"{label} expected SHA invalid")
+    require(path.is_file() and not path.is_symlink(),
+            f"{label} missing or symlink")
+    with path.open("rb") as stream:
+        raw = stream.read()
+    require(sha256(raw).hexdigest() == expected_sha,
+            f"{label} SHA mismatch")
+    return raw
+
+
+def _load_model_bytes(raw, seed, label):
+    try:
+        state = torch.load(io.BytesIO(raw), map_location="cpu",
+                           weights_only=True)
+    except Exception as exc:
+        raise ValueError(f"{label} unreadable") from exc
+    require(isinstance(state, dict) and state, f"{label} state invalid")
+    require(all(torch.is_tensor(v) and bool(torch.isfinite(v).all())
+                for v in state.values()), f"{label} nonfinite state")
     model = train.fresh(seed)
-    model.load_state_dict(state)
+    try:
+        model.load_state_dict(state)
+    except Exception as exc:
+        raise ValueError(f"{label} identity/shape mismatch") from exc
     model.eval().requires_grad_(False)
     require(all(torch.isfinite(p).all() for p in model.parameters()),
-            "nonfinite model")
+            f"{label} nonfinite model")
+    return model
+
+
+def _load_probe_bytes(raw, label):
+    try:
+        probe = torch.load(io.BytesIO(raw), map_location="cpu",
+                           weights_only=True)
+    except Exception as exc:
+        raise ValueError(f"{label} unreadable") from exc
+    require(isinstance(probe, (tuple, list)) and len(probe) == 2
+            and all(torch.is_tensor(t) for t in probe),
+            f"{label} shape")
+    require(all(torch.isfinite(t).all() for t in probe),
+            f"{label} nonfinite probe")
+    return tuple(probe)
+
+
+def _load_model_state(path, seed, expected_sha, device, label="model"):
+    raw = _read_asset_bytes(path, expected_sha, label)
+    model = _load_model_bytes(raw, seed, label)
     return model.to(device)
 
 
-def _load_probe(path, expected_sha, device):
-    require(path.is_file() and not path.is_symlink()
-            and v1.digest(path) == expected_sha, "probe SHA mismatch")
-    probe = torch.load(path, map_location="cpu", weights_only=True)
-    require(isinstance(probe, (tuple, list)) and len(probe) == 2
-            and all(torch.is_tensor(t) for t in probe), "probe shape")
-    require(all(torch.isfinite(t).all() for t in probe), "nonfinite probe")
+def _load_probe(path, expected_sha, device, label="probe"):
+    raw = _read_asset_bytes(path, expected_sha, label)
+    probe = _load_probe_bytes(raw, label)
     return tuple(t.to(device) for t in probe)
+
+
+def _verify_scoring_inventory(items, expected_keys, label, fields):
+    require(isinstance(items, list), f"{label} inventory missing")
+    key_set = set(expected_keys)
+    out = {}
+    for item in items:
+        require(isinstance(item, dict), f"{label} inventory item malformed")
+        seed, arm = item.get("seed"), item.get("arm")
+        require(type(seed) is int and arm in train.ARMS,
+                f"{label} identity invalid")
+        key = (seed, arm)
+        require(key in key_set,
+                f"{label} unexpected identity {seed}-{arm}")
+        require(key not in out,
+                f"{label} duplicate identity {seed}-{arm}")
+        for field in fields:
+            require(_is_sha(item.get(field)),
+                    f"{label} invalid {field} {seed}-{arm}")
+        out[key] = item
+    missing = sorted(key_set - set(out))
+    require(not missing, f"{label} missing identities {missing}")
+    return out
+
+
+def verify_all_scoring_assets_or_raise(out_dir, train_summary, cal_summary):
+    """Single entry: verify 15 weights + 15 probes before score lock/eval data.
+
+    Returns CPU handles loaded from the exact verified bytes; later stages must
+    consume these handles and never re-read scoring assets from disk.
+    """
+    expected = tuple((seed, arm) for seed in data.SEEDS
+                     for arm in train.ARMS)
+    receipts = _verify_scoring_inventory(
+        train_summary.get("receipts"), expected, "train receipt", ("weights",))
+    entries = _verify_scoring_inventory(
+        cal_summary.get("entries"), expected, "calibration entry",
+        ("weights", "probe"))
+    for seed, arm in expected:
+        key = (seed, arm)
+        require(entries[key]["weights"] == receipts[key]["weights"],
+                f"scoring identity mismatch {seed}-{arm} weights digest")
+    models, probes = {}, {}
+    for seed, arm in expected:
+        receipt = receipts[(seed, arm)]
+        entry = entries[(seed, arm)]
+        model_path = out_dir / "local" / "train" / f"{seed}-{arm}.pt"
+        probe_path = out_dir / "local" / "probes" / f"{seed}-{arm}.pt"
+        try:
+            model = _load_model_state(
+                model_path, seed, receipt["weights"], "cpu",
+                label=f"scoring model {seed}-{arm}")
+            probe = _load_probe(
+                probe_path, entry["probe"], "cpu",
+                label=f"scoring probe {seed}-{arm}")
+        except Exception as exc:
+            if isinstance(exc, ValueError) and str(exc).startswith("scoring "):
+                raise
+            raise ValueError(f"scoring asset {seed}-{arm}: {exc}") from exc
+        require(all(torch.isfinite(p).all() for p in model.parameters()),
+                f"scoring model {seed}-{arm} nonfinite")
+        require(all(torch.isfinite(t).all() for t in probe),
+                f"scoring probe {seed}-{arm} nonfinite")
+        models[(seed, arm)] = model
+        probes[(seed, arm)] = probe
+    require(len(models) == len(expected) == len(probes),
+            "scoring asset handle inventory")
+    return dict(models=models, probes=probes)
 
 
 def train_stage(out_dir, pin, device="cuda", public_test=False):
@@ -465,6 +573,8 @@ def score_stage(out_dir, pin, train_pin, calibration_pin, parity_pin,
     _verify_claim(out_dir, "train", pin)
     _verify_claim(out_dir, "calibrate", pin)
     _verify_claim(out_dir, "parity", pin)
+    assets = verify_all_scoring_assets_or_raise(
+        out_dir, train_summary, cal_summary)
     _claim(out_dir, "score", pin)
     paths = data.paths_for(plan["groups"]["evaluation"])
     require(len(paths) == score.ROWS, "evaluation path inventory")
@@ -480,8 +590,6 @@ def score_stage(out_dir, pin, train_pin, calibration_pin, parity_pin,
     require(base["noise"] == plan["splits"]["evaluation"]["noise"],
             "evaluation noise summary mismatch")
     baselines = score.verify_baselines(base)
-    receipts = _receipt_map(train_summary)
-    probes = {(e["seed"], e["arm"]): e for e in cal_summary["entries"]}
     per_seed = {}
     readout_bad = []
     if device == "cuda":
@@ -496,14 +604,9 @@ def score_stage(out_dir, pin, train_pin, calibration_pin, parity_pin,
         readouts = {}
         mechanisms = {}
         for arm in train.ARMS:
-            receipt = receipts[(seed, arm)]
-            entry = probes[(seed, arm)]
-            model_path = out_dir / "local" / "train" / f"{seed}-{arm}.pt"
-            model = _load_model_state(model_path, seed, receipt["weights"],
-                                      device)
-            probe = _load_probe(
-                out_dir / "local" / "probes" / f"{seed}-{arm}.pt",
-                entry["probe"], device)
+            model = assets["models"].pop((seed, arm)).to(device)
+            probe = tuple(t.to(device) for t in
+                          assets["probes"].pop((seed, arm)))
             arrays = score.score_arm_arrays(model, probe, base, device)
             readout_result = score.true_readout(model, probe, base, device)
             mech = {cond: score.mechanism_stats(
@@ -580,43 +683,540 @@ def score_stage(out_dir, pin, train_pin, calibration_pin, parity_pin,
                 cost=summary["cost"], optimizer_updates=0)
 
 
+def _seed_require(cond, seed, field, detail=""):
+    require(cond, f"seed {seed} field {field}" + (f": {detail}" if detail else ""))
+
+
+def _seed_int(value, seed, field, lo=None, hi=None):
+    _seed_require(type(value) is int, seed, field, "integer required")
+    if lo is not None:
+        _seed_require(value >= lo, seed, field, f">= {lo}")
+    if hi is not None:
+        _seed_require(value <= hi, seed, field, f"<= {hi}")
+    return value
+
+
+def _verified_table_shape(table, seed, field):
+    _seed_require(isinstance(table, (list, tuple)) and len(table) == 3
+                  and all(isinstance(row, (list, tuple)) and len(row) == 3
+                          for row in table), seed, field, "3x3 table required")
+    for i in range(3):
+        for j in range(3):
+            _seed_int(table[i][j], seed, f"{field}[{i}][{j}]", lo=0)
+    return table
+
+
+def _verified_table3(table, seed, field, expected_total):
+    _verified_table_shape(table, seed, field)
+    total = sum(sum(row) for row in table)
+    _seed_require(total == expected_total, seed, field,
+                  f"total {total} != {expected_total}")
+    return score.contrast_table_stats(table)
+
+
+def _verified_pair_count(obj, seed, field, expected_n=score.PAIRS):
+    _seed_require(isinstance(obj, dict)
+                  and set(obj) == {"n_pairs", "pair_valid", "double_count"},
+                  seed, field, "pair count fields")
+    n = _seed_int(obj["n_pairs"], seed, f"{field}.n_pairs", lo=0)
+    _seed_require(n == expected_n, seed, f"{field}.n_pairs",
+                  f"{n} != {expected_n}")
+    valid = _seed_int(obj["pair_valid"], seed, f"{field}.pair_valid", lo=0,
+                      hi=n)
+    _seed_int(obj["double_count"], seed, f"{field}.double_count", lo=0,
+              hi=valid)
+    return n, valid, obj["double_count"]
+
+
+def _verified_single_scope(scope, seed, field):
+    _seed_require(isinstance(scope, dict), seed, field, "dict required")
+    for key in ("n", "valid", "missing", "hits", "rejections"):
+        _seed_require(key in scope, seed, f"{field}.{key}", "missing")
+    n = _seed_int(scope["n"], seed, f"{field}.n", lo=0)
+    valid = _seed_int(scope["valid"], seed, f"{field}.valid", lo=0, hi=n)
+    missing = _seed_int(scope["missing"], seed, f"{field}.missing", lo=0, hi=n)
+    hits = _seed_int(scope["hits"], seed, f"{field}.hits", lo=0, hi=valid)
+    _seed_require(missing == n - valid, seed, f"{field}.missing",
+                  f"{missing} != {n - valid}")
+    rejections = scope["rejections"]
+    _seed_require(isinstance(rejections, dict)
+                  and set(rejections) == set(score.REJECT_KEYS),
+                  seed, f"{field}.rejections", "reject key inventory")
+    for key in score.REJECT_KEYS:
+        _seed_int(rejections[key], seed, f"{field}.rejections.{key}",
+                  lo=0, hi=n)
+    _seed_require(scope.get("coverage") == (valid / n if n else None),
+                  seed, f"{field}.coverage", "does not match valid/n")
+    _seed_require(scope.get("hit_rate") == (hits / n if n else None),
+                  seed, f"{field}.hit_rate", "does not match hits/n")
+    return n, valid, hits, missing, rejections
+
+
+def _verify_condition_differences(entry, seed, arms):
+    diffs = entry.get("condition_differences")
+    _seed_require(isinstance(diffs, dict) and set(diffs) == set(arms),
+                  seed, "condition_differences.arms", "arm inventory")
+    for arm in arms:
+        arm_diff = diffs[arm]
+        _seed_require(isinstance(arm_diff, dict)
+                      and set(arm_diff) == {"steps", "continuous"},
+                      seed, f"condition_differences.{arm}", "fields")
+        arm_cond = entry["arms"][arm]["conditions"]
+        steps = arm_diff["steps"]
+        _seed_require(isinstance(steps, dict)
+                      and set(steps) == {str(i) for i in range(1, 11)},
+                      seed, f"condition_differences.{arm}.steps", "inventory")
+        for step in range(1, 11):
+            ks = str(step)
+            block = steps[ks]
+            _seed_require(isinstance(block, dict)
+                          and set(block) == {"single", "pairs"},
+                          seed, f"condition_differences.{arm}.steps.{ks}",
+                          "fields")
+            _seed_require(isinstance(block["single"], dict)
+                          and set(block["single"]) == {"overall", "slow", "fast"},
+                          seed, f"condition_differences.{arm}.steps.{ks}.single",
+                          "scope inventory")
+            for scope in ("overall", "slow", "fast"):
+                got = block["single"][scope]
+                field = f"condition_differences.{arm}.steps.{ks}.single.{scope}"
+                _seed_require(isinstance(got, dict)
+                              and set(got) == {"hits_delta", "valid_delta"},
+                              seed, field, "fields")
+                c = arm_cond["clear"]["steps"][ks]["single"][scope]
+                n = arm_cond["noisy"]["steps"][ks]["single"][scope]
+                _seed_int(got["hits_delta"], seed, f"{field}.hits_delta")
+                _seed_int(got["valid_delta"], seed, f"{field}.valid_delta")
+                _seed_require(got["hits_delta"] == c["hits"] - n["hits"],
+                              seed, f"{field}.hits_delta", "mismatch")
+                _seed_require(got["valid_delta"] == c["valid"] - n["valid"],
+                              seed, f"{field}.valid_delta", "mismatch")
+            _seed_require(isinstance(block["pairs"], dict)
+                          and set(block["pairs"]) == {"S", "O"},
+                          seed, f"condition_differences.{arm}.steps.{ks}.pairs",
+                          "kind inventory")
+            for kind in ("S", "O"):
+                got = block["pairs"][kind]
+                field = f"condition_differences.{arm}.steps.{ks}.pairs.{kind}"
+                _seed_require(isinstance(got, dict)
+                              and set(got) == {"double_delta",
+                                               "pair_valid_delta"},
+                              seed, field, "fields")
+                c = arm_cond["clear"]["steps"][ks]["pairs"][kind]
+                n = arm_cond["noisy"]["steps"][ks]["pairs"][kind]
+                _seed_int(got["double_delta"], seed, f"{field}.double_delta")
+                _seed_int(got["pair_valid_delta"], seed,
+                          f"{field}.pair_valid_delta")
+                _seed_require(got["double_delta"]
+                              == c["double_count"] - n["double_count"],
+                              seed, f"{field}.double_delta", "mismatch")
+                _seed_require(got["pair_valid_delta"]
+                              == c["pair_valid"] - n["pair_valid"],
+                              seed, f"{field}.pair_valid_delta", "mismatch")
+        cont = arm_diff["continuous"]
+        _seed_require(isinstance(cont, dict) and set(cont) == {"S", "O"},
+                      seed, f"condition_differences.{arm}.continuous", "kinds")
+        for kind in ("S", "O"):
+            got_kind = cont[kind]
+            field_kind = f"condition_differences.{arm}.continuous.{kind}"
+            windows = arm_cond["clear"]["pairs"][kind]["continuous"]
+            _seed_require(isinstance(got_kind, dict)
+                          and set(got_kind) == set(windows),
+                          seed, field_kind, "window inventory")
+            for label in windows:
+                got = got_kind[label]
+                field = f"{field_kind}.{label}"
+                _seed_require(isinstance(got, dict)
+                              and set(got) == {"double_delta",
+                                               "pair_valid_delta"},
+                              seed, field, "fields")
+                c = arm_cond["clear"]["pairs"][kind]["continuous"][label]
+                n = arm_cond["noisy"]["pairs"][kind]["continuous"][label]
+                _seed_int(got["double_delta"], seed, f"{field}.double_delta")
+                _seed_int(got["pair_valid_delta"], seed,
+                          f"{field}.pair_valid_delta")
+                _seed_require(got["double_delta"]
+                              == c["double_count"] - n["double_count"],
+                              seed, f"{field}.double_delta", "mismatch")
+                _seed_require(got["pair_valid_delta"]
+                              == c["pair_valid"] - n["pair_valid"],
+                              seed, f"{field}.pair_valid_delta", "mismatch")
+
+
+def _verify_bc_transpose(contrasts, seed):
+    conditions = set(score.CONDITIONS)
+    step_keys = {str(i) for i in range(1, 11)}
+    for name in ("B_vs_C", "C_vs_B"):
+        _seed_require(isinstance(contrasts[name].get("T_tables"), dict)
+                      and set(contrasts[name]["T_tables"]) == conditions,
+                      seed, f"contrasts.{name}.T_tables",
+                      "condition inventory")
+        _seed_require(isinstance(contrasts[name].get("stepwise"), dict)
+                      and set(contrasts[name]["stepwise"]) == conditions,
+                      seed, f"contrasts.{name}.stepwise",
+                      "condition inventory")
+        for condition in score.CONDITIONS:
+            _seed_require(
+                isinstance(contrasts[name]["stepwise"][condition], dict)
+                and set(contrasts[name]["stepwise"][condition]) == step_keys,
+                seed, f"contrasts.{name}.stepwise.{condition}",
+                "step inventory")
+            for step in range(1, 11):
+                ks = str(step)
+                _seed_require(
+                    isinstance(contrasts[name]["stepwise"][condition][ks], dict)
+                    and set(contrasts[name]["stepwise"][condition][ks])
+                    == {"single_overall", "pair_S"},
+                    seed,
+                    f"contrasts.{name}.stepwise.{condition}.{ks}",
+                    "fields")
+    for condition in score.CONDITIONS:
+        bc = contrasts["B_vs_C"]["T_tables"][condition]
+        cb = contrasts["C_vs_B"]["T_tables"][condition]
+        _verified_table_shape(bc, seed,
+                              f"contrasts.B_vs_C.T_tables.{condition}")
+        _verified_table_shape(cb, seed,
+                              f"contrasts.C_vs_B.T_tables.{condition}")
+        for i in range(3):
+            for j in range(3):
+                _seed_require(
+                    cb[i][j] == bc[j][i], seed,
+                    f"contrasts.C_vs_B.T_tables.{condition}[{i}][{j}]",
+                    f"not transpose of B_vs_C[{j}][{i}]")
+    for condition in score.CONDITIONS:
+        for step in range(1, 11):
+            ks = str(step)
+            for key in ("single_overall", "pair_S"):
+                bc_t = (contrasts["B_vs_C"]["stepwise"][condition][ks][key])
+                cb_t = (contrasts["C_vs_B"]["stepwise"][condition][ks][key])
+                _verified_table_shape(
+                    bc_t, seed,
+                    f"contrasts.B_vs_C.stepwise.{condition}.{ks}.{key}")
+                _verified_table_shape(
+                    cb_t, seed,
+                    f"contrasts.C_vs_B.stepwise.{condition}.{ks}.{key}")
+                for i in range(3):
+                    for j in range(3):
+                        _seed_require(
+                            cb_t[i][j] == bc_t[j][i], seed,
+                            f"contrasts.C_vs_B.stepwise.{condition}.{ks}."
+                            f"{key}[{i}][{j}]",
+                            f"not transpose of B_vs_C[{j}][{i}]")
+
+
 def _verify_per_seed(per_seed, seeds, arms):
     require(set(per_seed) == {str(s) for s in seeds}, "seed inventory")
+    contrast_names = ("B_vs_A", "C_vs_A", "B_vs_C", "C_vs_B")
+    change_labels = ("H8", "H9", "H10", "H6_H10", "H9_H10",
+                     "H6_H8", "H1_H10")
     for seed in seeds:
         entry = per_seed[str(seed)]
-        require(entry.get("seed") == seed, "seed field")
-        require(set(entry.get("arms", {})) == set(arms), "arm inventory")
+        _seed_require(isinstance(entry, dict), seed, "entry")
+        _seed_require(entry.get("seed") == seed, seed, "seed")
+        _seed_require(isinstance(entry.get("arms"), dict)
+                      and set(entry["arms"]) == set(arms),
+                      seed, "arms.inventory")
         for arm in arms:
             block = entry["arms"][arm]
-            require(isinstance(block.get("readout"), dict), "readout missing")
+            _seed_require(isinstance(block, dict), seed, f"arms.{arm}")
+            readout = block.get("readout")
+            field = f"arms.{arm}.readout"
+            _seed_require(isinstance(readout, dict), seed, field, "missing")
+            total = _seed_int(readout.get("total"), seed, f"{field}.total")
+            _seed_require(total == score.READOUT_TOTAL, seed, f"{field}.total",
+                          f"{total} != {score.READOUT_TOTAL}")
+            valid = _seed_int(readout.get("valid"), seed, f"{field}.valid",
+                              lo=0, hi=total)
+            hits = _seed_int(readout.get("hits"), seed, f"{field}.hits",
+                             lo=0, hi=valid)
+            _seed_require(type(readout.get("ok")) is bool, seed,
+                          f"{field}.ok", "bool required")
+            _seed_require(readout["ok"] == (valid == total and hits == total),
+                          seed, f"{field}.ok", "does not match counts")
+            if "rejections" in readout:
+                rej = readout["rejections"]
+                _seed_require(isinstance(rej, dict)
+                              and set(rej) == set(score.REJECT_KEYS),
+                              seed, f"{field}.rejections", "key inventory")
+                for key in score.REJECT_KEYS:
+                    _seed_int(rej[key], seed, f"{field}.rejections.{key}",
+                              lo=0, hi=total)
+            conditions = block.get("conditions")
+            _seed_require(isinstance(conditions, dict)
+                          and set(conditions) == set(score.CONDITIONS),
+                          seed, f"arms.{arm}.conditions", "condition inventory")
             for condition in score.CONDITIONS:
-                cond = block["conditions"][condition]
-                require(set(cond["steps"]) == {str(i)
-                                               for i in range(1, 11)},
-                        "step inventory")
-                for step, data_step in cond["steps"].items():
+                cpath = f"arms.{arm}.conditions.{condition}"
+                cond = conditions[condition]
+                _seed_require(isinstance(cond, dict)
+                              and set(cond) == {"steps", "pairs"},
+                              seed, cpath, "fields")
+                steps = cond["steps"]
+                _seed_require(isinstance(steps, dict)
+                              and set(steps) == {str(i)
+                                                 for i in range(1, 11)},
+                              seed, f"{cpath}.steps", "inventory")
+                for step in range(1, 11):
+                    ks = str(step)
+                    spath = f"{cpath}.steps.{ks}"
+                    data_step = steps[ks]
+                    _seed_require(isinstance(data_step, dict)
+                                  and set(data_step) == {"single", "pairs"},
+                                  seed, spath, "fields")
+                    _seed_require(isinstance(data_step["single"], dict)
+                                  and set(data_step["single"])
+                                  == {"overall", "slow", "fast"},
+                                  seed, f"{spath}.single", "scope inventory")
+                    scopes = {}
                     for scope in ("overall", "slow", "fast"):
-                        s = data_step["single"][scope]
-                        require(s["valid"] <= s["n"]
-                                and s["hits"] <= s["valid"]
-                                and s["missing"] == s["n"] - s["valid"],
-                                "single bounds")
+                        scopes[scope] = _verified_single_scope(
+                            data_step["single"][scope], seed,
+                            f"{spath}.single.{scope}")
+                        if scope == "overall":
+                            _seed_require(scopes[scope][0] == score.ROWS,
+                                          seed, f"{spath}.single.overall.n",
+                                          f"{scopes[scope][0]} != {score.ROWS}")
+                        else:
+                            _seed_require(scopes[scope][0] == score.ROWS // 2,
+                                          seed, f"{spath}.single.{scope}.n",
+                                          f"{scopes[scope][0]} != {score.ROWS // 2}")
+                    o, sl, fa = (scopes[s] for s in ("overall", "slow", "fast"))
+                    for idx, key in ((0, "n"), (1, "valid"), (2, "hits"),
+                                     (3, "missing")):
+                        _seed_require(o[idx] == sl[idx] + fa[idx], seed,
+                                      f"{spath}.single.overall.{key}",
+                                      "not slow+fast")
+                    for key in score.REJECT_KEYS:
+                        _seed_require(o[4][key] == sl[4][key] + fa[4][key],
+                                      seed, f"{spath}.single.overall.rejections.{key}",
+                                      "not slow+fast")
+                    _seed_require(isinstance(data_step["pairs"], dict)
+                                  and set(data_step["pairs"]) == {"S", "O"},
+                                  seed, f"{spath}.pairs", "kind inventory")
                     for kind in ("S", "O"):
-                        p = data_step["pairs"][kind]
-                        require(p["pair_valid"] <= p["n_pairs"]
-                                and p["double_count"] <= p["pair_valid"],
-                                "pair bounds")
-                    require(set(data_step["pairs"]) == {"S", "O"},
-                            "pair kinds")
-        for name in ("B_vs_A", "C_vs_A", "B_vs_C", "C_vs_B"):
-            require(name in entry["contrasts"], "contrast missing")
+                        _verified_pair_count(
+                            data_step["pairs"][kind], seed,
+                            f"{spath}.pairs.{kind}")
+                pairs_top = cond["pairs"]
+                _seed_require(isinstance(pairs_top, dict)
+                              and set(pairs_top) == {"S", "O"},
+                              seed, f"{cpath}.pairs", "kind inventory")
+                for kind in ("S", "O"):
+                    kind_block = pairs_top[kind]
+                    kpath = f"{cpath}.pairs.{kind}"
+                    _seed_require(isinstance(kind_block, dict)
+                                  and set(kind_block)
+                                  == {"steps", "continuous"},
+                                  seed, kpath, "fields")
+                    psteps = kind_block["steps"]
+                    _seed_require(isinstance(psteps, dict)
+                                  and set(psteps) == {str(i)
+                                                      for i in range(1, 11)},
+                                  seed, f"{kpath}.steps", "inventory")
+                    for step in range(1, 11):
+                        ks = str(step)
+                        stored = psteps[ks]
+                        _seed_require(isinstance(stored, dict)
+                                      and set(stored) == {"pair_valid",
+                                                          "double_count"},
+                                      seed, f"{kpath}.steps.{ks}",
+                                      "pair summary fields")
+                        pv = _seed_int(stored["pair_valid"], seed,
+                                       f"{kpath}.steps.{ks}.pair_valid",
+                                       lo=0, hi=score.PAIRS)
+                        _seed_int(stored["double_count"], seed,
+                                  f"{kpath}.steps.{ks}.double_count",
+                                  lo=0, hi=pv)
+                        step_pair = steps[ks]["pairs"][kind]
+                        for key in ("pair_valid", "double_count"):
+                            _seed_require(stored[key] == step_pair[key], seed,
+                                          f"{kpath}.steps.{ks}.{key}",
+                                          "does not match per-step pairs block")
+                    continuous = kind_block["continuous"]
+                    expected_windows = {"H6_H8", "H6_H10", "H9_H10",
+                                        "H1_H10"}
+                    _seed_require(isinstance(continuous, dict)
+                                  and set(continuous) == expected_windows,
+                                  seed, f"{kpath}.continuous",
+                                  "window inventory")
+                    for label in expected_windows:
+                        _verified_pair_count(
+                            continuous[label], seed,
+                            f"{kpath}.continuous.{label}")
+                    for smaller, bigger in (
+                            ("H6_H10", "H6_H8"), ("H6_H10", "H9_H10"),
+                            ("H1_H10", "H6_H10"), ("H1_H10", "H6_H8"),
+                            ("H1_H10", "H9_H10")):
+                        for key in ("pair_valid", "double_count"):
+                            _seed_require(
+                                continuous[smaller][key]
+                                <= continuous[bigger][key], seed,
+                                f"{kpath}.continuous.{smaller}.{key}",
+                                f"exceeds {bigger}.{key}")
+        contrasts = entry.get("contrasts")
+        _seed_require(isinstance(contrasts, dict)
+                      and set(contrasts) == set(contrast_names),
+                      seed, "contrasts.inventory")
+        for name in contrast_names:
+            _seed_require(isinstance(contrasts[name], dict)
+                          and set(contrasts[name]) == {
+                              "T_tables", "T_stats", "stepwise",
+                              "changes", "harm"},
+                          seed, f"contrasts.{name}", "fields")
+        _verify_bc_transpose(contrasts, seed)
+        for name in contrast_names:
+            cpath = f"contrasts.{name}"
+            contrast = contrasts[name]
+            _seed_require(isinstance(contrast, dict)
+                          and set(contrast) == {"T_tables", "T_stats",
+                                                "stepwise", "changes", "harm"},
+                          seed, cpath, "fields")
+            for key in ("T_tables", "T_stats", "stepwise", "changes"):
+                _seed_require(
+                    isinstance(contrast[key], dict)
+                    and set(contrast[key]) == set(score.CONDITIONS),
+                    seed, f"{cpath}.{key}", "condition inventory")
+            cand_arm, ref_arm = name.split("_vs_")
             for condition in score.CONDITIONS:
-                table = entry["contrasts"][name]["T_tables"][condition]
-                stats = score.contrast_table_stats(table)
-                require(stats["total"] == score.PAIRS,
-                        "T table total")
+                cond_path = f"{cpath}.T_tables.{condition}"
+                table = (contrast["T_tables"].get(condition)
+                         if isinstance(contrast["T_tables"], dict) else None)
+                stats = _verified_table3(table, seed, cond_path, score.PAIRS)
+                stored = contrast["T_stats"].get(condition)
+                _seed_require(isinstance(stored, dict)
+                              and set(stored) == set(stats),
+                              seed, f"{cpath}.T_stats.{condition}",
+                              "field inventory")
+                for key, expected in stats.items():
+                    _seed_int(stored[key], seed,
+                              f"{cpath}.T_stats.{condition}.{key}")
+                    _seed_require(stored[key] == expected, seed,
+                                  f"{cpath}.T_stats.{condition}.{key}",
+                                  f"{stored[key]} != {expected}")
+                for role, arm, t_key, v_key in (
+                        ("candidate", cand_arm, "candidate_T", "candidate_V"),
+                        ("reference", ref_arm, "reference_T", "reference_V")):
+                    cont = (entry["arms"][arm]["conditions"][condition]
+                            ["pairs"]["S"]["continuous"]["H6_H8"])
+                    _seed_require(stats[t_key] == cont["double_count"], seed,
+                                  f"{cpath}.T_stats.{condition}.{t_key}",
+                                  f"arm {arm} H6_H8 double_count mismatch")
+                    _seed_require(stats[v_key] == cont["pair_valid"], seed,
+                                  f"{cpath}.T_stats.{condition}.{v_key}",
+                                  f"arm {arm} H6_H8 pair_valid mismatch")
+                sw_cond = contrast["stepwise"].get(condition)
+                _seed_require(isinstance(sw_cond, dict)
+                              and set(sw_cond) == {str(i)
+                                                   for i in range(1, 11)},
+                              seed, f"{cpath}.stepwise.{condition}",
+                              "step inventory")
+                for step in range(1, 11):
+                    ks = str(step)
+                    sw_step = sw_cond[ks]
+                    _seed_require(isinstance(sw_step, dict)
+                                  and set(sw_step) == {"single_overall",
+                                                       "pair_S"},
+                                  seed,
+                                  f"{cpath}.stepwise.{condition}.{ks}",
+                                  "fields")
+                    arm_c = entry["arms"][cand_arm]["conditions"][condition]
+                    arm_r = entry["arms"][ref_arm]["conditions"][condition]
+                    c_single = arm_c["steps"][ks]["single"]["overall"]
+                    r_single = arm_r["steps"][ks]["single"]["overall"]
+                    _seed_require(c_single["n"] == r_single["n"], seed,
+                                  f"{cpath}.stepwise.{condition}.{ks}.single_overall",
+                                  "candidate/reference n mismatch")
+                    tfield = (f"{cpath}.stepwise.{condition}.{ks}"
+                              ".single_overall")
+                    tstats = _verified_table3(
+                        sw_step["single_overall"], seed, tfield,
+                        c_single["n"])
+                    for label, stat_key, source in (
+                            ("candidate hits", "candidate_T", c_single["hits"]),
+                            ("candidate valid", "candidate_V", c_single["valid"]),
+                            ("reference hits", "reference_T", r_single["hits"]),
+                            ("reference valid", "reference_V", r_single["valid"])):
+                        _seed_require(tstats[stat_key] == source, seed,
+                                      f"{tfield}.{stat_key}",
+                                      f"{label} {tstats[stat_key]} != {source}")
+                    _seed_require(c_single["n"] - tstats["candidate_V"]
+                                  == c_single["missing"], seed,
+                                  f"{tfield}.candidate_missing",
+                                  "does not match missing")
+                    _seed_require(c_single["n"] - tstats["reference_V"]
+                                  == r_single["missing"], seed,
+                                  f"{tfield}.reference_missing",
+                                  "does not match missing")
+                    pfield = f"{cpath}.stepwise.{condition}.{ks}.pair_S"
+                    c_pair = arm_c["steps"][ks]["pairs"]["S"]
+                    r_pair = arm_r["steps"][ks]["pairs"]["S"]
+                    _seed_require(c_pair["n_pairs"] == r_pair["n_pairs"],
+                                  seed, pfield, "n_pairs mismatch")
+                    pstats = _verified_table3(
+                        sw_step["pair_S"], seed, pfield, c_pair["n_pairs"])
+                    for label, stat_key, source in (
+                            ("candidate double", "candidate_T",
+                             c_pair["double_count"]),
+                            ("candidate pair_valid", "candidate_V",
+                             c_pair["pair_valid"]),
+                            ("reference double", "reference_T",
+                             r_pair["double_count"]),
+                            ("reference pair_valid", "reference_V",
+                             r_pair["pair_valid"])):
+                        _seed_require(pstats[stat_key] == source, seed,
+                                      f"{pfield}.{stat_key}",
+                                      f"{label} {pstats[stat_key]} != {source}")
+                changes = contrast["changes"].get(condition)
+                _seed_require(isinstance(changes, dict)
+                              and set(changes) == set(change_labels),
+                              seed, f"{cpath}.changes.{condition}",
+                              "label inventory")
+                for label in change_labels:
+                    ch_path = f"{cpath}.changes.{condition}.{label}"
+                    block = changes[label]
+                    _seed_require(isinstance(block, dict)
+                                  and set(block) == {"candidate",
+                                                     "reference",
+                                                     "double_delta",
+                                                     "pair_valid_delta"},
+                                  seed, ch_path, "fields")
+                    if label in ("H8", "H9", "H10"):
+                        step = str(int(label[1:]))
+                        c_src = (entry["arms"][cand_arm]["conditions"]
+                                 [condition]["steps"][step]["pairs"]["S"])
+                        r_src = (entry["arms"][ref_arm]["conditions"]
+                                 [condition]["steps"][step]["pairs"]["S"])
+                    else:
+                        c_src = (entry["arms"][cand_arm]["conditions"]
+                                 [condition]["pairs"]["S"]["continuous"][label])
+                        r_src = (entry["arms"][ref_arm]["conditions"]
+                                 [condition]["pairs"]["S"]["continuous"][label])
+                    _verified_pair_count(block["candidate"], seed,
+                                         f"{ch_path}.candidate")
+                    _verified_pair_count(block["reference"], seed,
+                                         f"{ch_path}.reference")
+                    for role, src in (("candidate", c_src),
+                                      ("reference", r_src)):
+                        for key in ("n_pairs", "pair_valid", "double_count"):
+                            _seed_require(block[role][key] == src[key], seed,
+                                          f"{ch_path}.{role}.{key}",
+                                          f"does not match arm counts")
+                    expected_dd = (block["candidate"]["double_count"]
+                                   - block["reference"]["double_count"])
+                    expected_vd = (block["candidate"]["pair_valid"]
+                                   - block["reference"]["pair_valid"])
+                    _seed_int(block["double_delta"], seed,
+                              f"{ch_path}.double_delta")
+                    _seed_int(block["pair_valid_delta"], seed,
+                              f"{ch_path}.pair_valid_delta")
+                    _seed_require(block["double_delta"] == expected_dd, seed,
+                                  f"{ch_path}.double_delta",
+                                  f"{block['double_delta']} != {expected_dd}")
+                    _seed_require(block["pair_valid_delta"] == expected_vd,
+                                  seed, f"{ch_path}.pair_valid_delta",
+                                  f"{block['pair_valid_delta']} != {expected_vd}")
+        _verify_condition_differences(entry, seed, arms)
     return True
-
 
 def verify(out_dir, plan_pin, manifest_pin):
     require(out_dir.is_dir() and not out_dir.is_symlink(),

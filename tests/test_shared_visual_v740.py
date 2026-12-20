@@ -1,7 +1,10 @@
 # SPDX-FileCopyrightText: 2026 ljm-233
 # SPDX-License-Identifier: AGPL-3.0-only
 """Public CPU/CUDA regression tests for V7.4.0; no private archive/weights."""
+from contextlib import ExitStack
 from copy import deepcopy
+from hashlib import sha256
+import io
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -23,6 +26,8 @@ from experiments import motion_v740_train as train
 from experiments import motion_v740_run as runner
 from experiments import motion_v723_score as old_score
 from experiments import two_frame_motion as v1
+
+_BUILD_SEED_ENTRY = score.build_seed_entry
 
 
 def _neutral_table():
@@ -63,13 +68,107 @@ def _clone_seeds(base_seed, keep_seeds, **kwargs):
     return per
 
 
+def _consistent_seed(seed):
+    """Internally consistent per-seed summary for verify/_verify_per_seed."""
+    n = score.ROWS
+    pairs = data.pairs_for(n)
+    pairs_s, pairs_o = pairs["S"], pairs["O"]
+    slow = torch.zeros(n, dtype=torch.bool)
+    slow[:n // 2] = True
+    velocity = torch.zeros((n, 2), dtype=torch.double)
+    velocity[:n // 2, 0] = 0.5
+    velocity[n // 2:, 0] = 1.0
+    speed = velocity.norm(dim=1)
+    center = torch.zeros((n, 2), dtype=torch.double)
+    steps = torch.arange(1, score.HORIZON + 1,
+                         dtype=torch.double).view(1, -1, 1)
+    targets = center[:, None, :] + steps * velocity[:, None, :]
+    def pair_hits(counts):
+        hits = torch.zeros((n, score.HORIZON), dtype=torch.bool)
+        for step, count in enumerate(counts):
+            for left, right in pairs_s[:count]:
+                hits[left, step] = True
+                hits[right, step] = True
+        return hits
+    # Each S pair has one slow and one fast member; first five steps all hit.
+    hits_a = pair_hits([300, 300, 300, 300, 300, 100, 100, 100, 100, 100])
+    hits_b = pair_hits([300, 300, 300, 300, 300, 120, 120, 120, 115, 115])
+    hits_c = pair_hits([300, 300, 300, 300, 300, 0, 0, 0, 0, 0])
+    valid = torch.ones((n, score.HORIZON), dtype=torch.bool)
+    reject = {key: torch.zeros_like(valid) for key in score.REJECT_KEYS}
+    def arm_arrays(hits):
+        xy = targets.clone()
+        xy[~hits] = xy[~hits] + 10.0
+        arrays = dict(xy=xy, valid=valid, hits=hits, reject=reject)
+        return {"clear": arrays, "noisy": arrays}
+    arm_arrays_by_arm = {"A": arm_arrays(hits_a),
+                         "B": arm_arrays(hits_b),
+                         "C": arm_arrays(hits_c)}
+    base = dict(n=n, pairs_S=pairs_s, pairs_O=pairs_o, slow=slow,
+                targets=targets, center=center, velocity=velocity,
+                speed=speed)
+    readouts = {arm: dict(
+        total=score.READOUT_TOTAL, valid=score.READOUT_TOTAL,
+        hits=score.READOUT_TOTAL, ok=True,
+        rejections={key: 0 for key in score.REJECT_KEYS})
+        for arm in train.ARMS}
+    return _BUILD_SEED_ENTRY(seed, arm_arrays_by_arm, base, readouts)
+
+
+def _make_stage_ready_out(out):
+    """Prepare out through parity with public synthetic weights/probes."""
+    groups = dict(train=[0, 1, 2, 3], calibration=[4],
+                  evaluation=[5, 6, 7])
+    with patch.object(data, "audit",
+                      return_value=dict(families=8, rows=1600)):
+        prepared = runner.prepare(out, groups=groups, device="cpu",
+                                  public_test=True)
+    plan_pin = prepared["plan_pin"]
+    plan_obj = json.loads((out / "plan.json").read_text())
+    def fake_fit(x, seed, arm, order, device, path, expected=None,
+                 gradient_logging=True):
+        model = train.fresh(seed)
+        with path.open("xb") as stream:
+            torch.save(model.cpu().state_dict(), stream)
+        return dict(
+            seed=seed, arm=arm, init=expected["init"],
+            order=expected["order"], midpoint=dict(
+                online="a" * 64, ema="b" * 64, optimizer="c" * 64),
+            weights=v1.digest(path), windows=32000, steps=2000,
+            target_frames=train.TARGET_FRAMES[arm],
+            gradient_logs=[], phases={}, fit_wall_s=0.0, arm_wall_s=0.0,
+            peak_allocated_bytes=None, peak_reserved_bytes=None,
+            clip_count=0, clip_frequency=0.0, null_ratio_count=0,
+            null_cos_count=0,
+        )
+    with patch.object(train, "fit", side_effect=fake_fit):
+        trained = runner.train_stage(out, plan_pin, "cpu", public_test=True)
+    train_pin = trained["train_pin"]
+    fake_probe = (torch.zeros(1, 12, 32, 32),
+                  torch.ones(16, 12, 5, 5))
+    with patch.object(calibrator, "calibrate", return_value=fake_probe):
+        calibrated = runner.calibrate_stage(
+            out, plan_pin, train_pin, public_test=True)
+    cal_pin = calibrated["calibration_pin"]
+    def fake_parity(model, probe, device="cuda", paths=None):
+        return dict(paths=26, pairs=13,
+                    conditions=list(score.CONDITIONS),
+                    batch_shapes=[24, 2], cpu_repeat_equal=True,
+                    cuda_repeat_equal=None, compared=None,
+                    passed=True, note="test parity")
+    with patch.object(score, "parity_model", side_effect=fake_parity):
+        parity = runner.parity_stage(
+            out, plan_pin, train_pin, cal_pin, device="cpu",
+            public_test=True)
+    return dict(out=out, plan_pin=plan_pin, train_pin=train_pin,
+                calibration_pin=cal_pin, parity_pin=parity["parity_pin"],
+                plan=plan_obj)
+
+
 def _write_chain(out):
     out.mkdir()
     (out / "locks").mkdir()
-    per = {str(seed): score.synthetic_seed(
-        seed, b_table=_ideal_table(), c_table=_neutral_table(),
-        b_vs_c_table=_ideal_table(), c_vs_b_table=_neutral_table(),
-        beyond_delta=15) for seed in data.SEEDS}
+    per = {str(seed): _consistent_seed(seed) for seed in data.SEEDS}
     decision = score.decide(per, baselines_ok=True, parity_ok=True)
     plan = dict(
         version=score.VERSION, base=runner.BASE,
@@ -696,6 +795,338 @@ class VisualContractV740(unittest.TestCase):
             with self.assertRaises(ValueError):
                 runner.verify_sources(bad_plan)
 
+    def test_scoring_asset_matrix_all_30_by_4_corruptions(self):
+        with TemporaryDirectory() as td:
+            out = Path(td) / "out"
+            ready = _make_stage_ready_out(out)
+            train_s = json.loads((out / "train.json").read_text())
+            cal_s = json.loads((out / "calibration.json").read_text())
+            def item(seq, seed, arm):
+                return next(x for x in seq
+                            if x["seed"] == seed and x["arm"] == arm)
+            for kind in ("model", "probe"):
+                for seed in data.SEEDS:
+                    for arm in train.ARMS:
+                        path = (out / "local" /
+                                ("train" if kind == "model" else "probes") /
+                                f"{seed}-{arm}.pt")
+                        original = path.read_bytes()
+                        for corruption in (
+                                "inventory_missing", "inventory_duplicate",
+                                "identity", "hash", "nonfinite"):
+                            with self.subTest(kind=kind, seed=seed, arm=arm,
+                                              corruption=corruption):
+                                tr = deepcopy(train_s)
+                                ca = deepcopy(cal_s)
+                                try:
+                                    seq = (tr["receipts"] if kind == "model"
+                                           else ca["entries"])
+                                    target = item(seq, seed, arm)
+                                    if corruption == "inventory_missing":
+                                        seq.remove(target)
+                                    elif corruption == "inventory_duplicate":
+                                        seq.append(deepcopy(target))
+                                    elif corruption == "identity":
+                                        entry = item(ca["entries"], seed, arm)
+                                        entry["weights"] = (
+                                            "0" * 64
+                                            if entry["weights"] != "0" * 64
+                                            else "1" * 64)
+                                    elif corruption == "hash":
+                                        path.write_bytes(original + b"\x00")
+                                    else:
+                                        if kind == "model":
+                                            state = torch.load(
+                                                io.BytesIO(original),
+                                                map_location="cpu",
+                                                weights_only=True)
+                                            key = next(
+                                                k for k, v in state.items()
+                                                if torch.is_floating_point(v))
+                                            bad = state[key].clone()
+                                            bad.reshape(-1)[0] = float("nan")
+                                            state[key] = bad
+                                            buf = io.BytesIO()
+                                            torch.save(state, buf)
+                                            raw = buf.getvalue()
+                                            digest = sha256(raw).hexdigest()
+                                            path.write_bytes(raw)
+                                            item(tr["receipts"], seed,
+                                                 arm)["weights"] = digest
+                                            item(ca["entries"], seed,
+                                                 arm)["weights"] = digest
+                                        else:
+                                            probe = torch.load(
+                                                io.BytesIO(original),
+                                                map_location="cpu",
+                                                weights_only=True)
+                                            bad0 = probe[0].clone()
+                                            bad0.reshape(-1)[0] = float("inf")
+                                            buf = io.BytesIO()
+                                            torch.save((bad0, probe[1]), buf)
+                                            raw = buf.getvalue()
+                                            digest = sha256(raw).hexdigest()
+                                            path.write_bytes(raw)
+                                            item(ca["entries"], seed,
+                                                 arm)["probe"] = digest
+                                    with self.assertRaises(ValueError):
+                                        runner.verify_all_scoring_assets_or_raise(
+                                            out, tr, ca)
+                                finally:
+                                    path.write_bytes(original)
+                        self.assertEqual(path.read_bytes(), original)
+            handles = runner.verify_all_scoring_assets_or_raise(
+                out, train_s, cal_s)
+            self.assertEqual(len(handles["models"]), 15)
+            self.assertEqual(len(handles["probes"]), 15)
+
+    def test_score_stage_asset_failure_blocks_lock_and_evaluation_io(self):
+        with TemporaryDirectory() as td:
+            out = Path(td) / "out"
+            ready = _make_stage_ready_out(out)
+            def forbidden(counter, label):
+                def call(*args, **kwargs):
+                    counter["eval"] += 1
+                    raise AssertionError(f"evaluation data touched: {label}")
+                return call
+            def expect_blocked():
+                calls = {"claim_score": 0, "eval": 0}
+                original_claim = runner._claim
+                def claim_spy(root, stage, pin):
+                    if stage == "score":
+                        calls["claim_score"] += 1
+                    return original_claim(root, stage, pin)
+                with ExitStack() as stack:
+                    stack.enter_context(patch.object(
+                        runner, "_claim", side_effect=claim_spy))
+                    for obj, name in (
+                            (data, "paths_for"), (data, "hashes"),
+                            (data, "pairs_for"), (data, "observed_history"),
+                            (data, "future_images"), (score, "make_base"),
+                            (score, "verify_baselines"),
+                            (score, "score_arm_arrays"),
+                            (score, "true_readout"),
+                            (score, "mechanism_stats"),
+                            (score, "build_seed_entry")):
+                        stack.enter_context(patch.object(
+                            obj, name, side_effect=forbidden(calls, name)))
+                    with self.assertRaises(ValueError):
+                        runner.score_stage(
+                            out, ready["plan_pin"], ready["train_pin"],
+                            ready["calibration_pin"], ready["parity_pin"],
+                            device="cpu", public_test=True)
+                self.assertEqual(calls["claim_score"], 0)
+                self.assertEqual(calls["eval"], 0)
+                self.assertFalse((out / "locks" / "score.lock").exists())
+            for label, rel in (("last_model", ("train", "5-C.pt")),
+                               ("last_probe", ("probes", "5-C.pt"))):
+                with self.subTest(label=label):
+                    path = out / "local" / rel[0] / rel[1]
+                    original = path.read_bytes()
+                    try:
+                        path.write_bytes(original + b"broken")
+                        expect_blocked()
+                    finally:
+                        path.write_bytes(original)
+            # Order guard: fail verification itself; lock/eval must not run.
+            with patch.object(runner, "verify_all_scoring_assets_or_raise",
+                              side_effect=ValueError("forced asset failure")):
+                expect_blocked()
+
+    def test_score_stage_verify_before_claim_and_verified_handle_reuse(self):
+        with TemporaryDirectory() as td:
+            out = Path(td) / "out"
+            ready = _make_stage_ready_out(out)
+            events = []
+            tampered = [False]
+            original_claim = runner._claim
+            original_verify = runner.verify_all_scoring_assets_or_raise
+            original_model = runner._load_model_state
+            original_probe = runner._load_probe
+            def verify_spy(*args, **kwargs):
+                events.append(("verify_start",))
+                result = original_verify(*args, **kwargs)
+                events.append(("verify_end",))
+                return result
+            def model_spy(*args, **kwargs):
+                events.append(("load_model", kwargs.get("label")))
+                return original_model(*args, **kwargs)
+            def probe_spy(*args, **kwargs):
+                events.append(("load_probe", kwargs.get("label")))
+                return original_probe(*args, **kwargs)
+            def claim_spy(root, stage, pin):
+                events.append(("claim", stage))
+                if stage == "score":
+                    probe_path = out / "local" / "probes" / "5-C.pt"
+                    probe_path.write_bytes(b"post-verification-tamper")
+                    tampered[0] = True
+                return original_claim(root, stage, pin)
+            original_paths = data.paths_for
+            def paths_spy(groups):
+                events.append(("paths_for",))
+                return original_paths(groups)
+            baseline = dict(
+                ok=True, total=6000, analytic_hits=6000,
+                pixel_cv_hits={c: 6000 for c in score.CONDITIONS},
+                static_hits={c: 0 for c in score.CONDITIONS},
+                metrics={c: dict(
+                    analytic=dict(total=6000, valid=6000, hits=6000),
+                    pixel_cv=dict(total=6000, valid=6000, hits=6000),
+                    static=dict(total=6000, valid=6000, hits=0),
+                ) for c in score.CONDITIONS})
+            fake_base = dict(
+                noise=ready["plan"]["splits"]["evaluation"]["noise"])
+            def make_base_spy(*args, **kwargs):
+                events.append(("make_base",))
+                return fake_base
+            probe_path = out / "local" / "probes" / "5-C.pt"
+            original_probe_bytes = probe_path.read_bytes()
+            try:
+                with ExitStack() as stack:
+                    stack.enter_context(patch.object(
+                        runner, "_claim", side_effect=claim_spy))
+                    stack.enter_context(patch.object(
+                        runner, "verify_all_scoring_assets_or_raise",
+                        side_effect=verify_spy))
+                    stack.enter_context(patch.object(
+                        runner, "_load_model_state", side_effect=model_spy))
+                    stack.enter_context(patch.object(
+                        runner, "_load_probe", side_effect=probe_spy))
+                    stack.enter_context(patch.object(
+                        data, "paths_for", side_effect=paths_spy))
+                    stack.enter_context(patch.object(
+                        score, "make_base", side_effect=make_base_spy))
+                    stack.enter_context(patch.object(
+                        score, "verify_baselines", return_value=baseline))
+                    stack.enter_context(patch.object(
+                        score, "score_arm_arrays",
+                        return_value={"clear": {}, "noisy": {}}))
+                    stack.enter_context(patch.object(
+                        score, "true_readout",
+                        return_value=dict(total=6000, valid=6000,
+                                          hits=6000, ok=True)))
+                    stack.enter_context(patch.object(
+                        score, "mechanism_stats", return_value={}))
+                    stack.enter_context(patch.object(
+                        score, "build_seed_entry",
+                        side_effect=lambda seed, *a, **k: _consistent_seed(seed)))
+                    runner.score_stage(
+                        out, ready["plan_pin"], ready["train_pin"],
+                        ready["calibration_pin"], ready["parity_pin"],
+                        device="cpu", public_test=True)
+            finally:
+                probe_path.write_bytes(original_probe_bytes)
+            self.assertTrue(tampered[0])
+            names = [e[0] for e in events]
+            verify_start = names.index("verify_start")
+            verify_end = names.index("verify_end")
+            claim_idx = events.index(("claim", "score"))
+            paths_idx = names.index("paths_for")
+            base_idx = names.index("make_base")
+            load_idx = [i for i, e in enumerate(events)
+                        if e[0] in ("load_model", "load_probe")]
+            self.assertEqual(len(load_idx), 30)
+            self.assertTrue(all(verify_start < i < verify_end
+                                for i in load_idx))
+            self.assertLess(verify_end, claim_idx)
+            self.assertLess(claim_idx, paths_idx)
+            self.assertLess(paths_idx, base_idx)
+            self.assertFalse(any(i > claim_idx for i in load_idx))
+
+    def test_verify_per_seed_recomputes_all_aggregates_and_rejects_tamper(self):
+        base = {str(seed): _consistent_seed(seed) for seed in data.SEEDS}
+        self.assertTrue(runner._verify_per_seed(base, data.SEEDS, train.ARMS))
+        def check(mutator, field, seed=1):
+            per = deepcopy(base)
+            mutator(per[str(seed)])
+            with self.assertRaises(ValueError) as caught:
+                runner._verify_per_seed(per, data.SEEDS, train.ARMS)
+            message = str(caught.exception)
+            self.assertIn(f"seed {seed}", message)
+            self.assertIn(field, message)
+        def add(path, delta):
+            def mutate(entry):
+                target = entry
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] += delta
+            return mutate
+        def remove(path):
+            def mutate(entry):
+                target = entry
+                for key in path[:-1]:
+                    target = target[key]
+                del target[path[-1]]
+            return mutate
+        def set_none(path):
+            def mutate(entry):
+                target = entry
+                for key in path[:-1]:
+                    target = target[key]
+                target[path[-1]] = None
+            return mutate
+        # T, V, common-answer net gain and marginal arm counts.
+        for key, delta in (("candidate_T", 1), ("candidate_V", -1),
+                           ("reference_T", 1), ("reference_V", -1),
+                           ("common_net", 1)):
+            check(add(("contrasts", "B_vs_A", "T_stats", "clear", key), delta),
+                  f"contrasts.B_vs_A.T_stats.clear.{key}")
+        check(add(("contrasts", "B_vs_A", "T_tables", "clear", 0, 0), 1),
+              "contrasts.B_vs_A.T_tables.clear")
+        check(add(("arms", "B", "conditions", "clear", "pairs", "S",
+                   "continuous", "H6_H8", "double_count"), 1),
+              "contrasts.B_vs_A.T_stats.clear.candidate_T")
+        check(add(("arms", "A", "conditions", "clear", "pairs", "S",
+                   "continuous", "H6_H8", "double_count"), 1),
+              "contrasts.B_vs_A.T_stats.clear.reference_T")
+        check(add(("arms", "B", "conditions", "clear", "pairs", "S",
+                   "continuous", "H6_H8", "pair_valid"), -1),
+              "arms.B.conditions.clear.pairs.S.continuous.H6_H10.pair_valid")
+        check(set_none(("arms", "B", "conditions", "clear", "pairs", "S",
+                        "continuous", "H6_H8", "double_count")),
+              "arms.B.conditions.clear.pairs.S.continuous.H6_H8.double_count")
+        check(remove(("contrasts", "B_vs_A", "T_stats", "clear",
+                      "candidate_T")),
+              "contrasts.B_vs_A.T_stats.clear")
+        # Stepwise single counts and per-step pair counts for all ten steps.
+        for step in range(1, 11):
+            check(add(("arms", "A", "conditions", "clear", "steps",
+                       str(step), "single", "overall", "hits"), 1),
+                  f"arms.A.conditions.clear.steps.{step}.single.overall")
+            check(add(("arms", "A", "conditions", "clear", "pairs", "S",
+                       "steps", str(step), "double_count"), 1),
+                  f"arms.A.conditions.clear.pairs.S.steps.{step}")
+            if step <= 5:
+                check(add(("arms", "B", "conditions", "clear", "steps",
+                           str(step), "pairs", "S", "double_count"), -1),
+                      f"arms.B.conditions.clear.pairs.S.steps.{step}")
+            else:
+                check(add(("arms", "B", "conditions", "clear", "steps",
+                           str(step), "pairs", "S", "pair_valid"), -1),
+                      f"arms.B.conditions.clear.pairs.S.steps.{step}")
+            check(add(("contrasts", "B_vs_A", "stepwise", "clear",
+                       str(step), "pair_S", 0, 0), 1),
+                  f"contrasts.B_vs_A.stepwise.clear.{step}.pair_S")
+        # B/C reverse tables and stepwise tables must be transposes.
+        check(add(("contrasts", "C_vs_B", "T_tables", "clear", 0, 0), 1),
+              "contrasts.C_vs_B.T_tables.clear[0][0]")
+        check(add(("contrasts", "C_vs_B", "stepwise", "clear", "1",
+                   "pair_S", 0, 0), 1),
+              "contrasts.C_vs_B.stepwise.clear.1.pair_S[0][0]")
+        # H9-H10 extrapolation deltas and raw counts.
+        check(add(("contrasts", "B_vs_A", "changes", "clear", "H9_H10",
+                   "double_delta"), 1),
+              "contrasts.B_vs_A.changes.clear.H9_H10.double_delta")
+        check(set_none(("contrasts", "B_vs_A", "changes", "clear", "H9_H10",
+                        "pair_valid_delta")),
+              "contrasts.B_vs_A.changes.clear.H9_H10.pair_valid_delta")
+        check(add(("contrasts", "B_vs_A", "changes", "clear", "H9_H10",
+                   "candidate", "double_count"), 1),
+              "contrasts.B_vs_A.changes.clear.H9_H10.candidate.double_count")
+        check(add(("condition_differences", "A", "steps", "6", "single",
+                   "overall", "hits_delta"), 1),
+              "condition_differences.A.steps.6.single.overall.hits_delta")
+
     def test_end_to_end_stage_lock_chain_synthetic_small_model(self):
         ideal = _ideal_table()
         neutral = _neutral_table()
@@ -766,10 +1197,7 @@ class VisualContractV740(unittest.TestCase):
                 ) for c in score.CONDITIONS})
             fake_base = dict(noise=plan_obj["splits"]["evaluation"]["noise"])
             def fake_build_seed(seed, arm_arrays, base, readouts, mechanisms=None):
-                return score.synthetic_seed(
-                    seed, b_table=ideal, c_table=neutral,
-                    b_vs_c_table=ideal, c_vs_b_table=neutral,
-                    beyond_delta=15)
+                return _consistent_seed(seed)
             with patch.object(score, "make_base", return_value=fake_base), \
                  patch.object(score, "verify_baselines",
                               return_value=baseline), \
