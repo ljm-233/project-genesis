@@ -1,6 +1,6 @@
 # Genesis V7.0 · 遮挡与记忆保持
 
-[研究路线](genesis-memory-roadmap.md) · [V6.2.1 实机结果](motion-v6-2-1.md#实机结果与下一步) · [执行入口](../experiments/motion_v7.py) · [评分代码](../experiments/motion_v7_score.py)
+[本轮及后续发现](motion-v7-findings.md) · [V7.1.0](motion-v7-1-0.md) · [研究路线](genesis-memory-roadmap.md) · [V6.2.1 实机结果](motion-v6-2-1.md#实机结果与下一步) · [执行入口](../experiments/motion_v7.py) · [评分代码](../experiments/motion_v7_score.py)
 
 **问题**　模型见过一次缺帧后，能否只根据图像，在一秒遮挡后分清两条来向相反的轨迹，并预测正确落点？本轮只把单帧遮挡作为主要比较。更长遮挡测迁移，先不接外部检索。
 
