@@ -1,6 +1,6 @@
 # Genesis V7.1.3 记忆必要性与物体恒存性
 
-[研究路线](genesis-memory-roadmap.md) · [V7.1.2 设计](motion-v7-1-2.md) · [V7.1.1–V7.1.2 发现](motion-v7-1-1-findings.md)
+[研究路线](genesis-memory-roadmap.md) · [V7.1.2 设计](motion-v7-1-2.md) · [V7.1.1–V7.1.2 发现](motion-v7-1-1-findings.md) · [V7.1.3 发现](motion-v7-1-3-findings.md) · [V7.1.4 协议](motion-v7-1-4.md)
 
 **状态：正式协议。** 基于提交 `569230f5a349644a9e8263996e2f594a13e9add3` 建立独立工作树与分支 `experiment/motion-v7-1-3`。本协议复用冻结 V7 Clear 五种子，零优化更新；不读取私有存档、不执行正式诊断、不合并 PR。Dot 按本页一次性执行手册运行。
 
