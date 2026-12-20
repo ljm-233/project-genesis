@@ -1,5 +1,9 @@
 # Genesis V6 · 训练时多看两步，能让自主预测更稳吗？
 
+[观察与记忆研究路线](genesis-memory-roadmap.md) · [V6 系列后续设计](motion-v6-series.md) · [English roadmap](genesis-memory-roadmap.en.md)
+
+> V6 已通过实机预检。继续使用原提交 `dc3fc508c85e15bfad055536526543f4b0cb826c` 的干净工作树。下一节点为手册第 2 节。后续设计不改变本轮训练或评分。
+
 **English summary.** Compare D (three supervised steps) with F (five) after the same 1,000 one-step updates. Keep the first target at 80% and share the remaining 20% equally among later targets. Both arms see two real inputs only. Five paired seeds, 2,000 updates per run, equal windows but different compute. Freeze the independent readouts before the single CPU evaluation. Retain V5 gates and separately count recoveries and lost answers over all windows. This tests a training schedule on an in-horizon task, with no claim about longer rollouts.
 
 [上轮空白响应诊断](motion-v5-2.md)没有达到跟进门槛。V6 从 D 重新出发，只改变后半程的监督安排。问题是，在固定首步权重和更新数时，将后续监督分配到 H2–H5，能否改善 H5，同时保住短期精度和慢球覆盖？
@@ -36,7 +40,7 @@
 
 每节独立执行，完成一节即暂停回报，等确认再继续。使用独立干净工作树和交接指定的完整提交。首次输出的摘要单独存为只读，复核文件后一律从独立记录取值。失败保留现场，禁止自动重跑或覆盖。分卷、预测、权重、读出器及清单留在本机。
 
-### 1. 当前只做专项测试和 CUDA 零更新预检
+### 1. 专项测试和 CUDA 零更新预检（已完成）
 
 先核对 HEAD 和工作树。测试只用临时合成夹具，含缩小版更新。CUDA preflight 不创建优化器、不分卷、不读存档。无参数默认 CPU 预检。
 
