@@ -138,3 +138,28 @@ class Ledger:
             return sum((x-y)**2 for a, b in zip(query, suffix, strict=True)
                        for x, y in zip(a.pixels, b.pixels))
         return min(candidates, key=lambda w: (score(w), -w[-1].time))
+
+    def recall_visible_before_gap(self, scope, now, gap, length, max_age=None):
+        """Return the last consecutive visible window before a known missing run."""
+        if length not in (2, 4, 6):
+            raise ValueError("unsupported window length")
+        if isinstance(gap, bool) or not isinstance(gap, int) or gap < 1:
+            raise ValueError("invalid gap")
+        if max_age is not None and (isinstance(max_age, bool) or not isinstance(max_age, int) or max_age < 0):
+            raise ValueError("invalid max_age")
+        log = self._camera.get(scope, {})
+        tail = tuple(log.get(t) for t in range(now-gap+1, now+1))
+        if len(tail) != gap or any(o is None or o.visible or o.received > now for o in tail):
+            return None
+        end = now - gap
+        last = log.get(end)
+        if last is None or not last.visible or last.received > now:
+            return None
+        if any(o.visit != last.visit for o in tail):
+            return None
+        window = tuple(log.get(t) for t in range(end-length+1, end+1))
+        if any(o is None or not o.visible or o.visit != last.visit or o.received > now for o in window):
+            return None
+        if max_age is not None and now - window[0].time > max_age:
+            return None
+        return window
