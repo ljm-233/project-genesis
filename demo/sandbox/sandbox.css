@@ -266,19 +266,18 @@ body{margin:0;background:var(--theme-page);color:var(--theme-text);font:1rem/1.5
 /* V7 site pass: mobile field stack; control borders and 44px targets are set at source. */
 @media(max-width:30rem){.lab-fields{grid-template-columns:minmax(0,1fr)}}
 
-/* Direct-manipulation handles: visible ring plus a larger invisible hit target (about 44px on mobile). */
+/* Direct-manipulation targets: keep the ball and arrow clean. Only invisible
+   hit areas (about 44px on mobile) capture drags; the focus ring appears for
+   keyboard focus-visible only. */
 .lab-plot .lab-handles {visibility:hidden; pointer-events:none}
 .lab-plot .lab-handles[data-active="true"] {visibility:visible}
 .lab-plot .lab-handle-hit {fill:transparent; pointer-events:all; touch-action:none; cursor:grab}
-.lab-plot .lab-handle-ring {pointer-events:none; fill:transparent; stroke:#e3d3ff; stroke-width:.26; opacity:.82}
-.lab-plot .lab-ball-handle {stroke:#d5c8ff; stroke-dasharray:.6 .45}
-.lab-plot .lab-vector-handle {stroke:#f6bd78; fill:#101a2e}
-.lab-plot .lab-handles:hover .lab-handle-ring,
-.lab-plot .lab-handles:focus-within .lab-handle-ring {opacity:1; stroke-width:.38}
-.lab-plot .lab-handles:focus-within .lab-handle-ring {stroke:#fff}
-.lab-plot .lab-handle-ring:focus-visible {outline:2px solid #fff; outline-offset:2px}
+.lab-plot .lab-handle-ring {
+  pointer-events:none; fill:transparent; stroke:transparent;
+  stroke-width:.3; stroke-dasharray:none; opacity:1;
+}
+.lab-plot .lab-handle-ring:focus-visible {stroke:#fff; outline:none}
 .lab-plot.is-dragging .lab-handle-hit {cursor:grabbing}
-.lab-plot.is-dragging .lab-handle-ring {opacity:1; stroke-width:.4}
 .lab-plot {user-select:none; -webkit-user-select:none}
 .lab-sr {
   position:absolute !important; inline-size:1px !important; block-size:1px !important;
@@ -334,10 +333,8 @@ body{margin:0;background:var(--theme-page);color:var(--theme-text);font:1rem/1.5
  .lab-plot .lab-trail{stroke:LinkText}
  .lab-plot .lab-boundary-b{stroke:CanvasText!important}
  .lab-plot .lab-tick{fill:CanvasText}
- .lab-plot .lab-handle-ring{stroke:CanvasText; fill:Canvas}
- .lab-plot .lab-vector-handle{stroke:Highlight}
- .lab-plot .lab-handles:focus-within .lab-handle-ring{stroke:Highlight}
- .lab-plot .lab-handle-ring:focus-visible{outline:2px solid Highlight;outline-offset:2px}
+ .lab-plot .lab-handle-ring{stroke:transparent; fill:transparent}
+ .lab-plot .lab-handle-ring:focus-visible{stroke:Highlight; outline:none}
  .lab-compare{border-color:CanvasText; background:Canvas}
  .lab-compare-badge{border-color:ButtonText; color:CanvasText; background:Canvas}
  .lab-compare-grid > div{background:Canvas; border:1px solid CanvasText}
