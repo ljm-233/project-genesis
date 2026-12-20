@@ -450,10 +450,12 @@ def lock(root, out_dir, device="cuda", public_test=False):
             and out_dir.parent.is_dir()
             and not out_dir.resolve().is_relative_to(REPO),
             "use a new output directory outside the repository")
+    require(not out_dir.resolve().is_relative_to(root.resolve()),
+            "output must be outside the old archive")
+    env = fast.configure_fast(device, cpu_threads=6, batch_size=24)
     old = verify_old_archive(root)
     cfg = protocol()
     verify_sources(cfg, require_clean=not public_test)
-    env = fast.configure_fast(device, cpu_threads=6, batch_size=24)
     cfg["environment"] = env
     cfg["old_archive"] = dict(
         summary_sha256=old["summary_sha256"],
@@ -523,7 +525,6 @@ def diagnose(root, out_dir, pin, device="cuda", public_test=False):
     # The precomputed old analysis is compared to the fresh aggregate extraction.
     require(core._json_digest(old["analysis"]) == cfg["old_archive"]["analysis_sha256"],
             "old analysis hash changed")
-    _claim(out_dir, "diagnose", pin)
     start = perf_counter()
     fixture_start = perf_counter()
     base_case = core.make_base()
@@ -535,6 +536,7 @@ def diagnose(root, out_dir, pin, device="cuda", public_test=False):
     neighbors = core.neighbor_images_by_position()
     fixture_wall = perf_counter() - fixture_start
     pair_s, pair_o = fixture_info["pair_S"], fixture_info["pair_O"]
+    _claim(out_dir, "diagnose", pin)
     per_seed = {}
     for seed in core.SEEDS:
         seed_arms = {}

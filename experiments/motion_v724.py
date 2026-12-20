@@ -867,14 +867,17 @@ def black_baseline(model, device):
     return learned, hidden
 
 
-def _bit_transition(candidate, reference):
+def _bit_transition(candidate, reference, candidate_valid, reference_valid):
+    """Measure success changes separately from availability changes."""
+    require(candidate.shape == reference.shape == candidate_valid.shape == reference_valid.shape,
+            "transition shape mismatch")
     return dict(
         gained=int((candidate & ~reference).sum()),
         lost=int((~candidate & reference).sum()),
         net=int(candidate.sum() - reference.sum()),
         candidate=int(candidate.sum()), reference=int(reference.sum()),
-        valid_to_reject=int((reference & ~candidate).sum()),
-        reject_to_valid=int((~reference & candidate).sum()),
+        valid_to_reject=int((reference_valid & ~candidate_valid).sum()),
+        reject_to_valid=int((~reference_valid & candidate_valid).sum()),
     )
 
 
@@ -912,7 +915,7 @@ def summarize_interventions(arrays_by_branch, base_case, pairs_S, pairs_O):
             }
         out["branches"][name] = block
         singles[name] = dict(
-            hits=hits, hits_slow=hits[slow], hits_fast=hits[~slow], valid=valid)
+            hits=hits, hits_slow=hits[slow], hits_fast=hits[~slow], valid=valid, valid_slow=valid[slow], valid_fast=valid[~slow])
         counts[name] = {
             "S": block["S"], "O": block["O"],
             "hits": int(hits.sum()), "hits_slow": int(hits[slow].sum()),
@@ -927,13 +930,17 @@ def summarize_interventions(arrays_by_branch, base_case, pairs_S, pairs_O):
                 c_bits = bit_masks[name][pname][key]
                 r_bits = bit_masks["PP"][pname][key]
                 tr[f"{pname}_double_count" if key == "double"
-                   else f"{pname}_separation_correct"] = _bit_transition(c_bits, r_bits)
+                   else f"{pname}_separation_correct"] = _bit_transition(
+                       c_bits, r_bits, bit_masks[name][pname]["valid"],
+                       bit_masks["PP"][pname]["valid"])
             # valid pair transition is useful for coverage confounding diagnostics
-            tr[f"{pname}_valid"] = _bit_transition(
-                bit_masks[name][pname]["valid"], bit_masks["PP"][pname]["valid"])
+            cv, rv = bit_masks[name][pname]["valid"], bit_masks["PP"][pname]["valid"]
+            tr[f"{pname}_valid"] = _bit_transition(cv, rv, cv, rv)
         for metric in ("hits", "hits_slow", "hits_fast", "valid"):
+            validity = metric.replace("hits", "valid")
             tr[f"single_{metric}"] = _bit_transition(
-                singles[name][metric], singles["PP"][metric])
+                singles[name][metric], singles["PP"][metric],
+                singles[name][validity], singles["PP"][validity])
         out["transitions"][name] = tr
     for pname in ("S", "O"):
         out["interactions"][f"{pname}_double"] = (
@@ -1004,13 +1011,9 @@ def motion_transitions(base_case, arm_arrays, pairs_S, pairs_O):
                     for key in ("valid", "double", "sep"):
                         c_bool = torch.tensor(c_masks[key], dtype=torch.bool)
                         r_bool = torch.tensor(r_masks[key], dtype=torch.bool)
-                        tr[f"{pname}_{key}"] = dict(
-                            gained=int((c_bool & ~r_bool).sum()),
-                            lost=int((~c_bool & r_bool).sum()),
-                            net=int(c_bool.sum() - r_bool.sum()),
-                            candidate=int(c_bool.sum()), reference=int(r_bool.sum()),
-                            valid_to_reject=int((r_bool & ~c_bool).sum()),
-                            reject_to_valid=int((~r_bool & c_bool).sum()))
+                        tr[f"{pname}_{key}"] = _bit_transition(
+                            c_bool, r_bool, torch.tensor(c_masks["valid"], dtype=torch.bool),
+                            torch.tensor(r_masks["valid"], dtype=torch.bool))
                 step_block[label] = tr
             block[str(step)] = step_block
         out["conditions"][cond] = block
@@ -1228,7 +1231,7 @@ def analyze_old_summary(summary):
 # ---------------------------------------------------------------------------
 
 def _median(block):
-    return None if block is None else block.get("median")
+    return None if block is None or block.get("null_count", 0) else block.get("median")
 
 
 def _ratio(a, b):
@@ -1321,8 +1324,7 @@ def _diff_control(cand_count, ref_count, mask, cand_bits, ref_bits, predicate,
 def _movement_seed(seed_row, ref, condition):
     c = seed_row["arms"]["C"]["conditions"][condition]
     y = seed_row["arms"][ref]["conditions"][condition]
-    arms = ARMS
-    # H1 and H6 masks: all four arms are intersected for common-answer control.
+    arms = ("C", ref)  # Only participants in this comparison.
     m1 = _arm_common_mask(seed_row, condition, ["1"], "S", arms)
     m6 = _arm_common_mask(seed_row, condition, ["6"], "S", arms)
     m_cross = [a and b for a, b in zip(m1, m6)]
@@ -1438,23 +1440,28 @@ def _spatial_seed(seed_row, ref):
 
 def _recovery_seed(seed_row, ref):
     cond = "clear"
-    mask = _intervention_common_mask(seed_row, cond, "S", ARMS, BRANCHES)
+    # Compare C and its reference on the same four branches. Unrelated arms
+    # have their own descriptive controls and do not veto TP or PT.
+    mask = _intervention_common_mask(seed_row, cond, "S", ("C", ref), BRANCHES)
     n_common = int(sum(1 for x in mask if x))
     counts = {}
     for arm in ARMS:
+        arm_mask = (mask if arm in ("C", ref) else
+                    _intervention_common_mask(seed_row, cond, "S", (arm,), BRANCHES))
         counts[arm] = {}
         for branch in BRANCHES:
             bits = _get_bits(seed_row, arm, cond, 6, "S", "double", branch=branch)
             valid = _get_bits(seed_row, arm, cond, 6, "S", "valid", branch=branch)
             counts[arm][branch] = dict(
                 original=_bits_count(bits),
-                common=_bits_count(bits, mask),
+                common=_bits_count(bits, arm_mask),
                 valid_original=_bits_count(valid),
-                valid_common=_bits_count(valid, mask),
+                valid_common=_bits_count(valid, arm_mask),
             )
     arm_reports = {}
     def gain_ok(arm, branch):
         c = counts[arm]
+        n_common = c["PP"]["valid_common"]
         pp = c["PP"]
         b = c[branch]
         if branch == "TP":
@@ -1565,7 +1572,7 @@ def _recovery_seed(seed_row, ref):
 def _reproduction_seed(seed_row, ref):
     out = {}
     for pairing in ("S", "O"):
-        mask = _arm_common_mask(seed_row, "clear", ["6"], pairing, ARMS)
+        mask = _arm_common_mask(seed_row, "clear", ["6"], pairing, ("C", ref))
         c_bits = _get_bits(seed_row, "C", "clear", 6, pairing, "double")
         r_bits = _get_bits(seed_row, ref, "clear", 6, pairing, "double")
         out[pairing] = _control(
@@ -1580,13 +1587,13 @@ def decide_seed(seed_row):
     c_clear = seed_row["arms"]["C"]["conditions"]["clear"]["motion"]["6"]["S"]["double_count"]
     y_clear = {arm: seed_row["arms"][arm]["conditions"]["clear"]["motion"]["6"]["S"]["double_count"]
                for arm in ARMS}
-    mask_clear = _arm_common_mask(seed_row, "clear", ["6"], "S", ARMS)
     c_bits = _get_bits(seed_row, "C", "clear", 6, "S", "double")
     loss_vs_a = {}
     for arm in ARMS:
         bits = _get_bits(seed_row, arm, "clear", 6, "S", "double")
         if arm == "A":
             continue
+        mask_clear = _arm_common_mask(seed_row, "clear", ["6"], "S", ("A", arm))
         loss_vs_a[arm] = _diff_control(
             y_clear[arm], y_clear["A"], mask_clear, bits,
             _get_bits(seed_row, "A", "clear", 6, "S", "double"),
@@ -1597,17 +1604,18 @@ def decide_seed(seed_row):
         spatial = _spatial_seed(seed_row, ref)
         movement = {cond: _movement_seed(seed_row, ref, cond) for cond in CONDITIONS}
         recovery = _recovery_seed(seed_row, ref)
+        pair_readout_ok = all(seed_row["arms"][a]["real_readout"]["ok"] for a in ("C", ref))
         repro_ok = reproduction["S"]["supported"]
         spatial_seed = bool(
             repro_ok and spatial["spatial_contrast"]["passed"]
-            and movement["clear"]["early_gap"]["supported"] and readout_ok)
+            and movement["clear"]["early_gap"]["supported"] and pair_readout_ok)
         stability_seed = bool(
             repro_ok and movement["clear"]["late_gap"]["supported"]
-            and recovery["differential_recovery_supported"] and readout_ok)
+            and recovery["differential_recovery_supported"] and pair_readout_ok)
         refs[ref] = dict(
             reproduction=reproduction, spatial=spatial, movement=movement,
-            recovery=recovery, readout_ok=readout_ok,
-            readout_confound=bool(not readout_ok),
+            recovery=recovery, readout_ok=pair_readout_ok,
+            readout_confound=bool(not pair_readout_ok),
             routes=dict(spatial_training=spatial_seed,
                         rollout_stability=stability_seed),
             overall=dict(supported=bool(spatial_seed or stability_seed)),

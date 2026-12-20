@@ -9,7 +9,12 @@ from unittest.mock import patch
 import json
 import unittest
 
-import torch
+try:
+    import torch
+except ModuleNotFoundError as exc:
+    if exc.name != "torch":
+        raise
+    raise unittest.SkipTest("optional PyTorch not installed") from exc
 
 from experiments import motion_v723_data as d723
 from experiments import motion_v723_score as s723
@@ -486,6 +491,38 @@ class VisualContractV724(unittest.TestCase):
                                             self.pairS16, self.pairO16)
         self.assertEqual(set(iv_masks), set(core.BRANCHES))
         self.assertEqual(len(iv_masks["PP"]["S_valid"]), 8)
+
+    def test_miss_is_not_a_rejection(self):
+        yes = torch.tensor([True, True])
+        mixed = torch.tensor([False, True])
+        result = core._bit_transition(mixed, yes, yes, yes)
+        self.assertEqual((result["lost"], result["valid_to_reject"]), (1, 0))
+        result = core._bit_transition(mixed, mixed, mixed, yes)
+        self.assertEqual((result["lost"], result["valid_to_reject"]), (0, 1))
+
+    def test_control_scope_and_partial_null(self):
+        row = empty_seed_row(1)
+        d = row["arms"]["D"]["conditions"]["clear"]
+        d["motion_masks"]["6"]["S_double"] = [i < 5 for i in range(100)]
+        d["motion"]["6"]["S"]["double_count"] = 5
+        row["arms"]["A"]["real_readout"]["ok"] = False
+        a = row["arms"]["A"]["conditions"]["clear"]
+        a["motion_masks"]["6"]["S_valid"] = [i < 94 for i in range(100)]
+        a["intervention_masks"]["TT"]["S_valid"] = [i < 94 for i in range(100)]
+        report = core.decide_seed(row)["references"]["D"]
+        self.assertTrue(report["readout_ok"])
+        self.assertTrue(report["reproduction"]["S"]["supported"])
+        self.assertEqual(report["movement"]["clear"]["common_counts"]["cross"], 100)
+        self.assertEqual(report["recovery"]["common_pairs"], 100)
+        d["motion_masks"]["6"]["S_valid"] = [i < 94 for i in range(100)]
+        self.assertFalse(core._reproduction_seed(row, "D")["S"]["supported"])
+        d["h0"]["P_over_S"]["null_count"] = 1
+        self.assertFalse(core._spatial_seed(row, "D")["spatial_contrast"]["defined"])
+
+    def test_output_must_not_be_inside_source(self):
+        with TemporaryDirectory() as td:
+            with self.assertRaisesRegex(ValueError, "outside the old archive"):
+                runner.lock(Path(td), Path(td)/"new", device="cpu", public_test=True)
 
     def test_decision_common_control_boundaries_and_recovery(self):
         # Early/late/common-answer control: 95 common pairs pass, 94 confound.
