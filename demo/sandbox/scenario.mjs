@@ -55,3 +55,93 @@ export function csvTimes(duration){
  if(times.at(-1)<duration)times.push(duration);
  return {times,interval};
 }
+
+// Direct-manipulation helpers shared by the plot drag state machine and tests.
+export const DRAG_THRESHOLD_PX=4;
+export const MAX_DRAG_SPEED=1000;
+export const KEY_STEP=1;
+export const KEY_LARGE_STEP=5;
+export const PLOT_BOUNDS=Object.freeze({minX:-5,minY:-4,maxX:69,maxY:69});
+const finite=(...values)=>values.every(Number.isFinite);
+export function dragMoved(dx,dy,threshold=DRAG_THRESHOLD_PX){
+ if(!finite(dx,dy,threshold)||!(threshold>0))throw new Error('drag');
+ return dx*dx+dy*dy>=threshold*threshold;
+}
+// Plot user units: the world origin is at the bottom-left of the 64 × 64 plot square.
+export function svgToWorld(sx,sy,scaleUnit){
+ if(!finite(sx,sy,scaleUnit)||!(scaleUnit>0))throw new Error('coords');
+ return {x:(sx/64)*scaleUnit,y:((64-sy)/64)*scaleUnit};
+}
+export function clampArenaPoint(x,y,scene){
+ if(!finite(x,y))throw new Error('coords');
+ if(!scene||!finite(scene.width,scene.height)||!(scene.width>0)||!(scene.height>0))throw new Error('shape');
+ return {x:Math.min(scene.width,Math.max(0,x)),y:Math.min(scene.height,Math.max(0,y))};
+}
+// Pointer drags use a 0.01 world-unit grid; huge imported values are left intact.
+export function roundDrag(n){
+ if(!finite(n))throw new Error('number');
+ if(Math.abs(n)>=1e12)return n;
+ const r=Math.round(n*100)/100;
+ return r===0?0:r;
+}
+export function clampVelocity(vx,vy,max=MAX_DRAG_SPEED){
+ if(!finite(vx,vy,max)||!(max>0))throw new Error('velocity');
+ const clamp=n=>Math.min(max,Math.max(-max,n));
+ return {vx:clamp(vx),vy:clamp(vy)};
+}
+// Velocity arrows are drawn at 1 SVG user unit = 1 m/s; dragging moves the tip 1:1.
+export function velocityFromDrag(start,dx,dy,max=MAX_DRAG_SPEED){
+ if(!start||!finite(start.vx,start.vy,dx,dy))throw new Error('velocity');
+ return clampVelocity(start.vx+dx,start.vy+dy,max);
+}
+// Keep the velocity handle inside the plot while preserving its direction components.
+export function clampVelocityToPlot(vx,vy,ball,plot=PLOT_BOUNDS,max=MAX_DRAG_SPEED){
+ if(!finite(vx,vy,max)||!(max>0)||!ball||!finite(ball.x,ball.y)||!plot||
+    !finite(plot.minX,plot.minY,plot.maxX,plot.maxY)||plot.maxX<plot.minX||plot.maxY<plot.minY)throw new Error('velocity');
+ const loX=Math.max(-max,plot.minX-ball.x),hiX=Math.min(max,plot.maxX-ball.x);
+ const loY=Math.max(-max,ball.y-plot.maxY),hiY=Math.min(max,ball.y-plot.minY);
+ const clamp=(v,lo,hi)=>lo>hi?0:Math.min(hi,Math.max(lo,v));
+ return {vx:clamp(vx,loX,hiX),vy:clamp(vy,loY,hiY)};
+}
+export function arrowKeyDelta(key,{step=KEY_STEP,shift=false}={}){
+ if(!finite(step)||!(step>0))throw new Error('step');
+ const size=shift?step*KEY_LARGE_STEP:step;
+ if(key==='ArrowLeft')return {dx:-size,dy:0};
+ if(key==='ArrowRight')return {dx:size,dy:0};
+ if(key==='ArrowUp')return {dx:0,dy:size};
+ if(key==='ArrowDown')return {dx:0,dy:-size};
+ return null;
+}
+// Nearest active handle in normalized radius; earlier entries win exact ties.
+export function pickPlotHandle(point,handles){
+ if(!point||!finite(point.x,point.y)||!handles||typeof handles!=='object')return null;
+ let best=null,bestRatio=Infinity;
+ for(const [name,h] of Object.entries(handles)){
+  if(!h||!h.active||!finite(h.x,h.y,h.r)||!(h.r>0))continue;
+  const d=Math.hypot(point.x-h.x,point.y-h.y);
+  if(d>h.r)continue;
+  const ratio=d/h.r;
+  if(ratio<bestRatio){best=name;bestRatio=ratio;}
+ }
+ return best;
+}
+export function sceneSettingsDiff(a,b){
+ if(!a||!b)return null;
+ const changed=[];
+ for(const k of FIELDS)if(a[k]!==b[k])changed.push(k);
+ return changed;
+}
+export function motionDiff(a,b){
+ if(!a||!b)return null;
+ const dx=a.x-b.x,dy=a.y-b.y,dvx=a.vx-b.vx,dvy=a.vy-b.vy,dHits=a.hits-b.hits;
+ return {dx,dy,dvx,dvy,dHits,separation:Math.hypot(dx,dy),same:dx===0&&dy===0&&dvx===0&&dvy===0&&dHits===0};
+}
+export function formatNumber(n){
+ if(!Number.isFinite(n))return '—';
+ return Math.abs(n)>999999||(Math.abs(n)>0&&Math.abs(n)<.001)?n.toExponential(3):String(Number(n.toPrecision(7)));
+}
+export function formatDelta(n){
+ if(!Number.isFinite(n))return '—';
+ if(n===0)return '0';
+ return (n>0?'+':'−')+formatNumber(Math.abs(n));
+}

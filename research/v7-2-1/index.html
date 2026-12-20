@@ -1,0 +1,307 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="创世计划 V7.2.1 冻结诊断：H1–H8 交互折线、预注册判定与噪声复验。Project Genesis V7.2.1 frozen diagnostic with interactive H1–H8 comparison, preregistered verdict and noise replication.">
+  <title>V7.2.1 自主推演诊断 | Project Genesis Research</title>
+  <link rel="icon" href="../../favicon.svg">
+  <meta property="og:title" content="V7.2.1 自主推演诊断 | Project Genesis Research">
+  <meta property="og:description" content="创世计划 V7.2.1 冻结诊断：H1–H8 交互折线、预注册判定与噪声复验。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Project Genesis">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101521" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../theme.js?v=1"></script><link rel="stylesheet" href="../../theme.css?v=1">
+<link rel="stylesheet" href="../research.css?v=detail1">
+<link rel="stylesheet" href="../../site-flow.css?v=site2">
+<link rel="stylesheet" href="./results.css?v=v721-1">
+<script src="../../site-flow.js?v=site2" defer></script>
+<script src="./data.js?v=v721-1" defer></script>
+<script src="./results.js?v=v721-1" defer></script>
+</head>
+<body>
+  <header class="pg-header" data-route="research"><div class="pg-shell"><a class="pg-logo" lang="en" href="../../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../../#main-zh">首页</a><a href="../../demo/#demo-zh">双帧教学</a><a href="../../demo/sandbox/#sandbox-zh">实验台</a><a href="../../research/#research-zh" aria-current="page">研究结果</a><a href="../../docs/#docs-zh">文档</a><a href="../../about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="../../#main-en">Home</a><a href="../../demo/#demo-en">Tutorial</a><a href="../../demo/sandbox/#sandbox-en">Lab</a><a href="../../research/#research-en" aria-current="page">Findings</a><a href="../../docs/#docs-en">Docs</a><a href="../../about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a data-lang-to="en" href="#research-en" lang="en">EN</a><a data-lang-to="zh" href="#research-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
+  <main class="research-page">
+    <section class="research-edition edition-zh v721-edition" id="research-zh" lang="zh-CN" aria-labelledby="v721-title-zh" data-results-root>
+      <a class="research-skip" href="#v721-compare-zh">跳到交互结果</a>
+
+      <div class="research-hero">
+        <div>
+          <p class="research-kicker">GENESIS / R-JEPA · V7.2.1</p>
+          <h1 id="v721-title-zh">第六步，哪条路径更敏感？</h1>
+          <p class="research-intro">五个种子中，2 个指向循环更新，2 个指向残差起点，1 个未定。4 个种子达到强交互门槛。两条路径都值得跟进。</p>
+          <p class="v721-scope">公开匀速样例　/　六帧观察，八步自主推演　/　五个冻结 Clear 模型　/　零更新</p>
+          <div class="research-actions">
+            <a class="research-primary" href="#v721-compare-zh">查看交互结果 <span aria-hidden="true">↓</span></a>
+            <a href="./Genesis-V721-results.html" download="Genesis-V721-results.html" type="text/html">下载原始交互页 (HTML)</a>
+            <a href="../../research/">返回研究进展</a>
+            <a href="../v7-2-2/">查看 V7.2.2</a>
+          </div>
+        </div>
+        <aside class="research-callout" aria-label="当前判定">
+          <p class="research-kicker">V7.2.1 / 冻结诊断</p>
+          <p>4 / 5 个种子达到强交互门槛。循环更新与残差起点各有 2 个种子指向，另有 1 个未定。</p>
+          <a href="#v721-verdict-zh">查看预注册判定 <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
+
+      <section id="v721-compare-zh" class="research-section" aria-labelledby="v721-compare-title-zh" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">STEP-BY-STEP COMPARISON</p>
+          <h2 id="v721-compare-title-zh">逐步比较</h2>
+          <p>切换画面、种子、指标与对照组，查看 H1–H8 折线和当前步数的精确计数。末帧正噪声下 ANGC 对照不可用。</p>
+        </div>
+        <div class="v721-panel">
+          <div class="results-controls">
+            <label class="results-field" for="v721-scene-zh">
+              <span class="results-label">画面</span>
+              <select id="v721-scene-zh" data-control="scene">
+                <option value="clean">清晰画面</option>
+                <option value="noisy">末帧正噪声 715</option>
+              </select>
+            </label>
+            <label class="results-field" for="v721-seed-zh">
+              <span class="results-label">种子</span>
+              <select id="v721-seed-zh" data-control="seed">
+                <option value="0">五种子合计</option>
+                <option value="1">种子 1</option>
+                <option value="2">种子 2</option>
+                <option value="3">种子 3</option>
+                <option value="4">种子 4</option>
+                <option value="5">种子 5</option>
+              </select>
+            </label>
+            <label class="results-field" for="v721-metric-zh">
+              <span class="results-label">指标</span>
+              <select id="v721-metric-zh" data-control="metric">
+                <option value="0">双对率</option>
+                <option value="1">慢球命中率</option>
+                <option value="2">快球命中率</option>
+                <option value="3">总覆盖率</option>
+                <option value="4">慢球覆盖率</option>
+                <option value="5">快球覆盖率</option>
+              </select>
+            </label>
+            <label class="results-field" for="v721-group-zh">
+              <span class="results-label">对照组</span>
+              <select id="v721-group-zh" data-control="group">
+                <option value="AUPC">分开截断两条路径</option>
+                <option value="ANGC">分开截断正负越界</option>
+                <option value="AQJ">H3 一致性探针</option>
+              </select>
+            </label>
+          </div>
+          <div class="results-headline" data-role="headline" aria-live="polite"></div>
+          <div class="results-chart" data-role="plot"></div>
+          <nav class="results-horizons" data-role="horizons" aria-label="选择推演步数"></nav>
+          <div class="results-scroll" data-role="table" role="region" aria-label="逐步比较数据表" tabindex="0"></div>
+          <p class="results-note">同一对中的快慢球都落在 0.25 米内才计双对。单球命中率保留所有拒答。折线纵轴固定在 0–100%，可以切换步数看精确计数。</p>
+          <noscript><p class="results-noscript">交互图表需要 JavaScript；本页的汇总数据也保存在独立的原始交互页中。</p></noscript>
+        </div>
+      </section>
+
+      <section id="v721-verdict-zh" class="research-section" aria-labelledby="v721-verdict-title-zh" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">PREREGISTERED VERDICT · FIXED CLEAN H6</p>
+          <h2 id="v721-verdict-title-zh">预注册判定 · 固定清晰 H6</h2>
+          <p>以下两张表独立于上方选择。交互量等于 C − U − P + A，绝对值达到 15 对便记为强交互。正值表示联合损失小于两个单独损失之和。</p>
+        </div>
+        <div class="results-scroll" data-role="vote" role="region" aria-label="预注册判定表" tabindex="0"></div>
+        <div class="results-callout">A 有 816 对命中，单独截断 U、P 各少 294、148 对。简单相加会预计 C 剩 374 对，实际剩 469 对，相差 +95 对。C 仍比 A 少 347 对。</div>
+        <p>单题命中数的同一交互算式也在五个种子上均为正，慢球合计 +89 题、快球 +69 题。它们只作解释，不参与投票。四项路径比较中，所有丢失的双对都来自有效作答后的未命中。</p>
+      </section>
+
+      <section id="v721-noise-zh" class="research-section" aria-labelledby="v721-noise-title-zh" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">NOISE REPLICATION · NATIVE A</p>
+          <h2 id="v721-noise-title-zh">复验噪声 · 原生 A</h2>
+          <p>切换复验球速与步数，查看随机噪声和常量亮度的单题命中数。</p>
+        </div>
+        <div class="results-controls results-controls--compact">
+          <label class="results-field" for="v721-ns-zh">
+            <span class="results-label">复验球速</span>
+            <select id="v721-ns-zh" data-control="ns">
+              <option value="1">慢球</option>
+              <option value="2">快球</option>
+            </select>
+          </label>
+          <label class="results-field" for="v721-nt-zh">
+            <span class="results-label">复验步数</span>
+            <select id="v721-nt-zh" data-control="nt">
+              <option value="8">H8</option>
+              <option value="6">H6</option>
+            </select>
+          </label>
+        </div>
+        <div class="results-scroll" data-role="ntable" role="region" aria-label="复验噪声数据表" tabindex="0"></div>
+        <p class="results-note">每格为单题命中数，单种子分母 300，合计分母 1,500。颜色相对同种子清晰组，绿色表示更多，棕色表示更少。715 为历史参照，后三个随机种子为复验。常量亮度与随机噪声的实际 RMS 不等。</p>
+      </section>
+
+      <section id="v721-limits-zh" class="research-section" aria-labelledby="v721-limits-title-zh" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">INTERPRETATION BOUNDARIES</p>
+          <h2 id="v721-limits-title-zh">解释边界</h2>
+        </div>
+        <p>H1–H5 原生清晰轨迹中，约 54.54% 的原始通道元素低于 0，约 0.00142% 高于 1。两种干预覆盖范围相差很大，不能按损失大小推断每个负值的信息量。</p>
+        <p>每个模型的 600 条轨迹中有 15 条快球轨迹恰好在 H8 触墙，位置与精确求解器相符。H6 主判定不涉及触墙。五个种子复用同一批题，合计数包含重复场景。</p>
+      </section>
+
+      <footer class="v721-meta" id="v721-meta-zh">
+        <p>仅含汇总，离线可用。用时约 13.81 秒，RTX 5060 Laptop，确定性 FP32。</p>
+        <dl>
+          <div><dt>提交</dt><dd><code>62d847e5e9bc310fdef8f7617f21c755535686f0</code></dd></div>
+          <div><dt>summary.json SHA-256</dt><dd><code>9a4c8fcdf6a802ea42f19d0bb43cbe0b84997557195f5516a155a5e7d2e3cc40</code></dd></div>
+        </dl>
+        <nav aria-label="V7.2.1 页面链接">
+          <a href="../../research/">返回研究进展</a>
+          <a href="../v7-2-2/">查看 V7.2.2</a>
+          <a href="./Genesis-V721-results.html" download="Genesis-V721-results.html" type="text/html">下载原始交互页 (HTML)</a>
+        </nav>
+      </footer>
+    </section>
+
+    <section class="research-edition edition-en v721-edition" id="research-en" lang="en" aria-labelledby="v721-title-en" data-results-root>
+      <a class="research-skip" href="#v721-compare-en">Skip to interactive results</a>
+
+      <div class="research-hero">
+        <div>
+          <p class="research-kicker">GENESIS / R-JEPA · V7.2.1</p>
+          <h1 id="v721-title-en">At step six, which pathway is more sensitive?</h1>
+          <p class="research-intro">Across five seeds, two point to the recurrent update, two to the residual starting point, and one is undetermined. Four seeds reach the strong-interaction threshold. Both pathways are worth following up.</p>
+          <p class="v721-scope">Public constant-velocity clips　/　six-frame observation, eight-step autonomous rollout　/　five frozen Clear models　/　zero updates</p>
+          <div class="research-actions">
+            <a class="research-primary" href="#v721-compare-en">Explore interactive results <span aria-hidden="true">↓</span></a>
+            <a href="./Genesis-V721-results.html" download="Genesis-V721-results.html" type="text/html">Download original interactive page (HTML)</a>
+            <a href="../../research/">Back to research updates</a>
+            <a href="../v7-2-2/">View V7.2.2</a>
+          </div>
+        </div>
+        <aside class="research-callout" aria-label="Current verdict">
+          <p class="research-kicker">V7.2.1 / FROZEN DIAGNOSTIC</p>
+          <p>Four of five seeds reach the strong-interaction threshold. Two seeds point to the recurrent update and two to the residual start; one remains undetermined.</p>
+          <a href="#v721-verdict-en">View the preregistered verdict <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
+
+      <section id="v721-compare-en" class="research-section" aria-labelledby="v721-compare-title-en" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">STEP-BY-STEP COMPARISON</p>
+          <h2 id="v721-compare-title-en">Step-by-step comparison</h2>
+          <p>Switch the clip, seed, metric and comparison group to inspect the H1–H8 line chart and exact counts at the selected horizon. ANGC is unavailable on the noisy clip.</p>
+        </div>
+        <div class="v721-panel">
+          <div class="results-controls">
+            <label class="results-field" for="v721-scene-en">
+              <span class="results-label">Clip</span>
+              <select id="v721-scene-en" data-control="scene">
+                <option value="clean">Clean clip</option>
+                <option value="noisy">Last-frame positive noise 715</option>
+              </select>
+            </label>
+            <label class="results-field" for="v721-seed-en">
+              <span class="results-label">Seed</span>
+              <select id="v721-seed-en" data-control="seed">
+                <option value="0">All five seeds</option>
+                <option value="1">Seed 1</option>
+                <option value="2">Seed 2</option>
+                <option value="3">Seed 3</option>
+                <option value="4">Seed 4</option>
+                <option value="5">Seed 5</option>
+              </select>
+            </label>
+            <label class="results-field" for="v721-metric-en">
+              <span class="results-label">Metric</span>
+              <select id="v721-metric-en" data-control="metric">
+                <option value="0">Pair-hit rate</option>
+                <option value="1">Slow-ball hit rate</option>
+                <option value="2">Fast-ball hit rate</option>
+                <option value="3">Total coverage</option>
+                <option value="4">Slow-ball coverage</option>
+                <option value="5">Fast-ball coverage</option>
+              </select>
+            </label>
+            <label class="results-field" for="v721-group-en">
+              <span class="results-label">Comparison group</span>
+              <select id="v721-group-en" data-control="group">
+                <option value="AUPC">Separately clip both pathways</option>
+                <option value="ANGC">Separately clip negative and &gt;1 out-of-range values</option>
+                <option value="AQJ">H3 consistency probe</option>
+              </select>
+            </label>
+          </div>
+          <div class="results-headline" data-role="headline" aria-live="polite"></div>
+          <div class="results-chart" data-role="plot"></div>
+          <nav class="results-horizons" data-role="horizons" aria-label="Choose rollout horizon"></nav>
+          <div class="results-scroll" data-role="table" role="region" aria-label="Step-by-step comparison table" tabindex="0"></div>
+          <p class="results-note">A pair counts as a double hit only when both the fast and slow balls land within 0.25 m. Single-ball hit rates keep all abstentions. The line chart's vertical axis is fixed at 0–100%; switch horizons to inspect exact counts.</p>
+          <noscript><p class="results-noscript">The interactive charts require JavaScript; the same aggregate data is also kept in the standalone original interactive page.</p></noscript>
+        </div>
+      </section>
+
+      <section id="v721-verdict-en" class="research-section" aria-labelledby="v721-verdict-title-en" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">PREREGISTERED VERDICT · FIXED CLEAN H6</p>
+          <h2 id="v721-verdict-title-en">Preregistered verdict · fixed clean H6</h2>
+          <p>The two tables below are independent of the controls above. Interaction = C − U − P + A; an absolute value of at least 15 pairs marks a strong interaction. A positive value means the joint loss is smaller than the sum of the two separate losses.</p>
+        </div>
+        <div class="results-scroll" data-role="vote" role="region" aria-label="Preregistered verdict table" tabindex="0"></div>
+        <div class="results-callout">A hits 816 pairs. Clipping U and P alone removes 294 and 148 pairs respectively. Adding those losses would predict 374 pairs for C, but C actually retains 469 — a gap of +95 pairs. C is still 347 pairs below A.</div>
+        <p>The same interaction formula on single-ball hits is positive across all five seeds: +89 questions in total for slow balls and +69 for fast balls. These figures are explanatory only and do not vote. In the four-path comparison, every lost pair came from a miss after a valid response rather than an abstention.</p>
+      </section>
+
+      <section id="v721-noise-en" class="research-section" aria-labelledby="v721-noise-title-en" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">NOISE REPLICATION · NATIVE A</p>
+          <h2 id="v721-noise-title-en">Noise replication · native A</h2>
+          <p>Switch ball speed and horizon to inspect single-question hit counts for random noise and constant brightness.</p>
+        </div>
+        <div class="results-controls results-controls--compact">
+          <label class="results-field" for="v721-ns-en">
+            <span class="results-label">Replication ball speed</span>
+            <select id="v721-ns-en" data-control="ns">
+              <option value="1">Slow balls</option>
+              <option value="2">Fast balls</option>
+            </select>
+          </label>
+          <label class="results-field" for="v721-nt-en">
+            <span class="results-label">Replication horizon</span>
+            <select id="v721-nt-en" data-control="nt">
+              <option value="8">H8</option>
+              <option value="6">H6</option>
+            </select>
+          </label>
+        </div>
+        <div class="results-scroll" data-role="ntable" role="region" aria-label="Noise replication table" tabindex="0"></div>
+        <p class="results-note">Each cell is the number of single-ball hits per question; each seed has denominator 300, and the total has denominator 1,500. Colours are relative to the clean row for the same seed: green means more, brown means fewer. 715 is a historical reference; the last three random seeds are replications. Constant brightness and random noise do not have the same actual RMS.</p>
+      </section>
+
+      <section id="v721-limits-en" class="research-section" aria-labelledby="v721-limits-title-en" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">INTERPRETATION BOUNDARIES</p>
+          <h2 id="v721-limits-title-en">Interpretation boundaries</h2>
+        </div>
+        <p>On native clean trajectories from H1–H5, about 54.54% of raw channel elements fall below 0 and about 0.00142% exceed 1. The two interventions cover very different ranges, so the size of a loss does not tell us how much information each negative value carries.</p>
+        <p>In each model's 600 trajectories, 15 fast-ball trajectories hit the wall exactly at H8; their positions match an exact solver. The primary H6 verdict does not involve wall contact. The five seeds reuse the same set of questions, so totals include repeated scenes.</p>
+      </section>
+
+      <footer class="v721-meta" id="v721-meta-en">
+        <p>Aggregate data only; works offline. Runtime about 13.81 s on an RTX 5060 Laptop, deterministic FP32.</p>
+        <dl>
+          <div><dt>Commit</dt><dd><code>62d847e5e9bc310fdef8f7617f21c755535686f0</code></dd></div>
+          <div><dt>summary.json SHA-256</dt><dd><code>9a4c8fcdf6a802ea42f19d0bb43cbe0b84997557195f5516a155a5e7d2e3cc40</code></dd></div>
+        </dl>
+        <nav aria-label="V7.2.1 page links">
+          <a href="../../research/">Back to research updates</a>
+          <a href="../v7-2-2/">View V7.2.2</a>
+          <a href="./Genesis-V721-results.html" download="Genesis-V721-results.html" type="text/html">Download original interactive page (HTML)</a>
+        </nav>
+      </footer>
+    </section>
+  </main>
+<footer class="pg-footer"><div class="pg-shell"><div><strong lang="en">PROJECT GENESIS</strong><span>Open research · AGPL-3.0-only</span></div><nav class="pg-foot-nav" lang="zh-CN" aria-label="页脚"><a href="../../demo/sandbox/#sandbox-zh">实验台</a><a href="../../research/#finding-zh">实测结果</a><a href="../../docs/#reproduce-zh">复现实验</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">许可</a></nav><nav class="pg-foot-nav" lang="en" aria-label="Footer"><a href="../../demo/sandbox/#sandbox-en">Lab</a><a href="../../research/#finding-en">Findings</a><a href="../../docs/#reproduce-en">Reproduce</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">License</a></nav></div></footer>
+</body>
+</html>
