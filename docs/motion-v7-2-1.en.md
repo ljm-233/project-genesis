@@ -6,7 +6,7 @@
 
 ## 1. Boundary and questions
 
-Reuse the five frozen V7.0 Clear models and original probes from V7.2.0, the four old lock verifications, V7.1.4 public 300 pairs / 600 windows, seeds 1–5, batch size 24, six real frames, one-second spacing, and autonomous H1–H8. Each pair shares its last frame and has one slow and one fast ball. Use the original clear and last-frame positive-noise 0.06 conditions, reusing seed 715 paired noise and the original camera. All arms share examples, order and noise. GPU deterministic FP32, TF32 and AMP disabled, six CPU threads, no fallback. Zero training, zero calibration, zero sealed evaluation; no old per-question predictions or weights may be read; every independent prediction sees only history pixels and its own state.
+Reuse the five frozen V7.0 Clear models and original probes from V7.2.0, the four old lock verifications, V7.1.4 public 300 pairs / 600 windows, seeds 1–5, batch size 24, six real frames, one-second spacing, and autonomous H1–H8. Each pair shares its last frame and has one slow and one fast ball. Use the original clear and last-frame positive-noise 0.06 conditions, reusing seed 715 paired noise and the original camera. All arms share examples, order and noise. GPU deterministic FP32, TF32 and AMP disabled, six CPU threads, no fallback. No training, recalibration of frozen probes or sealed evaluation. The diagnostic may load only the five designated Clear checkpoints, their probes and necessary locks and aggregates. Do not access sealed questions or individual predictions. Each rollout uses only observed pixels and its own state.
 
 **Main question:** split V7.2.0 hard clipping into the recurrent-update input path and the residual-base path to locate clean H6 damage. Old A/C H6 double hits were 816/469 per 1,500 pairs, with paired differences 37, 92, 56, 127, 35; clean H8 C had only 22 pairs and had a floor effect. H6 was chosen using old results and cannot be called blind.
 
@@ -74,6 +74,8 @@ For each model seed separately report H6/H8 slow/fast same-question hit gains, l
 - In the same CUDA run verify main-group historical anchors: clean H6 A=`[134,196,100,243,143]`, C=`[97,104,44,116,108]`; clean H8 A=`[8,90,17,165,56]`, C=`[0,10,2,0,10]`; noisy H6 A=`[2,12,8,0,63]`, C=`[0,8,2,0,50]` (seeds 1–5). Reuse computed main groups; do not launch a separate control run. These are historical anchor checks, not a claim that every per-question value reproduces.
 
 ### One-shot handoff command chain
+
+Before opening the archive, independently reconstruct the public histories, targets and future frames in their specified order, and verify all four random noise streams row by row. Fifteen fast trajectories touch a wall exactly at H8. The exact solver agrees on all positions. Keep all examples and make no post-impact inference from H8.
 
 Dot sets `expected` to the full 40-character locked commit SHA from the independent handoff manual in a clean worktree, then executes the only entry point; this chain contains the public targeted test, self-test, verification, diagnostic and archive. On CUDA unavailable, dirty worktree, commit mismatch or any verification failure, preserve the site and stop immediately; no device fallback, autoretry or overwriting.
 

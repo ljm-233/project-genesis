@@ -212,6 +212,34 @@ class ConsistencyScreen(unittest.TestCase):
             self.assertEqual(set(result["sign"]["raw"][arm]["6"]), {"overall", "slow", "fast"})
             self.assertEqual(set(result["sign"]["raw"][arm]["6"]["overall"]), set(study.RAW_KEYS))
 
+    def test_same_last_wrong_direction_and_whole_pair_reordering(self):
+        # Switch two slow rows from different pairs. Speed and last frame agree.
+        swap = [0, 3, 2, 1, 4, 5, 6, 7]
+        clean = self.case["clean"][swap]
+        self.assertTrue(torch.equal(clean[:, -1], self.case["clean"][:, -1]))
+        self.assertTrue(torch.equal(self.case["slow"][swap], self.case["slow"]))
+        with self.assertRaisesRegex(ValueError, "history row order"):
+            study.prepare_inputs(dict(self.case, clean=clean))
+        pairs = [2, 3, 0, 1, 4, 5, 6, 7]
+        bad = self.case["noisy_last"][pairs]
+        self.assertTrue(torch.equal(bad[::2], bad[1::2]))
+        with self.assertRaisesRegex(ValueError, "noise order changed for 715"):
+            study.prepare_inputs(dict(self.case, noisy_last=bad))
+        units = dict(self.prep["units"])
+        units[72102] = units[72102][pairs]
+        with self.assertRaisesRegex(ValueError, "noise order changed for 72102"):
+            study._check_noise_order(self.case, units)
+
+    def test_future_and_label_alignment_before_prediction(self):
+        labels = list(self.case["targets"])
+        labels[-1] = labels[-1].roll(2, 0)
+        with self.assertRaisesRegex(ValueError, "target order"):
+            study.prepare_inputs(dict(self.case, targets=labels))
+        future = self.case["future_frames"].clone()
+        future[:, 3] = future[:, 3].roll(2, 0)
+        with self.assertRaisesRegex(ValueError, "future row order"):
+            study.prepare_inputs(dict(self.case, future_frames=future))
+
     def test_tail_batch_mismatch_and_rejection_denominator(self):
         case = study.fixture.base(limit=26)
         prep = study.prepare_inputs(case)

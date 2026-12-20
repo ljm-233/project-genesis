@@ -164,6 +164,48 @@ def fork_after_h3(model, z_a, h_a, alpha):
     return z_all, h_all
 
 
+def _check_public_order(case):
+    """Reconstruct the public row order independently of fixture._pairs.
+
+    The three centres are in metres. Offsets and velocities below are half-metre
+    ticks. Four different directions share one last frame at every location.
+    This check is CPU-only, before archive access. Labels never enter rollout.
+    """
+    n = len(case["clean"])
+    require(0 < n <= 600 and n % 2 == 0, "unexpected public row count")
+    directions = ((2, 0), (-1, 0), (-2, 0), (1, 0),
+                  (0, 2), (0, -1), (0, -2), (0, 1))
+    rows = [(2*cx+i, 2*cy+j, dx, dy)
+            for cx, cy in ((37, 10), (10, 27), (27, 54))
+            for i in range(-2, 3) for j in range(-2, 3)
+            for dx, dy in directions][:n]
+    origin, velocity = torch.tensor(rows, dtype=torch.float64).chunk(2, 1)
+    require(torch.equal(case["slow"], velocity.abs().sum(1) == 1), "speed order changed")
+    require(len(case["targets"]) == 8 and case["future_frames"].shape == (n, 8, 1, 64, 64),
+            "future inventory changed")
+    for t in range(-5, 9):
+        points = [(x+t*dx, y+t*dy) for x, y, dx, dy in rows]
+        expected = v7.v1.images(points)
+        if t <= 0:
+            require(torch.equal(case["clean"][:, t+5], expected), "history row order changed")
+        else:
+            require(torch.equal(case["targets"][t-1], (origin+t*velocity)/2), "target order changed")
+            require(torch.equal(case["future_frames"][:, t-1], expected), "future row order changed")
+
+
+def _check_noise_order(case, units):
+    n = len(case["clean"])
+    for seed in (RULES["noise_seed"], *RULES["new_noise_seeds"]):
+        rng = torch.Generator().manual_seed(seed)
+        expected = torch.rand(n//2, 1, 64, 64, generator=rng).repeat_interleave(2, 0)
+        if seed == RULES["noise_seed"]:
+            expected = old.camera(case["clean"][:, -1], expected*RULES["last_positive"])
+            actual = case["noisy_last"]
+        else:
+            actual = units[seed]
+        require(torch.equal(actual, expected), f"noise order changed for {seed}")
+
+
 def prepare_inputs(case):
     clean = case["clean"]
     n = len(clean)
@@ -173,7 +215,9 @@ def prepare_inputs(case):
     require(torch.equal(case["noisy_last"][::2], case["noisy_last"][1::2]), "unpaired noise")
     require(torch.equal(clean[:, -1:], previous.correct_last(clean[:, -1:])),
             "clean median control changed")
+    _check_public_order(case)
     units = {seed: fixture._noise_unit(n, seed) for seed in RULES["new_noise_seeds"]}
+    _check_noise_order(case, units)
     for unit in units.values():
         require(torch.equal(unit[::2], unit[1::2]), "unpaired new noise")
     constant_last = old.camera(clean[:, 5], RULES["constant_jitter"])
