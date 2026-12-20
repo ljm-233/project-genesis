@@ -839,9 +839,13 @@ addEventListener('resize',()=>{
  if(handleResizeFrame)return;
  handleResizeFrame=requestAnimationFrame(()=>{handleResizeFrame=0;for(const p of controls)syncHandleRadii(p);});
 });
+let reducedMotion=prefersReduce();
 function syncMotion(){
+ const nextReduced=prefersReduce();
+ if(nextReduced===reducedMotion)return;
+ reducedMotion=nextReduced;
  stop();
- if(prefersReduce()){
+ if(reducedMotion){
   sceneMotion?.cancel();sceneMotion=undefined;
   for(const p of controls)p.impact.getAnimations().forEach(animation=>animation.cancel());
  }
