@@ -244,6 +244,17 @@ def _main_checks():
                 arrays["clear", f"{branch}_{perm}"] = arrays["clear", branch]
         result = study.main_seed({}, arrays)
         require(result["location_votes"] == votes, "14/15/16 pair gate or 2/3 perm gate")
+    # Z rejects one member of a pair that Y also missed. Dropping the row
+    # instead of subtracting the full count would incorrectly preserve 15.
+    arrays = _fake_main_arrays(good, pairs=300)
+    arrays["clear", "S"]["valid"][-1, 5] = False
+    for perm in perms:
+        for branch in study.MAIN_BRANCHES:
+            arrays["clear", f"{branch}_{perm}"] = arrays["clear", branch]
+    result = study.main_seed({}, arrays)
+    item = result["permutations"][str(perms[0])]["comparisons"]["A_minus_S"]
+    require((item["raw"], item["second_rejected_pairs"], item["conservative"]) == (15, 1, 14)
+            and result["location_votes"] == 0, "rejection outside first hits lost")
     # A raw pass with conservative failure must not vote.
     bad = dict(good, coverage_bad=True)
     arrays = {}
@@ -408,8 +419,7 @@ def self_test(device="cpu"):
     require(torch.equal(x, x_before), "input tensor mutated")
     # Main forks: prefix, zero strength, non-mutation and invariants.
     r3 = z_a[:, 2, :4]
-    pair_index = torch.arange(len(x), device=device)//2
-    keys = prep["keys"][study.PERM_SEEDS[0]][pair_index].to(device)
+    keys = study.batch_keys(prep["keys"][study.PERM_SEEDS[0]], 0, len(x), device)
     z_before, h_before, r_before = z_a.clone(), h_a.clone(), r3.clone()
     variants, stats, alphas = study.build_fork_variants(r3, keys)
     require(torch.equal(z_a, z_before) and torch.equal(h_a, h_before)
@@ -424,7 +434,7 @@ def self_test(device="cpu"):
             "N3 fork changed H1-H3 prefix")
     for branch in study.MAIN_BRANCHES:
         for perm in study.PERM_SEEDS:
-            k = prep["keys"][perm][pair_index].to(device)
+            k = study.batch_keys(prep["keys"][perm], 0, len(x), device)
             v, _, _ = study.build_fork_variants(r3, k)
             z, h = study.fork_star(model, z_a, h_a, v[branch])
             require(torch.equal(z[:, :3], z_a[:, :3])

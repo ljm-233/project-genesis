@@ -33,6 +33,7 @@ RULES = dict(
     constant_jitter=.03,
     perm_seeds=list(PERM_SEEDS),
     main_gap=15,
+    coverage_rule="raw_minus_all_second_rejected_pairs",
     perm_min_votes=2,
     min_seeds=4,
     norm_atol=1e-6,
@@ -96,6 +97,12 @@ def generate_keys(n_pairs):
                 table[pair, channel] = torch.randperm(1024, generator=generator).to(torch.int32)
         keys[seed] = table
     return keys, digest_keys(keys)
+
+
+def batch_keys(table, start, size, device):
+    """Index the CPU key table on its own device, then transfer the batch."""
+    pairs = torch.arange(start, start + size, device=table.device, dtype=torch.long) // 2
+    return table.index_select(0, pairs).to(device)
 
 
 def _permute_magnitudes(m, keys):
@@ -562,9 +569,9 @@ def main_seed(scores, arrays):
             second_double = b_hits[::2] & b_hits[1::2]
             raw_diff = int(first_double.sum()-second_double.sum())
             second_pair_valid = b_valid[::2] & b_valid[1::2]
-            conservative_diff = int(
-                (first_double & second_pair_valid).sum()
-                -(second_double & second_pair_valid).sum())
+            # Bound against every unanswered pair, even when first also missed.
+            rejected_pairs = int((~second_pair_valid).sum())
+            conservative_diff = raw_diff - rejected_pairs
             comparisons[key] = dict(
                 first=first,
                 second=second,
@@ -572,6 +579,7 @@ def main_seed(scores, arrays):
                 double_first=int(first_double.sum()),
                 double_second=int(second_double.sum()),
                 raw=raw_diff,
+                second_rejected_pairs=rejected_pairs,
                 conservative=conservative_diff,
                 gained=int((~a_hits & b_hits).sum()),
                 lost=int((a_hits & ~b_hits).sum()),
@@ -717,9 +725,8 @@ def evaluate(model, probe, case, prepared=None):
                                  buckets["clear", "N3"])
         del z_n3, h_n3
         r3 = z_a[:, 2, :4]
-        pair_logical = torch.arange(start, start+batch, dtype=torch.long)//2
         for perm in PERM_SEEDS:
-            keys = prep["keys"][perm][pair_logical].to(device=device)
+            keys = batch_keys(prep["keys"][perm], start, batch, device)
             variants, stats, alphas = build_fork_variants(r3, keys)
             _merge_fork_stats(fork_stats[str(perm)], stats, alphas)
             for branch in MAIN_BRANCHES:
@@ -751,6 +758,10 @@ def evaluate(model, probe, case, prepared=None):
     for key, array in arrays.items():
         kind, group = key
         scores[kind][group] = prev.summarize(case, array)
+        both_valid = array["valid"][::2] & array["valid"][1::2]
+        for step, count in enumerate(both_valid.sum(0).tolist(), 1):
+            row = scores[kind][group][str(step)]
+            row.update(pair_valid=count, pair_coverage=count/row["pairs"])
     signed_arrays = {key: torch.cat(value, 0) for key, value in signed.items()}
     negative_arrays = {key: value for key, value in negative.items()}
     result = dict(

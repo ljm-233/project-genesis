@@ -66,6 +66,26 @@ class VisualContractV722(unittest.TestCase):
                               z_u[:, 1], z_n[:, 1])
         self.assertTrue(torch.equal(x, x_before))
 
+    def test_batch_keys_odd_offset(self):
+        table = self.prep["keys"][study.PERM_SEEDS[0]]
+        expected = table[[0, 1, 1, 2, 2, 3]]
+        for device in (["cpu", "cuda"] if torch.cuda.is_available() else ["cpu"]):
+            actual = study.batch_keys(table, 1, 6, device)
+            self.assertEqual(actual.device.type, device)
+            self.assertTrue(torch.equal(actual.cpu(), expected))
+
+    def test_conservative_counts_rejected_pairs_once(self):
+        arrays = runner._fake_main_arrays(dict.fromkeys(study.COMPARISONS, 16), pairs=300)
+        for perm in study.PERM_SEEDS:
+            for branch in study.MAIN_BRANCHES:
+                arrays["clear", f"{branch}_{perm}"] = arrays["clear", branch]
+        for missing, expected in ((2, 15), (3, 14)):
+            arrays["clear", "X"]["valid"][-missing:, 5] = False
+            result = study.main_seed({}, arrays)
+            item = result["permutations"]["72201"]["comparisons"]["A_minus_X"]
+            self.assertEqual(item["conservative"], expected)
+            self.assertEqual(result["seed_vote"], expected >= 15)
+
     def test_variants_keys_and_purity(self):
         runner._custom_variant_checks()
         runner._key_checks()

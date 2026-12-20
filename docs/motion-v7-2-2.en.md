@@ -49,7 +49,7 @@ Implement permutation via target order `argsort(index + 1024×nonnegative_mask)`
 Let `a,s,w,t,x` be the same model and same permutation's clear H6 double-hit counts (denominator fixed at 300 pairs). For every comparison also store same-question gained, lost, valid→reject and reject→valid transitions with fixed `first_to_second` orientation: for `first−second`, `gained` is first not hit and second hit, `lost` is first hit and second not hit, `valid_to_reject` is first valid and second rejected, and `reject_to_valid` is first rejected and second valid.
 
 - A permutation passes raw only if all four `min(a−s, w−s, t−s, a−x) ≥ 15` come from that same permutation. Differences must never be combined across permutations.
-- Coverage check: for each `Y−Z`, drop every pair where `Z` has at least one rejection (either endpoint invalid removes the pair) and compute the conservative difference on the remaining pairs. All four conservative differences must be `≥15` for a location vote. Raw pass without conservative pass is listed separately as `coverage_sensitive` and is explanatory only; no predictions are filled in.
+- Coverage check: compute the raw double-hit difference `Y−Z` over all 300 pairs, then subtract one per pair with any Z rejection, even if Y also missed. All four conservative differences must be `≥15` for a location vote. Raw pass without conservative pass is listed separately as `coverage_sensitive` and is explanatory only; no predictions are filled in.
 - A model votes only with at least 2/3 permutations obtaining location votes; at least 4/5 models must agree to set `spatial_follow_up=true`; otherwise record unresolved. Keep all permutation raw/conservative counts, coverage-sensitive flags and raw/model vote totals; no cross-seed mean or other step may substitute.
 - If only W or T is repeatedly damaged, report a one-sided strength-sensitivity clue. If X is also stable while N is clearly damaged, prioritize checking continuous rewriting or negative support. A failed main gate cannot imply strength dominance; even a passing gate only shows sensitivity to these arrangement interventions in frozen models, not a velocity code or improved robustness.
 
@@ -89,7 +89,7 @@ Verify pixel-for-pixel that BG and FG recombine to Full. Record changed area, ma
 
 ### 5.1 Scoring and historical anchors
 
-Scoring stays untouched: reuse V7.2.1 `summarize`, `_process_prediction`, rejection keys and the 0.25 m radius. For each seed/condition/group and H1–H8 report overall 600-question and slow/fast 300-question hits, valid, rejection reasons, coverage and 300 double pairs; MAE/P95 only for full-coverage units with nulls preserved. Stop immediately on non-finite prediction/state/score, except legal double-NaN rejection coordinates from the frozen readout.
+Scoring stays untouched: reuse V7.2.1 `summarize`, `_process_prediction`, rejection keys and the 0.25 m radius. For each seed/condition/group and H1–H8 report overall 600-question and slow/fast 300-question hits, valid, rejection reasons, coverage, pairs with two valid answers, paired coverage and double hits over 300 pairs; MAE/P95 only for full-coverage units with nulls preserved. Stop immediately on non-finite prediction/state/score, except legal double-NaN rejection coordinates from the frozen readout.
 
 Verify these historical anchors in the same run (seeds 1–5, double counts):
 
