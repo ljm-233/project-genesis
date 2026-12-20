@@ -67,6 +67,10 @@ See [V7.1.6.2 protocol](motion-v7-1-6-2.en.md), [V7.1.6.2 findings](motion-v7-1-
 - Inject similar observations in a different trajectory, future observations and confident wrong predictions. None may affect recall. Stop on any leak. A box-entry versus behind-the-box test needs verifiable earlier evidence and distinguishable outcomes.
 - Register primary comparisons and stopping rules before evaluation. Share aggregates only. Never reuse a sealed exam to choose the next model.
 
-## V7.2 Visual noise and long rollouts
+## V7.2.0 · Visual noise and long autonomous rollouts (completed)
 
-[The frozen screen](motion-v7-2.en.md) tests last-frame background correction and raw-channel feedback constraints separately, with safeguards for clean trajectories and both speeds. Hardware validation is pending.
+See [V7.2.0 findings](motion-v7-2-findings.en.md). Background correction B raised noisy H6 double hits from 5.67% to 40.13% (526 gained, 9 lost pairs), but only 1/5 seeds passed the full exploratory gate. Raw-channel hard clipping C/D reduced clean H8 double hits from 336/1,500 to 22/1,500; lower out-of-range magnitude did not mean more accurate prediction, so the hard-clipping route is paused. The post hoc perfect-denoising counterfactual passed only seed 4 (1/5); it does not change the original verdict and is not a theoretical upper bound for all denoising methods. Out-of-range raw values possibly carrying auxiliary motion information and some noise possibly accidentally compensating model rollout bias remain unverified hypotheses.
+
+## V7.2.1 · Latent representation consistency and autonomous drift (reserved)
+
+Reserve V7.2.1 for consistency among raw, learned and hidden latent representations and for the autonomous rollout drift mechanism. The concrete experimental protocol is to be designed by Astra later; no protocol or threshold is pre-written here.
