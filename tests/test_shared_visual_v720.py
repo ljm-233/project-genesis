@@ -39,6 +39,13 @@ class NoiseScreen(unittest.TestCase):
         self.assertLess(y[:, -1].mean(), x[:, -1].mean())
         self.assertTrue(torch.equal(y[::2, -1], y[1::2, -1]))
 
+    def test_lower_median_even_ties_and_odd_pixels(self):
+        for values in ([0., .25, .75, 1.], [.5, .5, .5, 1.], [0., .5, 1.]):
+            last = torch.tensor(values).view(1, 1, 1, -1)
+            expected = (last - last.median()).clamp(0, 1)
+            result = study.correct_last(last.unsqueeze(1))
+            self.assertTrue(torch.equal(result[:, -1], expected))
+
     def test_raw_only(self):
         z = torch.linspace(-2, 3, 32).view(2, 16, 1, 1)
         before = z.clone()

@@ -22,7 +22,12 @@ def self_test(device="cpu"):
     case = study.fixture.base(limit=8)
     probe = (torch.zeros(1, 12, 32, 32, device=device), torch.zeros(16, 12, 5, 5, device=device))
     for x in study.inputs(case).values():
+        # Check the device correction against the original CPU lower median.
+        expected = x.clone()
+        offset = x[:, -1].flatten(1).median(1).values[:, None, None, None]
+        expected[:, -1] = (x[:, -1] - offset).clamp(0, 1)
         x = x.to(device)
+        require(torch.equal(study.correct_last(x).cpu(), expected), "lower median changed")
         z, h = study.rollout(model, x, False)
         original, states = study.fixture.rollout_horizon(model, x)
         require(torch.equal(z, torch.stack(original, 1)) and torch.equal(h, torch.stack(states, 1)),
@@ -34,7 +39,8 @@ def self_test(device="cpu"):
     result = study.evaluate(model, probe, case)
     require(all(step["valid"] == 0 and step["double"] == 0 for scene in result.values()
                 for arm in scene["scores"].values() for step in arm.values()), "zero probe rejection")
-    return dict(environment=env, reference_match=True, unchanged_first=True, repeatable=True,
+    return dict(environment=env, reference_match=True, lower_median_match=True,
+                unchanged_first=True, repeatable=True,
                 zero_probe_rejected=True, archive_reads=0, optimizer_updates=0)
 
 

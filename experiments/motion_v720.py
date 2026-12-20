@@ -17,7 +17,10 @@ def correct_last(x):
     """Per-image lower median. No labels, clean twin or estimated motion."""
     y = x.clone()
     last = x[:, -1]
-    offset = last.flatten(1).median(1).values[:, None, None, None]
+    # median(dim) also emits indices, which can fail under deterministic CUDA.
+    pixels = last.flatten(1)
+    lower = (pixels.size(1) - 1) // 2
+    offset = pixels.sort(dim=1, stable=True).values[:, lower, None, None, None]
     y[:, -1] = (last-offset).clamp(0, 1)
     return y
 
