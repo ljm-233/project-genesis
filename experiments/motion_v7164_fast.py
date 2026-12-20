@@ -12,6 +12,7 @@ tolerance loosening are disabled.
 from __future__ import annotations
 
 import argparse
+from collections import OrderedDict
 from contextlib import contextmanager
 from copy import deepcopy
 import json
@@ -363,6 +364,8 @@ class FastBase:
 class FastScorer:
     """Opt-in high-performance scorer; never mutates the CPU reference module."""
 
+    BASE_CACHE_LIMIT = 2
+
     def __init__(self, model: torch.nn.Module, probe, device: str = "cpu",
                  cpu_threads: int = DEFAULT_CPU_THREADS,
                  batch_size: int = DEFAULT_BATCH_SIZE,
@@ -386,9 +389,9 @@ class FastScorer:
             decode_calls=0, transfer_in_calls=0, transfer_out_calls=0,
             sync_calls=0, resident_tensor_bytes=0,
         )
-        self._base_cache = {}
+        self._base_cache = OrderedDict()
         self._real_encodings = None
-        self._real_base_id = None
+        self._real_base = None
 
     def _upload_tree(self, value):
         if isinstance(value, torch.Tensor):
@@ -402,20 +405,39 @@ class FastScorer:
 
     def prepare_base(self, base_case: dict) -> FastBase:
         key = id(base_case)
-        if key not in self._base_cache:
-            self._base_cache[key] = FastBase(base_case, self.device, self.stats)
-        return self._base_cache[key]
+        entry = self._base_cache.get(key)
+        if entry is not None and entry[0] is base_case:
+            self._base_cache.move_to_end(key)
+            return entry[1]
+        stale = self._base_cache.pop(key, None)
+        if stale is not None and stale[1] is self._real_base:
+            self._real_base = None
+            self._real_encodings = None
+        fast_base = FastBase(base_case, self.device, self.stats)
+        # Hold the original object so its id cannot be reused while cached,
+        # and always verify identity on lookup.
+        self._base_cache[key] = (base_case, fast_base)
+        while len(self._base_cache) > self.BASE_CACHE_LIMIT:
+            _, evicted = self._base_cache.popitem(last=False)
+            if evicted[1] is self._real_base:
+                self._real_base = None
+                self._real_encodings = None
+        return fast_base
 
     def _real_enc(self, base: FastBase):
-        if self._real_encodings is not None and self._real_base_id == id(base):
+        if self._real_encodings is not None and self._real_base is base:
             return self._real_encodings
+        # Keep at most one real-frame encoding cache; release the previous
+        # device tensors before allocating replacements.
+        self._real_encodings = None
+        self._real_base = None
         frames = base.future_frames.permute(1, 0, 2, 3, 4).reshape(
             HORIZON*base.n, 1, 64, 64)
         enc = _batched_encode(self.model, frames, self.batch_size)
         self.stats["encode_calls"] += 1
         enc = enc.reshape(HORIZON, base.n, enc.shape[1], enc.shape[2], enc.shape[3])
         self._real_encodings = [enc[h] for h in range(HORIZON)]
-        self._real_base_id = id(base)
+        self._real_base = base
         return self._real_encodings
 
     def _condition_metrics(self, base: FastBase, xys, flags,

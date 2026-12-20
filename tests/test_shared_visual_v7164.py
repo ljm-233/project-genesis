@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 ljm-233
 # SPDX-License-Identifier: AGPL-3.0-only
 """Public synthetic V7.1.6.4 fast-path correctness regression tests."""
+import gc
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -342,6 +343,58 @@ class FastPathTests(unittest.TestCase):
         self.assertEqual(row["zero_valid"], 1)
         self.assertTrue(any(v["reason"] in {"nonfinite_values", "zero_valid_tensor"}
                             for v in numeric._stats_metric_issues(stats)))
+
+    def test_prepare_base_cache_identity_bounded_and_real_encoding_lifecycle(self):
+        model = self.fixture["weights"]["1-A.pt"]
+        probe = self.fixture["probes"]["1-A.pt"]
+        paths = numeric.calibration_paths()
+        bases = [score.make_base(paths[start:start+count], 716)
+                 for start, count in ((0, 2), (2, 2), (4, 4), (8, 2))]
+        previous = torch.get_num_threads()
+        try:
+            scorer = fast.FastScorer(model, probe, device="cpu",
+                                     cpu_threads=4, batch_size=2)
+            first = scorer.prepare_base(bases[0])
+            second = scorer.prepare_base(bases[1])
+            self.assertIs(scorer._base_cache[id(bases[0])][0], bases[0])
+            self.assertTrue(torch.equal(first.clean.cpu(), bases[0]["clean"]))
+            self.assertTrue(torch.equal(second.clean.cpu(), bases[1]["clean"]))
+            # Simulate an id collision with a stale cached entry; identity
+            # verification must reject it.
+            stale_key = id(bases[2])
+            scorer._base_cache[stale_key] = (bases[0], first)
+            third = scorer.prepare_base(bases[2])
+            self.assertIsNot(third, first)
+            self.assertTrue(torch.equal(third.clean.cpu(), bases[2]["clean"]))
+            self.assertIs(scorer._base_cache[stale_key][0], bases[2])
+            for base_case in bases[3:]:
+                got = scorer.prepare_base(base_case)
+                self.assertTrue(torch.equal(got.clean.cpu(), base_case["clean"]))
+                self.assertLessEqual(len(scorer._base_cache),
+                                     fast.FastScorer.BASE_CACHE_LIMIT)
+            # Release old objects and switch to a freshly created dataset.
+            evicted = bases[0]
+            del evicted
+            bases.clear()
+            gc.collect()
+            fresh = score.make_base(paths[12:16], 716)
+            got = scorer.prepare_base(fresh)
+            self.assertTrue(torch.equal(got.clean.cpu(), fresh["clean"]))
+            self.assertEqual(len(scorer._base_cache),
+                             fast.FastScorer.BASE_CACHE_LIMIT)
+            # Only one real-encoding cache may remain alive at a time.
+            base_a = scorer.prepare_base(bases or
+                                         [score.make_base(paths[:2], 716)][0])
+            base_b = scorer.prepare_base(score.make_base(paths[2:4], 716))
+            enc_a = scorer._real_enc(base_a)
+            self.assertIs(scorer._real_base, base_a)
+            enc_b = scorer._real_enc(base_b)
+            self.assertIsNot(enc_a, enc_b)
+            self.assertIs(scorer._real_base, base_b)
+            self.assertIs(scorer._real_encodings, enc_b)
+            self.assertEqual(torch.get_num_threads(), 4)
+        finally:
+            torch.set_num_threads(previous)
 
     def test_fast_rollout_batch_size_equivalence_cpu(self):
         model = self.fixture["weights"]["1-A.pt"]
