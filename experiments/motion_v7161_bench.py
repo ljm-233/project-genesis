@@ -53,9 +53,10 @@ FIXTURE_WINDOWS = 800
 FIXTURE_UPDATES = 2000
 FIXTURE_NOISE_START = 3*FIXTURE_UPDATES//4
 FIXTURE_NOISE_RULE = (
-    "A clear all updates; B gets deterministic positive last-frame noise on "
-    "half of windows in each batch during the last quarter of updates; same "
-    "initialization, schedule, optimizer and probes"
+    "A clear all updates; B gets deterministic positive last-frame noise to "
+    "50% of windows overall (pair-shared selection; not fixed per batch) "
+    "during the last quarter of updates; same initialization, schedule, "
+    "optimizer and probes"
 )
 TRANSFER_BATCH = 24
 ATOL, RTOL = 1e-5, 1e-4
@@ -715,7 +716,7 @@ def evaluate_main_recorded(model, probe, base_case):
 
 
 @torch.inference_mode()
-def evaluate_exploratory_recorded(model, probe, base_case):
+def evaluate_exploratory_recorded(model, probe, base_case, diagonal_paths=None):
     out, raw = {}, {}
     timing = {}
     start = perf_counter()
@@ -744,7 +745,9 @@ def evaluate_exploratory_recorded(model, probe, base_case):
         out[name] = dict(metrics=summary["metrics"], noise_stats=stats)
         raw[name] = condition_raw
         timing[name] = summary["wall_s"]
-    diagonal = score.make_base(data.diagonal_paths(), base_case["noise_seed"]+29)
+    if diagonal_paths is None:
+        diagonal_paths = data.diagonal_paths()
+    diagonal = score.make_base(diagonal_paths, base_case["noise_seed"]+29)
     reference = None
     for kind, scale in (("clear", 0.), ("positive", score.RULES["noise_scale"])):
         name = "diagonal_"+("clear" if kind == "clear" else f"positive_{scale:.2f}")
@@ -1409,27 +1412,35 @@ def promotion_decision(profile: str, profile_meta: dict, correctness_ok: bool,
         and bool(smoke_ok) and set(warmups) == {"cpu", "cuda"}
     )
     if not official:
+        prerequisite_reasons = ["incomplete_or_non_public_profile"]
         return dict(eligible=False, suggested=False,
-                    reasons=["incomplete_or_non_public_profile"],
-                    rules=PROMOTION)
-    reasons = []
+                    reasons=prerequisite_reasons,
+                    prerequisite_reasons=prerequisite_reasons,
+                    performance_reasons=[], rules=PROMOTION)
+    prerequisite_reasons = []
     if not correctness_ok:
-        reasons.append("correctness_or_environment")
+        prerequisite_reasons.append("correctness_or_environment")
     if not boundary_ok:
-        reasons.append("boundary")
+        prerequisite_reasons.append("boundary")
     if not (isinstance(adequacy, dict) and adequacy.get("all_passed")):
-        reasons.append("natural_adequacy")
+        prerequisite_reasons.append("natural_adequacy")
+    eligible = not prerequisite_reasons
+    performance_reasons = []
     speedups = [p["cpu_wall_s"]/p["gpu_wall_s"] for p in pairs]
     all_faster = all(p["gpu_wall_s"] < p["cpu_wall_s"] for p in pairs)
     med = _median(speedups)
     vram = resources.get("vram_fraction")
     if not all_faster:
-        reasons.append("not_all_pairs_gpu_faster")
+        performance_reasons.append("not_all_pairs_gpu_faster")
     if med < PROMOTION["min_speedup"]:
-        reasons.append("median_speedup_below_threshold")
+        performance_reasons.append("median_speedup_below_threshold")
     if vram is None or vram > PROMOTION["max_vram_fraction"]:
-        reasons.append("vram_above_threshold")
-    return dict(eligible=True, suggested=not reasons, reasons=reasons,
+        performance_reasons.append("vram_above_threshold")
+    suggested = eligible and not performance_reasons
+    return dict(eligible=eligible, suggested=suggested,
+                reasons=prerequisite_reasons+performance_reasons,
+                prerequisite_reasons=prerequisite_reasons,
+                performance_reasons=performance_reasons,
                 rules=PROMOTION, median_speedup=med,
                 all_pairs_gpu_faster=all_faster, vram_fraction=vram,
                 natural_adequacy_ok=bool(adequacy.get("all_passed"))
