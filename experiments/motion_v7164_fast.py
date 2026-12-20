@@ -1019,6 +1019,23 @@ class FastDiagAccumulator:
         return dict(metrics=metrics, zero_crossings=zero, minima=minima)
 
 
+def coordinate_mismatch_mask(xy_c: torch.Tensor, xy_o: torch.Tensor,
+                             both_valid: torch.Tensor) -> torch.Tensor:
+    """True when any coordinate differs on a row valid on both sides."""
+    same = (xy_c == xy_o) | (torch.isnan(xy_c) & torch.isnan(xy_o))
+    return (~same.all(-1)) & both_valid
+
+
+def pair_mismatch_count(hit_c: torch.Tensor, hit_o: torch.Tensor) -> torch.Tensor:
+    """Original adjacent pairing, valid even when diagnostic batches split pairs."""
+    require(hit_c.shape == hit_o.shape and hit_c.ndim == 1,
+            "paired hit vectors required")
+    require(hit_c.numel() % 2 == 0, "paired hit vectors need even total rows")
+    pairs_c = hit_c[::2] & hit_c[1::2]
+    pairs_o = hit_o[::2] & hit_o[1::2]
+    return (pairs_c != pairs_o).sum()
+
+
 def fast_rollout_horizon_diag(model, sequence, horizon: int = HORIZON):
     z = model._encode(sequence[:, -1])
     hidden = z.new_zeros(len(z), model.hidden_channels, model.FEATURE_SIDE,
@@ -1047,29 +1064,36 @@ def fast_compare_condition_pair(cpu_model, fast_model, probe_cpu,
                                 base_case: dict, observed_cpu: torch.Tensor,
                                 energy_cpu=None, horizon: int = HORIZON,
                                 batch_size: int = 24,
-                                reference_cpu_threads: int | None = None,
+                                reference_cpu_threads: int | None = REFERENCE_CPU_THREADS,
                                 probe_dev=None, energy_dev=None):
     """Compare CPU reference vs fast device path with GPU-side statistics."""
+    require(type(batch_size) is int and batch_size > 0, "bad diagnostic batch")
     device = next(fast_model.parameters()).device
+    ref_threads = REFERENCE_CPU_THREADS if reference_cpu_threads is None \
+        else reference_cpu_threads
     if probe_dev is None:
         probe_dev = tuple(t.detach().to(device) for t in probe_cpu)
     if energy_dev is None:
         energy_dev = template_energy_fast(probe_dev)
-    if energy_cpu is None:
+    # Always recompute the reference template energy under the reference
+    # thread setting; callers cannot accidentally supply a fast-thread result.
+    with _reference_threads(ref_threads):
         energy_cpu = readout.template_energy(probe_cpu)
     targets_dev = [t.to(device).to(torch.float64) for t in base_case["targets"]]
     accum = FastDiagAccumulator(device)
     behavior = {key: torch.zeros((), dtype=torch.int64, device=device)
                 for key in numeric.BEHAVIOR_COUNT_KEYS}
+    hits_c_by_h = [[] for _ in range(horizon)]
+    hits_o_by_h = [[] for _ in range(horizon)]
     for start in range(0, len(observed_cpu), batch_size):
         chunk_cpu = observed_cpu[start:start+batch_size]
-        if reference_cpu_threads is None:
+        with _reference_threads(ref_threads):
             cpu_res, cpu_layers = numeric._capture_layers(
                 cpu_model, lambda: numeric.rollout_horizon_diag(cpu_model, chunk_cpu, horizon))
-        else:
-            with _reference_threads(reference_cpu_threads):
-                cpu_res, cpu_layers = numeric._capture_layers(
-                    cpu_model, lambda: numeric.rollout_horizon_diag(cpu_model, chunk_cpu, horizon))
+            cpu_decodes = [
+                numeric.decode_diag(cpu_res["forecasts"][h], probe_cpu, energy_cpu)
+                for h in range(horizon)
+            ]
         chunk_dev = chunk_cpu.to(device)
         fast_res, fast_layers = numeric._capture_layers(
             fast_model, lambda: fast_rollout_horizon_diag(fast_model, chunk_dev, horizon))
@@ -1096,8 +1120,7 @@ def fast_compare_condition_pair(cpu_model, fast_model, probe_cpu,
             accum.compare(f"layer:transition/h{h+1}",
                           cpu_layers["transition"][5+h].to(device),
                           fast_layers["transition"][5+h])
-            xy_c, fl_c, p1_c, p2_c, gap_c = numeric.decode_diag(
-                cpu_res["forecasts"][h], probe_cpu, energy_cpu)
+            xy_c, fl_c, p1_c, p2_c, gap_c = cpu_decodes[h]
             xy_o, fl_o, p1_o, p2_o, gap_o = decode_diag_fast(
                 fast_res["forecasts"][h], probe_dev, energy_dev)
             accum.peaks("peak1", h+1, p1_c.to(device), p1_o)
@@ -1125,16 +1148,17 @@ def fast_compare_condition_pair(cpu_model, fast_model, probe_cpu,
                 both_invalid = ~valid_c & ~valid_o
                 behavior["missing_pattern_diff"] += ((vc != vo) & both_invalid).sum()
             both_valid = valid_c & valid_o
-            same = (xy_c == xy_o) | (torch.isnan(xy_c) & torch.isnan(xy_o))
-            behavior["coordinate_diff"] += (
-                (~same.any(-1)) & both_valid).sum()
+            behavior["coordinate_diff"] += coordinate_mismatch_mask(
+                xy_c, xy_o, both_valid).sum()
             targets = targets_dev[h][start:start+batch_size]
             hit_c = (xy_c-targets).norm(dim=-1) <= RADIUS
             hit_o = (xy_o-targets).norm(dim=-1) <= RADIUS
             behavior["hit_diff"] += (hit_c != hit_o).sum()
-            pairs_c = hit_c[::2] & hit_c[1::2]
-            pairs_o = hit_o[::2] & hit_o[1::2]
-            behavior["pair_diff"] += (pairs_c != pairs_o).sum()
+            hits_c_by_h[h].append(hit_c)
+            hits_o_by_h[h].append(hit_o)
+    for h in range(horizon):
+        behavior["pair_diff"] += pair_mismatch_count(
+            torch.cat(hits_c_by_h[h], 0), torch.cat(hits_o_by_h[h], 0))
     stats = accum.to_dict()
     keys = list(behavior)
     values = torch.stack([behavior[key] for key in keys]).detach().cpu().tolist()
@@ -1172,7 +1196,8 @@ def fast_run_diagnostics(fixture: dict, paths: list, seeds=SEEDS,
             probe = fixture["probes"][name]
             probe_dev = tuple(t.detach().to(device).contiguous() for t in probe)
             energy_dev = template_energy_fast(probe_dev)
-            energy_cpu = readout.template_energy(probe)
+            with _reference_threads(REFERENCE_CPU_THREADS):
+                energy_cpu = readout.template_energy(probe)
             for cond_name, cond_base, observed in conditions:
                 result = fast_compare_condition_pair(
                     cpu_model, fast_model, probe, cond_base, observed,

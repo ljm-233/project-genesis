@@ -8,6 +8,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 try:
     import torch
@@ -249,6 +250,72 @@ class FastPathTests(unittest.TestCase):
         self.assertEqual(numeric._stats_metric_issues(result["stats"]), [])
         self.assertEqual(set(result["stats"]["zero_crossings"]),
                          set(numeric.ZERO_CROSSING_KEYS))
+        self.assertEqual(torch.get_num_threads(), 6)
+
+    def test_coordinate_mismatch_only_x_and_only_y(self):
+        xy = torch.tensor([[1., 2.], [3., 4.], [5., 6.]], dtype=torch.float64)
+        both = torch.tensor([True, True, True])
+        x_changed = xy.clone()
+        x_changed[0, 0] += 1e-7
+        mask = fast.coordinate_mismatch_mask(xy, x_changed, both)
+        self.assertEqual(mask.tolist(), [True, False, False])
+        y_changed = xy.clone()
+        y_changed[1, 1] += 1e-7
+        mask = fast.coordinate_mismatch_mask(xy, y_changed, both)
+        self.assertEqual(mask.tolist(), [False, True, False])
+        xy_invalid = xy.clone()
+        xy_invalid[2, 0] = float("nan")
+        invalid_mask = fast.coordinate_mismatch_mask(
+            xy_invalid, xy, torch.tensor([True, True, False]))
+        self.assertEqual(invalid_mask.tolist(), [False, False, False])
+
+    def test_pair_mismatch_across_odd_batches_and_reference_threads(self):
+        hits_c = torch.tensor([True, True, True, False, True, True])
+        hits_o = torch.tensor([True, True, True, True, False, False])
+        # Pair (2,3) crosses a batch boundary when batch size is 3.
+        self.assertEqual(int(fast.pair_mismatch_count(hits_c, hits_o)), 2)
+        paths = numeric.calibration_paths()[:8]
+        base_case = score.make_base(paths, score.RULES["main_noise_seed"])
+        observed, _ = score.observed_history(base_case, "clear")
+        cpu_model = numeric._model_copy_from_fixture(
+            self.fixture, "1-A.pt", "cpu")
+        fast_model = numeric._model_copy_from_fixture(
+            self.fixture, "1-A.pt", "cpu")
+        probe = self.fixture["probes"]["1-A.pt"]
+        seen_threads = []
+        orig_energy = readout.template_energy
+        orig_rollout = numeric.rollout_horizon_diag
+        orig_decode = numeric.decode_diag
+        def energy_wrap(*args, **kwargs):
+            seen_threads.append(("energy", torch.get_num_threads()))
+            return orig_energy(*args, **kwargs)
+        def rollout_wrap(*args, **kwargs):
+            seen_threads.append(("rollout", torch.get_num_threads()))
+            return orig_rollout(*args, **kwargs)
+        def decode_wrap(*args, **kwargs):
+            seen_threads.append(("decode", torch.get_num_threads()))
+            return orig_decode(*args, **kwargs)
+        previous = torch.get_num_threads()
+        try:
+            fast.configure_fast("cpu", cpu_threads=4, batch_size=3)
+            with patch.object(readout, "template_energy", side_effect=energy_wrap), \
+                 patch.object(numeric, "rollout_horizon_diag", side_effect=rollout_wrap), \
+                 patch.object(numeric, "decode_diag", side_effect=decode_wrap):
+                result = fast.fast_compare_condition_pair(
+                    cpu_model, fast_model, probe, base_case, observed,
+                    batch_size=3, reference_cpu_threads=1)
+            self.assertEqual(torch.get_num_threads(), 4)
+            self.assertTrue(seen_threads)
+            self.assertTrue(all(threads == 1 for _, threads in seen_threads))
+            labels = {label for label, _ in seen_threads}
+            self.assertEqual(labels, {"energy", "rollout", "decode"})
+            self.assertEqual(result["n"], 8)
+            self.assertEqual(result["behavior"]["pair_diff"], 0)
+            self.assertEqual(sum(result["behavior"].values()), 0)
+            self.assertEqual(set(result["stats"]["metrics"]),
+                             numeric.expected_numeric_keys())
+        finally:
+            torch.set_num_threads(previous)
 
     def test_fast_diag_accumulator_fail_closed_cpu(self):
         acc = fast.FastDiagAccumulator(torch.device("cpu"))
