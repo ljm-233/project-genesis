@@ -221,7 +221,7 @@
           <p class="research-kicker">GENESIS / RESEARCH LOG</p>
           <h1 id="research-title-en">Research updates</h1>
           <p class="research-intro">Start with the latest frozen findings, then trace formal runs and diagnostics by version: gates show whether the model passed; diagnostics help explain where it failed.</p>
-          <div class="research-actions"><a class="research-primary" href="#latest-en">See the latest V7.2.2 findings <span aria-hidden="true">↓</span></a><a href="./v7-2-1/">Open V7.2.1 interactive data</a><a href="#timeline-en">Browse by version</a></div>
+          <div class="research-actions"><a class="research-primary" href="#latest-en">See the latest V7.2.2 findings <span aria-hidden="true">↓</span></a><a href="./v7-2-1/#research-en">Open V7.2.1 interactive data</a><a href="#timeline-en">Browse by version</a></div>
         </div>
         <aside class="research-callout" aria-label="CURRENT FINDING">
           <p class="research-kicker">CURRENT FINDING</p><p>The V7.2.2 primary gate failed at 0/5: brightening the whole frame or background hurts H6 far more than brightening the ball region. V7.2.3 is implemented and awaits review.</p><a href="#latest-en">See the latest pages and pending protocol <span aria-hidden="true">↗</span></a>
@@ -230,14 +230,14 @@
       <section id="latest-en" class="research-section research-latest" aria-labelledby="latest-title-en" tabindex="-1">
         <div class="research-section-title"><p class="research-kicker">LATEST PUBLIC RESULTS</p><h2 id="latest-title-en">Latest findings: V7.2.1 and V7.2.2</h2><p>Both are frozen-model diagnostics on public synthetic clips: no training and no gate changes. V7.2.3 currently has a protocol, implementation and public regressions only; no formal training or scoring has run.</p></div>
         <div class="latest-grid">
-          <a class="latest-card latest-card-featured" href="./v7-2-2/">
+          <a class="latest-card latest-card-featured" href="./v7-2-2/#research-en">
             <p class="research-kicker">V7.2.2 / FROZEN DIAGNOSIS</p>
             <h3>Negative-value permutation, deletion and brightness visibility at the same H3</h3>
             <p>The primary gate failed at 0/5: no permutation passed all four 15-pair gates. H6 double pairs: A=816, Full=63, BG=102, FG=771, Rand=85.</p>
             <dl class="latest-stats"><div><dt>Primary gate</dt><dd>0/5</dd></div><div><dt>A baseline</dt><dd>816</dd></div><div><dt>Whole-frame brighten</dt><dd>63</dd></div></dl>
             <span class="latest-more">Open the bilingual findings page <span aria-hidden="true">→</span></span>
           </a>
-          <a class="latest-card" href="./v7-2-1/">
+          <a class="latest-card" href="./v7-2-1/#research-en">
             <p class="research-kicker">V7.2.1 / INTERACTIVE DATA</p>
             <h3>Can recurrent-update and residual-base damage be separated?</h3>
             <p>Clear H6 totals: A=816, U=522, P=668, C=469. Two seeds point to recurrent update, two to residual base and one is unresolved; 4/5 show strong interaction, but no single path met the follow-up gate.</p>
@@ -264,13 +264,13 @@
           <li id="v722-en" class="research-entry">
             <div class="research-version"><span>V7.2.2</span><span class="research-tag tag-diagnosis">Public synthetic · frozen diagnosis</span></div>
             <div><h3>Same H3: permute negative values or change visible pixels?</h3><dl class="research-claim"><div><dt>Observation</dt><dd>Primary gate failed at 0/5: no permutation passed all four 15-pair gates; S/W/T/X H6 totals are 771–851 against A=816.</dd></div><div><dt>Evidence</dt><dd>Brightness H6 double pairs A/Full/BG/FG/Rand=816/63/102/771/85; BG changes about 99.86% of pixels, FG only 0.11%. Continuous negative-deletion interaction H6/H8 is 110/111.</dd></div><div><dt>Limit</dt><dd>Localizes fixed operations, not causal pixel weights; pixel area is not importance.</dd></div></dl>
-              <div class="research-entry-links"><a href="./v7-2-2/">Open bilingual findings</a><a href="https://github.com/ljm-233/project-genesis/blob/0eaaba41996dfb8cee36d3084d28fa5ed32af170/docs/motion-v7-2-2-findings.en.md">Read the original findings</a></div>
+              <div class="research-entry-links"><a href="./v7-2-2/#research-en">Open bilingual findings</a><a href="https://github.com/ljm-233/project-genesis/blob/0eaaba41996dfb8cee36d3084d28fa5ed32af170/docs/motion-v7-2-2-findings.en.md">Read the original findings</a></div>
             </div>
           </li>
           <li id="v721-en" class="research-entry">
             <div class="research-version"><span>V7.2.1</span><span class="research-tag tag-diagnosis">Public synthetic · frozen diagnosis</span></div>
             <div><h3>Can recurrent-update and residual-base damage be separated?</h3><dl class="research-claim"><div><dt>Observation</dt><dd>Clear H6 totals A/U/P/C=816/522/668/469; two seeds point to recurrent update, two to residual base and one is unresolved; primary verdict unresolved.</dd></div><div><dt>Evidence</dt><dd>4/5 seeds reach the strong-interaction gate, motivating a joint study; deleting negative values costs far more pairs than removing upper overflow.</dd></div><div><dt>Limit</dt><dd>No single path reached the 4/5 follow-up line; encoding residual is descriptive and does not predict next-step hits.</dd></div></dl>
-              <div class="research-entry-links"><a href="./v7-2-1/">Open interactive data</a><a href="https://github.com/ljm-233/project-genesis/blob/62d847e5e9bc310fdef8f7617f21c755535686f0/docs/motion-v7-2-1-findings.en.md">Read the original findings</a></div>
+              <div class="research-entry-links"><a href="./v7-2-1/#research-en">Open interactive data</a><a href="https://github.com/ljm-233/project-genesis/blob/62d847e5e9bc310fdef8f7617f21c755535686f0/docs/motion-v7-2-1-findings.en.md">Read the original findings</a></div>
             </div>
           </li>
           <li id="v720-en" class="research-entry">
@@ -393,11 +393,11 @@
           </article>
           <article id="note-latest-en" class="research-note">
             <p class="research-kicker">03 / V7.2.2 FROZEN DIAGNOSIS</p><h3>Whole-frame brightening hurts far more than local ball changes</h3><p>At the same H3, equal brightness increments cover about 99.86% of the background but only 0.11% near the ball. H6 double pairs 816→63 versus 816→771 localize the effect to background pixels.</p>
-            <a href="./v7-2-2/">Open the V7.2.2 bilingual findings →</a>
+            <a href="./v7-2-2/#research-en">Open the V7.2.2 bilingual findings →</a>
           </article>
           <article id="note-lab-en" class="research-note">
             <p class="research-kicker">04 / V7.2.1 INTERACTIVE DATA</p><h3>Four switches and their interaction in five counts</h3><p>Filter by condition, step, speed and seed to inspect A/U/P/C, N/G and Q/J hits, coverage and transitions; 4/5 strong interaction motivates a joint study, not picking one path.</p>
-            <a href="./v7-2-1/">Open the V7.2.1 interactive data →</a>
+            <a href="./v7-2-1/#research-en">Open the V7.2.1 interactive data →</a>
           </article>
         </div>
       </section>
