@@ -11,7 +11,7 @@ from time import perf_counter
 
 import numpy as np
 
-from experiments.ball import HORIZONS, SIZE, benchmark, episode
+from experiments.ball import HORIZONS, SIZE, benchmark, episode, print_usage_notice
 
 
 def features(prev, cur, action):
@@ -98,6 +98,7 @@ def main():
                         help="输出目录 / Output directory")
     parser.add_argument("--weights", type=Path, help="只评测已有权重 / Evaluate saved weights only")
     args = parser.parse_args()
+    print_usage_notice(args.lang)
     args.output.mkdir(parents=True, exist_ok=True)
     if args.weights:
         result = evaluate(load_predictor(args.weights), args.seed)

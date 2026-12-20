@@ -2,6 +2,9 @@
 
 [简体中文](README.md) · **English**
 
+> [!IMPORTANT]
+> **Before installing or running Genesis**, read both the [AGPL-3.0 license](LICENSE) and the [NO CLAUDE policy](NO-CLAUDE.md). Follow the license when using the code. The project opposes Anthropic’s use of Genesis and its use to train Claude. Official contributors must also avoid Claude and Claude Code and [disclose AI tools](CONTRIBUTING.en.md). The policy leaves AGPL rights unchanged.
+
 [![CPU experiments](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) [![PyTorch visual CPU](https://github.com/ljm-233/project-genesis/actions/workflows/torch-visual-cpu.yml/badge.svg?branch=main)](https://github.com/ljm-233/project-genesis/actions/workflows/torch-visual-cpu.yml)
 
 **Can a model use what it has seen to predict what will happen before it acts?** Genesis is a small world-model research project. The eventual goal is to compare the consequences of different actions. For now, the question is simpler: can a model see two frames and predict a ball's motion accurately through step five?

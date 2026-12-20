@@ -2,6 +2,9 @@
 
 [简体中文](START.md) · **English**
 
+> [!IMPORTANT]
+> **Before installing or running Genesis**, read both the [AGPL-3.0 license](LICENSE) and the [NO CLAUDE policy](NO-CLAUDE.md). Follow the license when using the code. The project opposes Anthropic’s use of Genesis and its use to train Claude. Official contributors must also avoid Claude and Claude Code and [disclose AI tools](CONTRIBUTING.en.md). The policy leaves AGPL rights unchanged.
+
 [Home](README.en.md) · [Training script](first_model.py) · [Earlier runs](results/first_model/previous_runs.json) · [Replay metrics](results/first_model/metrics.json) · [Loss by epoch](results/first_model/loss.csv) · [Saved weights](results/first_model/weights.npz)
 
 Push a ball to the right. How many cells will it move? What if it is already next to a wall? In this lesson a small multilayer perceptron (MLP) learns displacement from coordinates and actions. The simulator generates data locally and the experiment runs on CPU.

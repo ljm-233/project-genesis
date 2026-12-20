@@ -2,6 +2,9 @@
 
 **简体中文** · [English](START.en.md)
 
+> [!IMPORTANT]
+> **安装或运行前，请同时阅读 [AGPL-3.0 许可证](LICENSE) 和 [NO CLAUDE 项目声明](NO-CLAUDE.md)。** 使用代码请遵守许可证。项目反对 Anthropic 使用 Genesis，也反对使用项目材料训练 Claude。参与官方开发还须遵守禁用 Claude 和 Claude Code 的规则，并[披露 AI 工具](CONTRIBUTING.md)。项目声明不改变 AGPL 授予的权利。
+
 [项目首页](README.md) · [训练脚本](first_model.py) · [此前两次运行](results/first_model/previous_runs.json) · [复测指标](results/first_model/metrics.json) · [逐轮损失](results/first_model/loss.csv) · [复测权重](results/first_model/weights.npz)
 
 给小球一个向右的推力，下一步它会向右走几格？如果它就在墙边呢？这个练习让一个小型多层感知机（MLP）从坐标和动作记录里学习位移。数据由本地模拟器生成，全程使用 CPU。

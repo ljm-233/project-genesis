@@ -2,6 +2,9 @@
 
 **简体中文** · [English](README.en.md)
 
+> [!IMPORTANT]
+> **安装或运行前，请同时阅读 [AGPL-3.0 许可证](LICENSE) 和 [NO CLAUDE 项目声明](NO-CLAUDE.md)。** 使用代码请遵守许可证。项目反对 Anthropic 使用 Genesis，也反对使用项目材料训练 Claude。参与官方开发还须遵守禁用 Claude 和 Claude Code 的规则，并[披露 AI 工具](CONTRIBUTING.md)。项目声明不改变 AGPL 授予的权利。
+
 [![CPU 实验](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ljm-233/project-genesis/actions/workflows/ci.yml) [![PyTorch 视觉 CPU](https://github.com/ljm-233/project-genesis/actions/workflows/torch-visual-cpu.yml/badge.svg?branch=main)](https://github.com/ljm-233/project-genesis/actions/workflows/torch-visual-cpu.yml)
 
 **只观察过去，模型能不能在行动前推演将来？** Genesis 是一个小型世界模型研究项目。远一点的目标是比较不同动作可能带来的后果；眼下的问题更基础：模型只看两帧，能否把一颗匀速小球的位置和速度保持到第五步？

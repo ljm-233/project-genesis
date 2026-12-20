@@ -3,6 +3,7 @@
 
 """Experiment 00. Learn a discrete motion table, then roll it out without feedback."""
 import argparse
+import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from math import dist
@@ -191,6 +192,17 @@ def chart(paths, lang="zh"):
     return "\n".join(svg + ["</svg>"]) + "\n"
 
 
+def print_usage_notice(lang):
+    if lang == "zh":
+        message = ("请阅读 LICENSE 和 NO-CLAUDE.md。使用代码请遵守 AGPL-3.0。"
+                   "官方开发还须禁用 Claude 和 Claude Code，并披露 AI 工具。")
+    else:
+        message = ("Read LICENSE and NO-CLAUDE.md. Follow AGPL-3.0. "
+                   "Official contributors must also avoid Claude and Claude Code "
+                   "and disclose AI tools.")
+    print(message, file=sys.stderr)
+
+
 def main():
     parser = argparse.ArgumentParser(description="实验 00 · 小球轨迹预测 / " + __doc__)
     parser.add_argument("--lang", choices=CHART_TEXT, default="zh",
@@ -199,6 +211,7 @@ def main():
                         help="输出目录 / Output directory")
     parser.add_argument("--seed", type=int, default=42, help="随机种子 / Random seed")
     args = parser.parse_args()
+    print_usage_notice(args.lang)
     metrics, example = benchmark(seed=args.seed)
     args.output.mkdir(parents=True, exist_ok=True)
     report = json.dumps(metrics, indent=2)
