@@ -339,12 +339,35 @@
       return [...dialog.querySelectorAll(".docs-search-result")];
     }
 
+    function readerSectionContext() {
+      if (!document.querySelector("main#reader")) return null;
+      const hash = decodeHash();
+      if (!hash) return "contents";
+      const target = document.getElementById(hash);
+      return target?.closest?.("article.document") ? hash : "contents";
+    }
+
+    function resultHref(entry) {
+      const section = readerSectionContext();
+      if (section === null) return entry.url;
+      let url;
+      try {
+        url = new URL(entry.url, location.href);
+      } catch {
+        return entry.url;
+      }
+      if (!/\/GENESIS_TEXTBOOK\.html$/.test(url.pathname)) return entry.url;
+      url.searchParams.set("readerLang", currentLocale());
+      url.searchParams.set("readerSection", section);
+      return url.pathname + url.search + url.hash;
+    }
+
     function createResultItem(entry, terms, copy) {
       const item = document.createElement("li");
       item.className = "docs-search-result-item";
       const link = document.createElement("a");
       link.className = "docs-search-result";
-      link.href = entry.url;
+      link.href = resultHref(entry);
       link.dataset.entryId = entry.id;
       link.dataset.locale = entry.locale;
       const top = document.createElement("span");
