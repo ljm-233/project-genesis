@@ -2,7 +2,7 @@
 
 [记忆研究路线](genesis-memory-roadmap.md) · [V6 锁定协议与执行手册](motion-v6.md) · [English overview](genesis-memory-roadmap.en.md)
 
-**Status.** V6 is archived. V6.1 is complete. [V6.2](motion-v6-2.md) is ready for a frozen diagnostic. The designs below keep rollout supervision fixed for the history-length comparison and use a separate frozen diagnostic with identical recent observations. No new training or evaluation is authorized by this document.
+**Status.** V6 is archived. V6.1 is complete. [V6.2](motion-v6-2.md) is complete. [V6.2.1](motion-v6-2-1.md) tests the effect of the mask on the two inputs to the prediction. The designs below keep rollout supervision fixed for the history-length comparison and use a separate frozen diagnostic with identical recent observations. No new training or evaluation is authorized by this document.
 
 ## V6 · 保留已经通过预检的版本
 
@@ -10,7 +10,7 @@
 
 Dot 回报的专项测试 8/8 无跳过，RTX 5060 Laptop、PyTorch 2.15.0+cu132、确定性 FP32、单线程。共同前缀、梯度复现、第五步回传前四步和未来只作目标四项通过，加权样例 2.0，预检更新 0 次。此时未分卷、未训练、未评分。
 
-V6 已完成，沿用原封存判定。V6.1 已完成，下一节点为 [V6.2](motion-v6-2.md)。不得扩写 V6 试卷或用 V6 成绩挑选下一轮种子。
+V6 已完成，沿用原封存判定。V6.1 和 [V6.2](motion-v6-2.md) 已完成，下一节点为 [V6.2.1](motion-v6-2-1.md)。不得扩写 V6 试卷或用 V6 成绩挑选下一轮种子。
 
 <a id="v61"></a>
 ## V6.1 · 多看几帧能提高自由推演精度吗？
