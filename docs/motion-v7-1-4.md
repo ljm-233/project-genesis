@@ -1,6 +1,6 @@
 # Genesis V7.1.4 噪声传播与记忆稳定性诊断
 
-[研究路线](genesis-memory-roadmap.md) · [V7.1.3 协议](motion-v7-1-3.md) · [V7.1.3 发现](motion-v7-1-3-findings.md)
+[研究路线](genesis-memory-roadmap.md) · [V7.1.3 协议](motion-v7-1-3.md) · [V7.1.3 发现](motion-v7-1-3-findings.md) · [V7.1.4 发现](motion-v7-1-4-findings.md) · [V7.1.5 协议](motion-v7-1-5.md)
 
 **状态：正式诊断协议。** 基线为提交 `47fe5cdd95e3abcf27839f5bc7f7b38a291ebc8b`，建立独立分支 `experiment/motion-v7-1-4`。复用冻结 V7 Clear 五种子、原读出器及 V7.1.3 公开夹具；CPU 单线程确定性 FP32、零优化更新；不读取私有存档、不训练、不设新的模型胜负门槛、不合并 PR。
 
