@@ -1,6 +1,6 @@
 # Genesis V7.1.6.3 · 基于锁定资产的公开性能基准
 
-[研究路线](genesis-memory-roadmap.md) · [V7.1.6.2 协议](motion-v7-1-6-2.md) · [V7.1.6.2 发现](motion-v7-1-6-2-findings.md) · [V7.1.6.1 协议](motion-v7-1-6-1.md) · [English](motion-v7-1-6-3.en.md)
+[研究路线](genesis-memory-roadmap.md) · [V7.1.6.3 发现](motion-v7-1-6-3-findings.md) · [V7.1.6.2 协议](motion-v7-1-6-2.md) · [V7.1.6.2 发现](motion-v7-1-6-2-findings.md) · [V7.1.6.1 协议](motion-v7-1-6-1.md) · [English](motion-v7-1-6-3.en.md)
 
 **状态：实现与执行协议，等待 Astra 审查。** 基线 `a3eed3862b04c04bf2f583c5e3b63371049b30b8`，独立分支 `experiment/motion-v7-1-6-3`。新入口只复用已验证的公开夹具、锁定数值规则和完整验证结果，不重新校准、不修改容差、不启动完整基准、不合并 PR。
 
