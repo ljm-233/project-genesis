@@ -49,6 +49,9 @@ def protocol():
     base = core.make_base()
     cfg = dict(
         version=VERSION,
+        revision=core.REVISION,
+        revision_r1=core.REVISION_R1,
+        revision_r2=core.REVISION_R2,
         base=BASE,
         target_branch=TARGET_BRANCH,
         commit=head,
@@ -80,6 +83,9 @@ def protocol():
             domain="same_domain_exploration_not_independent_generalization",
         ),
         rules=core.RULES,
+        r2_rules=core.R2_RULES,
+        r2_review_table=core.R2_KEEP_000_TABLE,
+        r2_review_table_sha256=core.R2_KEEP_000_TABLE_SHA256,
         seeds=list(core.SEEDS),
         arms=list(core.ARMS),
         voting_arms=list(core.VOTING_ARMS),
@@ -317,6 +323,7 @@ def lock(v730_root, v723_root, out_dir, device="cuda", public_test=False):
             "use a new output directory outside the repository and both archives")
     env = fast.configure_fast(device, cpu_threads=6, batch_size=core.BATCH)
     v730_ctx = verify_v730_output(v730_root)
+    core.verify_v730_r2_table(v730_ctx["summary"])
     old_v723 = verify_v723_a_files(v723_root, v730_ctx)
     cfg = protocol()
     verify_sources(cfg, require_clean=not public_test)
@@ -342,12 +349,23 @@ def lock(v730_root, v723_root, out_dir, device="cuda", public_test=False):
         old_v723_binding_pin=old_v723["binding_sha256"],
         checkpoint_sha256=old_v723["checkpoint_sha256"],
         probe_sha256=old_v723["probe_sha256"],
+        revision=core.REVISION,
+        r2_review_table_sha256=core.R2_KEEP_000_TABLE_SHA256,
         environment=env, optimizer_updates=0, training_permission=False)
 
 
 def _verify_old_inputs(cfg, v730_root, v723_root):
     v730_ctx = verify_v730_output(v730_root)
+    core.verify_v730_r2_table(v730_ctx["summary"])
     old_v723 = verify_v723_a_files(v723_root, v730_ctx)
+    require(cfg.get("revision") == core.REVISION
+            and cfg.get("revision_r1") == core.REVISION_R1
+            and cfg.get("revision_r2") == core.REVISION_R2
+            and cfg.get("r2_rules") == core.R2_RULES
+            and cfg.get("r2_review_table") == core.R2_KEEP_000_TABLE
+            and cfg.get("r2_review_table_sha256")
+            == core.R2_KEEP_000_TABLE_SHA256,
+            "r2 revision protocol fields changed")
     require(cfg["old_v730"] == dict(
         version=core.OLD_V730_VERSION,
         base=core.OLD_V730_BASE,
@@ -495,13 +513,22 @@ def diagnose(v730_root, v723_root, out_dir, pin, device="cuda", public_test=Fals
         cost=dict(validation_wall_s=old_validation_wall),
     )
     decision = core.decide(per_seed)
+    decision_r2 = core.decide_r2(per_seed)
+    reachability = core.threshold_reachability()
     peak_allocated = int(torch.cuda.max_memory_allocated()) if device == "cuda" else None
     peak_reserved = int(torch.cuda.max_memory_reserved()) if device == "cuda" else None
     total_wall = perf_counter() - start
     summary = dict(
-        version=VERSION, commit=cfg["commit"], base=BASE, protocol_pin=pin,
+        version=VERSION, revision=core.REVISION,
+        revision_r1=core.REVISION_R1, revision_r2=core.REVISION_R2,
+        commit=cfg["commit"], base=BASE, protocol_pin=pin,
         old_v730=cfg["old_v730"], old_v731=cfg["old_v731"],
-        old_v723=old_v723, rules=cfg["rules"], seeds=list(core.SEEDS),
+        old_v723=old_v723, rules=cfg["rules"],
+        r2_rules=cfg["r2_rules"],
+        r2_review_table=cfg["r2_review_table"],
+        r2_review_table_sha256=cfg["r2_review_table_sha256"],
+        r2_reachability=reachability,
+        seeds=list(core.SEEDS),
         arms=list(core.ARMS), voting_arms=list(core.VOTING_ARMS),
         interventions=list(core.INTERVENTIONS),
         history=core.HISTORY, horizon=core.HORIZON,
@@ -519,7 +546,8 @@ def diagnose(v730_root, v723_root, out_dir, pin, device="cuda", public_test=Fals
         no_independent_generalization_claim=True,
         training_permission=False,
         old_bridge=old_bridge, true_reference=true_reference,
-        per_seed=per_seed, decision=decision,
+        per_seed=per_seed, decision=decision, decision_r2=decision_r2,
+        decisions={"r1": decision, "r2": decision_r2},
         cost=dict(
             wall_s=total_wall, fixture_wall_s=fixture_wall,
             old_validation_wall_s=old_validation_wall,
@@ -534,7 +562,8 @@ def diagnose(v730_root, v723_root, out_dir, pin, device="cuda", public_test=Fals
     summary_pin = _write_lock(out_dir / "summary.json", summary)
     _write_pin(out_dir / "summary.sha256", summary_pin)
     manifest = dict(
-        version=VERSION, protocol_pin=pin,
+        version=VERSION, revision=core.REVISION, protocol_pin=pin,
+        r2_review_table_sha256=core.R2_KEEP_000_TABLE_SHA256,
         old_v730_protocol_sha256=core.OLD_V730_PROTOCOL_SHA256,
         old_v730_summary_sha256=core.OLD_V730_SUMMARY_SHA256,
         old_v730_manifest_sha256=core.OLD_V730_MANIFEST_SHA256,
@@ -551,7 +580,9 @@ def diagnose(v730_root, v723_root, out_dir, pin, device="cuda", public_test=Fals
         protocol_pin=pin, summary_pin=summary_pin, manifest_pin=manifest_pin,
         old_bridge=dict(blocks=old_blocks, blocks_match=old_blocks,
                         masks=old_masks, masks_match=old_masks, all_match=True),
-        true_reference=true_reference,
+        true_reference=true_reference, revision=core.REVISION,
+        r2_review_table_sha256=core.R2_KEEP_000_TABLE_SHA256,
+        r2_reachability=reachability,
         decision=dict(
             decision_label=decision["decision_label"],
             replay_supported=decision["replay_supported"],
@@ -565,6 +596,22 @@ def diagnose(v730_root, v723_root, out_dir, pin, device="cuda", public_test=Fals
             drop_comparison_status=decision["drop_comparison_status"],
             drop_support_seeds=decision["drop_support_seeds"],
             drop_comparable_seeds=decision["drop_comparable_seeds"],
+            training_permission=False),
+        decision_r2=dict(
+            decision_label=decision_r2["decision_label"],
+            replay_supported=decision_r2["replay_supported"],
+            reverse_harm_supported=decision_r2["reverse_harm_supported"],
+            reverse_harm_direction=decision_r2["reverse_harm_direction"],
+            main_support_seeds=decision_r2["main_support_seeds"],
+            reverse_harm_seeds=decision_r2["reverse_harm_seeds"],
+            net_hit_change_h8_slow=decision_r2["net_hit_change_h8_slow"],
+            readout_unresolved=decision_r2["readout_unresolved"],
+            readout_unresolved_seeds=decision_r2["readout_unresolved_seeds"],
+            followup_seeds_raw=decision_r2["followup_seeds_raw"],
+            follow_up_reset=decision_r2["follow_up_reset"],
+            drop_comparison_status=decision_r2["drop_comparison_status"],
+            drop_support_seeds=decision_r2["drop_support_seeds"],
+            drop_comparable_seeds=decision_r2["drop_comparable_seeds"],
             training_permission=False),
         cost=summary["cost"], optimizer_updates=0,
         scoring_optimizer_updates=0,
@@ -710,6 +757,9 @@ def verify(out_dir, pin, manifest_pin):
     cfg = _read_lock(out_dir / "protocol.json", pin)
     manifest = _read_lock(out_dir / "manifest.json", manifest_pin)
     require(manifest.get("version") == VERSION
+            and manifest.get("revision") == core.REVISION
+            and manifest.get("r2_review_table_sha256")
+            == core.R2_KEEP_000_TABLE_SHA256
             and manifest.get("protocol_pin") == pin
             and manifest.get("files", {}).get("protocol.json") == pin
             and manifest.get("old_v730_protocol_sha256") == core.OLD_V730_PROTOCOL_SHA256
@@ -730,7 +780,18 @@ def verify(out_dir, pin, manifest_pin):
             "manifest file inventory changed")
     summary = _read_lock(out_dir / "summary.json",
                          manifest["files"]["summary.json"])
+    require(cfg.get("revision") == core.REVISION
+            and cfg.get("revision_r1") == core.REVISION_R1
+            and cfg.get("revision_r2") == core.REVISION_R2
+            and cfg.get("r2_rules") == core.R2_RULES
+            and cfg.get("r2_review_table") == core.R2_KEEP_000_TABLE
+            and cfg.get("r2_review_table_sha256")
+            == core.R2_KEEP_000_TABLE_SHA256,
+            "protocol r2 revision fields invalid")
     require(summary.get("version") == VERSION
+            and summary.get("revision") == core.REVISION
+            and summary.get("revision_r1") == core.REVISION_R1
+            and summary.get("revision_r2") == core.REVISION_R2
             and summary.get("commit") == cfg.get("commit")
             and summary.get("base") == BASE
             and summary.get("protocol_pin") == pin
@@ -738,6 +799,11 @@ def verify(out_dir, pin, manifest_pin):
             and summary.get("old_v731") == cfg["old_v731"]
             and summary.get("old_v723") == cfg["old_v723"]
             and summary.get("rules") == cfg["rules"]
+            and summary.get("r2_rules") == cfg["r2_rules"]
+            and summary.get("r2_review_table") == cfg["r2_review_table"]
+            and summary.get("r2_review_table_sha256")
+            == cfg["r2_review_table_sha256"]
+            and summary.get("r2_reachability") == core.threshold_reachability()
             and summary.get("switches") == cfg["switches"]
             and summary.get("policy") == cfg["policy"]
             and summary.get("buffer") == cfg["buffer"]
@@ -803,6 +869,18 @@ def verify(out_dir, pin, manifest_pin):
             for step in ("6", "7", "8"):
                 _verify_step_block(row["arms"][arm]["steps"][step],
                                    f"seed{seed}.{arm}.{step}")
+            cont = row["arms"][arm].get("continuous", {})
+            require(isinstance(cont, dict)
+                    and type(cont.get("pair_S", {}).get("double_count")) is int
+                    and 0 <= cont["pair_S"]["double_count"] <= core.PAIRS,
+                    f"seed{seed}.{arm}.continuous.pair_S")
+            for scope, bound in (("overall", core.ROWS),
+                                 ("slow", core.ROWS // 2),
+                                 ("fast", core.ROWS // 2)):
+                if scope in cont.get("single", {}):
+                    value = cont["single"][scope]
+                    require(type(value) is int and 0 <= value <= bound,
+                            f"seed{seed}.{arm}.continuous.single.{scope}")
         for comp_name in ("REPLAY_vs_KEEP", "HALF_vs_KEEP",
                           "RESTORE_vs_KEEP", "DROP_vs_KEEP",
                           "REPLAY_vs_DROP"):
@@ -835,22 +913,34 @@ def verify(out_dir, pin, manifest_pin):
                 and row.get("checks", {}).get("restore_max_abs") == 0.0
                 and "state_diagnostics" in row,
                 "summary per-seed extras missing")
-    recomputed = core.decide(summary["per_seed"])
-    require(recomputed == summary["decision"],
-            "decision recomputation mismatch")
+    recomputed_r1 = core.decide(summary["per_seed"])
+    recomputed_r2 = core.decide_r2(summary["per_seed"])
+    recomputed = {"r1": recomputed_r1, "r2": recomputed_r2}
+    require(summary.get("decisions") == recomputed,
+            "dual-version decision recomputation mismatch")
+    require(summary.get("decision") == recomputed_r1,
+            "r1 decision recomputation mismatch")
+    require(summary.get("decision_r2") == recomputed_r2,
+            "r2 decision recomputation mismatch")
     json.dumps(summary, allow_nan=False)
     _claim(out_dir, "verify", pin)
     verification = dict(
-        version=VERSION, protocol_pin=pin, manifest_pin=manifest_pin,
+        version=VERSION, revision=core.REVISION,
+        r2_review_table_sha256=core.R2_KEEP_000_TABLE_SHA256,
+        protocol_pin=pin, manifest_pin=manifest_pin,
         summary_pin=manifest["files"]["summary.json"],
         verified=True, recomputed_decision=summary["decision"],
+        recomputed_decision_r2=summary["decision_r2"],
+        recomputed_decisions=summary["decisions"],
         optimizer_updates=0, inference_repeated=False,
         old_archive_reads=0,
     )
     verification_pin = _write_lock(out_dir / "verification.json", verification)
     _write_pin(out_dir / "verification.sha256", verification_pin)
     return dict(
-        verified=True, verification_pin=verification_pin,
+        verified=True, revision=core.REVISION,
+        r2_review_table_sha256=core.R2_KEEP_000_TABLE_SHA256,
+        verification_pin=verification_pin,
         protocol_pin=pin, manifest_pin=manifest_pin,
         summary_pin=manifest["files"]["summary.json"],
         decision=dict(
@@ -860,6 +950,18 @@ def verify(out_dir, pin, manifest_pin):
             follow_up_reset=summary["decision"]["follow_up_reset"],
             drop_comparison_status=summary["decision"]["drop_comparison_status"],
             readout_unresolved=summary["decision"]["readout_unresolved"],
+            training_permission=False),
+        decision_r2=dict(
+            decision_label=summary["decision_r2"]["decision_label"],
+            replay_supported=summary["decision_r2"]["replay_supported"],
+            reverse_harm_supported=summary["decision_r2"]["reverse_harm_supported"],
+            reverse_harm_direction=summary["decision_r2"]["reverse_harm_direction"],
+            main_support_seeds=summary["decision_r2"]["main_support_seeds"],
+            reverse_harm_seeds=summary["decision_r2"]["reverse_harm_seeds"],
+            net_hit_change_h8_slow=summary["decision_r2"]["net_hit_change_h8_slow"],
+            follow_up_reset=summary["decision_r2"]["follow_up_reset"],
+            drop_comparison_status=summary["decision_r2"]["drop_comparison_status"],
+            readout_unresolved=summary["decision_r2"]["readout_unresolved"],
             training_permission=False),
         optimizer_updates=0, inference_repeated=False)
 
@@ -875,7 +977,7 @@ def _negative_checks(model, base, encoded):
     keep = core.arm_suffix(model, z5, m_keep)
     half_m5 = core.arm_m5(model, "HALF", prefix, buffer)
     half_expected = core.consume_buffer(
-        model, 0.5 * prefix["m_minus1"], buffer)
+        model, core.RULES["half_scale"] * prefix["m_minus1"], buffer)
     half_start_diff = float((half_m5 - half_expected).abs().max())
     m_wrong = core.consume_buffer(model, prefix["states"][:, 0], buffer)
     wrong = core.arm_suffix(model, z5, m_wrong)
@@ -947,7 +1049,10 @@ def preflight(device):
     full_base = core.make_base()
     full_images = core.fixture_images()
     full_baseline = core.verify_baselines(full_base, full_images)
+    reachability = core.threshold_reachability()
     synthetic = core.synthetic_checks()
+    require(synthetic.get("reachability") == reachability,
+            "self-test reachability mismatch")
     base = core.slice_base(full_base, range(40))
     images = full_images[:40]
     small_baseline = core.verify_baselines(base, images)
@@ -988,6 +1093,10 @@ def preflight(device):
     checks = dict(
         device=device, optimizer_updates=0, archive_reads=0,
         fixture_hashes=True,
+        threshold_reachability=bool(reachability["r1"]["count"] == 1
+                                    and reachability["r2"]["count"] == 5
+                                    and reachability["slow_conservative_upper"]
+                                    == [78, 53, 50, 24, 92]),
         baselines=full_baseline["pixel_analytic_max_abs"] == 0.0
         and full_baseline["static"]["hits"] == 0,
         small_baselines=small_baseline["pixel_analytic_max_abs"] == 0.0
@@ -1035,7 +1144,9 @@ def preflight(device):
         environment=env, checks=checks, baseline=full_baseline,
         small_baseline=small_baseline, fixture_audit=audit,
         native_forward=native, smoke_errors=smoke, synthetic=synthetic,
-        negatives=negatives, tail=tail, real_readout=cpu_first["real_readout"],
+        negatives=negatives, tail=tail,
+        reachability=reachability,
+        real_readout=cpu_first["real_readout"],
         archive_reads=0, optimizer_updates=0,
     )
 
@@ -1047,7 +1158,8 @@ def self_test():
         fixture_audit=pre["fixture_audit"], baseline=pre["baseline"],
         small_baseline=pre["small_baseline"], synthetic=pre["synthetic"],
         native_forward=pre["native_forward"], smoke_errors=pre["smoke_errors"],
-        negatives=pre["negatives"], real_readout=pre["real_readout"],
+        negatives=pre["negatives"], reachability=pre["reachability"],
+        real_readout=pre["real_readout"],
         archive_reads=0, optimizer_updates=0, formal_split_drawn=False,
     )
 

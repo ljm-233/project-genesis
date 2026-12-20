@@ -206,6 +206,56 @@ def _make_per_seed(maker=None):
     return per
 
 
+def _v730_condition_table():
+    per = {}
+    for seed in core.SEEDS:
+        row = core.R2_KEEP_000_TABLE[str(seed)]
+        branch = {
+            "6": {"S": {"pair_valid": row["H6_S_valid"],
+                        "double_count": row["H6_S_hits"]}},
+            "7": {"S": {"pair_valid": row["H7_S_valid"],
+                        "double_count": row["H7_S_hits"]}},
+            "8": {
+                "single": {
+                    "slow": {"valid": row["H8_slow_valid"],
+                             "hits": row["H8_slow_hits"]},
+                    "fast": {"valid": row["H8_fast_valid"],
+                             "hits": row["H8_fast_hits"]},
+                },
+                "S": {"pair_valid": row["H8_S_valid"],
+                      "double_count": row["H8_S_hits"]},
+            },
+        }
+        per[str(seed)] = {"arms": {"A": {"conditions": {"clear": {
+            "branch_metrics": {"000": branch}}}}}}
+    return per
+
+
+def _ideal_table(valid, hits):
+    return [[hits, valid - hits, 128 - valid], [0, 0, 0], [0, 0, 0]]
+
+
+def _make_ideal_entry(seed):
+    row = core.R2_KEEP_000_TABLE[str(seed)]
+    return _make_entry(
+        slow8=_ideal_table(row["H8_slow_valid"], row["H8_slow_hits"]),
+        fast8=_ideal_table(row["H8_fast_valid"], row["H8_fast_hits"]),
+        pair6=_ideal_table(row["H6_S_valid"], row["H6_S_hits"]),
+        pair7=_ideal_table(row["H7_S_valid"], row["H7_S_hits"]),
+        pair8=_ideal_table(row["H8_S_valid"], row["H8_S_hits"]),
+        drop8=_gain(7), continuous_replay=128,
+        continuous_keep=row["H8_S_hits"])
+
+
+def _make_ideal_per_seed():
+    per = {}
+    for seed in core.SEEDS:
+        entry = _make_ideal_entry(seed)
+        entry["seed"] = seed
+        per[str(seed)] = entry
+    return per
+
+
 def _full_verify_entry(entry):
     entry = deepcopy(entry)
     entry["prefix"] = dict(steps=_empty_steps(("1", "2", "3", "4", "5")),
@@ -773,6 +823,236 @@ class VisualContractV732(unittest.TestCase):
         self.assertEqual(core.decide(per_half), d)
         self.assertEqual(core.decide(per_restore), d)
 
+    def test_r2_reachability_public_table_and_ideal_candidate(self):
+        reach = core.threshold_reachability()
+        self.assertEqual(core.R2_KEEP_000_TABLE_SHA256,
+                         "8c55bf50c97081a229dc4be64ca9260f9dfbb57382663d13bf2d506f9d6d8321")
+        self.assertEqual(reach["slow_conservative_upper"],
+                         [78, 53, 50, 24, 92])
+        self.assertEqual(reach["r1"]["count"], 1)
+        self.assertEqual(reach["r2"]["count"], 5)
+        self.assertEqual(reach["r1"]["eligible_seeds"], [4])
+        self.assertEqual(reach["r2"]["eligible_seeds"], list(core.SEEDS))
+        self.assertEqual(core.synthetic_checks()["reachability"], reach)
+        expected_upper = []
+        for seed in core.SEEDS:
+            row = core.R2_KEEP_000_TABLE[str(seed)]
+            valid = row["H8_slow_valid"]
+            hits = row["H8_slow_hits"]
+            table = _ideal_table(valid, hits)
+            self.assertEqual(table[0], [hits, valid - hits, 128 - valid])
+            self.assertEqual(table[1:], [[0, 0, 0], [0, 0, 0]])
+            rec = v731.compare_cross(table)
+            self.assertEqual(rec["d"], 128 - hits)
+            self.assertEqual(rec["c"], valid - hits)
+            self.assertEqual(rec["lower"], valid - hits)
+            expected_upper.append(rec["c"])
+        self.assertEqual(expected_upper, [78, 53, 50, 24, 92])
+        per = _make_ideal_per_seed()
+        r1 = core.decide(per)
+        r2 = core.decide_r2(per)
+        self.assertEqual(r1["main_support_seeds"], [4])
+        self.assertEqual(r1["followup_seeds_raw"], [4])
+        self.assertFalse(r1["follow_up_reset"])
+        self.assertTrue(r1["per_seed"]["4"]["pass_main"])
+        self.assertTrue(r1["per_seed"]["4"]["protection"]["all"])
+        for seed in (1, 2, 3, 5):
+            self.assertFalse(r1["per_seed"][str(seed)]["pass_main"])
+            self.assertFalse(r1["per_seed"][str(seed)]["coverage_ok"])
+        self.assertTrue(r2["replay_supported"])
+        self.assertEqual(r2["decision_label"], "replay_supported_r2")
+        self.assertEqual(r2["main_support_seeds"], list(core.SEEDS))
+        self.assertEqual(r2["followup_seeds_raw"], list(core.SEEDS))
+        self.assertTrue(r2["follow_up_reset"])
+        self.assertEqual(r2["drop_comparison_status"], "replay_better")
+        for seed in core.SEEDS:
+            detail = r2["per_seed"][str(seed)]
+            self.assertTrue(detail["coverage_ok_r2"])
+            self.assertTrue(detail["pass_main"])
+            self.assertTrue(detail["protection"]["all"])
+        # The same public table verifies lock-time V7.3.0 000 counts.
+        summary = {"per_seed": _v730_condition_table()}
+        self.assertTrue(core.verify_v730_r2_table(summary))
+        bad = deepcopy(summary)
+        bad["per_seed"]["2"]["arms"]["A"]["conditions"]["clear"][
+            "branch_metrics"]["000"]["8"]["single"]["slow"]["valid"] -= 1
+        with self.assertRaises(ValueError):
+            core.verify_v730_r2_table(bad)
+
+    def test_r2_coverage_boundaries_pooling_readout_and_drop(self):
+        # REPLAY/KEEP 121/122/123 eligibility boundary.
+        for valid, expected in ((121, False), (122, True), (123, True)):
+            per = _make_per_seed()
+            for seed in core.SEEDS:
+                arms = per[str(seed)]["arms"]
+                arms["REPLAY"]["steps"]["8"]["single"]["slow"]["valid"] = valid
+                arms["KEEP"]["steps"]["8"]["single"]["slow"]["valid"] = valid
+            self.assertEqual(core.decide_r2(per)["replay_supported"],
+                             expected, f"r2 valid {valid}")
+        # KEEP has no absolute floor: REPLAY 122 >= KEEP 121 passes r2,
+        # while r1 remains unchanged and fails its old >=122 both rule.
+        per = _make_per_seed()
+        for seed in core.SEEDS:
+            arms = per[str(seed)]["arms"]
+            arms["REPLAY"]["steps"]["8"]["single"]["slow"]["valid"] = 122
+            arms["KEEP"]["steps"]["8"]["single"]["slow"]["valid"] = 121
+        r1 = core.decide(per)
+        r2 = core.decide_r2(per)
+        self.assertFalse(r1["replay_supported"])
+        self.assertTrue(r2["replay_supported"])
+        self.assertTrue(r2["per_seed"]["1"]["coverage_ok_r2"])
+        self.assertFalse(r1["per_seed"]["1"]["coverage_ok"])
+        # Candidate fewer valid than KEEP fails r2 even when >=122.
+        per = _make_per_seed()
+        for seed in core.SEEDS:
+            arms = per[str(seed)]["arms"]
+            arms["REPLAY"]["steps"]["8"]["single"]["slow"]["valid"] = 122
+            arms["KEEP"]["steps"]["8"]["single"]["slow"]["valid"] = 123
+        r2 = core.decide_r2(per)
+        self.assertFalse(r2["replay_supported"])
+        self.assertFalse(r2["per_seed"]["1"]["coverage_ok_r2"])
+        self.assertEqual(r2["unresolved_reasons"]["coverage_insufficient_seeds"],
+                         list(core.SEEDS))
+        # REPLAY below 122 fails even when KEEP is lower.
+        per = _make_per_seed()
+        for seed in core.SEEDS:
+            arms = per[str(seed)]["arms"]
+            arms["REPLAY"]["steps"]["8"]["single"]["slow"]["valid"] = 121
+            arms["KEEP"]["steps"]["8"]["single"]["slow"]["valid"] = 121
+        self.assertFalse(core.decide_r2(per)["replay_supported"])
+        # Filling only KEEP rejections cannot pass c/lower.
+        rej_table = [[58, 0, 17], [0, 53, 0], [0, 0, 0]]
+        rec = v731.compare_cross(rej_table)
+        self.assertEqual((rec["d"], rec["c"], rec["lower"]), (17, 0, 0))
+        per = _make_per_seed(lambda s: _make_entry(slow8=rej_table))
+        r2 = core.decide_r2(per)
+        self.assertFalse(r2["replay_supported"])
+        self.assertTrue(r2["per_seed"]["1"]["coverage_ok_r2"])
+        self.assertFalse(r2["per_seed"]["1"]["pass_main"])
+        # Common-answer passes (c=13) but conservative lower (12) fails.
+        cov_table = [[50, 13, 0], [0, 64, 1], [0, 0, 0]]
+        rec = v731.compare_cross(cov_table)
+        self.assertEqual((rec["d"], rec["c"], rec["lower"]), (13, 13, 12))
+        per = _make_per_seed(lambda s: _make_entry(slow8=cov_table))
+        r2 = core.decide_r2(per)
+        self.assertFalse(r2["replay_supported"])
+        self.assertTrue(r2["per_seed"]["1"]["coverage_ok_r2"])
+        self.assertEqual(r2["per_seed"]["1"]["main"]["lower"], 12)
+        # Candidate counts and follow-up cross-seed pooling thresholds.
+        for count, expected in ((3, False), (4, True)):
+            per = _make_per_seed(lambda s: _make_entry(
+                slow8=_gain(13) if s <= count else _neutral()))
+            r2 = core.decide_r2(per)
+            self.assertEqual(r2["replay_supported"], expected)
+            self.assertEqual(r2["decision_label"],
+                             "replay_supported_r2" if expected
+                             else "unresolved_r2")
+        for protect_count, expected in ((3, False), (4, True)):
+            def maker(seed):
+                if seed <= 4:
+                    return _make_entry(pair8=(_gain(7) if seed <= protect_count
+                                              else _neutral()))
+                return _make_entry(slow8=_neutral())
+            r2 = core.decide_r2(_make_per_seed(maker))
+            self.assertTrue(r2["replay_supported"])
+            self.assertEqual(r2["followup_seeds_raw"],
+                             list(range(1, protect_count + 1)))
+            self.assertEqual(r2["follow_up_reset"], expected)
+        # True readout miss blocks r2 follow-up; r1 field stays present.
+        per = _make_per_seed(lambda s: _make_entry(readout_ok=(s != 1)))
+        r1 = core.decide(per)
+        r2 = core.decide_r2(per)
+        self.assertTrue(r2["replay_supported"])
+        self.assertTrue(r2["readout_unresolved"])
+        self.assertEqual(r2["readout_unresolved_seeds"], [1])
+        self.assertFalse(r2["follow_up_reset"])
+        self.assertEqual(r2["next_step"], "readout_unresolved_r2")
+        self.assertTrue(r1["readout_unresolved"])
+        self.assertEqual(r1["readout_unresolved_seeds"], [1])
+        # DROP original rule is byte-for-byte identical in r1 and r2.
+        for maker in (
+                lambda s: _make_entry(),
+                lambda s: _make_entry(valid_drop=121 if s <= 2 else 128),
+                lambda s: _make_entry(drop8=_gain(6))):
+            per = _make_per_seed(maker)
+            r1 = core.decide(per)
+            r2 = core.decide_r2(per)
+            for key in ("drop_comparison_status", "drop_support_seeds",
+                        "drop_comparable_seeds"):
+                self.assertEqual(r2[key], r1[key], key)
+            self.assertEqual(r2["drop_rule"], "original_r1_unchanged")
+
+    def test_r2_reverse_harm_and_net_hit_change(self):
+        # Transposed conservative reverse harm: d_rev=c_rev=lower_rev=13.
+        per = _make_per_seed(lambda s: _make_entry(slow8=_loss_simple(13)))
+        r1 = core.decide(per)
+        r2 = core.decide_r2(per)
+        self.assertTrue(r1["reverse_supported"])
+        self.assertTrue(r2["reverse_harm_supported"])
+        self.assertEqual(r2["reverse_harm_direction"],
+                         "KEEP_minus_REPLAY_transposed")
+        self.assertEqual(r2["reverse_harm_seeds"], list(core.SEEDS))
+        for seed in core.SEEDS:
+            rev = r2["per_seed"][str(seed)]["reverse_harm"]
+            self.assertEqual((rev["d_rev"], rev["c_rev"], rev["lower_rev"]),
+                             (13, 13, 13))
+            self.assertFalse(rev["coverage_filtered"])
+            net = r2["per_seed"][str(seed)]["net_hit_change"]
+            self.assertEqual(net["d"], -13)
+            self.assertTrue(net["d_le_minus13"])
+            self.assertFalse(net["d_ge_13"])
+        self.assertEqual(r2["net_hit_change_h8_slow"]["d_le_minus13_seeds"],
+                         list(core.SEEDS))
+        self.assertEqual(r2["net_hit_change_h8_slow"]["d_ge_13_seeds"], [])
+        self.assertFalse(r2["net_hit_change_h8_slow"]["coverage_filtered"])
+        # Reverse boundary 12/13/14 and 3/5 vs 4/5 without coverage.
+        for loss, expected in ((12, False), (13, True), (14, True)):
+            per = _make_per_seed(lambda s: _make_entry(
+                slow8=_loss_simple(loss)))
+            self.assertEqual(core.decide_r2(per)["reverse_harm_supported"],
+                             expected, f"reverse {loss}")
+        for count, expected in ((3, False), (4, True)):
+            per = _make_per_seed(lambda s: _make_entry(
+                slow8=(_loss_simple(13) if s <= count else _neutral())))
+            self.assertEqual(core.decide_r2(per)["reverse_harm_supported"],
+                             expected)
+        # Low REPLAY coverage: r1 reverse stays failed under old rule,
+        # r2 reverse harm still reports no coverage filter.
+        per = _make_per_seed(lambda s: _make_entry(slow8=_loss_simple(13)))
+        for seed in core.SEEDS:
+            per[str(seed)]["arms"]["REPLAY"]["steps"]["8"]["single"][
+                "slow"]["valid"] = 121
+        r1 = core.decide(per)
+        r2 = core.decide_r2(per)
+        self.assertFalse(r1["reverse_supported"])
+        self.assertTrue(r2["reverse_harm_supported"])
+        self.assertEqual(r2["net_hit_change_h8_slow"]["d_le_minus13_seeds"],
+                         list(core.SEEDS))
+        # d>=13 net change also ignores coverage; main vote still fails.
+        per = _make_per_seed(lambda s: _make_entry(slow8=_gain(13)))
+        for seed in core.SEEDS:
+            per[str(seed)]["arms"]["REPLAY"]["steps"]["8"]["single"][
+                "slow"]["valid"] = 121
+        r2 = core.decide_r2(per)
+        self.assertFalse(r2["replay_supported"])
+        self.assertEqual(r2["net_hit_change_h8_slow"]["d_ge_13_seeds"],
+                         list(core.SEEDS))
+        self.assertEqual(r2["net_hit_change_h8_slow"]["d_le_minus13_seeds"], [])
+        # Candidate rejections do not hide all-denominator net change.
+        rej_harm = [[30, 10, 0], [15, 45, 0], [10, 18, 0]]
+        rec = v731.compare_cross(rej_harm)
+        self.assertEqual((rec["d"], rec["c"], rec["lower"]), (-15, -5, -15))
+        self.assertEqual((rec["candidate_valid"], rec["reference_valid"]), (100, 128))
+        per = _make_per_seed(lambda s: _make_entry(slow8=rej_harm))
+        for seed in core.SEEDS:
+            per[str(seed)]["arms"]["REPLAY"]["steps"]["8"]["single"][
+                "slow"]["valid"] = 100
+        r2 = core.decide_r2(per)
+        self.assertFalse(r2["per_seed"]["1"]["coverage_ok_r2"])
+        self.assertEqual(r2["net_hit_change_h8_slow"]["d_le_minus13_seeds"],
+                         list(core.SEEDS))
+        self.assertFalse(r2["per_seed"]["1"]["reverse_harm"]["passes"])
+
     def test_protocol_preflight_and_lock_claims(self):
         cfg = runner.protocol()
         self.assertEqual(cfg["version"], core.VERSION)
@@ -782,14 +1062,26 @@ class VisualContractV732(unittest.TestCase):
         self.assertIn("experiments/motion_v732.py", cfg["source_files"])
         self.assertIn("tests/test_shared_visual_v732.py", cfg["source_files"])
         self.assertTrue(cfg["policy"]["no_claude"])
+        self.assertEqual(cfg["revision"], "r2")
+        self.assertEqual(cfg["revision_r1"], "r1")
+        self.assertEqual(cfg["r2_review_table"], core.R2_KEEP_000_TABLE)
+        self.assertEqual(cfg["r2_review_table_sha256"],
+                         core.R2_KEEP_000_TABLE_SHA256)
         self.assertEqual(cfg["old_v731"]["summary_sha256"],
                          core.OLD_V731_SUMMARY_SHA256)
         self.assertFalse(cfg["old_v731"]["loaded"])
         pre = runner.preflight("cpu")
+        self.assertEqual(pre["reachability"]["r1"]["count"], 1)
+        self.assertEqual(pre["reachability"]["r2"]["count"], 5)
+        with patch.object(runner, "preflight", return_value=pre):
+            st = runner.self_test()
+        self.assertEqual(st["reachability"], pre["reachability"])
+        self.assertTrue(st["checks"]["threshold_reachability"])
         checks = pre["checks"]
         self.assertEqual(checks["archive_reads"], 0)
         self.assertEqual(checks["optimizer_updates"], 0)
-        for key in ("fixture_hashes", "baselines", "small_baselines",
+        for key in ("fixture_hashes", "threshold_reachability",
+                    "baselines", "small_baselines",
                     "restore_equal_keep", "half_start_matches",
                     "m_minus1_wrong_start_differs", "double_z5_differs",
                     "drop_single_update", "replay_six_updates",
@@ -875,7 +1167,8 @@ class VisualContractV732(unittest.TestCase):
             summary = dict(
                 version=core.OLD_V730_VERSION, base=core.OLD_V730_BASE,
                 commit=core.OLD_V730_COMMIT, protocol_pin=ppin,
-                old_v723=old_v723, decision=decision)
+                old_v723=old_v723, decision=decision,
+                per_seed=_v730_condition_table())
             (v730_root / "summary.json").write_text(json.dumps(summary))
             spin = v1.digest(v730_root / "summary.json")
             manifest = dict(
@@ -913,6 +1206,20 @@ class VisualContractV732(unittest.TestCase):
                 (v723 / "train" / runner.A_NAMES[0]).write_bytes(
                     f"weight-{runner.A_NAMES[0]}".encode())
                 out = root / "out"
+                self.assertTrue(core.verify_v730_r2_table(summary))
+                bad_table = deepcopy(summary)
+                bad_table["per_seed"]["1"]["arms"]["A"][
+                    "conditions"]["clear"]["branch_metrics"]["000"][
+                    "8"]["single"]["slow"]["hits"] -= 1
+                with self.assertRaises(ValueError):
+                    core.verify_v730_r2_table(bad_table)
+                bad_out = root / "bad_table_out"
+                with patch.object(core, "verify_v730_r2_table",
+                                  side_effect=ValueError("bad table")):
+                    with self.assertRaises(ValueError):
+                        runner.lock(v730_root, v723, bad_out,
+                                    device="cpu", public_test=True)
+                self.assertFalse(bad_out.exists())
                 locked = runner.lock(v730_root, v723, out,
                                      device="cpu", public_test=True)
                 self.assertEqual(locked["protocol_pin"],
@@ -954,11 +1261,19 @@ class VisualContractV732(unittest.TestCase):
             for seed in core.SEEDS:
                 per[str(seed)] = _full_verify_entry(per[str(seed)])
             decision = core.decide(per)
+            decision_r2 = core.decide_r2(per)
             summary = dict(
-                version=core.VERSION, commit=cfg["commit"], base=core.BASE,
+                version=core.VERSION, revision=core.REVISION,
+                revision_r1=core.REVISION_R1,
+                revision_r2=core.REVISION_R2,
+                commit=cfg["commit"], base=core.BASE,
                 protocol_pin=pin, old_v730=cfg["old_v730"],
                 old_v731=cfg["old_v731"], old_v723=old_v723,
-                rules=cfg["rules"], switches=cfg["switches"],
+                rules=cfg["rules"], r2_rules=cfg["r2_rules"],
+                r2_review_table=cfg["r2_review_table"],
+                r2_review_table_sha256=cfg["r2_review_table_sha256"],
+                r2_reachability=core.threshold_reachability(),
+                switches=cfg["switches"],
                 policy=cfg["policy"], buffer=cfg["buffer"],
                 fixture=cfg["fixture"],
                 environment=cfg["environment"],
@@ -1000,11 +1315,15 @@ class VisualContractV732(unittest.TestCase):
                             core.SEEDS, (60, 60, 70, 70, 70),
                             (120, 120, 120, 121, 121))}),
                 per_seed=per, decision=decision,
+                decision_r2=decision_r2,
+                decisions={"r1": decision, "r2": decision_r2},
             )
             spin = runner._write_lock(out / "summary.json", summary)
             runner._write_pin(out / "summary.sha256", spin)
             manifest = dict(
-                version=core.VERSION, protocol_pin=pin,
+                version=core.VERSION, revision=core.REVISION,
+                r2_review_table_sha256=core.R2_KEEP_000_TABLE_SHA256,
+                protocol_pin=pin,
                 old_v730_protocol_sha256=core.OLD_V730_PROTOCOL_SHA256,
                 old_v730_summary_sha256=core.OLD_V730_SUMMARY_SHA256,
                 old_v730_manifest_sha256=core.OLD_V730_MANIFEST_SHA256,
@@ -1017,20 +1336,29 @@ class VisualContractV732(unittest.TestCase):
             )
             mpin = runner._write_lock(out / "manifest.json", manifest)
             runner._write_pin(out / "manifest.sha256", mpin)
-            bad = Path(td) / "bad"
-            shutil.copytree(out, bad)
-            bad_sum = bad / "summary.json"
-            bad_sum.chmod(0o600)
-            obj = json.loads(bad_sum.read_text())
-            obj["decision"]["decision_label"] = "tampered"
-            bad_sum.write_text(json.dumps(obj))
-            bad_man = bad / "manifest.json"
-            bad_man.chmod(0o600)
-            mobj = json.loads(bad_man.read_text())
-            mobj["files"]["summary.json"] = v1.digest(bad_sum)
-            bad_man.write_text(json.dumps(mobj))
-            with self.assertRaises(ValueError):
-                runner.verify(bad, pin, v1.digest(bad_man))
+            for label, mutate in (
+                    ("r1_legacy", lambda o: o["decision"].__setitem__(
+                        "decision_label", "tampered")),
+                    ("r2_top", lambda o: o["decision_r2"].__setitem__(
+                        "decision_label", "tampered")),
+                    ("r1_map", lambda o: o["decisions"]["r1"].__setitem__(
+                        "decision_label", "tampered")),
+                    ("r2_map", lambda o: o["decisions"]["r2"].__setitem__(
+                        "decision_label", "tampered"))):
+                bad = Path(td) / f"bad_{label}"
+                shutil.copytree(out, bad)
+                bad_sum = bad / "summary.json"
+                bad_sum.chmod(0o600)
+                obj = json.loads(bad_sum.read_text())
+                mutate(obj)
+                bad_sum.write_text(json.dumps(obj))
+                bad_man = bad / "manifest.json"
+                bad_man.chmod(0o600)
+                mobj = json.loads(bad_man.read_text())
+                mobj["files"]["summary.json"] = v1.digest(bad_sum)
+                bad_man.write_text(json.dumps(mobj))
+                with self.assertRaises(ValueError):
+                    runner.verify(bad, pin, v1.digest(bad_man))
             with self.assertRaises(ValueError):
                 runner.verify(out, pin, "0" * 64)
             result = runner.verify(out, pin, mpin)

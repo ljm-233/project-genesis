@@ -92,6 +92,54 @@ RULES = dict(
     v730_h8_sustained_seeds=2,
 )
 
+REVISION_R1 = "r1"
+REVISION_R2 = "r2"
+REVISION = REVISION_R2
+
+# Public Astra review r2 blocking table for V7.3.0 clear A branch 000.
+# Units: valid/hits for singles, pair_valid/double_count for S pairs.
+R2_KEEP_000_TABLE = {
+    "1": dict(H8_slow_valid=116, H8_slow_hits=38,
+              H8_fast_valid=120, H8_fast_hits=27,
+              H6_S_valid=128, H6_S_hits=66,
+              H7_S_valid=124, H7_S_hits=16,
+              H8_S_valid=114, H8_S_hits=8),
+    "2": dict(H8_slow_valid=111, H8_slow_hits=58,
+              H8_fast_valid=128, H8_fast_hits=53,
+              H6_S_valid=128, H6_S_hits=83,
+              H7_S_valid=124, H7_S_hits=62,
+              H8_S_valid=111, H8_S_hits=32),
+    "3": dict(H8_slow_valid=58, H8_slow_hits=8,
+              H8_fast_valid=120, H8_fast_hits=69,
+              H6_S_valid=128, H6_S_hits=55,
+              H7_S_valid=109, H7_S_hits=30,
+              H8_S_valid=58, H8_S_hits=8),
+    "4": dict(H8_slow_valid=128, H8_slow_hits=104,
+              H8_fast_valid=128, H8_fast_hits=81,
+              H6_S_valid=128, H6_S_hits=114,
+              H7_S_valid=128, H7_S_hits=85,
+              H8_S_valid=128, H8_S_hits=59),
+    "5": dict(H8_slow_valid=108, H8_slow_hits=16,
+              H8_fast_valid=116, H8_fast_hits=51,
+              H6_S_valid=128, H6_S_hits=65,
+              H7_S_valid=120, H7_S_hits=40,
+              H8_S_valid=102, H8_S_hits=10),
+}
+R2_KEEP_000_TABLE_SHA256 = sha256(json.dumps(
+    R2_KEEP_000_TABLE, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+R2_RULES = dict(
+    RULES,
+    revision=REVISION_R2,
+    r1_preserved=True,
+    r2_coverage="per_layer_REPLAY_valid>=122_and_REPLAY_valid>=KEEP_valid",
+    keep_absolute_floor=None,
+    r2_reverse_harm=("transposed_table_d_rev>=13_and_c_rev>=13_and_"
+                     "lower_rev>=13_no_coverage_4_of_5"),
+    r2_net_hit_change="H8_slow_all_denominator_d_no_coverage_gate_net_only",
+    drop_rule="original_r1_unchanged",
+)
+
 
 def _require(ok, message):
     require(bool(ok), message)
@@ -984,6 +1032,332 @@ def decide(per_seed):
     )
 
 
+def _r2_layer_pairs(seed):
+    row = R2_KEEP_000_TABLE[str(seed)]
+    return {
+        "H8_slow": (row["H8_slow_valid"], row["H8_slow_hits"]),
+        "H8_fast": (row["H8_fast_valid"], row["H8_fast_hits"]),
+        "H6_S": (row["H6_S_valid"], row["H6_S_hits"]),
+        "H7_S": (row["H7_S_valid"], row["H7_S_hits"]),
+        "H8_S": (row["H8_S_valid"], row["H8_S_hits"]),
+    }
+
+
+def ideal_candidate_table(valid, hits):
+    """All-answered all-correct ideal candidate table for review reachability."""
+    _require(0 <= hits <= valid <= PAIRS, "ideal table counts")
+    return [[hits, valid - hits, PAIRS - valid], [0, 0, 0], [0, 0, 0]]
+
+
+def threshold_reachability():
+    """Mathematical reachability on the public review table, not model scores."""
+    rows = {}
+    upper = []
+    r1_main, r2_main, r1_full, r2_full = [], [], [], []
+    thresholds = {"H8_slow": RULES["main_gain"],
+                  "H8_fast": RULES["protect_floor"],
+                  "H6_S": RULES["protect_floor"],
+                  "H7_S": RULES["protect_floor"],
+                  "H8_S": RULES["protect_pair_gain"]}
+    for seed in SEEDS:
+        layers = _r2_layer_pairs(seed)
+        layer_info = {}
+        for name, (valid, hits) in layers.items():
+            rec = v731.compare_cross(ideal_candidate_table(valid, hits))
+            _require(rec["total"] == PAIRS
+                     and rec["candidate_valid"] == PAIRS
+                     and rec["reference_valid"] == valid
+                     and rec["candidate_hits"] == PAIRS
+                     and rec["reference_hits"] == hits
+                     and rec["d"] == PAIRS - hits
+                     and rec["c"] == valid - hits
+                     and rec["lower"] == valid - hits,
+                     f"ideal table algebra {seed}.{name}")
+            threshold = thresholds[name]
+            passes = bool(rec["d"] >= threshold
+                          and rec["c"] >= threshold
+                          and rec["lower"] >= threshold)
+            layer_info[name] = dict(
+                keep_valid=valid, keep_hits=hits,
+                d=rec["d"], c=rec["c"], lower=rec["lower"],
+                threshold=threshold, passes_threshold=passes,
+                r1_coverage_eligible=bool(PAIRS >= RULES["min_valid"]
+                                          and valid >= RULES["min_valid"]),
+                r2_coverage_eligible=bool(PAIRS >= RULES["min_valid"]
+                                          and PAIRS >= valid),
+            )
+        upper.append(layer_info["H8_slow"]["c"])
+        cont_ok = True  # ideal candidate continuous double = 128 >= KEEP
+        def full_ok(revision):
+            key = f"{revision}_coverage_eligible"
+            main_ok = bool(layer_info["H8_slow"][key]
+                           and layer_info["H8_slow"]["passes_threshold"])
+            prot_ok = bool(
+                all(layer_info[name][key] and layer_info[name]["passes_threshold"]
+                    for name in ("H8_fast", "H6_S", "H7_S", "H8_S"))
+                and cont_ok)
+            return main_ok, prot_ok, bool(main_ok and prot_ok)
+        r1_m, r1_p, r1_f = full_ok("r1")
+        r2_m, r2_p, r2_f = full_ok("r2")
+        if r1_m:
+            r1_main.append(seed)
+        if r2_m:
+            r2_main.append(seed)
+        if r1_f:
+            r1_full.append(seed)
+        if r2_f:
+            r2_full.append(seed)
+        rows[str(seed)] = dict(
+            seed=seed, layers=layer_info,
+            continuous_ideal_ok=cont_ok,
+            r1_main=r1_m, r1_protection=r1_p, r1_full=r1_f,
+            r2_main=r2_m, r2_protection=r2_p, r2_full=r2_f,
+        )
+    _require(upper == [78, 53, 50, 24, 92], "review slow upper limits changed")
+    _require(r1_main == [4] and r1_full == [4],
+             "r1 ideal reachability must be seed 4 only")
+    _require(r2_main == list(SEEDS) and r2_full == list(SEEDS),
+             "r2 ideal reachability must be all five seeds")
+    return dict(
+        revision="r1+r2",
+        kind="mathematical_reachability_not_model_result",
+        note=("ideal candidate answers all 128 and is correct everywhere; "
+              "this is an arithmetic reachability check, not a model score"),
+        slow_conservative_upper=upper,
+        r2_review_table_sha256=R2_KEEP_000_TABLE_SHA256,
+        r1=dict(eligible_seeds=r1_full, count=len(r1_full),
+                main_seeds=r1_main, main_count=len(r1_main),
+                full_seeds=r1_full, full_count=len(r1_full)),
+        r2=dict(eligible_seeds=r2_full, count=len(r2_full),
+                main_seeds=r2_main, main_count=len(r2_main),
+                full_seeds=r2_full, full_count=len(r2_full)),
+        per_seed=rows,
+    )
+
+
+def verify_v730_r2_table(summary):
+    """Lock-time verification of the review blocking table in V7.3.0 summary."""
+    _require(isinstance(summary, dict)
+             and isinstance(summary.get("per_seed"), dict),
+             "V7.3.0 summary per_seed missing")
+    for seed in SEEDS:
+        try:
+            cond = summary["per_seed"][str(seed)]["arms"]["A"]["conditions"]["clear"]
+            branch = cond["branch_metrics"]["000"]
+            got = dict(
+                H8_slow_valid=int(branch["8"]["single"]["slow"]["valid"]),
+                H8_slow_hits=int(branch["8"]["single"]["slow"]["hits"]),
+                H8_fast_valid=int(branch["8"]["single"]["fast"]["valid"]),
+                H8_fast_hits=int(branch["8"]["single"]["fast"]["hits"]),
+                H6_S_valid=int(branch["6"]["S"]["pair_valid"]),
+                H6_S_hits=int(branch["6"]["S"]["double_count"]),
+                H7_S_valid=int(branch["7"]["S"]["pair_valid"]),
+                H7_S_hits=int(branch["7"]["S"]["double_count"]),
+                H8_S_valid=int(branch["8"]["S"]["pair_valid"]),
+                H8_S_hits=int(branch["8"]["S"]["double_count"]),
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"V7.3.0 000 table missing seed {seed}") from exc
+        _require(got == R2_KEEP_000_TABLE[str(seed)],
+                 f"V7.3.0 000 table mismatch seed {seed}")
+    return True
+
+
+def decide_r2(per_seed):
+    """r2 exploratory coverage rule; r1 decide() is kept untouched."""
+    require(set(per_seed) == {str(s) for s in SEEDS}, "seed inventory")
+    main_seeds, followup_raw, readout_ok_seeds = [], [], []
+    reverse_harm_seeds, net_d_le, net_d_ge = [], [], []
+    drop_comparable, drop_support = [], []
+    coverage_fail, layer_coverage_fail = [], {}
+    direction_signs, amplitude = {}, []
+    details = {}
+    layer_specs = {
+        "H8_slow": (8, "slow", RULES["main_gain"]),
+        "H8_fast": (8, "fast", RULES["protect_floor"]),
+        "H6_S": (6, "pair_S", RULES["protect_floor"]),
+        "H7_S": (7, "pair_S", RULES["protect_floor"]),
+        "H8_S": (8, "pair_S", RULES["protect_pair_gain"]),
+    }
+    for seed in SEEDS:
+        entry = per_seed[str(seed)]
+        readout_ok = _readout_counts_ok(entry)
+        if readout_ok:
+            readout_ok_seeds.append(seed)
+        layers = {}
+        for name, (step, pop, threshold) in layer_specs.items():
+            rv = _arm_valid(entry, "REPLAY", step, pop)
+            kv = _arm_valid(entry, "KEEP", step, pop)
+            rec = _cross(entry, "REPLAY_vs_KEEP", step, pop)
+            cov = bool(rv >= RULES["min_valid"] and rv >= kv)
+            passes = bool(cov and rec["d"] >= threshold
+                          and rec["c"] >= threshold
+                          and rec["lower"] >= threshold)
+            layers[name] = dict(
+                threshold=threshold, valid_REPLAY=rv, valid_KEEP=kv,
+                coverage_ok_r2=cov, candidate_ge_keep=rv >= kv,
+                d=rec["d"], c=rec["c"], lower=rec["lower"],
+                upper=rec["upper"], passes=passes)
+            if not cov:
+                layer_coverage_fail.setdefault(str(seed), []).append(name)
+        pass_main = bool(layers["H8_slow"]["passes"])
+        if pass_main:
+            main_seeds.append(seed)
+        elif not layers["H8_slow"]["coverage_ok_r2"]:
+            coverage_fail.append(seed)
+        main = layers["H8_slow"]
+        direction_signs[seed] = (1 if main["d"] > 0 else
+                                 -1 if main["d"] < 0 else 0)
+        shortfall = max(0, RULES["main_gain"]
+                        - min(main["d"], main["c"], main["lower"]))
+        if not pass_main:
+            amplitude.append(dict(seed=seed, shortfall_to_13=shortfall))
+        continuous_replay = _arm_continuous_double(entry, "REPLAY")
+        continuous_keep = _arm_continuous_double(entry, "KEEP")
+        continuous_ok = continuous_replay >= continuous_keep
+        protection_ok = bool(
+            layers["H8_fast"]["passes"] and layers["H6_S"]["passes"]
+            and layers["H7_S"]["passes"] and layers["H8_S"]["passes"]
+            and continuous_ok)
+        follow_raw = bool(pass_main and protection_ok)
+        if follow_raw:
+            followup_raw.append(seed)
+        # Net hit change: all-denominator d, no coverage gate, net only.
+        net_d = main["d"]
+        if net_d <= -RULES["main_gain"]:
+            net_d_le.append(seed)
+        if net_d >= RULES["main_gain"]:
+            net_d_ge.append(seed)
+        # Reverse conservative harm: transposed table, no coverage filter.
+        rev = _cross_reverse(entry, "REPLAY_vs_KEEP", 8, "slow")
+        rev_pass = bool(rev["d"] >= RULES["main_gain"]
+                        and rev["c"] >= RULES["main_gain"]
+                        and rev["lower"] >= RULES["main_gain"])
+        if rev_pass:
+            reverse_harm_seeds.append(seed)
+        # DROP original rule unchanged.
+        rv_slow = layers["H8_slow"]["valid_REPLAY"]
+        dv = _arm_valid(entry, "DROP", 8, "slow")
+        drop_cmp = _cross(entry, "REPLAY_vs_DROP", 8, "slow")
+        comparable = bool(rv_slow >= RULES["min_valid"]
+                          and dv >= RULES["min_valid"])
+        drop_pass = bool(comparable and drop_cmp["d"] >= RULES["drop_gain"]
+                         and drop_cmp["c"] >= RULES["drop_gain"]
+                         and drop_cmp["lower"] >= RULES["drop_gain"])
+        if comparable:
+            drop_comparable.append(seed)
+        if drop_pass:
+            drop_support.append(seed)
+        details[str(seed)] = dict(
+            seed=seed, readout_ok=readout_ok,
+            valid_REPLAY_slow=rv_slow,
+            valid_KEEP_slow=layers["H8_slow"]["valid_KEEP"],
+            coverage_ok_r2=layers["H8_slow"]["coverage_ok_r2"],
+            main=layers["H8_slow"],
+            layers=layers,
+            pass_main=pass_main,
+            protection=dict(fast8=layers["H8_fast"]["passes"],
+                            pair_steps={"6": layers["H6_S"]["passes"],
+                                        "7": layers["H7_S"]["passes"]},
+                            pair8=layers["H8_S"]["passes"],
+                            continuous=dict(ok=continuous_ok,
+                                            REPLAY=continuous_replay,
+                                            KEEP=continuous_keep),
+                            all=protection_ok),
+            followup_raw=follow_raw,
+            net_hit_change=dict(
+                d=net_d, c=main["c"], lower=main["lower"],
+                d_le_minus13=bool(net_d <= -RULES["main_gain"]),
+                d_ge_13=bool(net_d >= RULES["main_gain"]),
+                coverage_filtered=False),
+            reverse_harm=dict(
+                comparison_direction="KEEP_minus_REPLAY_transposed",
+                d_rev=rev["d"], c_rev=rev["c"], lower_rev=rev["lower"],
+                upper_rev=rev["upper"],
+                coverage_filtered=False, passes=rev_pass),
+            drop=dict(comparable=comparable, pass_drop=drop_pass,
+                      valid_DROP_slow=dv,
+                      d=drop_cmp["d"], c=drop_cmp["c"],
+                      lower=drop_cmp["lower"], upper=drop_cmp["upper"],
+                      rule="original_r1_unchanged"),
+            shortfall_to_13=shortfall,
+        )
+    main_supported = len(main_seeds) >= RULES["min_seeds"]
+    reverse_harm_supported = len(reverse_harm_seeds) >= RULES["min_seeds"]
+    readout_unresolved = len(readout_ok_seeds) != len(SEEDS)
+    follow_up = bool(len(followup_raw) >= RULES["min_seeds"]
+                     and not readout_unresolved)
+    if len(drop_comparable) < RULES["min_seeds"]:
+        drop_status = "not_comparable"
+    elif len(drop_support) >= RULES["min_seeds"]:
+        drop_status = "replay_better"
+    else:
+        drop_status = "not_supported"
+    decision_label = ("replay_supported_r2" if main_supported
+                      else "unresolved_r2")
+    if readout_unresolved:
+        next_step = "readout_unresolved_r2"
+    elif follow_up:
+        next_step = "research_replay_reset_strategy_without_truth_feed_r2"
+    elif main_supported:
+        next_step = "replay_supported_r2_followup_not_confirmed"
+    elif reverse_harm_supported:
+        next_step = "reverse_harm_supported_r2"
+    else:
+        next_step = "inspect_coverage_direction_and_gap_r2"
+    return dict(
+        version=VERSION, revision=REVISION_R2, rules=R2_RULES,
+        main_hypothesis="H8_slow_REPLAY_gt_KEEP_r2_coverage",
+        coverage_rule=("per-layer REPLAY valid >=122 and REPLAY valid "
+                       ">= KEEP valid; KEEP has no absolute floor"),
+        decision_label=decision_label,
+        replay_supported=bool(main_supported),
+        reverse_harm_supported=bool(reverse_harm_supported),
+        reverse_harm_direction="KEEP_minus_REPLAY_transposed",
+        reverse_harm_threshold=dict(d_rev=RULES["main_gain"],
+                                    c_rev=RULES["main_gain"],
+                                    lower_rev=RULES["main_gain"],
+                                    coverage_filtered=False,
+                                    min_seeds=RULES["min_seeds"]),
+        main_support_seeds=main_seeds,
+        reverse_harm_seeds=reverse_harm_seeds,
+        net_hit_change_h8_slow=dict(
+            denominator="all_128_no_coverage_gate",
+            coverage_filtered=False,
+            note=("all-denominator net hit change only; not harm, "
+                  "not causal, no coverage gate"),
+            d_le_minus13_seeds=net_d_le,
+            d_ge_13_seeds=net_d_ge,
+            d_le_minus13_count=len(net_d_le),
+            d_ge_13_count=len(net_d_ge)),
+        readout_ok_seeds=readout_ok_seeds,
+        readout_unresolved=readout_unresolved,
+        readout_unresolved_seeds=[s for s in SEEDS if s not in readout_ok_seeds],
+        followup_seeds_raw=followup_raw,
+        follow_up_reset=follow_up,
+        drop_support_seeds=drop_support,
+        drop_comparable_seeds=drop_comparable,
+        drop_comparison_status=drop_status,
+        drop_rule="original_r1_unchanged",
+        per_seed=details,
+        unresolved_reasons=dict(
+            coverage_insufficient_seeds=coverage_fail,
+            layer_coverage_failures=layer_coverage_fail,
+            direction_signs={str(s): direction_signs[s] for s in SEEDS},
+            direction_mixed=bool(1 in direction_signs.values()
+                                 and -1 in direction_signs.values()),
+            amplitude_below_threshold=amplitude,
+            readout_unresolved_seeds=[s for s in SEEDS
+                                      if s not in readout_ok_seeds],
+        ),
+        next_step=next_step,
+        training_permission=False,
+        fixed_time_only=True,
+        no_independent_generalization_claim=True,
+        r1_preserved=True,
+    )
+
+
 @torch.inference_mode()
 def native_check(model, probe, base, images, encoded, device,
                  batch_size=BATCH):
@@ -1065,7 +1439,13 @@ def synthetic_checks():
                  f"valid boundary {valid}")
     _require((3 >= RULES["min_seeds"]) is False
              and (4 >= RULES["min_seeds"]) is True, "seed boundary")
-    return dict(boundaries=True)
+    reach = threshold_reachability()
+    _require(reach["r1"]["count"] == 1 and reach["r2"]["count"] == 5,
+             "threshold reachability counts")
+    _require(reach["slow_conservative_upper"] == [78, 53, 50, 24, 92],
+             "threshold reachability upper bounds")
+    return dict(boundaries=True, reachability=reach,
+                r2_review_table_sha256=R2_KEEP_000_TABLE_SHA256)
 
 
 if __name__ == "__main__":
