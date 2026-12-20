@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import {simulate} from './physics.mjs?v=wallrange1';
-import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperimentText,csvTimes,isUnderflow} from './scenario.mjs?v=import2';
+import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperimentText,csvTimes,isUnderflow,PLOT_BOUNDS,dragMoved,svgToWorld,clampArenaPoint,roundDrag,velocityFromDrag,clampVelocityToPlot,arrowKeyDelta,pickPlotHandle,sceneSettingsDiff,motionDiff,formatNumber,formatDelta} from './scenario.mjs?v=lab4';
 
 const initial={...DEFAULTS,x:32,y:32,vx:-3,vy:0,ax:0,ay:0,duration:5,walls:false};
 const presets={
@@ -28,7 +28,7 @@ const all=[...document.querySelectorAll('[data-sandbox]')];
 const q=(s,k)=>s.querySelector('[data-'+k+']');
 const controls=all.map(root=>({
  root, en:root.lang==='en', form:q(root,'settings'), field:q(root,'plot'), impact:q(root,'impact'),
- keys:Object.fromEntries(['state','pos','vel','gap','hits','time','time-range','play','future','route-b','trail','vector','halo','ball','ball-b','boundary','legend-b','boundary-b','legend-walls-b','feedback','error','show-vector','rate','share-fallback','share-url','clear','pin','restore-a','export','export-config','share','back','forward','rewind'].map(k=>[k,q(root,k)]))
+ keys:Object.fromEntries(['state','pos','vel','gap','hits','time','time-range','play','future','route-b','trail','vector','halo','ball','ball-b','boundary','legend-b','boundary-b','legend-walls-b','feedback','error','show-vector','rate','share-fallback','share-url','clear','pin','restore-a','export','export-config','share','back','forward','rewind','ball-handles','vector-handles','ball-handle','ball-hit','vector-handle','vector-hit','compare','compare-badge','compare-summary','compare-gap','compare-pos','compare-vel','compare-hits','compare-setup','compare-live'].map(k=>[k,q(root,k)]))
 }));
 const localLabStates=new WeakMap();
 function settleLab(state,error){
@@ -70,6 +70,7 @@ function settleLab(state,error){
 }
 let A,B,time,rate,vector,preset;
 let raf=0,running=false,started=0,from=0,lastDraw=-1,invalid=false;
+let drag=null,suppressClick=false,announceTimer=0;
 const clampTime=t=>Math.min(A.duration,Math.max(0,t));
 let invalidReason='';
 // A pending file read must not overwrite a newer explicit local edit.
@@ -106,7 +107,8 @@ function atB(t){return B&&t<=B.duration?at(B,Math.min(t,B.duration)):null;}
 let W=64,H=64,scaleUnit=64;
 function screen(n){return (n/scaleUnit)*64;}
 function onField(s){return s&&s.x>=0&&s.x<=W&&s.y>=0&&s.y<=H;}
-function short(n){return Math.abs(n)>999999 || (Math.abs(n)>0&&Math.abs(n)<.001)?n.toExponential(3):String(Number(n.toPrecision(7)));}
+const short=formatNumber;
+const inPlot=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&x>=PLOT_BOUNDS.minX&&x<=PLOT_BOUNDS.maxX&&y>=PLOT_BOUNDS.minY&&y<=PLOT_BOUNDS.maxY;
 function rect(node,x,y,width,height){for(const [k,v] of Object.entries({x,y,width,height}))node.setAttribute(k,v);}
 function arrange(p){
  const k=p.keys,w=screen(W),h=screen(H),aw=screen(A.width),ah=screen(A.height);
@@ -125,6 +127,16 @@ function arrange(p){
  boundary(k.boundary,A);if(B)boundary(k['boundary-b'],B);
  k.ball.setAttribute('r',screen(A.radius));k.halo.setAttribute('r',screen(A.radius)+1.1);
  if(B)k['ball-b'].setAttribute('r',screen(B.radius));
+ syncHandleRadii(p);
+}
+function syncHandleRadii(p){
+ const k=p.keys,rect=p.field.getBoundingClientRect();
+ const unitPx=rect.width>0?rect.width/74:0;
+ const hit=unitPx>0?Math.max(2.6,Math.min(8,20/unitPx)):3;
+ k['ball-hit'].setAttribute('r',String(hit));
+ k['vector-hit'].setAttribute('r',String(hit));
+ k['ball-handle'].setAttribute('r',String(Math.max(screen(A.radius)+.75,1.8)));
+ k['vector-handle'].setAttribute('r','1.8');
 }
 function active(){return controls[location.hash.endsWith('-en')?1:0];}
 function tr(p,zh,en){return p.en?en:zh;}
@@ -147,6 +159,96 @@ function pathPrefixes(samples){
 // Velocity, gap and hit count often remain unchanged across playback frames.
 function display(el,text){if(el.textContent!==text)el.textContent=text;}
 function samples(config,t,count){return Array.from({length:count+1},(_,i)=>at(config,i===count?t:t*(i/count)));}
+function reasonMessage(p,reason){
+ const messages={
+  clearance:tr(p,'场地宽和高都必须大于球的直径。','Both dimensions must exceed the ball diameter.'),
+  launch:tr(p,'起点侵入了墙面，请改坐标或关闭墙面。','The starting disk overlaps a wall. Change its center or turn walls off.'),
+  'force-order':tr(p,'施力开始不能小于零，结束不能早于开始。','Force start must be nonnegative and stop cannot be earlier than start.'),
+  'wall-range':tr(p,'开启墙面时，这个时长超出了可可靠判断碰壁的范围。请缩短时长或关闭墙面。','With walls on, this duration exceeds the reliable wall-contact range. Shorten it or turn off walls.'),
+  shape:tr(p,'这不是有效的场景数据。','This is not valid scene data.'),
+  view:tr(p,'链接中的时间、播放速度或箭头设置无效。请选择预设或导入 JSON 修复。','The link has an invalid time, rate or arrow setting. Use a preset or import JSON to repair it.')
+ };
+ return messages[reason]??null;
+}
+function setHandleState(p,name,active){
+ const group=p.keys[name+'-handles'],ring=p.keys[name+'-handle'];
+ group.dataset.active=active?'true':'false';
+ ring.setAttribute('tabindex',active?'0':'-1');
+ ring.setAttribute('aria-disabled',String(!active));
+ if(active)ring.removeAttribute('aria-hidden');else ring.setAttribute('aria-hidden','true');
+}
+function updateHandleLabels(p){
+ const k=p.keys;
+ const ball=tr(p,`A 球起点手柄：x ${short(A.x)} 米，y ${short(A.y)} 米。拖动或按方向键移动（Shift 每次 5 米）。`,`Ball A start handle: x ${short(A.x)} m, y ${short(A.y)} m. Drag or use arrow keys to move (Shift moves 5 m).`);
+ const vel=tr(p,`A 初速度手柄：vₓ ${short(A.vx)} 米/秒，vᵧ ${short(A.vy)} 米/秒。拖动或按方向键调整（Shift 每次 5 米/秒）。`,`Ball A initial velocity handle: vₓ ${short(A.vx)} m/s, vᵧ ${short(A.vy)} m/s. Drag or use arrow keys to adjust (Shift changes 5 m/s).`);
+ if(k['ball-handle'].getAttribute('aria-label')!==ball)k['ball-handle'].setAttribute('aria-label',ball);
+ if(k['vector-handle'].getAttribute('aria-label')!==vel)k['vector-handle'].setAttribute('aria-label',vel);
+}
+const settingNames={
+ zh:{width:'场地宽',height:'场地高',radius:'球半径',mass:'质量',x:'x',y:'y',vx:'vₓ',vy:'vᵧ',ax:'aₓ',ay:'aᵧ',duration:'时长',walls:'墙面',fx:'Fₓ',fy:'Fᵧ',forceStart:'开始',forceEnd:'停止'},
+ en:{width:'Width',height:'Height',radius:'Radius',mass:'Mass',x:'x',y:'y',vx:'vₓ',vy:'vᵧ',ax:'aₓ',ay:'aᵧ',duration:'Duration',walls:'Walls',fx:'Fₓ',fy:'Fᵧ',forceStart:'Start',forceEnd:'Stop'}
+};
+const settingLabel=(p,k)=>settingNames[p.en?'en':'zh'][k]??k;
+const settingValue=(p,k,v)=>k==='walls'?tr(p,v?'开':'关',v?'On':'Off'):short(v);
+function settingsDiffText(p){
+ if(!B)return tr(p,'初始条件差异：—','Initial settings difference: —');
+ const changed=sceneSettingsDiff(A,B);
+ if(!changed.length)return tr(p,'初始条件与 B 相同。','Initial settings match B.');
+ return tr(p,'初始条件差异（B → A）：','Initial settings difference (B → A): ')+
+  changed.map(k=>`${settingLabel(p,k)} ${settingValue(p,k,B[k])} → ${settingValue(p,k,A[k])}`).join(tr(p,'；','; '))+tr(p,'。','.');
+}
+function renderCompare(p,s,b){
+ const k=p.keys,hasB=!!B;
+ k.compare.dataset.hasB=String(hasB);
+ if(!B){
+  display(k['compare-badge'],tr(p,'B 未固定','B not pinned'));
+  for(const key of ['compare-gap','compare-pos','compare-vel','compare-hits'])display(k[key],'—');
+  display(k['compare-summary'],tr(p,'固定 A 为 B 后，这里会按当前时刻汇总 A 与 B 的差异。','Pin A as B to summarize A/B differences at the current time.'));
+  display(k['compare-setup'],tr(p,'初始条件差异：—','Initial settings difference: —'));
+  return;
+ }
+ display(k['compare-setup'],settingsDiffText(p));
+ if(!b){
+  display(k['compare-badge'],tr(p,'B 已结束','B ended'));
+  for(const key of ['compare-gap','compare-pos','compare-vel','compare-hits'])display(k[key],'—');
+  display(k['compare-summary'],tr(p,`B 已在 ${short(B.duration)} s 结束；当前时刻没有 B 数据。`,`B ended at ${short(B.duration)} s; there is no B data at the current time.`));
+  return;
+ }
+ const d=motionDiff(s,b);
+ display(k['compare-badge'],tr(p,'B 已固定','B pinned'));
+ const sepText=Number.isFinite(d.separation)?short(d.separation)+' m':tr(p,'超出数值范围','Out of numerical range');
+ display(k['compare-gap'],sepText);
+ display(k['compare-pos'],`Δx ${formatDelta(d.dx)}, Δy ${formatDelta(d.dy)} m`);
+ display(k['compare-vel'],`Δvₓ ${formatDelta(d.dvx)}, Δvᵧ ${formatDelta(d.dvy)} m/s`);
+ display(k['compare-hits'],tr(p,`A ${s.hits} / B ${b.hits} / 差 ${formatDelta(d.dHits)}`,`A ${s.hits} / B ${b.hits} / Δ ${formatDelta(d.dHits)}`));
+ const stamp=tr(p,`t = ${short(time)} s${time>=A.duration?'（终态）':''}`,`t = ${short(time)} s${time>=A.duration?' (final)':''}`);
+ let summary;
+ if(d.same){
+  summary=tr(p,`${stamp}：A 与 B 相距 ${sepText}，位置、速度和碰壁次数相同。`,`${stamp}: A and B are ${sepText} apart; position, velocity and wall impacts match.`);
+ }else{
+  const parts=[tr(p,`相距 ${sepText}`,`${sepText} apart`)];
+  if(d.dx!==0||d.dy!==0)parts.push(tr(p,`位置差 (Δx ${formatDelta(d.dx)}, Δy ${formatDelta(d.dy)}) m`,`position Δ (Δx ${formatDelta(d.dx)}, Δy ${formatDelta(d.dy)}) m`));
+  if(d.dvx!==0||d.dvy!==0)parts.push(tr(p,`速度差 (Δvₓ ${formatDelta(d.dvx)}, Δvᵧ ${formatDelta(d.dvy)}) m/s`,`velocity Δ (Δvₓ ${formatDelta(d.dvx)}, Δvᵧ ${formatDelta(d.dvy)}) m/s`));
+  if(d.dHits!==0)parts.push(tr(p,`碰壁 A ${s.hits} / B ${b.hits}（差 ${formatDelta(d.dHits)}）`,`wall impacts A ${s.hits} / B ${b.hits} (Δ ${formatDelta(d.dHits)})`));
+  summary=stamp+tr(p,'：',': ')+parts.join(tr(p,'；','; '))+tr(p,'。','.');
+ }
+ display(k['compare-summary'],summary);
+}
+function compareAnnouncement(p){
+ const summary=(p.keys['compare-summary'].textContent||'').trim();
+ return tr(p,'A/B 对照：','A/B comparison: ')+summary;
+}
+function scheduleAnnounce(delay=350){
+ if(announceTimer)clearTimeout(announceTimer);
+ announceTimer=0;
+ if(running||drag)return;
+ announceTimer=setTimeout(()=>{
+  announceTimer=0;
+  if(running||drag)return;
+  const p=active(),text=compareAnnouncement(p);
+  if(text&&text!==p.keys['compare-live'].textContent)p.keys['compare-live'].textContent=text;
+ },delay);
+}
 let trailPrefixes=[], priorB=null,priorEnd=-1,priorBTrace=[];
 function draw(p,t,flash=false) {
  const s=at(A,t), b=atB(t), k=p.keys;
@@ -168,12 +270,16 @@ function draw(p,t,flash=false) {
  const lastIndex=Math.floor(t/A.duration*(trailPrefixes.length-1));
  const prefix=trailPrefixes[lastIndex], endpoint=pathPoint(s);
  k.trail.setAttribute('d',prefix.d+(endpoint?prefix.next+endpoint:''));
- const dx=screen(s.vx),dy=screen(s.vy),m=Math.hypot(dx,dy),len=Math.min(16,m*.37);
- if(inside&&Number.isFinite(m)&&m>0){
-  k.vector.setAttribute('x1',screen(s.x));k.vector.setAttribute('y1',64-screen(s.y));
-  k.vector.setAttribute('x2',screen(s.x)+dx/m*len);k.vector.setAttribute('y2',64-screen(s.y)-dy/m*len);
+ const bx=screen(s.x),by=64-screen(s.y);
+ const velocityFinite=Number.isFinite(s.vx)&&Number.isFinite(s.vy)&&Number.isFinite(bx)&&Number.isFinite(by);
+ const tipX=velocityFinite?bx+s.vx:NaN,tipY=velocityFinite?by-s.vy:NaN;
+ const m=Math.hypot(s.vx,s.vy);
+ const clampSvg=n=>Math.max(-1e6,Math.min(1e6,n));
+ if(inside&&velocityFinite){
+  k.vector.setAttribute('x1',bx);k.vector.setAttribute('y1',by);
+  k.vector.setAttribute('x2',clampSvg(tipX));k.vector.setAttribute('y2',clampSvg(tipY));
  }
- k.vector.style.visibility=inside&&vector&&Number.isFinite(m)&&m>.01?'visible':'hidden';
+ k.vector.style.visibility=inside&&vector&&velocityFinite&&m>.01?'visible':'hidden';
  display(k.pos,short(s.x)+', '+short(s.y)+' m');
  display(k.vel,short(s.vx)+', '+short(s.vy)+' m/s');
  const sep=b?Math.hypot(s.x-b.x,s.y-b.y):null;
@@ -184,6 +290,24 @@ function draw(p,t,flash=false) {
  k.back.setAttribute('aria-disabled',String(invalid||t<=0));
  k.forward.setAttribute('aria-disabled',String(invalid||t>=A.duration));
  k.rewind.setAttribute('aria-disabled',String(invalid||t<=0));
+ // Direct-manipulation handles follow the visible ball and velocity arrow tip.
+ const ballActive=inside&&!invalid;
+ setHandleState(p,'ball',ballActive);
+ if(inside&&Number.isFinite(bx)&&Number.isFinite(by)){
+  for(const el of [k['ball-handle'],k['ball-hit']]){el.setAttribute('cx',bx);el.setAttribute('cy',by);}
+ }
+ const vectorOnPlot=velocityFinite&&inPlot(tipX,tipY);
+ if(inside&&vectorOnPlot){
+  for(const el of [k['vector-handle'],k['vector-hit']]){el.setAttribute('cx',tipX);el.setAttribute('cy',tipY);}
+ }
+ const vectorActive=inside&&vector&&!invalid&&vectorOnPlot;
+ setHandleState(p,'vector',vectorActive);
+ p.handles={
+  ball:{active:ballActive,x:bx,y:by,r:Number(k['ball-hit'].getAttribute('r'))||2.8},
+  velocity:{active:vectorActive,x:tipX,y:tipY,r:Number(k['vector-hit'].getAttribute('r'))||2.8}
+ };
+ renderCompare(p,s,b);
+ if(!running&&!drag)updateHandleLabels(p);
 }
 // Preserve experiment state on current-page header/footer links, never on other routes.
 const sceneLinks=[...document.querySelectorAll('[data-scene-link]')];
@@ -267,16 +391,9 @@ function refresh(syncForm) {
   k['restore-a'].disabled=!B;
   k['time-range'].max=String(A.duration);
   k['time-range'].step='any';
-  const messages={
-   clearance:tr(p,'场地宽和高都必须大于球的直径。','Both dimensions must exceed the ball diameter.'),
-   launch:tr(p,'起点侵入了墙面，请改坐标或关闭墙面。','The starting disk overlaps a wall. Change its center or turn walls off.'),
-   'force-order':tr(p,'施力开始不能小于零，结束不能早于开始。','Force start must be nonnegative and stop cannot be earlier than start.'),
-   'wall-range':tr(p,'开启墙面时，这个时长超出了可可靠判断碰壁的范围。请缩短时长或关闭墙面。','With walls on, this duration exceeds the reliable wall-contact range. Shorten it or turn off walls.'),
-   shape:tr(p,'这不是有效的场景数据。','This is not valid scene data.'),
-   view:tr(p,'链接中的时间、播放速度或箭头设置无效。请选择预设或导入 JSON 修复。','The link has an invalid time, rate or arrow setting. Use a preset or import JSON to repair it.')
-  };
   const field=p.form.elements[invalidReason];
-  k.error.textContent=invalid?(messages[invalidReason]??(field?tr(p,`请检查「${field.labels?.[0]?.textContent.trim()}」的数值。`,`Check the value for ${field.labels?.[0]?.textContent.trim()}.`):tr(p,'无法应用：文件格式无效，或数值、碰撞次数超出了计算能力。','Cannot apply: invalid file format, or numerical or impact workload exceeds the solver limit.'))):'';
+  const reason=invalid?reasonMessage(p,invalidReason):null;
+  k.error.textContent=invalid?(reason??(field?tr(p,`请检查「${field.labels?.[0]?.textContent.trim()}」的数值。`,`Check the value for ${field.labels?.[0]?.textContent.trim()}.`):tr(p,'无法应用：文件格式无效，或数值、碰撞次数超出了计算能力。','Cannot apply: invalid file format, or numerical or impact workload exceeds the solver limit.'))):'';
   // Associate the live message with actual form edits, not a rejected URL payload.
   const linked=invalid&&unfinished?({
    clearance:['width','height','radius'],launch:['x','y'],
@@ -306,7 +423,7 @@ function stop(save=true) {
  time=playhead();
  running=false;
  for(const p of controls)draw(p,time);
- updateButtons();if(save)persist();
+ updateButtons();if(save){persist();scheduleAnnounce(200);}
 }
 function frame(now) {
  time=clampTime(from+(now-started)*rate/1000);
@@ -320,7 +437,7 @@ function seek(value) {
  if(invalid || !Number.isFinite(value))return;
  ++editGeneration;stop(false);time=clampTime(value);
  for(const p of controls)draw(p,time);
- updateButtons();persist();
+ updateButtons();persist();scheduleAnnounce(300);
 }
 const stepTime=()=>A.duration>2500?A.duration/10000:.25;
 function toggle() {
@@ -337,6 +454,170 @@ function confirmScene(node){
  sceneMotion=node.animate([{opacity:.58,transform:'translateY(3px)'},{opacity:1,transform:'none'}],
   {duration:205,easing:'cubic-bezier(.2,.72,.25,1)'});
 }
+function pointerSvg(p,event){
+ const transform=p.field.getScreenCTM();
+ if(!transform)return null;
+ const svg=new DOMPoint(event.clientX,event.clientY).matrixTransform(transform.inverse());
+ return Number.isFinite(svg.x)&&Number.isFinite(svg.y)?{x:svg.x,y:svg.y}:null;
+}
+function ballSvgPoint(scene){return {x:screen(scene.x),y:64-screen(scene.y)};}
+function dragFeedback(p,kind,e){
+ if(kind==='velocity')return tr(p,'这个速度不能应用，原场景未改。','This velocity cannot be applied. The scene is unchanged.');
+ const base=reasonMessage(p,e?.message);
+ if(base)return base+(drag?.applied
+  ? tr(p,'已保留最后有效位置。',' The last valid position was kept.')
+  : tr(p,'原场景未改。',' The scene is unchanged.'));
+ return tr(p,'这个起点不能应用，原场景未改。','This starting point cannot be applied. The scene is unchanged.');
+}
+function applyDragCandidate(p,patch,key){
+ if(drag&&drag.lastKey===key)return drag.lastOk;
+ try{
+  const next=checkRun({...A,...patch});
+  A=next;invalid=false;invalidReason='';time=0;preset=null;unfinished=null;
+  refresh(true);
+  p.keys.feedback.textContent='';
+  if(drag){drag.lastKey=key;drag.lastOk=true;drag.applied=true;}
+  const now=performance.now();
+  if(!drag||now-drag.lastPersist>=250){if(drag)drag.lastPersist=now;persist();}
+  return true;
+ }catch(e){
+  p.keys.feedback.textContent=dragFeedback(p,drag?.kind,e);
+  if(drag){drag.lastKey=key;drag.lastOk=false;}
+  return false;
+ }
+}
+function startDrag(p,event){
+ if(!drag||drag.started)return;
+ ++editGeneration;
+ stop(false);
+ time=0;preset=null;unfinished=null;
+ drag.started=true;
+ drag.startSvg=drag.startSvg??pointerSvg(p,event)??{x:0,y:0};
+ drag.startV=drag.startV??{vx:A.vx,vy:A.vy};
+ drag.lastPersist=0;
+ p.field.dataset.dragging=drag.kind;
+ p.field.classList.add('is-dragging');
+ refresh(true);
+}
+function updateDrag(p,event){
+ if(!drag||!drag.started||drag.p!==p)return;
+ const svg=pointerSvg(p,event);
+ if(!svg)return;
+ if(drag.kind==='ball'){
+  let patch,key;
+  try{
+   const world=svgToWorld(svg.x,svg.y,scaleUnit);
+   const clamped=clampArenaPoint(world.x,world.y,A);
+   const x=roundDrag(clamped.x),y=roundDrag(clamped.y);
+   key='p:'+x+','+y;patch={x,y};
+  }catch{return;}
+  applyDragCandidate(p,patch,key);
+ }else{
+  let patch,key;
+  try{
+   const dx=svg.x-drag.startSvg.x,dy=drag.startSvg.y-svg.y;
+   const raw=velocityFromDrag(drag.startV,dx,dy);
+   const limited=clampVelocityToPlot(raw.vx,raw.vy,ballSvgPoint(A));
+   const vx=roundDrag(limited.vx),vy=roundDrag(limited.vy);
+   key='v:'+vx+','+vy;patch={vx,vy};
+  }catch{return;}
+  applyDragCandidate(p,patch,key);
+ }
+}
+function finishDrag(){
+ if(!drag)return;
+ const d=drag;
+ drag=null;
+ const p=d.p;
+ delete p.field.dataset.dragging;
+ p.field.classList.remove('is-dragging');
+ try{if(p.field.hasPointerCapture?.(d.pointerId))p.field.releasePointerCapture(d.pointerId);}catch{}
+ if(d.started){
+  if(!d.applied){
+   preset=Object.keys(presets).find(key=>pack(presets[key])===pack(A))??null;
+   refresh(true);
+  }else refresh(false);
+  persist();
+  scheduleAnnounce(150);
+ }else if(!running)updateHandleLabels(p);
+ setTimeout(()=>{suppressClick=false;},0);
+}
+function setupPlotInteraction(p){
+ const field=p.field;
+ field.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='mouse'&&event.button!==0)return;
+  if(drag)return;
+  const pt=pointerSvg(p,event);
+  if(!pt)return;
+  const kind=pickPlotHandle(pt,p.handles||{});
+  if(!kind){suppressClick=false;return;}
+  if(invalid){
+   suppressClick=true;setTimeout(()=>{suppressClick=false;},0);
+   p.keys.feedback.textContent=tr(p,'先修正实验条件，再拖动。','Correct the experiment settings before dragging.');
+   return;
+  }
+  event.preventDefault();
+  suppressClick=true;
+  const ring=kind==='ball'?p.keys['ball-handle']:p.keys['vector-handle'];
+  ring.focus({preventScroll:true});
+  try{field.setPointerCapture(event.pointerId);}catch{}
+  drag={pointerId:event.pointerId,kind,p,startClient:{x:event.clientX,y:event.clientY},started:false,applied:false,lastKey:null,lastOk:false,lastPersist:0,startSvg:{x:pt.x,y:pt.y},startV:{vx:A.vx,vy:A.vy}};
+ });
+ field.addEventListener('pointermove',event=>{
+  if(!drag||drag.p!==p||drag.pointerId!==event.pointerId)return;
+  if(!drag.started){
+   const dx=event.clientX-drag.startClient.x,dy=event.clientY-drag.startClient.y;
+   if(!dragMoved(dx,dy))return;
+   startDrag(p,event);
+  }
+  if(event.cancelable)event.preventDefault();
+  updateDrag(p,event);
+ });
+ const finish=event=>{
+  if(!drag||drag.p!==p||drag.pointerId!==event.pointerId)return;
+  finishDrag();
+ };
+ field.addEventListener('pointerup',finish);
+ field.addEventListener('pointercancel',finish);
+ field.addEventListener('lostpointercapture',event=>{
+  if(drag&&drag.p===p&&drag.pointerId===event.pointerId)finishDrag();
+ });
+ // Chrome does not honor touch-action on SVG children for pan cancellation; prevent
+ // scrolling only when the touch actually began on an active handle.
+ field.addEventListener('touchstart',event=>{
+  if(event.touches.length!==1)return;
+  if(drag&&drag.p===p){if(event.cancelable)event.preventDefault();return;}
+  const touch=event.touches[0];
+  const pt=pointerSvg(p,{clientX:touch.clientX,clientY:touch.clientY});
+  if(pt&&pickPlotHandle(pt,p.handles||{})&&event.cancelable)event.preventDefault();
+ },{passive:false});
+}
+function setupHandleKeys(p){
+ for(const [kind,handle] of [['ball',p.keys['ball-handle']],['velocity',p.keys['vector-handle']]]){
+  handle.addEventListener('keydown',event=>{
+   if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey)return;
+   if(invalid)return;
+   const delta=arrowKeyDelta(event.key,{shift:event.shiftKey});
+   if(!delta)return;
+   event.preventDefault();
+   try{
+    let patch;
+    if(kind==='ball'){
+     const c=clampArenaPoint(A.x+delta.dx,A.y+delta.dy,A);
+     patch={x:roundDrag(c.x),y:roundDrag(c.y)};
+    }else{
+     const limited=clampVelocityToPlot(A.vx+delta.dx,A.vy+delta.dy,ballSvgPoint(A));
+     patch={vx:roundDrag(limited.vx),vy:roundDrag(limited.vy)};
+    }
+    const next=checkRun({...A,...patch});
+    ++editGeneration;stop(false);A=next;invalid=false;invalidReason='';time=0;preset=null;unfinished=null;
+    refresh(true);p.keys.feedback.textContent='';persist();scheduleAnnounce(150);
+   }catch(e){
+    p.keys.feedback.textContent=dragFeedback(p,kind==='velocity'?'velocity':'position',e);
+   }
+  });
+ }
+}
 try {
 readAddress();
 for(const p of controls){
@@ -347,16 +628,20 @@ for(const p of controls){
   if(e.target===document.activeElement&&e.target.matches('input[type="number"]'))e.target.blur();
  },{capture:true,passive:true});
  p.field.addEventListener('click',event=>{
+  if(suppressClick){suppressClick=false;return;}
+  if(event.button!==0)return;
   if(invalid){k.feedback.textContent=tr(p,'先修正实验条件，再在图上放球。','Correct the experiment settings before placing the disk.');return;}
-  const transform=p.field.getScreenCTM();
-  if(!transform)return;
-  const world=new DOMPoint(event.clientX,event.clientY).matrixTransform(transform.inverse());
-  const x=(world.x/64)*scaleUnit,y=((64-world.y)/64)*scaleUnit;
+  const svg=pointerSvg(p,event);
+  if(!svg)return;
+  const world=svgToWorld(svg.x,svg.y,scaleUnit);
+  const x=world.x,y=world.y;
   if(x<0||x>A.width||y<0||y>A.height){k.feedback.textContent=tr(p,'这个点不在 A 场地。可用坐标输入设置图外起点。','That point is outside Arena A. Enter coordinates for an outside start.');return;}
   stop(false);
-  try{A=checkRun({...A,x,y});++editGeneration;time=0;preset=null;invalid=false;invalidReason='';unfinished=null;refresh(true);persist();}
+  try{A=checkRun({...A,x,y});++editGeneration;time=0;preset=null;invalid=false;invalidReason='';unfinished=null;refresh(true);persist();k.feedback.textContent='';scheduleAnnounce(200);}
   catch(e){k.feedback.textContent=tr(p,'这个起点不能应用，原场景未改。','This starting point cannot be applied. The scene is unchanged.');}
  });
+ setupPlotInteraction(p);
+ setupHandleKeys(p);
  p.form.addEventListener('input',e=>{
   if(!e.target.name)return;
   ++editGeneration;stop(false);
@@ -375,6 +660,7 @@ for(const p of controls){
    unfinished={scene:pack(A),fields:Object.fromEntries(fields.map(key=>[key,p.form.elements[key].value])),walls:p.form.elements.walls.checked,reason:invalidReason};
    refresh(false);
   }
+  scheduleAnnounce(400);
  });
  const file=q(p.root,'import');
  file.addEventListener('change',async()=>{
@@ -391,13 +677,13 @@ for(const p of controls){
    invalid=false;invalidReason='';preset=null;unfinished=null;refresh(true);persist();
    k.feedback.textContent=next.B?tr(p,'已导入场景及对照。','Scene and comparison imported.'):
     tr(p,'已导入实验场景；文件未包含 B 对照。','Scene imported. The file did not include comparison B.');
-   confirmScene(k.feedback);
+   confirmScene(k.feedback);scheduleAnnounce(200);
   }catch(e){
    if(generation===editGeneration)k.feedback.textContent=tr(p,'导入失败，原场景未改。请选择有效的实验 JSON。','Import failed. The current scene is unchanged. Choose a valid experiment JSON.');
   }
  });
  p.root.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
-  ++editGeneration;stop(false);A={...presets[btn.dataset.preset]};preset=btn.dataset.preset;time=0;invalid=false;invalidReason='';unfinished=null;refresh(true);persist();confirmScene(k.state);
+  ++editGeneration;stop(false);A={...presets[btn.dataset.preset]};preset=btn.dataset.preset;time=0;invalid=false;invalidReason='';unfinished=null;k.feedback.textContent='';refresh(true);persist();confirmScene(k.state);scheduleAnnounce(200);
  }));
  k['time-range'].addEventListener('input',()=>seek(k['time-range'].valueAsNumber));
  k.rate.addEventListener('change',()=>{
@@ -413,7 +699,7 @@ for(const p of controls){
   persist();
  });
  listen('play',toggle);listen('back',()=>{const t=playhead();if(t>0)seek(t-stepTime());});listen('forward',()=>{const t=playhead();if(t<A.duration)seek(t+stepTime());});listen('rewind',()=>{if(playhead()>0)seek(0);});
- listen('pin',()=>{if(invalid)return;++editGeneration;stop(false);B={...A};refresh(false);persist();k.feedback.textContent=tr(p,'已固定当前条件。现在修改 A 做对照。','Setup pinned. Change A to compare.');confirmScene(k['legend-b']);});
+ listen('pin',()=>{if(invalid)return;++editGeneration;stop(false);B={...A};refresh(false);persist();k.feedback.textContent=tr(p,'已固定当前条件。现在修改 A 做对照。','Setup pinned. Change A to compare.');confirmScene(k['legend-b']);scheduleAnnounce(150);});
  listen('restore-a',()=>{
   if(!B)return;
   ++editGeneration;stop(false);
@@ -422,9 +708,9 @@ for(const p of controls){
   preset=Object.keys(presets).find(key=>pack(presets[key])===pack(A))??null;
   refresh(true);persist();
   k.feedback.textContent=tr(p,'已用 B 恢复 A，基准 B 未变。','A restored from B; baseline B is unchanged.');
-  confirmScene(k.feedback);
+  confirmScene(k.feedback);scheduleAnnounce(150);
  });
- listen('clear',()=>{if(invalid)return;++editGeneration;stop(false);B=null;refresh(false);persist();k.feedback.textContent=tr(p,'已移除 B。','B removed.');confirmScene(k.feedback);});
+ listen('clear',()=>{if(invalid||!B)return;++editGeneration;stop(false);B=null;refresh(false);persist();k.feedback.textContent=tr(p,'已移除 B。','B removed.');confirmScene(k.feedback);scheduleAnnounce(150);});
  listen('share',async()=>{
   if(invalid)return;
   stop();const href=persist();k['share-fallback'].hidden=true;
@@ -484,11 +770,13 @@ function updateReturn() {
  }
 }
 function restore(){
+ if(drag)finishDrag();
+ if(announceTimer){clearTimeout(announceTimer);announceTimer=0;}
  stop(false);
  readAddress();
  if(unfinished?.scene===pack(A)){invalid=true;invalidReason=unfinished.reason;}
  else unfinished=null;
- for(const p of controls){p.keys['share-fallback'].hidden=true;p.keys.feedback.textContent='';}
+ for(const p of controls){p.keys['share-fallback'].hidden=true;p.keys.feedback.textContent='';p.keys['compare-live'].textContent='';}
  refresh(true);updateReturn();updateSceneLinks();
 }
 // In-page jumps must not restore an older view time from the URL.
@@ -511,7 +799,12 @@ document.addEventListener('click',event=>{
  else if(event.target.closest('[data-scene-link]')&&!event.defaultPrevented&&event.button===0&&
          !event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)stop();
 },true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(drag)finishDrag();stop();}});
+let handleResizeFrame=0;
+addEventListener('resize',()=>{
+ if(handleResizeFrame)return;
+ handleResizeFrame=requestAnimationFrame(()=>{handleResizeFrame=0;for(const p of controls)syncHandleRadii(p);});
+});
 function syncMotion(){
  stop();
  if(prefersReduce()){
@@ -526,6 +819,12 @@ motionAttributes.observe(document.documentElement,{attributes:true,attributeFilt
 if(document.body)motionAttributes.observe(document.body,{attributes:true,attributeFilter:['data-motion']});
 refresh(true);updateReturn();updateSceneLinks();
 settleLab('ready');
+// The loaded grid becomes visible only now, so size hit targets against real layout.
+if(typeof ResizeObserver==='function'){
+ const handleObserver=new ResizeObserver(()=>{for(const p of controls)syncHandleRadii(p);});
+ for(const p of controls)handleObserver.observe(p.field);
+}
+requestAnimationFrame(()=>{for(const p of controls)syncHandleRadii(p);});
 } catch (error) {
  settleLab('fail', error);
 }
