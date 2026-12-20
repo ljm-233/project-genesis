@@ -2,7 +2,7 @@
 
 [记忆研究路线](genesis-memory-roadmap.md) · [V6 锁定协议与执行手册](motion-v6.md) · [English overview](genesis-memory-roadmap.en.md)
 
-**Status.** V6 passed the reported RTX 5060 preflight. Only V6 is implemented. The designs below keep rollout supervision fixed for the history-length comparison and use a separate frozen diagnostic with identical recent observations. No new training or evaluation is authorized by this document.
+**Status.** V6 is archived. [V6.1](motion-v6-1.md) is implemented and awaits device preflight. V6.2 remains a proposal. The designs below keep rollout supervision fixed for the history-length comparison and use a separate frozen diagnostic with identical recent observations. No new training or evaluation is authorized by this document.
 
 ## V6 · 保留已经通过预检的版本
 
@@ -10,7 +10,7 @@
 
 Dot 回报的专项测试 8/8 无跳过，RTX 5060 Laptop、PyTorch 2.15.0+cu132、确定性 FP32、单线程。共同前缀、梯度复现、第五步回传前四步和未来只作目标四项通过，加权样例 2.0，预检更新 0 次。此时未分卷、未训练、未评分。
 
-下一节点是原手册第 2 节。D/F 固定看两帧，先回答监督时长问题。训练、校准、封存评分及判定都沿用原协议。V6.1 和 V6.2 需要新代码、测试和独立执行许可。不得扩写 V6 试卷或用 V6 成绩挑选下一轮种子。
+V6 已完成，沿用原封存判定。下一节点是 [V6.1 执行手册第 1 节](motion-v6-1.md)。不得扩写 V6 试卷或用 V6 成绩挑选下一轮种子。
 
 <a id="v61"></a>
 ## V6.1 · 多看几帧能提高自由推演精度吗？
@@ -45,6 +45,8 @@ Dot 回报的专项测试 8/8 无跳过，RTX 5060 Laptop、PyTorch 2.15.0+cu132
 
 ### 对照、主要比较和停线
 
+分卷前的公开夹具检查发现旧模板在边缘位置可能误读。三组统一使用[可见模板能量修正](motion-v6-1.md)，独立校准、验收阈值与拒答规则不变。
+
 1. 每窗的同末帧配对和同早帧配对都用共同的 t=−1、0 定义，保持考试 300/120 对。重复末帧对照将 t=0 重复 K 次，交换对照交换同末帧反向搭档的整个较早前缀。静止、两帧像素匀速和解析基线不变。ES 仅在 H2 用结束于 +1 的 K 张真帧重新预测，另存诊断。所有历史长度按各自的真实帧读出检查覆盖。
 2. **唯一主要比较为 F6 对 F2**。沿用 V6 全部稳定与配对门槛，F6 占候选槽，F2 占基准槽。H1 最多增加 0.01 m，H3 最多增加 0.025 m，保留双对率、达标与覆盖约束。前提齐全时 H5 至少 4/5 对各改善 ≥0.05 m，五种子平均相对改善 ≥20%。缺一对不报正式平均降幅。F4 提供中间点，不可事后改为主比较。F6 胜出不自动意味着随观察长度单调改善。
 3. 每种子、速度、步数报告有效数、位置命中、成对净增减、完整组误差与双对率，另报五步步幅全对。缺答保留在命中率分母。若只有作答率上升，检查正确命中是否同步增加。五步稳定仍须单独过线。
@@ -63,4 +65,4 @@ Dot 回报的专项测试 8/8 无跳过，RTX 5060 Laptop、PyTorch 2.15.0+cu132
 
 ## 交接边界
 
-V6.1 先交公开几何审计、缩小版合成回归与 CUDA 零更新预检。通过后再锁定独立分卷。V6.2 先校验状态切点和输入隔离，再执行一次公开诊断。所有新阶段都需独立提交与独立目录。仅回传聚合、版本、环境、退出码和首次摘要。当前没有 V6.1 或 V6.2 的可执行命令。
+V6.1 先交公开几何审计、缩小版合成回归与 CUDA 零更新预检。通过后再锁定独立分卷。V6.2 先校验状态切点和输入隔离，再执行一次公开诊断。所有新阶段都需独立提交与独立目录。仅回传聚合、版本、环境、退出码和首次摘要。[V6.1 执行手册](motion-v6-1.md)提供分阶段命令。V6.2 尚未实现。
