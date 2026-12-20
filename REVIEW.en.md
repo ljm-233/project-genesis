@@ -6,6 +6,9 @@ Use the applicable checks. Skip experiment checks for documentation-only changes
 
 ## Every change
 
+- [ ] Check the PR description or direct commit message for AI tools, known models, roles and subagents, or an explicit statement of no AI use. Request missing details before acceptance.
+- [ ] Check the contributor’s declaration that they did not use Claude or Claude Code, including through APIs, editors, automated reviews or subagents. Reject violations and explain the evidence. Naming a tool or discussing the [policy](NO-CLAUDE.md) alone does not establish use.
+
 - [ ] Verify the PR target and parent commit. Check for unrelated changes and personal files.
 - [ ] Commands work at the stated version. Language links work in both directions. Preserve licenses and third-party notices.
 - [ ] Inspect patches, logs and artifact lists for credentials, private material, exams and answers.
