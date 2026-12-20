@@ -206,7 +206,7 @@ def _hash_update(digest, obj):
         digest.update(dtype)
         digest.update(len(shape).to_bytes(4, "big"))
         digest.update(shape)
-        digest.update(t.numpy().tobytes())
+        digest.update(bytes(t.reshape(-1).view(torch.uint8).tolist()))
     elif isinstance(obj, dict):
         items = sorted((str(k), v) for k, v in obj.items())
         digest.update(len(items).to_bytes(4, "big"))

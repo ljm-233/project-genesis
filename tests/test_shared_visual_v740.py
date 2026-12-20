@@ -452,6 +452,34 @@ class VisualContractV740(unittest.TestCase):
         before = train.initialization_sha(m4)
         train.train_step(m4, o4, opt4, batch, "A", "warmup", "cpu")
         self.assertNotEqual(train.initialization_sha(m4), before)
+        # Scalar and ordinary tensors hash identical raw bytes without NumPy.
+        class _Recorder:
+            def __init__(self):
+                self.chunks = []
+            def update(self, chunk):
+                self.chunks.append(chunk)
+        def expected_stream(tensor, raw):
+            dtype = str(tensor.dtype).encode()
+            shape = json.dumps(list(tensor.shape)).encode()
+            return (len(dtype).to_bytes(4, "big") + dtype
+                    + len(shape).to_bytes(4, "big") + shape + raw)
+        with patch.object(torch.Tensor, "numpy",
+                          side_effect=AssertionError("numpy disabled")):
+            for tensor, raw in (
+                    (torch.tensor(1.5, dtype=torch.float32),
+                     bytes.fromhex("0000c03f")),
+                    (torch.tensor([[1.0, -2.0], [0.5, 3.0]],
+                                  dtype=torch.float32),
+                     bytes.fromhex("0000803f000000c00000003f00004040"))):
+                with self.subTest(shape=tuple(tensor.shape)):
+                    recorder = _Recorder()
+                    train._hash_update(recorder, tensor)
+                    expected = expected_stream(tensor, raw)
+                    self.assertEqual(b"".join(recorder.chunks), expected)
+                    digest = sha256()
+                    train._hash_update(digest, tensor)
+                    self.assertEqual(digest.hexdigest(),
+                                     sha256(expected).hexdigest())
         # Executed phase counts: actual optimizer updates/windows/frames.
         small_x = data.training_clips(data.parity()[:16])
         epochs = [torch.arange(16)]
