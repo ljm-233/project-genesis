@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import {simulate} from './physics.mjs?v=wallrange1';
-import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperimentText,csvTimes,isUnderflow,PLOT_BOUNDS,dragMoved,svgToWorld,clampArenaPoint,roundDrag,velocityFromDrag,clampVelocityToPlot,arrowKeyDelta,pickPlotHandle,sceneSettingsDiff,motionDiff,formatNumber,formatDelta} from './scenario.mjs?v=lab7';
+import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperimentText,csvTimes,isUnderflow,PLOT_BOUNDS,dragMoved,svgToWorld,clampArenaPoint,roundDrag,velocityFromDrag,clampVelocityToPlot,arrowKeyDelta,pickPlotHandle,sceneSettingsDiff,motionDiff,formatNumber,formatDelta} from './scenario.mjs?v=lab8';
 
 const initial={...DEFAULTS,x:32,y:32,vx:-3,vy:0,ax:0,ay:0,duration:5,walls:false};
 const presets={
@@ -135,8 +135,8 @@ function syncHandleRadii(p){
  const hit=unitPx>0?Math.max(2.6,Math.min(8,22/unitPx)):3;
  k['ball-hit'].setAttribute('r',String(hit));
  k['vector-hit'].setAttribute('r',String(hit));
- k['ball-handle'].setAttribute('r',String(Math.max(screen(A.radius)+.75,1.8)));
- k['vector-handle'].setAttribute('r','1.8');
+ k['ball-handle'].setAttribute('r',String(screen(A.radius)+.55));
+ k['vector-handle'].setAttribute('r','1.2');
 }
 function active(){return controls[location.hash.endsWith('-en')?1:0];}
 function tr(p,zh,en){return p.en?en:zh;}
@@ -184,8 +184,8 @@ function setHandleState(p,name,active){
 }
 function updateHandleLabels(p){
  const k=p.keys;
- const ball=tr(p,`A 球起点手柄：x ${short(A.x)} 米，y ${short(A.y)} 米。拖动或按方向键移动（Shift 每次 5 米）。`,`Ball A start handle: x ${short(A.x)} m, y ${short(A.y)} m. Drag or use arrow keys to move (Shift moves 5 m).`);
- const vel=tr(p,`A 初速度手柄：vₓ ${short(A.vx)} 米/秒，vᵧ ${short(A.vy)} 米/秒。拖动或按方向键调整（Shift 每次 5 米/秒）。`,`Ball A initial velocity handle: vₓ ${short(A.vx)} m/s, vᵧ ${short(A.vy)} m/s. Drag or use arrow keys to adjust (Shift changes 5 m/s).`);
+ const ball=tr(p,`A 球起点：x ${short(A.x)} 米，y ${short(A.y)} 米。拖动或按方向键移动（Shift 每次 5 米）。`,`Ball A start: x ${short(A.x)} m, y ${short(A.y)} m. Drag or use arrow keys to move (Shift moves 5 m).`);
+ const vel=tr(p,`A 初速度箭头：vₓ ${short(A.vx)} 米/秒，vᵧ ${short(A.vy)} 米/秒。拖动或按方向键调整（Shift 每次 5 米/秒）。`,`Ball A initial velocity arrow: vₓ ${short(A.vx)} m/s, vᵧ ${short(A.vy)} m/s. Drag or use arrow keys to adjust (Shift changes 5 m/s).`);
  if(k['ball-handle'].getAttribute('aria-label')!==ball)k['ball-handle'].setAttribute('aria-label',ball);
  if(k['vector-handle'].getAttribute('aria-label')!==vel)k['vector-handle'].setAttribute('aria-label',vel);
 }
@@ -295,7 +295,7 @@ function draw(p,t,flash=false) {
  k.back.setAttribute('aria-disabled',String(invalid||t<=0));
  k.forward.setAttribute('aria-disabled',String(invalid||t>=A.duration));
  k.rewind.setAttribute('aria-disabled',String(invalid||t<=0));
- // Direct-manipulation handles follow the visible ball and velocity arrow tip.
+ // Direct-manipulation targets follow the visible ball and velocity arrow tip.
  const ballActive=inside&&!invalid;
  setHandleState(p,'ball',ballActive);
  if(inside&&Number.isFinite(bx)&&Number.isFinite(by)){
@@ -583,8 +583,6 @@ function setupPlotInteraction(p){
   }
   event.preventDefault();
   suppressClick=true;
-  const ring=kind==='ball'?p.keys['ball-handle']:p.keys['vector-handle'];
-  ring.focus({preventScroll:true});
   try{field.setPointerCapture(event.pointerId);}catch{}
   drag={pointerId:event.pointerId,kind,p,startClient:{x:event.clientX,y:event.clientY},started:false,applied:false,lastKey:null,lastOk:false,lastPersist:0,startSvg:{x:pt.x,y:pt.y},startA:{x:A.x,y:A.y},startV:{vx:A.vx,vy:A.vy}};
  });
