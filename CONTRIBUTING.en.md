@@ -4,6 +4,16 @@
 
 We welcome small failing examples, replications, negative findings, patches, translations and textbook corrections. Documentation needs no GPU. A reproducible experiment is worth submitting even when its hypothesis fails.
 
+## AI disclosure
+
+The official repository rejects contributions generated wholly or partly by Claude, including code, tests, documentation and translations. This applies even after human editing or rewriting by another tool. See the [agent guide](AGENTS.en.md) and [project statement](NO-CLAUDE.md).
+
+For each contribution, list the AI tools, known models and their roles, including subagents, in the PR description or the commit message for direct commits. If none were used, write “No AI used.”
+
+> AI tools: Codex wrote tests. I verified the results manually.
+
+Supply missing disclosures before merging. Disclosure does not waive the restriction.
+
 ## Start from the right version
 
 Use current main for general fixes. Research branches may depend on an open parent PR. Verify the requested full SHA before creating a separate worktree at that commit. This example is for general documentation. Adjust the branch name and path.

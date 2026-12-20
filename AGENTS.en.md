@@ -4,6 +4,12 @@
 
 These instructions apply to this repository. Read the task, the experiment protocol on the target branch and relevant directory instructions. Follow the requested baseline and scope. Document discrepancies between the protocol and implementation, including their impact. Preserve previous results.
 
+## AI tools in the official repository
+
+Do not use Claude or Claude Code for design, implementation, testing, review, documentation or maintenance. This includes indirect use through APIs, third-party tools, subagents and CI. Check the actual tools and models before delegating. If you cannot verify them, do not delegate to that tool.
+
+Follow the [AI disclosure rules](CONTRIBUTING.en.md) and see the [project statement](NO-CLAUDE.md).
+
 ## Before editing
 
 1. Check `git status --short --branch` and `git rev-parse HEAD`. Preserve unrelated changes. Fetch a missing requested commit and use a separate worktree.
