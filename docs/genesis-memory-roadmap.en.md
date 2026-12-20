@@ -66,3 +66,7 @@ See [V7.1.6.2 protocol](motion-v7-1-6-2.en.md), [V7.1.6.2 findings](motion-v7-1-
 - Restrict candidates, indexes and caches by instance, partition, scene, trajectory and prediction time before retrieval. Exclude observations already in the input. IDs are access controls only. Return an explicit missing value when nothing qualifies.
 - Inject similar observations in a different trajectory, future observations and confident wrong predictions. None may affect recall. Stop on any leak. A box-entry versus behind-the-box test needs verifiable earlier evidence and distinguishable outcomes.
 - Register primary comparisons and stopping rules before evaluation. Share aggregates only. Never reuse a sealed exam to choose the next model.
+
+## V7.2 Visual noise and long rollouts
+
+[The frozen screen](motion-v7-2.en.md) tests last-frame background correction and raw-channel feedback constraints separately, with safeguards for clean trajectories and both speeds. Hardware validation is pending.
