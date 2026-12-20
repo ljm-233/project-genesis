@@ -113,6 +113,8 @@ export function arrowKeyDelta(key,{step=KEY_STEP,shift=false}={}){
  return null;
 }
 // Nearest active handle in normalized radius; earlier entries win exact ties.
+// An optional priority biases overlapping hit targets (ball first) without
+// hiding the velocity handle when its arrow tip is clearly closer.
 export function pickPlotHandle(point,handles){
  if(!point||!finite(point.x,point.y)||!handles||typeof handles!=='object')return null;
  let best=null,bestRatio=Infinity;
@@ -120,7 +122,8 @@ export function pickPlotHandle(point,handles){
   if(!h||!h.active||!finite(h.x,h.y,h.r)||!(h.r>0))continue;
   const d=Math.hypot(point.x-h.x,point.y-h.y);
   if(d>h.r)continue;
-  const ratio=d/h.r;
+  const bias=finite(h.priority)?h.priority:0;
+  const ratio=d/h.r-bias;
   if(ratio<bestRatio){best=name;bestRatio=ratio;}
  }
  return best;

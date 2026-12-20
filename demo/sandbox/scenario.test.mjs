@@ -124,6 +124,10 @@ test('handle picking prefers nearest active target and lets ball win ties',()=>{
  assert.equal(pickPlotHandle({x:NaN,y:0},handles),null);
  const tie={ball:{active:true,x:0,y:0,r:2},velocity:{active:true,x:0,y:0,r:2}};
  assert.equal(pickPlotHandle({x:0,y:0},tie),'ball');
+ const overlap={ball:{active:true,x:0,y:0,r:3,priority:.15},velocity:{active:true,x:3,y:0,r:3}};
+ assert.equal(pickPlotHandle({x:1.6,y:0},overlap),'ball');
+ assert.equal(pickPlotHandle({x:2,y:0},overlap),'velocity');
+ assert.equal(pickPlotHandle({x:3,y:0},overlap),'velocity');
 });
 
 test('A/B comparison diffs, settings diffs and delta formatting',()=>{

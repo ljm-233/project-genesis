@@ -266,7 +266,7 @@ body{margin:0;background:var(--theme-page);color:var(--theme-text);font:1rem/1.5
 /* V7 site pass: mobile field stack; control borders and 44px targets are set at source. */
 @media(max-width:30rem){.lab-fields{grid-template-columns:minmax(0,1fr)}}
 
-/* Direct-manipulation handles: visible ring plus a larger invisible hit target. */
+/* Direct-manipulation handles: visible ring plus a larger invisible hit target (about 44px on mobile). */
 .lab-plot .lab-handles {visibility:hidden; pointer-events:none}
 .lab-plot .lab-handles[data-active="true"] {visibility:visible}
 .lab-plot .lab-handle-hit {fill:transparent; pointer-events:all; touch-action:none; cursor:grab}
