@@ -1,0 +1,239 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* V7.2.1 interactive results page. Tokens, cards, controls and focus rings
+   extend research.css inside the shared Project Genesis visual system. */
+
+:root {
+  /* Series colours preserve Astra's four light-mode hues and lighten them for
+     dark surfaces so the 3px chart lines keep usable contrast. */
+  --v721-series-1: light-dark(#0b736a, #58d8ca);
+  --v721-series-2: light-dark(#cb6423, #ffb27d);
+  --v721-series-3: light-dark(#4f5dc9, #b4bcff);
+  --v721-series-4: light-dark(#9e3e74, #f3a8d3);
+  --v721-higher: light-dark(#07624f, #7ce3c4);
+  --v721-lower: light-dark(#9a4517, #ffb07a);
+}
+
+/* Hero supporting line and metadata block. */
+.v721-scope {
+  margin: .85rem 0 0; max-width: 60ch;
+  color: var(--muted); font-size: .86rem; line-height: 1.6;
+}
+.v721-edition .research-intro { max-width: 58ch; }
+
+/* Interactive panels reuse the research card radius, border and padding. */
+.v721-panel {
+  min-width: 0; margin-top: 1rem; padding: var(--card-pad);
+  border: 1px solid var(--line); border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.v721-section > p {
+  max-width: 72ch; color: var(--muted); line-height: 1.62;
+}
+
+/* Control grid: visible labels above native selects that keep full
+   keyboard support and native option lists. */
+.results-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: .75rem 1rem;
+  align-items: end;
+}
+.results-controls--compact {
+  max-width: 34rem;
+  margin-top: .95rem;
+}
+.results-field { display: grid; gap: .28rem; min-width: 0; }
+.results-label {
+  color: var(--muted); font-size: .78rem; font-weight: 740;
+  letter-spacing: .02em; line-height: 1.35;
+}
+.results-field select {
+  inline-size: 100%; max-width: 100%; min-width: 0; min-height: 2.75rem;
+  padding: .45rem .6rem;
+  border: 1px solid var(--theme-control-line); border-radius: var(--radius-control);
+  background: var(--surface); color: var(--ink);
+  font: 640 .88rem/1.3 var(--font-sans);
+  cursor: pointer;
+  transition:
+    border-color var(--pg-motion-base) var(--pg-motion-ease),
+    background-color var(--pg-motion-base) var(--pg-motion-ease),
+    color var(--pg-motion-base) var(--pg-motion-ease);
+}
+.results-field select:hover { border-color: var(--brand); background: var(--highlight); }
+.results-field select:focus-visible {
+  outline: var(--pg-focus-width) solid var(--brand); outline-offset: 2px;
+}
+.results-field option:disabled { color: var(--muted); }
+
+/* Live headline above the chart. */
+.results-headline {
+  margin: 1rem 0 .25rem; min-height: 1.65em;
+  color: var(--brand-deep); font-size: 1.06rem; font-weight: 700;
+  line-height: 1.45; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+
+/* SVG line chart: fixed 0-100% vertical axis, scales inside the panel. */
+.results-chart { max-width: 46rem; margin: .35rem auto 0; min-width: 0; overflow-x: auto; }
+.results-chart svg { display: block; inline-size: 100%; block-size: auto; max-height: 19rem; }
+.results-grid-line { stroke: var(--line); stroke-width: 1; fill: none; }
+.results-axis-text { fill: var(--muted); font-family: var(--font-sans); font-size: 16px; }
+.results-horizon-line { stroke: var(--theme-control-line); stroke-width: 1.4; stroke-dasharray: 5 4; fill: none; }
+.results-series-1 { --series-color: var(--v721-series-1); }
+.results-series-2 { --series-color: var(--v721-series-2); }
+.results-series-3 { --series-color: var(--v721-series-3); }
+.results-series-4 { --series-color: var(--v721-series-4); }
+.results-line {
+  fill: none; stroke: var(--series-color); stroke-width: 3;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.results-dot { fill: var(--series-color); stroke: var(--surface); stroke-width: 1.2; }
+
+/* Horizon selector: real buttons with aria-pressed state. */
+.results-horizons {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem;
+  margin: .8rem 0 .85rem;
+}
+.results-horizons button {
+  min-width: 2.35rem; min-height: 2.75rem; padding: .3rem .45rem;
+  border: 1px solid var(--theme-control-line); border-radius: var(--radius-control);
+  background: var(--surface); color: var(--ink);
+  font: 700 .84rem/1 var(--font-mono); cursor: pointer;
+}
+.results-horizons button:hover { border-color: var(--brand); background: var(--highlight); color: var(--brand-deep); }
+.results-horizons button:focus-visible {
+  outline: var(--pg-focus-width) solid var(--brand); outline-offset: 2px;
+}
+.results-horizons button[aria-pressed="true"] {
+  background: var(--brand); border-color: var(--brand); color: var(--theme-on-accent);
+}
+.results-horizons button[aria-pressed="true"]:hover {
+  background: var(--brand-deep); border-color: var(--brand-deep); color: var(--theme-on-accent);
+}
+
+/* Table scroll regions stay focusable so keyboard users can pan 390px views. */
+.results-scroll {
+  position: relative; max-width: 100%; margin-top: .8rem; overflow-x: auto;
+  border: 1px solid var(--line); border-radius: var(--radius-control);
+  background: var(--surface);
+  -webkit-overflow-scrolling: touch;
+}
+.results-scroll:focus-visible {
+  outline: var(--pg-focus-width) solid var(--brand); outline-offset: 2px;
+}
+.results-table {
+  position: relative; inline-size: 100%; border-collapse: collapse; text-align: right;
+  color: var(--ink); font-size: .86rem; line-height: 1.45;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.results-table th, .results-table td {
+  padding: .56rem .68rem; border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.results-table thead th {
+  color: var(--muted); font-size: .78rem; font-weight: 680;
+  letter-spacing: .01em; white-space: nowrap;
+}
+.results-table tbody th { color: var(--ink); font-weight: 560; text-align: left; }
+.results-table th:first-child, .results-table td:first-child { text-align: left; }
+.results-table tbody tr:last-child > * { border-bottom: 0; }
+.results-arm-cell { display: inline-flex; align-items: center; gap: .42rem; }
+.results-swatch {
+  display: inline-block; flex: none; inline-size: .7rem; block-size: .7rem;
+  border-radius: .18rem; background: var(--series-color);
+}
+.results-strong-dot { color: var(--brand-deep); font-weight: 700; }
+.results-higher { color: var(--v721-higher); font-weight: 700; }
+.results-lower { color: var(--v721-lower); font-weight: 700; }
+.results-neutral { color: inherit; }
+
+/* Note callouts mirror research.css .finding-caveat geometry. */
+.results-callout {
+  margin: .9rem 0 .8rem; max-width: 72ch; padding: .85rem 1rem;
+  border: 1px solid var(--line); border-left: 3px solid var(--brand);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: var(--theme-panel); color: var(--ink);
+  font-size: .94rem; line-height: 1.6;
+}
+.results-note {
+  margin: .8rem 0 0; max-width: 72ch;
+  color: var(--muted); font-size: .88rem; line-height: 1.6;
+}
+.results-noscript {
+  margin: .8rem 0 0; padding: .75rem .9rem;
+  border: 1px dashed var(--theme-control-line); border-radius: var(--radius-control);
+  color: var(--muted); font-size: .88rem;
+}
+
+/* Footer metadata: commit, summary hash and cross-links. */
+.v721-meta {
+  margin-top: var(--section-gap); padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted); font-size: .84rem; line-height: 1.62;
+  overflow-wrap: anywhere;
+}
+.v721-meta p { margin: 0; max-width: 72ch; }
+.v721-meta dl { display: grid; gap: .35rem; margin: .7rem 0; }
+.v721-meta dl > div {
+  display: grid; grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr);
+  gap: .5rem;
+}
+.v721-meta dt { font-weight: 700; color: var(--ink); }
+.v721-meta dd { margin: 0; min-width: 0; }
+.v721-meta code {
+  font-family: var(--font-mono); font-size: .82em;
+  overflow-wrap: anywhere; word-break: break-word;
+}
+.v721-meta nav { display: flex; flex-wrap: wrap; gap: .1rem 1rem; margin-top: .45rem; }
+.v721-meta nav a {
+  display: inline-flex; align-items: center;
+  min-height: 2.75rem; font-weight: 640;
+}
+
+/* Visually hidden text that stays available to assistive technology. */
+.results-sr {
+  position: absolute !important; inline-size: 1px; block-size: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%);
+  white-space: nowrap; border: 0;
+}
+
+@media (max-width: 43rem) {
+  .results-controls { grid-template-columns: minmax(0, 1fr); }
+  .results-table th, .results-table td { padding: .5rem .55rem; }
+  .v721-meta dl > div { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+}
+@media (max-width: 37rem) {
+  .v721-panel { padding: .9rem; }
+  .results-headline { font-size: 1rem; }
+}
+/* Motion is governed globally by site-flow.css (see its motion policy);
+   this page adds no animations and only tokenised colour transitions. */
+@media (prefers-contrast: more) {
+  .v721-panel, .results-scroll, .results-callout { border-color: var(--theme-control-line); }
+  .results-field select, .results-horizons button { border-color: var(--theme-control-line); }
+  .results-grid-line { stroke: var(--theme-control-line); }
+  .results-horizon-line { stroke: var(--theme-control-line); }
+  .results-table th, .results-table td { border-bottom-color: var(--theme-control-line); }
+  .results-table thead th, .results-label { color: var(--ink); }
+  .results-strong-dot, .results-higher, .results-lower { color: var(--ink); }
+}
+@media (forced-colors: active) {
+  .v721-panel, .results-scroll, .results-callout,
+  .results-field select, .results-horizons button { border-color: ButtonText; }
+  .results-horizons button[aria-pressed="true"] {
+    background: Highlight; color: HighlightText; border-color: Highlight;
+  }
+  .results-swatch { border: 1px solid CanvasText; forced-color-adjust: none; }
+  .results-grid-line, .results-horizon-line { stroke: CanvasText; }
+  .results-line { stroke: CanvasText; }
+  .results-dot { fill: CanvasText; stroke: Canvas; }
+  .results-higher, .results-lower, .results-strong-dot { color: CanvasText; }
+}
+@media print {
+  .pg-header, .pg-footer, .research-skip, .research-actions,
+  .results-controls, .results-horizons, .v721-meta nav, .results-noscript { display: none; }
+  .v721-panel, .results-scroll, .results-callout { break-inside: avoid; }
+  .results-scroll { overflow: visible; }
+  .results-table { white-space: normal; }
+  .results-table th, .results-table td { border-bottom-color: #999; }
+}

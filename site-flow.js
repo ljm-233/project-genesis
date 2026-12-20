@@ -70,6 +70,12 @@
      link.href = next.pathname + next.search + next.hash;
    }
  }
+ const syncHeaderScrolled = () => { header?.classList.toggle('is-scrolled', (scrollY || root.scrollTop || 0) > 6); };
+ if (header) {
+   syncHeaderScrolled();
+   addEventListener('scroll', syncHeaderScrolled, { passive: true });
+   addEventListener('pageshow', syncHeaderScrolled);
+ }
  if (header && 'ResizeObserver' in window) {
    new ResizeObserver(syncHeight).observe(header);
    syncHeight();

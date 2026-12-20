@@ -58,12 +58,18 @@ a:hover{text-decoration-thickness:.14em}
 .home-bars code{display:inline-flex;align-items:center;justify-content:center;min-width:3.25rem;padding:.1rem .38rem;border-radius:.36rem;background:color-mix(in srgb,var(--theme-wash) 62%,transparent);font:760 .74rem/1.5 ui-monospace,"Cascadia Code",Consolas,monospace;color:var(--theme-accent-strong);white-space:nowrap}
 .home-bars strong{font-variant-numeric:tabular-nums;font-size:.88rem;white-space:nowrap}
 .home-track{grid-column:1/-1;height:.52rem;border-radius:999px;background:var(--theme-wash);overflow:hidden;border:1px solid var(--theme-line)}
-.home-track i{display:block;width:var(--w);height:100%;border-radius:inherit;background:var(--theme-accent)}
+.home-track i{display:block;width:var(--w);height:100%;border-radius:inherit;background:var(--theme-accent);transform-origin:left center;animation:home-bar-in 520ms var(--pg-motion-ease, cubic-bezier(.2,.72,.25,1)) both}
+.home-bars li:nth-child(2) .home-track i{animation-delay:55ms}
+.home-bars li:nth-child(3) .home-track i{animation-delay:110ms}
+.home-bars li:nth-child(4) .home-track i{animation-delay:165ms}
+.home-bars li:nth-child(5) .home-track i{animation-delay:220ms}
+@keyframes home-bar-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .home-bars .is-autonomous strong,.home-bars .is-autonomous code{color:var(--theme-accent-strong)}
 .home-bars .is-autonomous .home-track i{background:var(--theme-accent)}
 .home-bars li:not(.is-autonomous) .home-track i{background:var(--home-intervention)}
 .home-evidence figcaption{margin-top:.85rem;padding-top:.7rem;border-top:1px solid var(--theme-line);color:var(--theme-muted);font-size:.82rem;line-height:1.55}
 .home-evidence figcaption a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:700}
+.home-evidence figcaption a + a{margin-left:.65rem}
 .home-index{margin:0 0 clamp(1.1rem,3vw,1.9rem);padding:clamp(1rem,2.5vw,1.5rem);border:1px solid var(--theme-line);border-radius:var(--home-radius);background:var(--home-panel-bg)}
 .home-index-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:.45rem 1.2rem;margin-bottom:.85rem}
 .home-index-title{margin:.25rem 0 0;font-size:clamp(1.1rem,2vw,1.4rem);line-height:1.25;letter-spacing:-.02em;text-wrap:balance}

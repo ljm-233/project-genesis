@@ -1,0 +1,693 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="创世计划 V7.2.2 冻结诊断：负值排列（S/W/T/X）、负值删除交互与亮度可见性的公开聚合结果。Project Genesis V7.2.2 frozen diagnostic: negative-value arrangements, deletion interactions and brightness visibility.">
+  <title>V7.2.2 负值排列诊断 | Project Genesis Research</title>
+  <link rel="icon" href="../../favicon.svg">
+  <meta property="og:title" content="V7.2.2 负值排列诊断 | Project Genesis Research">
+  <meta property="og:description" content="V7.2.2 冻结诊断：主判定 0/5，spatial_follow_up=false；负值删除、16 格直方图、空间分区与亮度可见性。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Project Genesis">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101521" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <script src="../../theme.js?v=1"></script><link rel="stylesheet" href="../../theme.css?v=1">
+<link rel="stylesheet" href="../research.css?v=detail2">
+<link rel="stylesheet" href="../../site-flow.css?v=site2">
+<link rel="stylesheet" href="./v7-2-2.css?v=1">
+<script src="../../site-flow.js?v=site2" defer></script>
+<script src="./v7-2-2.js?v=1" defer></script>
+</head>
+<body>
+  <header class="pg-header" data-route="research"><div class="pg-shell"><a class="pg-logo" lang="en" href="../../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../../#main-zh">首页</a><a href="../../demo/#demo-zh">双帧教学</a><a href="../../demo/sandbox/#sandbox-zh">实验台</a><a href="../../research/#research-zh" aria-current="page">研究结果</a><a href="../../docs/#docs-zh">文档</a><a href="../../about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="../../#main-en">Home</a><a href="../../demo/#demo-en">Tutorial</a><a href="../../demo/sandbox/#sandbox-en">Lab</a><a href="../../research/#research-en" aria-current="page">Findings</a><a href="../../docs/#docs-en">Docs</a><a href="../../about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a data-lang-to="en" href="#research-en" lang="en">EN</a><a data-lang-to="zh" href="#research-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
+<main class="research-page v722-page">
+
+    <section class="research-edition edition-zh" id="research-zh" lang="zh-CN" aria-labelledby="v722-title-zh">
+      <a class="research-skip" href="#overview-zh">跳到主要内容</a>
+
+      <div class="research-hero v722-hero" id="overview-zh">
+        <div>
+          <p class="research-kicker">GENESIS / FINDINGS · V7.2.2</p>
+          <h1 id="v722-title-zh">负值排列，未过联合门槛</h1>
+          <p class="research-intro">V7.2.2 冻结模型，在同一个 H3 上诊断负值空间排列（S/W/T/X）。主判定 0/5 种子通过，spatial_follow_up=false。辅助实验分别检查负值删除的交互与亮度可见性的作用区域。</p>
+          <div class="research-actions">
+            <a class="research-primary" href="#verdict-zh">先看主判定 <span aria-hidden="true">↓</span></a>
+            <a href="#brightness-zh">看亮度结果</a>
+            <a href="../v7-2-1/">V7.2.1 交互页 <span aria-hidden="true">↗</span></a>
+            <a href="../../research/">全部研究结果 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <aside class="research-callout v722-callout" aria-label="主判定">
+          <p class="research-kicker">主判定</p>
+          <p><strong class="v722-callout-big">0/5</strong> <code>spatial_follow_up=false</code></p>
+          <p class="v722-callout-note">种子通过四项联合门槛；15 个种子×排列组合中 0 个通过。W−S 在 15 个组合中无一达到 15 对。</p>
+          <a href="#verdict-zh">四项联合门槛怎么算 <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
+
+      <ul class="v722-kpis" aria-label="关键结果一览">
+        <li class="v722-kpi"><p class="research-kicker">种子×排列组合</p><strong>0/15</strong><span>满足四项联合门槛（≥15 对）；主判定 0/5 种子。</span></li>
+        <li class="v722-kpi"><p class="research-kicker">交互 I · H6 / H8</p><strong>110 / 111</strong><span>交互 I = N − U− − P− + A；joint_recovery = 0 / 0。</span></li>
+        <li class="v722-kpi v722-kpi--long"><p class="research-kicker">H6 双对 · Full / BG / FG / Rand</p><strong>63 / 102 / 771 / 85</strong><span>A = 816；H8 为 5 / 4 / 285 / 6。</span></li>
+        <li class="v722-kpi v722-kpi--long"><p class="research-kicker">像素改动覆盖 · BG vs FG</p><strong>99.86% vs 0.11%</strong><span>FG 只改动 2,784 / 2,457,600 像素。</span></li>
+      </ul>
+
+      <section id="verdict-zh" class="research-section" aria-labelledby="verdict-title-zh" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">MAIN DIAGNOSTIC · S/W/T/X</p>
+          <h2 id="verdict-title-zh">同一 H3，四种负值排列</h2>
+          <p>主判定要求同一排列内的四项差 A−S、W−S、T−S、A−X 同时 ≥15。15 个种子×排列组合无一通过，因此 raw_votes=0、location_votes=0、supporting_seeds=[]、spatial_follow_up=false。</p>
+        </div>
+        <div class="v722-two-col">
+          <figure class="finding-graph v722-chart-card">
+            <h3>H6 双对总数 · 每格 1,500 对</h3>
+            <p>清晰 H6 双对总数，五种子合计。A 为基线；S/W/T/X 为同一 H3 的四种负值排列。切换排列查看五种子合计。</p>
+            <div class="v722-tabs" data-tabs><div class="v722-tablist" role="tablist" aria-label="选择排列 72201、72202 或 72203"><button type="button" class="v722-tab" id="perm-tab-72201-zh" role="tab" aria-selected="true" aria-controls="perm-panel-72201-zh" tabindex="0" data-tab="72201" data-status="已选择排列 72201：A 816，S 771，W 772，T 851，X 733。">72201</button><button type="button" class="v722-tab" id="perm-tab-72202-zh" role="tab" aria-selected="false" aria-controls="perm-panel-72202-zh" tabindex="-1" data-tab="72202" data-status="已选择排列 72202：A 816，S 774，W 774，T 850，X 739。">72202</button><button type="button" class="v722-tab" id="perm-tab-72203-zh" role="tab" aria-selected="false" aria-controls="perm-panel-72203-zh" tabindex="-1" data-tab="72203" data-status="已选择排列 72203：A 816，S 774，W 772，T 849，X 741。">72203</button></div><div class="v722-panel" id="perm-panel-72201-zh" role="tabpanel" aria-labelledby="perm-tab-72201-zh" data-panel="72201"><p class="v722-panel-label"><span>排列</span><strong>72201</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="排列 72201 的清晰 H6 双对总数：A 816，S 771，W 772，T 851，X 733；每格 1,500 对。"><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="259.31" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">816</text><text class="v722-svg-label" x="0" y="57.5">S</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="245.01" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">771</text><text class="v722-svg-label" x="0" y="90.5">W</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="245.32" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">772</text><text class="v722-svg-label" x="0" y="123.5">T</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="111" width="270.43" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">851</text><text class="v722-svg-label" x="0" y="156.5">X</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="232.93" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">733</text></svg></div><div class="v722-panel" id="perm-panel-72202-zh" role="tabpanel" aria-labelledby="perm-tab-72202-zh" data-panel="72202"><p class="v722-panel-label"><span>排列</span><strong>72202</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="排列 72202 的清晰 H6 双对总数：A 816，S 774，W 774，T 850，X 739；每格 1,500 对。"><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="259.31" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">816</text><text class="v722-svg-label" x="0" y="57.5">S</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="245.96" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">774</text><text class="v722-svg-label" x="0" y="90.5">W</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="245.96" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">774</text><text class="v722-svg-label" x="0" y="123.5">T</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="111" width="270.11" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">850</text><text class="v722-svg-label" x="0" y="156.5">X</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="234.84" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">739</text></svg></div><div class="v722-panel" id="perm-panel-72203-zh" role="tabpanel" aria-labelledby="perm-tab-72203-zh" data-panel="72203"><p class="v722-panel-label"><span>排列</span><strong>72203</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="排列 72203 的清晰 H6 双对总数：A 816，S 774，W 772，T 849，X 741；每格 1,500 对。"><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="259.31" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">816</text><text class="v722-svg-label" x="0" y="57.5">S</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="245.96" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">774</text><text class="v722-svg-label" x="0" y="90.5">W</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="245.32" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">772</text><text class="v722-svg-label" x="0" y="123.5">T</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="111" width="269.79" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">849</text><text class="v722-svg-label" x="0" y="156.5">X</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="235.47" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">741</text></svg></div><p class="v722-sr-only" role="status" aria-live="polite" data-tab-status></p></div>
+            <ul class="v722-legend" aria-label="图例"><li><span class="v722-swatch v722-swatch--base" aria-hidden="true"></span>A 基线</li><li><span class="v722-swatch" aria-hidden="true"></span>S/W/T/X 负值排列</li></ul>
+            <figcaption>每格分母 1,500 对；条形按固定 0–900 刻度绘制，数值为五种子合计。</figcaption>
+          </figure>
+          <aside class="finding-reading">
+            
+      <h3>为什么是 0/5？</h3>
+      <p>四项差必须在同一排列、同一种子下同时 ≥15。0/15 个种子×排列组合满足；W−S 在全部 15 个组合中都没有达到 15。</p>
+      <p>单项差 A−S、T−S、A−X 在部分组合达到 15（原始/保守计数为 4/4、9/9、9/9），但不能跨排列拼票，也不能用单侧差挑后续分支。</p>
+      <p class="finding-caveat">种子 3 在三个排列中各有 3 个第二分支拒答对（second_rejected_pairs=3），保守差统一减 3；H8 只报告、不参与投票。</p>
+      <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/0eaaba41996dfb8cee36d3084d28fa5ed32af170/docs/motion-v7-2-2.md">查看 V7.2.2 协议 <span aria-hidden="true">↗</span></a><a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/motion-v7-2-2-findings.md">原始发现（中文） <span aria-hidden="true">↗</span></a></div>
+    
+          </aside>
+        </div>
+
+        <figure class="finding-graph v722-table-card">
+          <h3>逐排列汇总</h3>
+          
+      <div class="v722-table-wrap" role="region" aria-label="逐排列汇总表" tabindex="0">
+        <table class="v722-table v722-table-wide">
+          <caption class="v722-sr-only">清晰 H6 双对总数（五种子合计，每格 1,500 对；A=816）与逐排列四项差（原始/保守）。</caption>
+          <thead><tr><th scope="col">排列</th><th scope="col">A</th><th scope="col">S</th><th scope="col">W</th><th scope="col">T</th><th scope="col">X</th><th scope="col">A−S 原/保守</th><th scope="col">W−S 原/保守</th><th scope="col">T−S 原/保守</th><th scope="col">A−X 原/保守</th></tr></thead>
+          <tbody><tr><th scope="row"><code>72201</code></th><td>816</td><td>771</td><td>772</td><td>851</td><td>733</td><td>45 / 42</td><td>1 / −2</td><td>80 / 77</td><td>83 / 80</td></tr><tr><th scope="row"><code>72202</code></th><td>816</td><td>774</td><td>774</td><td>850</td><td>739</td><td>42 / 39</td><td>0 / −3</td><td>76 / 73</td><td>77 / 74</td></tr><tr><th scope="row"><code>72203</code></th><td>816</td><td>774</td><td>772</td><td>849</td><td>741</td><td>42 / 39</td><td>−2 / −5</td><td>75 / 72</td><td>75 / 72</td></tr></tbody>
+        </table>
+      </div>
+    
+          <figcaption>清晰 H6 双对总数（五种子合计，每格 1,500 对；A=816）。表中差为五种子合计后的描述值；主门槛按逐种子×逐排列的原始四项差判定。</figcaption>
+        </figure>
+
+        <div class="v722-data-grid">
+          <figure class="finding-graph v722-table-card">
+            <h3>单项差达到 15 的组合数</h3>
+            <p>15 个种子×排列组合中，单项差 ≥15 的计数（原始 / 保守）。四项同时 ≥15：0/15。</p>
+            <ul class="finding-rows v722-gate-rows"><li><div class="finding-row-label"><code>A−S</code><span>原始 / 保守</span><strong>4 / 4</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:26.6667%"></span></div></li><li class="is-critical"><div class="finding-row-label"><code>W−S</code><span>原始 / 保守</span><strong>0 / 0</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:0%"></span></div></li><li><div class="finding-row-label"><code>T−S</code><span>原始 / 保守</span><strong>9 / 9</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:60%"></span></div></li><li><div class="finding-row-label"><code>A−X</code><span>原始 / 保守</span><strong>9 / 9</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:60%"></span></div></li></ul>
+            <figcaption>保守差 = 原始差 − second_rejected_pairs；只有种子 3 有 3 对。</figcaption>
+          </figure>
+          <figure class="finding-graph v722-table-card">
+            <h3>逐种子 H6 双对</h3>
+            
+      <div class="v722-table-wrap" role="region" aria-label="逐种子 H6 双对表" tabindex="0">
+        <table class="v722-table v722-table-medium">
+          <caption class="v722-sr-only">逐种子 H6 双对；每列三个数按 72201 / 72202 / 72203 排列，A 同行相同。</caption>
+          <thead><tr><th scope="col">种子</th><th scope="col">A</th><th scope="col">S</th><th scope="col">W</th><th scope="col">T</th><th scope="col">X</th></tr></thead>
+          <tbody><tr><th scope="row">1</th><td>134</td><td>131 / 133 / 137</td><td>138 / 139 / 137</td><td>132 / 132 / 132</td><td>143 / 144 / 143</td></tr><tr><th scope="row">2</th><td>196</td><td>176 / 175 / 174</td><td>169 / 169 / 169</td><td>192 / 192 / 192</td><td>159 / 157 / 162</td></tr><tr><th scope="row">3</th><td>100</td><td>104 / 103 / 102</td><td>108 / 108 / 108</td><td>109 / 108 / 109</td><td>100 / 103 / 102</td></tr><tr><th scope="row">4</th><td>243</td><td>234 / 234 / 232</td><td>228 / 229 / 229</td><td>256 / 256 / 256</td><td>220 / 222 / 222</td></tr><tr><th scope="row">5</th><td>143</td><td>126 / 129 / 129</td><td>129 / 129 / 129</td><td>162 / 162 / 160</td><td>111 / 113 / 112</td></tr></tbody>
+        </table>
+      </div>
+    
+            <figcaption>每列三个数按 72201 / 72202 / 72203 排列；A 在同一行相同。</figcaption>
+          </figure>
+        </div>
+
+        <details class="finding-method v722-details">
+          <summary>H8 只报告（不参与投票）</summary>
+          <div class="v722-details-body">
+            <p>H8 仅报告：A=336；三个排列的 S=287/287/292、W=263/261/261、T=323/322/322、X=243/251/250。</p>
+            
+      <div class="v722-table-wrap" role="region" aria-label="H8 只报告汇总表" tabindex="0">
+        <table class="v722-table v722-table-wide">
+          <caption class="v722-sr-only">H8 只报告（不参与投票）；五种子合计，每格 1,500 对。</caption>
+          <thead><tr><th scope="col">步</th><th scope="col">A</th><th scope="col">S</th><th scope="col">W</th><th scope="col">T</th><th scope="col">X</th></tr></thead>
+          <tbody><tr><th scope="row">H8</th><td>336</td><td>287 / 287 / 292</td><td>263 / 261 / 261</td><td>323 / 322 / 322</td><td>243 / 251 / 250</td></tr></tbody>
+        </table>
+      </div>
+    
+          </div>
+        </details>
+      </section>
+
+      <section id="deletion-zh" class="research-section" aria-labelledby="deletion-title-zh" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">AUXILIARY 1 · NEGATIVE DELETION</p>
+          <h2 id="deletion-title-zh">负值删除：交互、16 格直方图与空间分区</h2>
+          <p>连续删除 N、一次删除 N3、仅改更新输入 U−、仅改残差起点 P−，以及 16 格交互直方图与负值空间分区。交互 I = N − U− − P− + A 在 H6/H8 均为正（110/111），但两条单路径同时损伤后没有联合恢复（0）。</p>
+        </div>
+        <div class="v722-two-col">
+          <figure class="finding-graph v722-chart-card">
+            <h3>负值删除双对总数</h3>
+            <p>清晰 H6/H8 双对总数（五种子合计，每格 1,500 对；A 为基线）。切换步骤查看精确计数与交互。</p>
+            <div class="v722-tabs" data-tabs><div class="v722-tablist" role="tablist" aria-label="选择步骤 H6 或 H8"><button type="button" class="v722-tab" id="del-tab-h6-zh" role="tab" aria-selected="true" aria-controls="del-panel-h6-zh" tabindex="0" data-tab="H6" data-status="已选择 H6：A 816，N 480，N3 741，U− 525，P− 661；交互 I 110。">H6</button><button type="button" class="v722-tab" id="del-tab-h8-zh" role="tab" aria-selected="false" aria-controls="del-panel-h8-zh" tabindex="-1" data-tab="H8" data-status="已选择 H8：A 336，N 32，N3 228，U− 59，P− 198；交互 I 111。">H8</button></div><div class="v722-panel" id="del-panel-h6-zh" role="tabpanel" aria-labelledby="del-tab-h6-zh" data-panel="h6"><p class="v722-panel-label"><span>步骤</span><strong>H6</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="清晰 H6 负值删除双对总数：A 816，N 480，N3 741，U− 525，P− 661；每格 1,500 对。"><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="259.31" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">816</text><text class="v722-svg-label" x="0" y="57.5">N</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="152.53" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">480</text><text class="v722-svg-label" x="0" y="90.5">N3</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="235.47" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">741</text><text class="v722-svg-label" x="0" y="123.5">U−</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="111" width="166.83" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">525</text><text class="v722-svg-label" x="0" y="156.5">P−</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="210.05" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">661</text></svg><dl class="v722-mini-stats"><div><dt>交互 I</dt><dd>110</dd></div><div><dt>both_single_damaged</dt><dd>141</dd></div><div><dt>joint_recovery</dt><dd>0</dd></div></dl></div><div class="v722-panel" id="del-panel-h8-zh" role="tabpanel" aria-labelledby="del-tab-h8-zh" data-panel="h8"><p class="v722-panel-label"><span>步骤</span><strong>H8</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="清晰 H8 负值删除双对总数：A 336，N 32，N3 228，U− 59，P− 198；每格 1,500 对。"><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="106.77" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">336</text><text class="v722-svg-label" x="0" y="57.5">N</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="10.17" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">32</text><text class="v722-svg-label" x="0" y="90.5">N3</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="72.45" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">228</text><text class="v722-svg-label" x="0" y="123.5">U−</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="111" width="18.75" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">59</text><text class="v722-svg-label" x="0" y="156.5">P−</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="62.92" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">198</text></svg><dl class="v722-mini-stats"><div><dt>交互 I</dt><dd>111</dd></div><div><dt>both_single_damaged</dt><dd>136</dd></div><div><dt>joint_recovery</dt><dd>0</dd></div></dl></div><p class="v722-sr-only" role="status" aria-live="polite" data-tab-status></p></div>
+            <ul class="v722-legend" aria-label="图例"><li><span class="v722-swatch v722-swatch--base" aria-hidden="true"></span>A 基线</li><li><span class="v722-swatch" aria-hidden="true"></span>N / N3 / U− / P− 删除条件</li></ul>
+            <figcaption>每格分母 1,500 对；条形按固定 0–900 刻度绘制，数值为五种子合计。</figcaption>
+          </figure>
+          <aside class="finding-reading">
+            <h3>联合机制线索，不是纯累积效应</h3>
+            <p>A−N 在 H6/H8 为 336/304，A−N3 为 75/108；单独损伤路径的 U−−A 为 −291/−277，P−−A 为 −155/−138。交互 I 为 110/111，两条单路径同时损伤后没有联合恢复（0/0）。</p>
+            <p class="finding-caveat">N 与 N3 的介入次数和时机不同，因此不能把交互直接解释为纯累积效应；它只能作为联合机制线索。</p>
+            <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/motion-v7-2-2-findings.md">原始发现 <span aria-hidden="true">↗</span></a></div>
+          </aside>
+        </div>
+
+        <figure class="finding-graph v722-table-card">
+          <h3>H6 / H8 负值删除对比</h3>
+          
+      <div class="v722-table-wrap" role="region" aria-label="H6 / H8 负值删除对比表" tabindex="0">
+        <table class="v722-table v722-table-wide">
+          <caption class="v722-sr-only">清晰 H6/H8 负值删除双对总数、相对 A 的差与交互 I；五种子合计，每项分母 1,500 对。</caption>
+          <thead><tr><th scope="col">步</th><th scope="col">A</th><th scope="col">N</th><th scope="col">N3</th><th scope="col">U−</th><th scope="col">P−</th><th scope="col">A−N</th><th scope="col">A−N3</th><th scope="col">U−−A</th><th scope="col">P−−A</th><th scope="col">交互 I</th></tr></thead>
+          <tbody><tr><th scope="row">H6</th><td>816</td><td>480</td><td>741</td><td>525</td><td>661</td><td>336</td><td>75</td><td>−291</td><td>−155</td><td><strong>110</strong></td></tr><tr><th scope="row">H8</th><td>336</td><td>32</td><td>228</td><td>59</td><td>198</td><td>304</td><td>108</td><td>−277</td><td>−138</td><td><strong>111</strong></td></tr></tbody>
+        </table>
+      </div>
+    
+          <figcaption>五种子合计；每项分母 1,500 对；交互 I = N − (U−) − (P−) + A。H6 单题命中/覆盖：A fast=1178, slow=1076, valid=2997；N 820/1013/2990；N3 1120/1060/2997；U− 822/1049/2993；P− 1101/954/2990。H6/H8 交互分解（双对/快球/慢球/有效）为 110/75/86/+4 和 111/131/−3/+7；逐步双对交互 H4–H8 为 85/74/110/88/111。</figcaption>
+        </figure>
+
+        
+      <figure class="finding-graph v722-heat-card">
+        <h3>16 格交互直方图</h3>
+        <p id="heat-note-zh">位权 A=8、U−=4、P−=2、N=1；五种子逐格求和，每格 1,500 对。颜色深浅按计数 / 1,500 绘制；实线框为 both_single_damaged（A=1、U−=0、P−=0、N=0），虚线框为 joint_recovery（A=1、U−=0、P−=0、N=1）。</p>
+        <div class="v722-heat-grids"><div class="v722-heat-block"><h4>H6 · 五种子合计</h4><div class="v722-heat-scroll"><table class="v722-heat-table" aria-describedby="heat-note-zh"><caption class="v722-sr-only">H6 16 格交互直方图（位权 A=8、U−=4、P−=2、N=1；五种子合计，每格 1,500 对）</caption><thead><tr><td></td><th scope="col">P−0<br>N0</th><th scope="col">P−0<br>N1</th><th scope="col">P−1<br>N0</th><th scope="col">P−1<br>N1</th></tr></thead><tbody><tr><th scope="row">A0<br>U−0</th><td class="v722-heat-cell" style="--tint:10.96%"><strong>548</strong><span>0000</span></td><td class="v722-heat-cell is-zero" style="--tint:0.0%"><strong>0</strong><span>0001</span></td><td class="v722-heat-cell" style="--tint:0.62%"><strong>31</strong><span>0010</span></td><td class="v722-heat-cell" style="--tint:0.06%"><strong>3</strong><span>0011</span></td></tr><tr><th scope="row">A0<br>U−1</th><td class="v722-heat-cell" style="--tint:0.7%"><strong>35</strong><span>0100</span></td><td class="v722-heat-cell" style="--tint:1.2%"><strong>60</strong><span>0101</span></td><td class="v722-heat-cell is-zero" style="--tint:0.0%"><strong>0</strong><span>0110</span></td><td class="v722-heat-cell" style="--tint:0.14%"><strong>7</strong><span>0111</span></td></tr><tr><th scope="row">A1<br>U−0</th><td class="v722-heat-cell is-bsd" style="--tint:2.82%"><strong>141</strong><span>1000</span></td><td class="v722-heat-cell is-zero is-jr" style="--tint:0.0%"><strong>0</strong><span>1001</span></td><td class="v722-heat-cell" style="--tint:4.52%"><strong>226</strong><span>1010</span></td><td class="v722-heat-cell" style="--tint:0.52%"><strong>26</strong><span>1011</span></td></tr><tr><th scope="row">A1<br>U−1</th><td class="v722-heat-cell" style="--tint:0.54%"><strong>27</strong><span>1100</span></td><td class="v722-heat-cell" style="--tint:0.56%"><strong>28</strong><span>1101</span></td><td class="v722-heat-cell" style="--tint:0.24%"><strong>12</strong><span>1110</span></td><td class="v722-heat-cell" style="--tint:7.12%"><strong>356</strong><span>1111</span></td></tr></tbody></table></div><dl class="v722-mini-stats"><div><dt>both_single_damaged</dt><dd>141</dd></div><div><dt>joint_recovery</dt><dd>0</dd></div><div><dt>重算 I</dt><dd>110</dd></div></dl></div><div class="v722-heat-block"><h4>H8 · 五种子合计</h4><div class="v722-heat-scroll"><table class="v722-heat-table" aria-describedby="heat-note-zh"><caption class="v722-sr-only">H8 16 格交互直方图（位权 A=8、U−=4、P−=2、N=1；五种子合计，每格 1,500 对）</caption><thead><tr><td></td><th scope="col">P−0<br>N0</th><th scope="col">P−0<br>N1</th><th scope="col">P−1<br>N0</th><th scope="col">P−1<br>N1</th></tr></thead><tbody><tr><th scope="row">A0<br>U−0</th><td class="v722-heat-cell" style="--tint:22.4%"><strong>1120</strong><span>0000</span></td><td class="v722-heat-cell" style="--tint:0.1%"><strong>5</strong><span>0001</span></td><td class="v722-heat-cell" style="--tint:0.38%"><strong>19</strong><span>0010</span></td><td class="v722-heat-cell is-zero" style="--tint:0.0%"><strong>0</strong><span>0011</span></td></tr><tr><th scope="row">A0<br>U−1</th><td class="v722-heat-cell" style="--tint:0.2%"><strong>10</strong><span>0100</span></td><td class="v722-heat-cell" style="--tint:0.18%"><strong>9</strong><span>0101</span></td><td class="v722-heat-cell is-zero" style="--tint:0.0%"><strong>0</strong><span>0110</span></td><td class="v722-heat-cell" style="--tint:0.02%"><strong>1</strong><span>0111</span></td></tr><tr><th scope="row">A1<br>U−0</th><td class="v722-heat-cell is-bsd" style="--tint:2.72%"><strong>136</strong><span>1000</span></td><td class="v722-heat-cell is-zero is-jr" style="--tint:0.0%"><strong>0</strong><span>1001</span></td><td class="v722-heat-cell" style="--tint:3.22%"><strong>161</strong><span>1010</span></td><td class="v722-heat-cell is-zero" style="--tint:0.0%"><strong>0</strong><span>1011</span></td></tr><tr><th scope="row">A1<br>U−1</th><td class="v722-heat-cell" style="--tint:0.34%"><strong>17</strong><span>1100</span></td><td class="v722-heat-cell" style="--tint:0.1%"><strong>5</strong><span>1101</span></td><td class="v722-heat-cell" style="--tint:0.1%"><strong>5</strong><span>1110</span></td><td class="v722-heat-cell" style="--tint:0.24%"><strong>12</strong><span>1111</span></td></tr></tbody></table></div><dl class="v722-mini-stats"><div><dt>both_single_damaged</dt><dd>136</dd></div><div><dt>joint_recovery</dt><dd>0</dd></div><div><dt>重算 I</dt><dd>111</dd></div></dl></div></div>
+        <ul class="v722-legend" aria-label="图例">
+          <li><span class="v722-swatch v722-swatch--base" aria-hidden="true"></span>实线框：both_single_damaged</li>
+          <li><span class="v722-swatch v722-swatch--fg" aria-hidden="true"></span>虚线框：joint_recovery</li>
+        </ul>
+        <figcaption>直方图独立重算的 I 与分数交互一致：H6=110、H8=111。</figcaption>
+      </figure>
+    
+
+        
+      <figure class="finding-graph v722-region-card">
+        <h3>负值空间分区（仅 A，事后描述）</h3>
+        <p>清晰 A，5×5 扩张到 32×32 特征格，n=3,000；只作事后描述，不参与选格或预测。</p>
+        <div class="v722-stack-list"><div class="v722-stack-row"><div class="v722-stack-label"><strong>H1</strong><span>能量占比</span></div><div class="v722-stack" role="img" aria-label="H1 负能量占比: current 0.6328, previous_exclusive 0.0338, other 0.3334"><span class="v722-seg-current" style="--value:63.28%" aria-hidden="true"></span><span class="v722-seg-previous" style="--value:3.38%" aria-hidden="true"></span><span class="v722-seg-other" style="--value:33.34%" aria-hidden="true"></span></div><p class="v722-stack-values">current 0.6328 · previous_exclusive 0.0338 · other 0.3334</p></div><div class="v722-stack-row"><div class="v722-stack-label"><strong>H6</strong><span>能量占比</span></div><div class="v722-stack" role="img" aria-label="H6 负能量占比: current 0.4221, previous_exclusive 0.0554, other 0.5225"><span class="v722-seg-current" style="--value:42.21%" aria-hidden="true"></span><span class="v722-seg-previous" style="--value:5.54%" aria-hidden="true"></span><span class="v722-seg-other" style="--value:52.25%" aria-hidden="true"></span></div><p class="v722-stack-values">current 0.4221 · previous_exclusive 0.0554 · other 0.5225</p></div><div class="v722-stack-row"><div class="v722-stack-label"><strong>H8</strong><span>能量占比</span></div><div class="v722-stack" role="img" aria-label="H8 负能量占比: current 0.3654, previous_exclusive 0.0607, other 0.5739"><span class="v722-seg-current" style="--value:36.54%" aria-hidden="true"></span><span class="v722-seg-previous" style="--value:6.07%" aria-hidden="true"></span><span class="v722-seg-other" style="--value:57.39%" aria-hidden="true"></span></div><p class="v722-stack-values">current 0.3654 · previous_exclusive 0.0607 · other 0.5739</p></div></div>
+        <ul class="v722-legend" aria-label="图例">
+          <li><span class="v722-swatch v722-swatch--base" aria-hidden="true"></span>current</li>
+          <li><span class="v722-swatch" aria-hidden="true"></span>previous_exclusive</li>
+          <li><span class="v722-swatch v722-swatch--neutral" aria-hidden="true"></span>other</li>
+        </ul>
+        <div class="v722-table-wrap" role="region" aria-label="负值空间分区能量占比与 RMS 表" tabindex="0">
+          <table class="v722-table v722-table-wide">
+            <caption class="v722-sr-only">负值空间分区能量占比与负值 RMS（仅清晰 A，n=3,000）。</caption>
+            <thead><tr><th scope="col">步</th><th scope="col">current</th><th scope="col">previous_exclusive</th><th scope="col">other</th><th scope="col">RMS current</th><th scope="col">RMS previous</th><th scope="col">RMS other</th></tr></thead>
+            <tbody><tr><th scope="row">H1</th><td>0.6328</td><td>0.0338</td><td>0.3334</td><td>0.02908</td><td>0.02039</td><td>0.00214</td></tr><tr><th scope="row">H6</th><td>0.4221</td><td>0.0554</td><td>0.5225</td><td>0.02980</td><td>0.03031</td><td>0.00335</td></tr><tr><th scope="row">H8</th><td>0.3654</td><td>0.0607</td><td>0.5739</td><td>0.02926</td><td>0.03358</td><td>0.00366</td></tr></tbody>
+          </table>
+        </div>
+        <figcaption>面积与负值格数守恒核验通过。</figcaption>
+      </figure>
+    
+
+        <details class="finding-method v722-details">
+          <summary>H6 分速度空间分区</summary>
+          <div class="v722-details-body">
+            <p>H6 慢球 current/previous_exclusive/other 能量占比为 0.3738/0.0581/0.5681，快球为 0.4535/0.0553/0.4912；current 负值 RMS 慢/快为 0.02717/0.03169，previous_exclusive 为 0.03427/0.02753。空间分区只作事后描述，不参与选格或预测。</p>
+          </div>
+        </details>
+      </section>
+
+      <section id="brightness-zh" class="research-section" aria-labelledby="brightness-title-zh" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">AUXILIARY 2 · BRIGHTNESS VISIBILITY</p>
+          <h2 id="brightness-title-zh">亮度可见性：整图、背景与球体局部</h2>
+          <p>共享 600 题评测集末帧，每条件 2,457,600 像素；五种子评估输入相同，像素统计不是五倍求和。H6/H8 双对为五种子合计，每格 1,500 对。</p>
+        </div>
+        <div class="v722-two-col">
+          <figure class="finding-graph v722-chart-card">
+            <h3>亮度条件下的双对总数</h3>
+            <p>H6/H8 双对总数（五种子合计，每格 1,500 对）。A 为基线；Full/BG/FG/Rand 为四种亮度输入。切换步骤查看精确计数。</p>
+            <div class="v722-tabs" data-tabs><div class="v722-tablist" role="tablist" aria-label="选择步骤 H6 或 H8"><button type="button" class="v722-tab" id="bright-tab-h6-zh" role="tab" aria-selected="true" aria-controls="bright-panel-h6-zh" tabindex="0" data-tab="H6" data-status="已选择 H6：A 816，Full 63，BG 102，FG 771，Rand 85。">H6</button><button type="button" class="v722-tab" id="bright-tab-h8-zh" role="tab" aria-selected="false" aria-controls="bright-panel-h8-zh" tabindex="-1" data-tab="H8" data-status="已选择 H8：A 336，Full 5，BG 4，FG 285，Rand 6。">H8</button></div><div class="v722-panel" id="bright-panel-h6-zh" role="tabpanel" aria-labelledby="bright-tab-h6-zh" data-panel="h6"><p class="v722-panel-label"><span>步骤</span><strong>H6</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="H6 亮度条件双对总数：A 816，Full 63，BG 102，FG 771，Rand 85；每格 1,500 对。"><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="259.31" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">816</text><text class="v722-svg-label" x="0" y="57.5">Full</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="20.02" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">63</text><text class="v722-svg-label" x="0" y="90.5">BG</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="32.41" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">102</text><text class="v722-svg-label" x="0" y="123.5">FG</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--fg" x="46" y="111" width="245.01" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">771</text><text class="v722-svg-label" x="0" y="156.5">Rand</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="27.01" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">85</text></svg></div><div class="v722-panel" id="bright-panel-h8-zh" role="tabpanel" aria-labelledby="bright-tab-h8-zh" data-panel="h8"><p class="v722-panel-label"><span>步骤</span><strong>H8</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="H8 亮度条件双对总数：A 336，Full 5，BG 4，FG 285，Rand 6；每格 1,500 对。"><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="106.77" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">336</text><text class="v722-svg-label" x="0" y="57.5">Full</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="3.00" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">5</text><text class="v722-svg-label" x="0" y="90.5">BG</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="3.00" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">4</text><text class="v722-svg-label" x="0" y="123.5">FG</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--fg" x="46" y="111" width="90.57" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">285</text><text class="v722-svg-label" x="0" y="156.5">Rand</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="3.00" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">6</text></svg></div><p class="v722-sr-only" role="status" aria-live="polite" data-tab-status></p></div>
+            <ul class="v722-legend" aria-label="图例"><li><span class="v722-swatch v722-swatch--base" aria-hidden="true"></span>A 基线</li><li><span class="v722-swatch" aria-hidden="true"></span>Full / BG / Rand 亮度输入</li><li><span class="v722-swatch v722-swatch--fg" aria-hidden="true"></span>FG 球体局部</li></ul>
+            <figcaption>每格分母 1,500 对；条形按固定 0–900 刻度绘制，数值为五种子合计。</figcaption>
+          </figure>
+          <aside class="finding-reading">
+            <h3>背景与整图增亮几乎完全破坏预测</h3>
+            <p>H6：A=816，Full=63，BG=102，FG=771，Rand=85；H8：A=336，Full=5，BG=4，FG=285，Rand=6。Full/BG/Rand 的双对远低于 A，而 FG 接近 A。</p>
+            <p>BG 与 FG 可逐像素拼回 Full。Full 与 BG 改动约 99.9% 全图，FG 只改动 0.11% 全图。</p>
+            <p class="finding-caveat">这一定位针对固定亮度操作，不能由面积或损失大小反推每个像素的独立重要性。</p>
+            <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/motion-v7-2-2-findings.md">原始发现 <span aria-hidden="true">↗</span></a></div>
+          </aside>
+        </div>
+
+        
+      <figure class="finding-graph v722-pixel-card">
+        <h3>像素改动不对称</h3>
+        <p>共享 600 题评测集末帧；每条件 2,457,600 像素。BG 与 FG 拼回 Full 的逐像素核验通过。</p>
+        <div class="v722-pixel-grid">
+          <div class="v722-pixel-callout">
+            <div class="v722-pixel-pair">
+              <div><span class="research-kicker">BG</span><strong>99.86%</strong><span>2,454,144 / 2,457,600 像素</span></div>
+              <div><span class="research-kicker">FG</span><strong>0.11%</strong><span>2,784 / 2,457,600 像素</span></div>
+            </div>
+            <p>BG 覆盖 2,454,144 个掩码像素并全部改动；FG 只有 3,456 个掩码像素，实际改动 2,784 个。两者改动像素的实际量化增量都是 8/255，但掩码面积与能量相差很大。</p>
+          </div>
+          <div class="v722-pixel-bars">
+            <ul class="finding-rows v722-pixel-rows">
+              <li><div class="finding-row-label"><code>Full</code><span>2,456,928 像素</span><strong>99.97%</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:99.97%"></span></div></li><li><div class="finding-row-label"><code>BG</code><span>2,454,144 像素</span><strong>99.86%</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:99.86%"></span></div></li><li class="v722-fg-row"><div class="finding-row-label"><code>FG</code><span>2,784 像素</span><strong>0.11%</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:0.11%"></span></div></li><li><div class="finding-row-label"><code>Rand</code><span>2,376,240 像素</span><strong>96.69%</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:96.69%"></span></div></li>
+            </ul>
+            <div class="v722-zoom">
+              <p class="v722-zoom-label">FG 放大 · 0–0.2% 刻度</p>
+              <div class="v722-zoom-track" role="img" aria-label="FG 改动像素占全图 0.11%，在 0–0.2% 刻度上显示为 55%。"><span style="--value:55%" aria-hidden="true"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="v722-table-wrap" role="region" aria-label="像素统计表" tabindex="0">
+          <table class="v722-table v722-table-wide">
+            <caption class="v722-sr-only">共享 600 题评测集末帧像素统计（每条件 2,457,600 像素；五种子评估输入相同，不是五倍求和）。</caption>
+            <thead><tr><th scope="col">输入</th><th scope="col">掩码像素</th><th scope="col">改动 / 占全图</th><th scope="col">全图均值 / RMS 差</th><th scope="col">掩码均值 / RMS 差</th><th scope="col">改动像素均值 / RMS 差</th><th scope="col">量化灰度级差分</th></tr></thead>
+            <tbody><tr><th scope="row">Full</th><td>2,457,600</td><td>2,456,928 / 99.97%</td><td>0.031364 / 0.031368</td><td>同全图</td><td>0.031373 / 0.031373</td><td>单级，8 步</td></tr><tr><th scope="row">BG</th><td>2,454,144</td><td>2,454,144 / 99.86%</td><td>0.031328 / 0.031350</td><td>0.031373 / 0.031373</td><td>同掩码</td><td>单级，8 步</td></tr><tr><th scope="row">FG</th><td>3,456</td><td>2,784 / 0.11%</td><td>0.0000355 / 0.001056</td><td>0.025272 / 0.028158</td><td>0.031373 / 0.031373</td><td>单级，8 步</td></tr><tr><th scope="row">Rand</th><td>2,457,600</td><td>2,376,240 / 96.69%</td><td>0.029965 / 0.034645</td><td>同全图</td><td>0.030991 / 0.035233</td><td>15 级，1–15/255</td></tr></tbody>
+          </table>
+        </div>
+        <figcaption>“同全图 / 同掩码”表示与相应列相同。此对照定位固定亮度操作落在哪些可见区域，不能用面积或损失大小反推每个像素的独立重要性。</figcaption>
+      </figure>
+    
+
+        
+      <details class="finding-method v722-details">
+        <summary>补充：相对 A 的对比、位移差与 H6 逐种子快球命中</summary>
+        <div class="v722-details-body">
+          <p>H6 相对 A 的同题计数差（五种子合计）：</p>
+          <div class="v722-table-wrap" role="region" aria-label="H6 相对 A 的对比表" tabindex="0">
+            <table class="v722-table v722-table-medium">
+              <caption class="v722-sr-only">H6 相对 A 的双对、单题命中、慢球命中、快球命中与有效数差。</caption>
+              <thead><tr><th scope="col">条件</th><th scope="col">双对差</th><th scope="col">单题命中差</th><th scope="col">慢球命中差</th><th scope="col">快球命中差</th><th scope="col">有效数差</th></tr></thead>
+              <tbody><tr><th scope="row">Full</th><td>−753</td><td>−1204</td><td>−196</td><td>−1008</td><td>−4</td></tr><tr><th scope="row">BG</th><td>−714</td><td>−1136</td><td>−173</td><td>−963</td><td>−13</td></tr><tr><th scope="row">FG</th><td>−45</td><td>−63</td><td>+42</td><td>−105</td><td>+3</td></tr><tr><th scope="row">Rand</th><td>−731</td><td>−1123</td><td>−162</td><td>−961</td><td>−3</td></tr></tbody>
+            </table>
+          </div>
+          <p>H6 的 Full−BG−FG+A 交互：双对 +6、单题命中 −5、慢球 −65、快球 +60、有效 +6。H8 双对仅 Full/BG/Rand=5/4/6，FG 仍为 285；H8 交互双对 +52、单题命中 +38、有效 −59。</p>
+          <p>配对有效端点前向位移差（预测减 A，单位 m；括号内为共同有效端点数 n）：</p>
+          <div class="v722-table-wrap" role="region" aria-label="前向位移差表" tabindex="0">
+            <table class="v722-table v722-table-wide">
+              <caption class="v722-sr-only">H6/H8 前向位移差（预测减 A，单位 m；括号内为 n）。</caption>
+              <thead><tr><th scope="col">输入</th><th scope="col">H6 慢 (n)</th><th scope="col">H6 快 (n)</th><th scope="col">H8 慢 (n)</th><th scope="col">H8 快 (n)</th></tr></thead>
+              <tbody><tr><th scope="row">Full</th><td>−0.1035 (1493)</td><td>−0.1590 (1500)</td><td>−0.1109 (1258)</td><td>−0.2676 (1433)</td></tr><tr><th scope="row">BG</th><td>−0.0928 (1487)</td><td>−0.1617 (1497)</td><td>−0.1113 (1240)</td><td>−0.2593 (1431)</td></tr><tr><th scope="row">FG</th><td>−0.0087 (1497)</td><td>−0.0293 (1500)</td><td>−0.0043 (1272)</td><td>−0.0101 (1442)</td></tr><tr><th scope="row">Rand</th><td>−0.0906 (1495)</td><td>−0.1658 (1499)</td><td>−0.1031 (1256)</td><td>−0.2488 (1433)</td></tr></tbody>
+            </table>
+          </div>
+          <p>Full/BG/Rand 的负向位移差与快球命中骤降同向，提示推演偏短/欠冲；FG 只造成很小位移变化，且 H8 命中与 A 接近，说明这组亮度操作的影响主要集中在覆盖面积更大的背景像素上，而不是球体附近的小面积改动。</p>
+          <p>H6 快球单题命中逐种子（种子 1–5）：</p>
+          <div class="v722-table-wrap" role="region" aria-label="H6 快球逐种子命中表" tabindex="0">
+            <table class="v722-table v722-table-medium">
+              <caption class="v722-sr-only">H6 快球单题命中逐种子（种子 1–5）。</caption>
+              <thead><tr><th scope="col">条件</th><th scope="col">H6 快球种子 1–5</th></tr></thead>
+              <tbody><tr><th scope="row">A</th><td>228 / 245 / 245 / 254 / 206</td></tr><tr><th scope="row">Full</th><td>0 / 5 / 78 / 0 / 87</td></tr><tr><th scope="row">BG</th><td>0 / 24 / 78 / 0 / 113</td></tr><tr><th scope="row">FG</th><td>199 / 204 / 258 / 208 / 204</td></tr><tr><th scope="row">Rand</th><td>2 / 13 / 95 / 0 / 107</td></tr></tbody>
+            </table>
+          </div>
+          <p>H6 慢球 A=170/247/149/289/221，Full=209/260/59/171/181，方向不一致；Full/BG 在五个种子的 H6 快球上都低于 A。</p>
+        </div>
+      </details>
+    
+      </section>
+
+      <section id="boundaries-zh" class="research-section" aria-labelledby="boundaries-title-zh" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">BOUNDARIES · NEXT STEPS</p>
+          <h2 id="boundaries-title-zh">结论边界与下一步</h2>
+          <p>本轮只整理公开聚合结果与路线图；不训练、不合并、不修改旧阈值或记录。</p>
+        </div>
+        <div class="v722-boundary-grid">
+          <article class="v722-card">
+            <h3>不能据此声称</h3>
+            <ul class="v722-list"><li><strong>不能宣称排列主导失败。</strong><code>spatial_follow_up=false</code>；0/5 种子、0/15 个种子×排列组合通过四项联合门槛，也不能用单侧差筛选后续分支。</li><li><strong>辅助一只是联合机制线索。</strong>H6/H8 交互均为正（110/111）且联合恢复为 0，但 N 与 N3 的介入次数与时机不同，不能直接解释为纯累积效应。</li><li><strong>辅助二只是固定亮度操作的定位。</strong>背景/整图增亮几乎完全破坏预测，球体局部影响小；不能由面积或损失大小给单个像素赋予因果权重。</li><li><strong>未核实项。</strong>私有归档、逐题预测与分布外泛化未提供；本页只读公开聚合附件。</li></ul>
+          </article>
+          <article class="v722-card">
+            <h3>下一步：V7.2.3</h3>
+            <p>下一步转向 V7.2.3 的带噪观测与清晰教师视觉表征对齐：比较 A/B/C/D 四臂的清晰与带噪 H4/H6 双对、覆盖、快慢命中及 H0–H8 表征，等待 Astra 复审后由 Dot 在 RTX 5060 一次执行。</p>
+            <p>本轮只整理发现与路线图，不训练、不合并、不修改旧阈值或记录。</p>
+            <div class="research-entry-links">
+              <a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/motion-v7-2-3.md">V7.2.3 协议 <span aria-hidden="true">↗</span></a>
+              <a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/genesis-memory-roadmap.md">研究路线图 <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </div>
+        <div class="research-actions v722-link-row">
+          <a class="research-primary" href="../v7-2-1/">打开 V7.2.1 交互页 <span aria-hidden="true">↗</span></a>
+          <a href="../../research/">返回全部研究结果 <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/motion-v7-2-2-findings.md">原始发现 <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/ljm-233/project-genesis/blob/0eaaba41996dfb8cee36d3084d28fa5ed32af170/docs/motion-v7-2-2.md">V7.2.2 协议 <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/genesis-memory-roadmap.md">研究路线图 <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/ljm-233/project-genesis/pull/53">PR #53 <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <footer class="v722-provenance" aria-labelledby="provenance-title-zh">
+        <div class="research-section-title">
+          <p class="research-kicker">PROVENANCE · AGGREGATE METADATA</p>
+          <h2 id="provenance-title-zh">聚合数据与复核信息</h2>
+          <p>数据来源：PR #53 冻结诊断提交 <code>0eaaba41996dfb8cee36d3084d28fa5ed32af170</code> 的聚合附件。原始附件未提交入库；本页只复算聚合结果，未读取私有归档、旧试卷、逐题预测或权重，未训练、推理、重新评分或启动新实验。</p>
+        </div>
+        <dl class="v722-hash-list">
+          <div><dt>冻结诊断提交</dt><dd><code>0eaaba41996dfb8cee36d3084d28fa5ed32af170</code></dd></div>
+          <div><dt>summary(20261220-070313).json · SHA-256</dt><dd><code>2032db62d49cf47a5955c0f00b1fad096b504b15c9bbe2256a8423256dfd81d5</code></dd></div>
+          <div><dt>protocol(4).json · SHA-256</dt><dd><code>7b22a411f1cec97f37cdf143bfe8eefa308c0611f6520fcfa19e04a3893b4d01</code></dd></div>
+        </dl>
+        <details class="finding-method v722-details">
+          <summary>执行与预检核验</summary>
+          <div class="v722-details-body"><ul class="v722-preflight-list"><li>协议 <code>checks</code> 16 项全为 true：<code>reference_match</code>、<code>h1_match</code>、<code>h2_identity</code>、<code>fork_prefix</code>、<code>zero_perturbation</code>、<code>norm_and_invariants</code>、<code>random_key_isolation</code>、<code>non_mutating</code>、<code>brightness_recombination</code>、<code>spatial_region_conservation</code>、<code>histogram_interaction</code>、<code>rejection_and_stride</code>、<code>gate_boundaries</code>、<code>future_independent</code>、<code>tail_batch</code>、<code>mismatch_order</code>；<code>archive_reads=0</code>、<code>optimizer_updates=0</code>、<code>anchors_verified=true</code>、<code>clear_pairs_verified=5</code>。</li><li>负值掩码：36,000 个单元、0 个零剂量单元、20,017,044 个负值格、19,963,793 个实际移动格（负值格移动率约 99.73%）；三个排列种子加权平均 <code>α=0.67478</code>，最大 <code>α=0.70665</code>；范数误差最大绝对约 <code>1.9166e-8</code>、最大相对约 <code>1.1428e-7</code>。</li><li>计算量：每种子 21 条路径；五种子合计 <code>full_paths=40</code>、<code>h3_forks=65</code>、<code>paths=105</code>、<code>trajectories=3000</code>、<code>windows=63000</code>、<code>future_steps=387000</code>；总耗时 <code>15.8408085</code> 秒；CUDA 峰值 allocated <code>204,135,424</code> 字节（约 194.68 MiB）、reserved <code>402,653,184</code> 字节（384.00 MiB）；退出码 0。</li><li>环境：RTX 5060 Laptop GPU，确定性 CUDA FP32，TF32/AMP 关闭，CPU 6 线程，批量 24，CUDA 13.2，PyTorch 2.15.0+cu132。</li></ul></div>
+        </details>
+        <div class="research-actions v722-meta-actions">
+          <a href="#research-zh">回到顶部 <span aria-hidden="true">↑</span></a>
+          <a href="../../research/">返回全部研究结果 <span aria-hidden="true">↗</span></a>
+        </div>
+      </footer>
+    </section>
+    
+    <section class="research-edition edition-en" id="research-en" lang="en" aria-labelledby="v722-title-en">
+      <a class="research-skip" href="#overview-en">Skip to main content</a>
+
+      <div class="research-hero v722-hero" id="overview-en">
+        <div>
+          <p class="research-kicker">GENESIS / FINDINGS · V7.2.2</p>
+          <h1 id="v722-title-en">Negative arrangement does not clear the joint gate</h1>
+          <p class="research-intro">V7.2.2 froze the model and tested whether negative-value spatial arrangements (S/W/T/X) on one H3 drive the step-five failure. The main gate passed for 0/5 seeds, with spatial_follow_up=false. Two auxiliary analyses inspect negative-deletion interactions and brightness visibility.</p>
+          <div class="research-actions">
+            <a class="research-primary" href="#verdict-en">Read the main verdict <span aria-hidden="true">↓</span></a>
+            <a href="#brightness-en">Brightness results</a>
+            <a href="../v7-2-1/">V7.2.1 interactive page <span aria-hidden="true">↗</span></a>
+            <a href="../../research/">All research <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <aside class="research-callout v722-callout" aria-label="Main verdict">
+          <p class="research-kicker">MAIN VERDICT</p>
+          <p><strong class="v722-callout-big">0/5</strong> <code>spatial_follow_up=false</code></p>
+          <p class="v722-callout-note">seeds pass the four-way joint gate; 0 of 15 seed×permutation cells pass. W−S reaches 15 pairs in none of the 15 cells.</p>
+          <a href="#verdict-en">How the four-way gate works <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
+
+      <ul class="v722-kpis" aria-label="Key results at a glance">
+        <li class="v722-kpi"><p class="research-kicker">SEED×PERMUTATION CELLS</p><strong>0/15</strong><span>Meet the four-way joint gate (≥15 pairs); the main verdict is 0/5 seeds.</span></li>
+        <li class="v722-kpi"><p class="research-kicker">INTERACTION I · H6 / H8</p><strong>110 / 111</strong><span>Interaction I = N − U− − P− + A; joint_recovery = 0 / 0.</span></li>
+        <li class="v722-kpi v722-kpi--long"><p class="research-kicker">H6 DOUBLE HITS · FULL / BG / FG / RAND</p><strong>63 / 102 / 771 / 85</strong><span>A = 816; H8 is 5 / 4 / 285 / 6.</span></li>
+        <li class="v722-kpi v722-kpi--long"><p class="research-kicker">PIXEL-CHANGE COVERAGE · BG VS FG</p><strong>99.86% vs 0.11%</strong><span>FG changes only 2,784 / 2,457,600 pixels.</span></li>
+      </ul>
+
+      <section id="verdict-en" class="research-section" aria-labelledby="verdict-title-en" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">MAIN DIAGNOSTIC · S/W/T/X</p>
+          <h2 id="verdict-title-en">One H3, four negative arrangements</h2>
+          <p>The main rule requires all four differences A−S, W−S, T−S and A−X to be at least 15 within the same permutation. None of the 15 seed×permutation cells passes, so raw_votes=0, location_votes=0, supporting_seeds=[] and spatial_follow_up=false.</p>
+        </div>
+        <div class="v722-two-col">
+          <figure class="finding-graph v722-chart-card">
+            <h3>H6 DOUBLE HITS · 1,500 PAIRS PER CELL</h3>
+            <p>Clean H6 double-hit totals, five-seed sum. A is the baseline; S/W/T/X are the four negative arrangements on the same H3. Switch permutations to inspect each five-seed total.</p>
+            <div class="v722-tabs" data-tabs><div class="v722-tablist" role="tablist" aria-label="Choose permutation 72201, 72202 or 72203"><button type="button" class="v722-tab" id="perm-tab-72201-en" role="tab" aria-selected="true" aria-controls="perm-panel-72201-en" tabindex="0" data-tab="72201" data-status="Permutation 72201 selected: A 816, S 771, W 772, T 851, X 733.">72201</button><button type="button" class="v722-tab" id="perm-tab-72202-en" role="tab" aria-selected="false" aria-controls="perm-panel-72202-en" tabindex="-1" data-tab="72202" data-status="Permutation 72202 selected: A 816, S 774, W 774, T 850, X 739.">72202</button><button type="button" class="v722-tab" id="perm-tab-72203-en" role="tab" aria-selected="false" aria-controls="perm-panel-72203-en" tabindex="-1" data-tab="72203" data-status="Permutation 72203 selected: A 816, S 774, W 772, T 849, X 741.">72203</button></div><div class="v722-panel" id="perm-panel-72201-en" role="tabpanel" aria-labelledby="perm-tab-72201-en" data-panel="72201"><p class="v722-panel-label"><span>Permutation</span><strong>72201</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="Clean H6 double hits for permutation 72201: A 816, S 771, W 772, T 851, X 733; 1,500 pairs per cell."><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="259.31" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">816</text><text class="v722-svg-label" x="0" y="57.5">S</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="245.01" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">771</text><text class="v722-svg-label" x="0" y="90.5">W</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="245.32" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">772</text><text class="v722-svg-label" x="0" y="123.5">T</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="111" width="270.43" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">851</text><text class="v722-svg-label" x="0" y="156.5">X</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="232.93" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">733</text></svg></div><div class="v722-panel" id="perm-panel-72202-en" role="tabpanel" aria-labelledby="perm-tab-72202-en" data-panel="72202"><p class="v722-panel-label"><span>Permutation</span><strong>72202</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="Clean H6 double hits for permutation 72202: A 816, S 774, W 774, T 850, X 739; 1,500 pairs per cell."><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="259.31" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">816</text><text class="v722-svg-label" x="0" y="57.5">S</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="245.96" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">774</text><text class="v722-svg-label" x="0" y="90.5">W</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="245.96" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">774</text><text class="v722-svg-label" x="0" y="123.5">T</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="111" width="270.11" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">850</text><text class="v722-svg-label" x="0" y="156.5">X</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="234.84" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">739</text></svg></div><div class="v722-panel" id="perm-panel-72203-en" role="tabpanel" aria-labelledby="perm-tab-72203-en" data-panel="72203"><p class="v722-panel-label"><span>Permutation</span><strong>72203</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="Clean H6 double hits for permutation 72203: A 816, S 774, W 772, T 849, X 741; 1,500 pairs per cell."><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="259.31" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">816</text><text class="v722-svg-label" x="0" y="57.5">S</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="245.96" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">774</text><text class="v722-svg-label" x="0" y="90.5">W</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="245.32" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">772</text><text class="v722-svg-label" x="0" y="123.5">T</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="111" width="269.79" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">849</text><text class="v722-svg-label" x="0" y="156.5">X</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="235.47" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">741</text></svg></div><p class="v722-sr-only" role="status" aria-live="polite" data-tab-status></p></div>
+            <ul class="v722-legend" aria-label="Legend"><li><span class="v722-swatch v722-swatch--base" aria-hidden="true"></span>A baseline</li><li><span class="v722-swatch" aria-hidden="true"></span>S/W/T/X negative arrangement</li></ul>
+            <figcaption>Each cell has 1,500 pairs; bars use a fixed 0–900 scale and values are five-seed sums.</figcaption>
+          </figure>
+          <aside class="finding-reading">
+            
+      <h3>Why 0/5?</h3>
+      <p>All four differences must reach 15 together in the same permutation and seed. None of the 15 seed×permutation cells does; W−S never reaches 15 in any of the 15 cells.</p>
+      <p>Individual differences A−S, T−S and A−X reach 15 in some cells (raw/conservative counts 4/4, 9/9, 9/9), but differences are never combined across permutations, and one-sided differences cannot select a follow-up branch.</p>
+      <p class="finding-caveat">Seed 3 has three second-branch rejected pairs in all three permutations (second_rejected_pairs=3), so conservative differences subtract three. H8 is report-only and does not vote.</p>
+      <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/0eaaba41996dfb8cee36d3084d28fa5ed32af170/docs/motion-v7-2-2.en.md">Read the V7.2.2 protocol <span aria-hidden="true">↗</span></a><a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/motion-v7-2-2-findings.en.md">Source findings (English) <span aria-hidden="true">↗</span></a></div>
+    
+          </aside>
+        </div>
+
+        <figure class="finding-graph v722-table-card">
+          <h3>PERMUTATION TOTALS</h3>
+          
+      <div class="v722-table-wrap" role="region" aria-label="Permutation totals table" tabindex="0">
+        <table class="v722-table v722-table-wide">
+          <caption class="v722-sr-only">Clean H6 double-hit totals (five-seed sum, 1,500 pairs per cell; A=816) and per-permutation four differences (raw/conservative).</caption>
+          <thead><tr><th scope="col">Permutation</th><th scope="col">A</th><th scope="col">S</th><th scope="col">W</th><th scope="col">T</th><th scope="col">X</th><th scope="col">A−S raw/cons.</th><th scope="col">W−S raw/cons.</th><th scope="col">T−S raw/cons.</th><th scope="col">A−X raw/cons.</th></tr></thead>
+          <tbody><tr><th scope="row"><code>72201</code></th><td>816</td><td>771</td><td>772</td><td>851</td><td>733</td><td>45 / 42</td><td>1 / −2</td><td>80 / 77</td><td>83 / 80</td></tr><tr><th scope="row"><code>72202</code></th><td>816</td><td>774</td><td>774</td><td>850</td><td>739</td><td>42 / 39</td><td>0 / −3</td><td>76 / 73</td><td>77 / 74</td></tr><tr><th scope="row"><code>72203</code></th><td>816</td><td>774</td><td>772</td><td>849</td><td>741</td><td>42 / 39</td><td>−2 / −5</td><td>75 / 72</td><td>75 / 72</td></tr></tbody>
+        </table>
+      </div>
+    
+          <figcaption>Clean H6 double-hit totals (five-seed sum, 1,500 pairs per cell; A=816). Differences are descriptive totals over five seeds; the main gate is evaluated on raw four-way differences per seed×permutation.</figcaption>
+        </figure>
+
+        <div class="v722-data-grid">
+          <figure class="finding-graph v722-table-card">
+            <h3>CELLS WHERE A DIFFERENCE REACHES 15</h3>
+            <p>Counts of single differences ≥15 across 15 seed×permutation cells (raw / conservative). All four together ≥15: 0/15.</p>
+            <ul class="finding-rows v722-gate-rows"><li><div class="finding-row-label"><code>A−S</code><span>raw / conservative</span><strong>4 / 4</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:26.6667%"></span></div></li><li class="is-critical"><div class="finding-row-label"><code>W−S</code><span>raw / conservative</span><strong>0 / 0</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:0%"></span></div></li><li><div class="finding-row-label"><code>T−S</code><span>raw / conservative</span><strong>9 / 9</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:60%"></span></div></li><li><div class="finding-row-label"><code>A−X</code><span>raw / conservative</span><strong>9 / 9</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:60%"></span></div></li></ul>
+            <figcaption>Conservative difference = raw difference − second_rejected_pairs; only seed 3 has three pairs.</figcaption>
+          </figure>
+          <figure class="finding-graph v722-table-card">
+            <h3>PER-SEED H6 DOUBLE HITS</h3>
+            
+      <div class="v722-table-wrap" role="region" aria-label="Per-seed H6 double hits table" tabindex="0">
+        <table class="v722-table v722-table-medium">
+          <caption class="v722-sr-only">Per-seed H6 double hits; each list is ordered 72201 / 72202 / 72203 and A is identical on each row.</caption>
+          <thead><tr><th scope="col">Seed</th><th scope="col">A</th><th scope="col">S</th><th scope="col">W</th><th scope="col">T</th><th scope="col">X</th></tr></thead>
+          <tbody><tr><th scope="row">1</th><td>134</td><td>131 / 133 / 137</td><td>138 / 139 / 137</td><td>132 / 132 / 132</td><td>143 / 144 / 143</td></tr><tr><th scope="row">2</th><td>196</td><td>176 / 175 / 174</td><td>169 / 169 / 169</td><td>192 / 192 / 192</td><td>159 / 157 / 162</td></tr><tr><th scope="row">3</th><td>100</td><td>104 / 103 / 102</td><td>108 / 108 / 108</td><td>109 / 108 / 109</td><td>100 / 103 / 102</td></tr><tr><th scope="row">4</th><td>243</td><td>234 / 234 / 232</td><td>228 / 229 / 229</td><td>256 / 256 / 256</td><td>220 / 222 / 222</td></tr><tr><th scope="row">5</th><td>143</td><td>126 / 129 / 129</td><td>129 / 129 / 129</td><td>162 / 162 / 160</td><td>111 / 113 / 112</td></tr></tbody>
+        </table>
+      </div>
+    
+            <figcaption>Each list is ordered 72201 / 72202 / 72203; A is identical on each row.</figcaption>
+          </figure>
+        </div>
+
+        <details class="finding-method v722-details">
+          <summary>H8 report-only (does not vote)</summary>
+          <div class="v722-details-body">
+            <p>H8 is report-only: A=336; across the three permutations S=287/287/292, W=263/261/261, T=323/322/322, X=243/251/250.</p>
+            
+      <div class="v722-table-wrap" role="region" aria-label="H8 report-only totals table" tabindex="0">
+        <table class="v722-table v722-table-wide">
+          <caption class="v722-sr-only">H8 report-only (not voting); five-seed sums, 1,500 pairs per cell.</caption>
+          <thead><tr><th scope="col">Step</th><th scope="col">A</th><th scope="col">S</th><th scope="col">W</th><th scope="col">T</th><th scope="col">X</th></tr></thead>
+          <tbody><tr><th scope="row">H8</th><td>336</td><td>287 / 287 / 292</td><td>263 / 261 / 261</td><td>323 / 322 / 322</td><td>243 / 251 / 250</td></tr></tbody>
+        </table>
+      </div>
+    
+          </div>
+        </details>
+      </section>
+
+      <section id="deletion-en" class="research-section" aria-labelledby="deletion-title-en" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">AUXILIARY 1 · NEGATIVE DELETION</p>
+          <h2 id="deletion-title-en">Negative deletion: interaction, 16-cell histograms and spatial regions</h2>
+          <p>Continuous deletion N, one-shot deletion N3, update-input-only U− and residual-base-only P−, together with the 16-cell interaction histogram and negative spatial regions. Interaction I = N − U− − P− + A is positive in both steps (110/111), while joint recovery after both single paths are damaged is zero (0).</p>
+        </div>
+        <div class="v722-two-col">
+          <figure class="finding-graph v722-chart-card">
+            <h3>NEGATIVE-DELETION DOUBLE HITS</h3>
+            <p>Clean H6/H8 double-hit totals (five-seed sum, 1,500 pairs per cell; A is the baseline). Switch steps to inspect exact counts and interaction.</p>
+            <div class="v722-tabs" data-tabs><div class="v722-tablist" role="tablist" aria-label="Choose step H6 or H8"><button type="button" class="v722-tab" id="del-tab-h6-en" role="tab" aria-selected="true" aria-controls="del-panel-h6-en" tabindex="0" data-tab="H6" data-status="H6 selected: A 816, N 480, N3 741, U− 525, P− 661; interaction I 110.">H6</button><button type="button" class="v722-tab" id="del-tab-h8-en" role="tab" aria-selected="false" aria-controls="del-panel-h8-en" tabindex="-1" data-tab="H8" data-status="H8 selected: A 336, N 32, N3 228, U− 59, P− 198; interaction I 111.">H8</button></div><div class="v722-panel" id="del-panel-h6-en" role="tabpanel" aria-labelledby="del-tab-h6-en" data-panel="h6"><p class="v722-panel-label"><span>Step</span><strong>H6</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="Clean H6 negative-deletion double hits: A 816, N 480, N3 741, U− 525, P− 661; 1,500 pairs per cell."><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="259.31" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">816</text><text class="v722-svg-label" x="0" y="57.5">N</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="152.53" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">480</text><text class="v722-svg-label" x="0" y="90.5">N3</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="235.47" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">741</text><text class="v722-svg-label" x="0" y="123.5">U−</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="111" width="166.83" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">525</text><text class="v722-svg-label" x="0" y="156.5">P−</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="210.05" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">661</text></svg><dl class="v722-mini-stats"><div><dt>Interaction I</dt><dd>110</dd></div><div><dt>both_single_damaged</dt><dd>141</dd></div><div><dt>joint_recovery</dt><dd>0</dd></div></dl></div><div class="v722-panel" id="del-panel-h8-en" role="tabpanel" aria-labelledby="del-tab-h8-en" data-panel="h8"><p class="v722-panel-label"><span>Step</span><strong>H8</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="Clean H8 negative-deletion double hits: A 336, N 32, N3 228, U− 59, P− 198; 1,500 pairs per cell."><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="106.77" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">336</text><text class="v722-svg-label" x="0" y="57.5">N</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="10.17" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">32</text><text class="v722-svg-label" x="0" y="90.5">N3</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="72.45" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">228</text><text class="v722-svg-label" x="0" y="123.5">U−</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="111" width="18.75" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">59</text><text class="v722-svg-label" x="0" y="156.5">P−</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="62.92" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">198</text></svg><dl class="v722-mini-stats"><div><dt>Interaction I</dt><dd>111</dd></div><div><dt>both_single_damaged</dt><dd>136</dd></div><div><dt>joint_recovery</dt><dd>0</dd></div></dl></div><p class="v722-sr-only" role="status" aria-live="polite" data-tab-status></p></div>
+            <ul class="v722-legend" aria-label="Legend"><li><span class="v722-swatch v722-swatch--base" aria-hidden="true"></span>A baseline</li><li><span class="v722-swatch" aria-hidden="true"></span>N / N3 / U− / P− deletion conditions</li></ul>
+            <figcaption>Each cell has 1,500 pairs; bars use a fixed 0–900 scale and values are five-seed sums.</figcaption>
+          </figure>
+          <aside class="finding-reading">
+            <h3>A joint-mechanism clue, not a pure cumulative effect</h3>
+            <p>A−N is 336/304 in H6/H8 and A−N3 is 75/108; the single-path changes U−−A are −291/−277 and P−−A are −155/−138. Interaction I is 110/111, and joint recovery after both single paths are damaged is 0/0.</p>
+            <p class="finding-caveat">N and N3 differ in the number and timing of interventions, so the interaction is a joint-mechanism clue rather than a pure cumulative-effect estimate.</p>
+            <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/motion-v7-2-2-findings.en.md">Source findings <span aria-hidden="true">↗</span></a></div>
+          </aside>
+        </div>
+
+        <figure class="finding-graph v722-table-card">
+          <h3>H6 / H8 NEGATIVE-DELETION CONTRASTS</h3>
+          
+      <div class="v722-table-wrap" role="region" aria-label="H6 / H8 negative-deletion contrasts table" tabindex="0">
+        <table class="v722-table v722-table-wide">
+          <caption class="v722-sr-only">Clean H6/H8 negative-deletion double-hit totals, contrasts relative to A and interaction I; five-seed sums, 1,500 pairs per cell.</caption>
+          <thead><tr><th scope="col">Step</th><th scope="col">A</th><th scope="col">N</th><th scope="col">N3</th><th scope="col">U−</th><th scope="col">P−</th><th scope="col">A−N</th><th scope="col">A−N3</th><th scope="col">U−−A</th><th scope="col">P−−A</th><th scope="col">Interaction I</th></tr></thead>
+          <tbody><tr><th scope="row">H6</th><td>816</td><td>480</td><td>741</td><td>525</td><td>661</td><td>336</td><td>75</td><td>−291</td><td>−155</td><td><strong>110</strong></td></tr><tr><th scope="row">H8</th><td>336</td><td>32</td><td>228</td><td>59</td><td>198</td><td>304</td><td>108</td><td>−277</td><td>−138</td><td><strong>111</strong></td></tr></tbody>
+        </table>
+      </div>
+    
+          <figcaption>Five-seed sums; 1,500 pairs per cell; interaction I = N − (U−) − (P−) + A. H6 single hits/coverage: A fast=1178, slow=1076, valid=2997; N 820/1013/2990; N3 1120/1060/2997; U− 822/1049/2993; P− 1101/954/2990. H6/H8 interaction breakdown (double/fast/slow/valid) is 110/75/86/+4 and 111/131/−3/+7; stepwise double-hit interaction H4–H8 is 85/74/110/88/111.</figcaption>
+        </figure>
+
+        
+      <figure class="finding-graph v722-heat-card">
+        <h3>16-CELL INTERACTION HISTOGRAM</h3>
+        <p id="heat-note-en">Bit weights A=8, U−=4, P−=2, N=1; five-seed cell sums with 1,500 pairs per cell. Shading follows count / 1,500. The solid outline marks both_single_damaged (A=1, U−=0, P−=0, N=0); the dashed outline marks joint_recovery (A=1, U−=0, P−=0, N=1).</p>
+        <div class="v722-heat-grids"><div class="v722-heat-block"><h4>H6 · FIVE-SEED SUM</h4><div class="v722-heat-scroll"><table class="v722-heat-table" aria-describedby="heat-note-en"><caption class="v722-sr-only">H6 16-cell interaction histogram (bit weights A=8, U−=4, P−=2, N=1; five-seed sums; 1,500 pairs per cell)</caption><thead><tr><td></td><th scope="col">P−0<br>N0</th><th scope="col">P−0<br>N1</th><th scope="col">P−1<br>N0</th><th scope="col">P−1<br>N1</th></tr></thead><tbody><tr><th scope="row">A0<br>U−0</th><td class="v722-heat-cell" style="--tint:10.96%"><strong>548</strong><span>0000</span></td><td class="v722-heat-cell is-zero" style="--tint:0.0%"><strong>0</strong><span>0001</span></td><td class="v722-heat-cell" style="--tint:0.62%"><strong>31</strong><span>0010</span></td><td class="v722-heat-cell" style="--tint:0.06%"><strong>3</strong><span>0011</span></td></tr><tr><th scope="row">A0<br>U−1</th><td class="v722-heat-cell" style="--tint:0.7%"><strong>35</strong><span>0100</span></td><td class="v722-heat-cell" style="--tint:1.2%"><strong>60</strong><span>0101</span></td><td class="v722-heat-cell is-zero" style="--tint:0.0%"><strong>0</strong><span>0110</span></td><td class="v722-heat-cell" style="--tint:0.14%"><strong>7</strong><span>0111</span></td></tr><tr><th scope="row">A1<br>U−0</th><td class="v722-heat-cell is-bsd" style="--tint:2.82%"><strong>141</strong><span>1000</span></td><td class="v722-heat-cell is-zero is-jr" style="--tint:0.0%"><strong>0</strong><span>1001</span></td><td class="v722-heat-cell" style="--tint:4.52%"><strong>226</strong><span>1010</span></td><td class="v722-heat-cell" style="--tint:0.52%"><strong>26</strong><span>1011</span></td></tr><tr><th scope="row">A1<br>U−1</th><td class="v722-heat-cell" style="--tint:0.54%"><strong>27</strong><span>1100</span></td><td class="v722-heat-cell" style="--tint:0.56%"><strong>28</strong><span>1101</span></td><td class="v722-heat-cell" style="--tint:0.24%"><strong>12</strong><span>1110</span></td><td class="v722-heat-cell" style="--tint:7.12%"><strong>356</strong><span>1111</span></td></tr></tbody></table></div><dl class="v722-mini-stats"><div><dt>both_single_damaged</dt><dd>141</dd></div><div><dt>joint_recovery</dt><dd>0</dd></div><div><dt>Recomputed I</dt><dd>110</dd></div></dl></div><div class="v722-heat-block"><h4>H8 · FIVE-SEED SUM</h4><div class="v722-heat-scroll"><table class="v722-heat-table" aria-describedby="heat-note-en"><caption class="v722-sr-only">H8 16-cell interaction histogram (bit weights A=8, U−=4, P−=2, N=1; five-seed sums; 1,500 pairs per cell)</caption><thead><tr><td></td><th scope="col">P−0<br>N0</th><th scope="col">P−0<br>N1</th><th scope="col">P−1<br>N0</th><th scope="col">P−1<br>N1</th></tr></thead><tbody><tr><th scope="row">A0<br>U−0</th><td class="v722-heat-cell" style="--tint:22.4%"><strong>1120</strong><span>0000</span></td><td class="v722-heat-cell" style="--tint:0.1%"><strong>5</strong><span>0001</span></td><td class="v722-heat-cell" style="--tint:0.38%"><strong>19</strong><span>0010</span></td><td class="v722-heat-cell is-zero" style="--tint:0.0%"><strong>0</strong><span>0011</span></td></tr><tr><th scope="row">A0<br>U−1</th><td class="v722-heat-cell" style="--tint:0.2%"><strong>10</strong><span>0100</span></td><td class="v722-heat-cell" style="--tint:0.18%"><strong>9</strong><span>0101</span></td><td class="v722-heat-cell is-zero" style="--tint:0.0%"><strong>0</strong><span>0110</span></td><td class="v722-heat-cell" style="--tint:0.02%"><strong>1</strong><span>0111</span></td></tr><tr><th scope="row">A1<br>U−0</th><td class="v722-heat-cell is-bsd" style="--tint:2.72%"><strong>136</strong><span>1000</span></td><td class="v722-heat-cell is-zero is-jr" style="--tint:0.0%"><strong>0</strong><span>1001</span></td><td class="v722-heat-cell" style="--tint:3.22%"><strong>161</strong><span>1010</span></td><td class="v722-heat-cell is-zero" style="--tint:0.0%"><strong>0</strong><span>1011</span></td></tr><tr><th scope="row">A1<br>U−1</th><td class="v722-heat-cell" style="--tint:0.34%"><strong>17</strong><span>1100</span></td><td class="v722-heat-cell" style="--tint:0.1%"><strong>5</strong><span>1101</span></td><td class="v722-heat-cell" style="--tint:0.1%"><strong>5</strong><span>1110</span></td><td class="v722-heat-cell" style="--tint:0.24%"><strong>12</strong><span>1111</span></td></tr></tbody></table></div><dl class="v722-mini-stats"><div><dt>both_single_damaged</dt><dd>136</dd></div><div><dt>joint_recovery</dt><dd>0</dd></div><div><dt>Recomputed I</dt><dd>111</dd></div></dl></div></div>
+        <ul class="v722-legend" aria-label="Legend">
+          <li><span class="v722-swatch v722-swatch--base" aria-hidden="true"></span>Solid outline: both_single_damaged</li>
+          <li><span class="v722-swatch v722-swatch--fg" aria-hidden="true"></span>Dashed outline: joint_recovery</li>
+        </ul>
+        <figcaption>Independent recomputation from the histogram matches the score interaction: H6=110, H8=111.</figcaption>
+      </figure>
+    
+
+        
+      <figure class="finding-graph v722-region-card">
+        <h3>NEGATIVE SPATIAL REGIONS (CLEAR A, POST HOC)</h3>
+        <p>Clear A, 5×5 dilation to 32×32 feature cells, n=3,000. Regions are descriptive only and never select pixels or affect predictions.</p>
+        <div class="v722-stack-list"><div class="v722-stack-row"><div class="v722-stack-label"><strong>H1</strong><span>energy fraction</span></div><div class="v722-stack" role="img" aria-label="H1 negative energy fractions: current 0.6328, previous_exclusive 0.0338, other 0.3334"><span class="v722-seg-current" style="--value:63.28%" aria-hidden="true"></span><span class="v722-seg-previous" style="--value:3.38%" aria-hidden="true"></span><span class="v722-seg-other" style="--value:33.34%" aria-hidden="true"></span></div><p class="v722-stack-values">current 0.6328 · previous_exclusive 0.0338 · other 0.3334</p></div><div class="v722-stack-row"><div class="v722-stack-label"><strong>H6</strong><span>energy fraction</span></div><div class="v722-stack" role="img" aria-label="H6 negative energy fractions: current 0.4221, previous_exclusive 0.0554, other 0.5225"><span class="v722-seg-current" style="--value:42.21%" aria-hidden="true"></span><span class="v722-seg-previous" style="--value:5.54%" aria-hidden="true"></span><span class="v722-seg-other" style="--value:52.25%" aria-hidden="true"></span></div><p class="v722-stack-values">current 0.4221 · previous_exclusive 0.0554 · other 0.5225</p></div><div class="v722-stack-row"><div class="v722-stack-label"><strong>H8</strong><span>energy fraction</span></div><div class="v722-stack" role="img" aria-label="H8 negative energy fractions: current 0.3654, previous_exclusive 0.0607, other 0.5739"><span class="v722-seg-current" style="--value:36.54%" aria-hidden="true"></span><span class="v722-seg-previous" style="--value:6.07%" aria-hidden="true"></span><span class="v722-seg-other" style="--value:57.39%" aria-hidden="true"></span></div><p class="v722-stack-values">current 0.3654 · previous_exclusive 0.0607 · other 0.5739</p></div></div>
+        <ul class="v722-legend" aria-label="Legend">
+          <li><span class="v722-swatch v722-swatch--base" aria-hidden="true"></span>current</li>
+          <li><span class="v722-swatch" aria-hidden="true"></span>previous_exclusive</li>
+          <li><span class="v722-swatch v722-swatch--neutral" aria-hidden="true"></span>other</li>
+        </ul>
+        <div class="v722-table-wrap" role="region" aria-label="Negative-region energy fractions and RMS table" tabindex="0">
+          <table class="v722-table v722-table-wide">
+            <caption class="v722-sr-only">Negative-region energy fractions and negative RMS (clear A only, n=3,000).</caption>
+            <thead><tr><th scope="col">Step</th><th scope="col">current</th><th scope="col">previous_exclusive</th><th scope="col">other</th><th scope="col">RMS current</th><th scope="col">RMS previous</th><th scope="col">RMS other</th></tr></thead>
+            <tbody><tr><th scope="row">H1</th><td>0.6328</td><td>0.0338</td><td>0.3334</td><td>0.02908</td><td>0.02039</td><td>0.00214</td></tr><tr><th scope="row">H6</th><td>0.4221</td><td>0.0554</td><td>0.5225</td><td>0.02980</td><td>0.03031</td><td>0.00335</td></tr><tr><th scope="row">H8</th><td>0.3654</td><td>0.0607</td><td>0.5739</td><td>0.02926</td><td>0.03358</td><td>0.00366</td></tr></tbody>
+          </table>
+        </div>
+        <figcaption>Area and negative-cell conservation checks passed.</figcaption>
+      </figure>
+    
+
+        <details class="finding-method v722-details">
+          <summary>H6 spatial regions by speed</summary>
+          <div class="v722-details-body">
+            <p>H6 slow-ball current/previous_exclusive/other energy fractions are 0.3738/0.0581/0.5681 and fast-ball fractions are 0.4535/0.0553/0.4912; current negative RMS slow/fast is 0.02717/0.03169 and previous_exclusive is 0.03427/0.02753. Regions are post hoc only and never select pixels or affect predictions.</p>
+          </div>
+        </details>
+      </section>
+
+      <section id="brightness-en" class="research-section" aria-labelledby="brightness-title-en" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">AUXILIARY 2 · BRIGHTNESS VISIBILITY</p>
+          <h2 id="brightness-title-en">Brightness visibility: full image, background and foreground</h2>
+          <p>Shared 600-question evaluation-set last frames, 2,457,600 pixels per condition. The five seeds share the same evaluation inputs, so pixel statistics are not a five-seed sum. H6/H8 double hits are five-seed sums with 1,500 pairs per cell.</p>
+        </div>
+        <div class="v722-two-col">
+          <figure class="finding-graph v722-chart-card">
+            <h3>BRIGHTNESS DOUBLE HITS</h3>
+            <p>H6/H8 double-hit totals (five-seed sum, 1,500 pairs per cell). A is the baseline; Full/BG/FG/Rand are the four brightness inputs. Switch steps to inspect exact counts.</p>
+            <div class="v722-tabs" data-tabs><div class="v722-tablist" role="tablist" aria-label="Choose step H6 or H8"><button type="button" class="v722-tab" id="bright-tab-h6-en" role="tab" aria-selected="true" aria-controls="bright-panel-h6-en" tabindex="0" data-tab="H6" data-status="H6 selected: A 816, Full 63, BG 102, FG 771, Rand 85.">H6</button><button type="button" class="v722-tab" id="bright-tab-h8-en" role="tab" aria-selected="false" aria-controls="bright-panel-h8-en" tabindex="-1" data-tab="H8" data-status="H8 selected: A 336, Full 5, BG 4, FG 285, Rand 6.">H8</button></div><div class="v722-panel" id="bright-panel-h6-en" role="tabpanel" aria-labelledby="bright-tab-h6-en" data-panel="h6"><p class="v722-panel-label"><span>Step</span><strong>H6</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="H6 brightness double hits: A 816, Full 63, BG 102, FG 771, Rand 85; 1,500 pairs per cell."><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="259.31" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">816</text><text class="v722-svg-label" x="0" y="57.5">Full</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="20.02" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">63</text><text class="v722-svg-label" x="0" y="90.5">BG</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="32.41" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">102</text><text class="v722-svg-label" x="0" y="123.5">FG</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--fg" x="46" y="111" width="245.01" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">771</text><text class="v722-svg-label" x="0" y="156.5">Rand</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="27.01" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">85</text></svg></div><div class="v722-panel" id="bright-panel-h8-en" role="tabpanel" aria-labelledby="bright-tab-h8-en" data-panel="h8"><p class="v722-panel-label"><span>Step</span><strong>H8</strong></p><svg class="v722-chart" viewBox="0 0 380 170" role="img" aria-label="H8 brightness double hits: A 336, Full 5, BG 4, FG 285, Rand 6; 1,500 pairs per cell."><text class="v722-svg-label" x="0" y="24.5">A</text><rect class="v722-track" x="46" y="12" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--base" x="46" y="12" width="106.77" height="16" rx="8"/><text class="v722-svg-value" x="340" y="24.5">336</text><text class="v722-svg-label" x="0" y="57.5">Full</text><rect class="v722-track" x="46" y="45" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="45" width="3.00" height="16" rx="8"/><text class="v722-svg-value" x="340" y="57.5">5</text><text class="v722-svg-label" x="0" y="90.5">BG</text><rect class="v722-track" x="46" y="78" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="78" width="3.00" height="16" rx="8"/><text class="v722-svg-value" x="340" y="90.5">4</text><text class="v722-svg-label" x="0" y="123.5">FG</text><rect class="v722-track" x="46" y="111" width="286" height="16" rx="8"/><rect class="v722-bar v722-bar--fg" x="46" y="111" width="90.57" height="16" rx="8"/><text class="v722-svg-value" x="340" y="123.5">285</text><text class="v722-svg-label" x="0" y="156.5">Rand</text><rect class="v722-track" x="46" y="144" width="286" height="16" rx="8"/><rect class="v722-bar " x="46" y="144" width="3.00" height="16" rx="8"/><text class="v722-svg-value" x="340" y="156.5">6</text></svg></div><p class="v722-sr-only" role="status" aria-live="polite" data-tab-status></p></div>
+            <ul class="v722-legend" aria-label="Legend"><li><span class="v722-swatch v722-swatch--base" aria-hidden="true"></span>A baseline</li><li><span class="v722-swatch" aria-hidden="true"></span>Full / BG / Rand brightness inputs</li><li><span class="v722-swatch v722-swatch--fg" aria-hidden="true"></span>FG foreground</li></ul>
+            <figcaption>Each cell has 1,500 pairs; bars use a fixed 0–900 scale and values are five-seed sums.</figcaption>
+          </figure>
+          <aside class="finding-reading">
+            <h3>Background and full-image brightening nearly destroy prediction</h3>
+            <p>H6: A=816, Full=63, BG=102, FG=771, Rand=85; H8: A=336, Full=5, BG=4, FG=285, Rand=6. Full/BG/Rand sit far below A, while FG stays close to A.</p>
+            <p>BG and FG recombine into Full pixel-by-pixel. Full and BG change about 99.9% of the image; FG changes only 0.11%.</p>
+            <p class="finding-caveat">This localizes a fixed brightness operation; it does not assign independent causal importance to individual pixels from area or loss magnitude.</p>
+            <div class="research-entry-links"><a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/motion-v7-2-2-findings.en.md">Source findings <span aria-hidden="true">↗</span></a></div>
+          </aside>
+        </div>
+
+        
+      <figure class="finding-graph v722-pixel-card">
+        <h3>PIXEL-CHANGE ASYMMETRY</h3>
+        <p>Shared 600-question evaluation-set last frames; 2,457,600 pixels per condition. Recombining BG and FG into Full passes pixel-by-pixel verification.</p>
+        <div class="v722-pixel-grid">
+          <div class="v722-pixel-callout">
+            <div class="v722-pixel-pair">
+              <div><span class="research-kicker">BG</span><strong>99.86%</strong><span>2,454,144 / 2,457,600 px</span></div>
+              <div><span class="research-kicker">FG</span><strong>0.11%</strong><span>2,784 / 2,457,600 px</span></div>
+            </div>
+            <p>BG covers 2,454,144 mask pixels and changes all of them; FG has 3,456 mask pixels and changes 2,784. Both change pixels by an actual quantized increment of 8/255, yet mask area and energy differ greatly.</p>
+          </div>
+          <div class="v722-pixel-bars">
+            <ul class="finding-rows v722-pixel-rows">
+              <li><div class="finding-row-label"><code>Full</code><span>2,456,928 px</span><strong>99.97%</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:99.97%"></span></div></li><li><div class="finding-row-label"><code>BG</code><span>2,454,144 px</span><strong>99.86%</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:99.86%"></span></div></li><li class="v722-fg-row"><div class="finding-row-label"><code>FG</code><span>2,784 px</span><strong>0.11%</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:0.11%"></span></div></li><li><div class="finding-row-label"><code>Rand</code><span>2,376,240 px</span><strong>96.69%</strong></div><div class="finding-track" aria-hidden="true"><span style="--value:96.69%"></span></div></li>
+            </ul>
+            <div class="v722-zoom">
+              <p class="v722-zoom-label">FG zoom · 0–0.2% scale</p>
+              <div class="v722-zoom-track" role="img" aria-label="FG changes 0.11% of the image, shown as 55% on a 0–0.2% scale."><span style="--value:55%" aria-hidden="true"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="v722-table-wrap" role="region" aria-label="Pixel statistics table" tabindex="0">
+          <table class="v722-table v722-table-wide">
+            <caption class="v722-sr-only">Shared 600-question evaluation-set last-frame pixel statistics (2,457,600 pixels per condition; identical evaluation inputs across the five seeds, not a five-seed sum).</caption>
+            <thead><tr><th scope="col">Input</th><th scope="col">Mask pixels</th><th scope="col">Changed / image</th><th scope="col">Image mean / RMS diff</th><th scope="col">Mask mean / RMS diff</th><th scope="col">Changed mean / RMS diff</th><th scope="col">Quantized gray steps</th></tr></thead>
+            <tbody><tr><th scope="row">Full</th><td>2,457,600</td><td>2,456,928 / 99.97%</td><td>0.031364 / 0.031368</td><td>same as image</td><td>0.031373 / 0.031373</td><td>one level, 8 steps</td></tr><tr><th scope="row">BG</th><td>2,454,144</td><td>2,454,144 / 99.86%</td><td>0.031328 / 0.031350</td><td>0.031373 / 0.031373</td><td>same as mask</td><td>one level, 8 steps</td></tr><tr><th scope="row">FG</th><td>3,456</td><td>2,784 / 0.11%</td><td>0.0000355 / 0.001056</td><td>0.025272 / 0.028158</td><td>0.031373 / 0.031373</td><td>one level, 8 steps</td></tr><tr><th scope="row">Rand</th><td>2,457,600</td><td>2,376,240 / 96.69%</td><td>0.029965 / 0.034645</td><td>same as image</td><td>0.030991 / 0.035233</td><td>15 levels, 1–15/255</td></tr></tbody>
+          </table>
+        </div>
+        <figcaption>"Same as image / same as mask" means the value equals the corresponding column. This localizes where the fixed brightness operation lands; it does not assign independent importance to individual pixels from area or loss magnitude.</figcaption>
+      </figure>
+    
+
+        
+      <details class="finding-method v722-details">
+        <summary>Details: contrasts relative to A, displacement differences and H6 per-seed fast hits</summary>
+        <div class="v722-details-body">
+          <p>H6 same-question count contrasts relative to A (five-seed sums):</p>
+          <div class="v722-table-wrap" role="region" aria-label="H6 contrasts relative to A table" tabindex="0">
+            <table class="v722-table v722-table-medium">
+              <caption class="v722-sr-only">H6 contrasts relative to A in double hits, single hits, slow hits, fast hits and valid counts.</caption>
+              <thead><tr><th scope="col">Input</th><th scope="col">Double hits</th><th scope="col">Single hits</th><th scope="col">Slow hits</th><th scope="col">Fast hits</th><th scope="col">Valid</th></tr></thead>
+              <tbody><tr><th scope="row">Full</th><td>−753</td><td>−1204</td><td>−196</td><td>−1008</td><td>−4</td></tr><tr><th scope="row">BG</th><td>−714</td><td>−1136</td><td>−173</td><td>−963</td><td>−13</td></tr><tr><th scope="row">FG</th><td>−45</td><td>−63</td><td>+42</td><td>−105</td><td>+3</td></tr><tr><th scope="row">Rand</th><td>−731</td><td>−1123</td><td>−162</td><td>−961</td><td>−3</td></tr></tbody>
+            </table>
+          </div>
+          <p>H6 Full−BG−FG+A interaction: double +6, single hits −5, slow −65, fast +60, valid +6. H8 double hits are only Full/BG/Rand=5/4/6 while FG remains 285; H8 interaction is double +52, hits +38, valid −59.</p>
+          <p>Paired valid-endpoint forward displacement differences (prediction minus A, metres; n common valid endpoints in parentheses):</p>
+          <div class="v722-table-wrap" role="region" aria-label="Forward displacement differences table" tabindex="0">
+            <table class="v722-table v722-table-wide">
+              <caption class="v722-sr-only">H6/H8 forward displacement differences (prediction minus A, metres; n in parentheses).</caption>
+              <thead><tr><th scope="col">Input</th><th scope="col">H6 slow (n)</th><th scope="col">H6 fast (n)</th><th scope="col">H8 slow (n)</th><th scope="col">H8 fast (n)</th></tr></thead>
+              <tbody><tr><th scope="row">Full</th><td>−0.1035 (1493)</td><td>−0.1590 (1500)</td><td>−0.1109 (1258)</td><td>−0.2676 (1433)</td></tr><tr><th scope="row">BG</th><td>−0.0928 (1487)</td><td>−0.1617 (1497)</td><td>−0.1113 (1240)</td><td>−0.2593 (1431)</td></tr><tr><th scope="row">FG</th><td>−0.0087 (1497)</td><td>−0.0293 (1500)</td><td>−0.0043 (1272)</td><td>−0.0101 (1442)</td></tr><tr><th scope="row">Rand</th><td>−0.0906 (1495)</td><td>−0.1658 (1499)</td><td>−0.1031 (1256)</td><td>−0.2488 (1433)</td></tr></tbody>
+            </table>
+          </div>
+          <p>Negative displacement differences for Full/BG/Rand align with the fast-hit collapse, suggesting shortened/undershooting rollouts. FG changes displacement little and keeps H8 close to A, so this brightness operation acts mainly through the much larger background region rather than small foreground changes.</p>
+          <p>H6 fast single-hit counts by seed (seeds 1–5):</p>
+          <div class="v722-table-wrap" role="region" aria-label="H6 fast per-seed hits table" tabindex="0">
+            <table class="v722-table v722-table-medium">
+              <caption class="v722-sr-only">H6 fast single-hit counts by seed (seeds 1–5).</caption>
+              <thead><tr><th scope="col">Input</th><th scope="col">H6 fast seeds 1–5</th></tr></thead>
+              <tbody><tr><th scope="row">A</th><td>228 / 245 / 245 / 254 / 206</td></tr><tr><th scope="row">Full</th><td>0 / 5 / 78 / 0 / 87</td></tr><tr><th scope="row">BG</th><td>0 / 24 / 78 / 0 / 113</td></tr><tr><th scope="row">FG</th><td>199 / 204 / 258 / 208 / 204</td></tr><tr><th scope="row">Rand</th><td>2 / 13 / 95 / 0 / 107</td></tr></tbody>
+            </table>
+          </div>
+          <p>H6 slow A=170/247/149/289/221 and Full=209/260/59/171/181 change in mixed directions. Full and BG fall below A on H6 fast balls in all five seeds.</p>
+        </div>
+      </details>
+    
+      </section>
+
+      <section id="boundaries-en" class="research-section" aria-labelledby="boundaries-title-en" tabindex="-1">
+        <div class="research-section-title">
+          <p class="research-kicker">BOUNDARIES · NEXT STEPS</p>
+          <h2 id="boundaries-title-en">Conclusion boundaries and next steps</h2>
+          <p>This round records public aggregate findings and the roadmap only; it does not train, merge or alter old thresholds or records.</p>
+        </div>
+        <div class="v722-boundary-grid">
+          <article class="v722-card">
+            <h3>What cannot be claimed</h3>
+            <ul class="v722-list"><li><strong>Arrangement is not shown to dominate the failure.</strong> <code>spatial_follow_up=false</code>; 0/5 seeds and 0/15 seed×permutation cells pass the four-way joint gate, and one-sided differences cannot select a follow-up branch.</li><li><strong>Auxiliary 1 is only a joint-mechanism clue.</strong> H6/H8 interactions are positive (110/111) with zero joint recovery, but N and N3 differ in the number and timing of interventions and are not a pure cumulative-effect estimate.</li><li><strong>Auxiliary 2 localizes a fixed brightness operation.</strong> Background/full-image brightening nearly destroys prediction while small foreground changes matter much less; area or loss magnitude does not assign causal weight to individual pixels.</li><li><strong>Not verified.</strong> Private archives, per-question predictions and out-of-distribution generalization were not supplied; this page uses public aggregate attachments only.</li></ul>
+          </article>
+          <article class="v722-card">
+            <h3>Next: V7.2.3</h3>
+            <p>The next step is V7.2.3 noisy-observation and clean-teacher visual representation alignment: compare A/B/C/D clean and noisy H4/H6 double hits, coverage, slow/fast hits and H0–H8 representations, pending Astra review and one Dot run on the RTX 5060.</p>
+            <p>This round records findings and the roadmap only; it does not train, merge or alter old thresholds or records.</p>
+            <div class="research-entry-links">
+              <a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/motion-v7-2-3.en.md">V7.2.3 protocol <span aria-hidden="true">↗</span></a>
+              <a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/genesis-memory-roadmap.en.md">Research roadmap <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </div>
+        <div class="research-actions v722-link-row">
+          <a class="research-primary" href="../v7-2-1/">Open the V7.2.1 interactive page <span aria-hidden="true">↗</span></a>
+          <a href="../../research/">Back to all research <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/motion-v7-2-2-findings.en.md">Source findings <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/ljm-233/project-genesis/blob/0eaaba41996dfb8cee36d3084d28fa5ed32af170/docs/motion-v7-2-2.en.md">V7.2.2 protocol <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/ljm-233/project-genesis/blob/c581de051b421d59fa80523d926574e7323b2114/docs/genesis-memory-roadmap.en.md">Roadmap <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/ljm-233/project-genesis/pull/53">PR #53 <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <footer class="v722-provenance" aria-labelledby="provenance-title-en">
+        <div class="research-section-title">
+          <p class="research-kicker">PROVENANCE · AGGREGATE METADATA</p>
+          <h2 id="provenance-title-en">Aggregate metadata and verification</h2>
+          <p>Data source: aggregate attachments from PR #53 frozen-diagnostic commit <code>0eaaba41996dfb8cee36d3084d28fa5ed32af170</code>. Raw attachments are not committed; this page recomputes aggregates only and did not read private archives, old exams, per-question predictions or weights, nor train, infer, rescore or start a new experiment.</p>
+        </div>
+        <dl class="v722-hash-list">
+          <div><dt>Frozen-diagnostic commit</dt><dd><code>0eaaba41996dfb8cee36d3084d28fa5ed32af170</code></dd></div>
+          <div><dt>summary(20261220-070313).json · SHA-256</dt><dd><code>2032db62d49cf47a5955c0f00b1fad096b504b15c9bbe2256a8423256dfd81d5</code></dd></div>
+          <div><dt>protocol(4).json · SHA-256</dt><dd><code>7b22a411f1cec97f37cdf143bfe8eefa308c0611f6520fcfa19e04a3893b4d01</code></dd></div>
+        </dl>
+        <details class="finding-method v722-details">
+          <summary>Execution and preflight verification</summary>
+          <div class="v722-details-body"><ul class="v722-preflight-list"><li>All 16 protocol <code>checks</code> are true: <code>reference_match</code>, <code>h1_match</code>, <code>h2_identity</code>, <code>fork_prefix</code>, <code>zero_perturbation</code>, <code>norm_and_invariants</code>, <code>random_key_isolation</code>, <code>non_mutating</code>, <code>brightness_recombination</code>, <code>spatial_region_conservation</code>, <code>histogram_interaction</code>, <code>rejection_and_stride</code>, <code>gate_boundaries</code>, <code>future_independent</code>, <code>tail_batch</code>, <code>mismatch_order</code>; <code>archive_reads=0</code>, <code>optimizer_updates=0</code>, <code>anchors_verified=true</code>, <code>clear_pairs_verified=5</code>.</li><li>Negative masks: 36,000 units, 0 zero-dose units, 20,017,044 negative cells and 19,963,793 moved cells (about 99.73% of negative cells moved). Weighted mean across the three permutation seeds <code>α=0.67478</code>, maximum <code>α=0.70665</code>; maximum norm absolute error about <code>1.9166e-8</code> and maximum relative error about <code>1.1428e-7</code>.</li><li>Compute: 21 paths per seed; five-seed totals <code>full_paths=40</code>, <code>h3_forks=65</code>, <code>paths=105</code>, <code>trajectories=3000</code>, <code>windows=63000</code>, <code>future_steps=387000</code>; total wall time <code>15.8408085</code> s; CUDA peak allocated <code>204,135,424</code> bytes (about 194.68 MiB), reserved <code>402,653,184</code> bytes (384.00 MiB); exit code 0.</li><li>Environment: RTX 5060 Laptop GPU, deterministic CUDA FP32, TF32/AMP off, six CPU threads, batch size 24, CUDA 13.2, PyTorch 2.15.0+cu132.</li></ul></div>
+        </details>
+        <div class="research-actions v722-meta-actions">
+          <a href="#research-en">Back to top <span aria-hidden="true">↑</span></a>
+          <a href="../../research/">Back to all research <span aria-hidden="true">↗</span></a>
+        </div>
+      </footer>
+    </section>
+    </main>
+<footer class="pg-footer"><div class="pg-shell"><div><strong lang="en">PROJECT GENESIS</strong><span>Open research · AGPL-3.0-only</span></div><nav class="pg-foot-nav" lang="zh-CN" aria-label="页脚"><a href="../../demo/sandbox/#sandbox-zh">实验台</a><a href="../../research/#finding-zh">实测结果</a><a href="../../docs/#reproduce-zh">复现实验</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">许可</a></nav><nav class="pg-foot-nav" lang="en" aria-label="Footer"><a href="../../demo/sandbox/#sandbox-en">Lab</a><a href="../../research/#finding-en">Findings</a><a href="../../docs/#reproduce-en">Reproduce</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">License</a></nav></div></footer>
+</body>
+</html>

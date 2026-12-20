@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<meta name="description" content="创世计划 Project Genesis：从受控小球画面学习预测，公开正式实验、冻结诊断与可复现协议。">
+<meta name="description" content="创世计划 Project Genesis：从受控小球画面学习预测，公开 V1–V7.2.2 正式实验、冻结诊断与可复现协议。">
 <title>创世计划 · Project Genesis | 视觉世界模型</title>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="创世计划 · Project Genesis | 视觉世界模型">
-<meta property="og:description" content="创世计划 Project Genesis：从受控小球画面学习预测，公开正式实验、冻结诊断与可复现协议。">
+<meta property="og:description" content="创世计划 Project Genesis：从受控小球画面学习预测，公开 V1–V7.2.2 正式实验、冻结诊断与可复现协议。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Project Genesis">
 <meta name="twitter:card" content="summary">
@@ -35,21 +35,21 @@
       <div class="home-actions"><a class="home-cta home-cta-primary" data-journey href="./research/#timeline-zh">查看实测结果 <span aria-hidden="true">→</span></a><a class="home-cta home-cta-secondary" data-journey href="./demo/sandbox/#sandbox-zh">打开物理实验台</a><a class="home-cta home-cta-secondary" data-journey href="./demo/#demo-zh">看双帧教学</a></div>
       <dl class="home-facts">
         <div><dt>当前研究范围</dt><dd>匀速小球 · 无外力 / 无碰撞</dd></div>
-        <div><dt>证据分层</dt><dd>V1–V4 正式实验 · V4.2 冻结诊断 · V5 设计快照</dd></div>
+        <div><dt>证据分层</dt><dd>V1–V7.2.2 公开记录 · 正式实验与冻结诊断分列 · V7.2.3 待复审</dd></div>
       </dl>
     </div>
     <figure class="home-evidence" aria-labelledby="evidence-zh">
-      <div class="home-evidence-head"><span class="kicker">PUBLIC EVIDENCE / V4.2</span><span class="home-tag">公开样例 · 冻结诊断</span></div>
-      <h2 id="evidence-zh">慢球第五步：99/500 → 453/500</h2>
-      <p class="home-evidence-lead">自主推演只有 99/500 命中；同时换入真实特征与真实历史状态后为 453/500。后者看到了额外观测，不是自主成绩。</p>
-      <ul class="home-bars" aria-label="V4.2 慢球第五步命中数，每条件 500 例">
-        <li class="is-autonomous"><span><code>PL</code> 自主推演</span><strong>99/500</strong><span class="home-track" aria-hidden="true"><i style="--w:19.8%"></i></span></li>
-        <li><span><code>EL</code> 只换当前特征</span><strong>200/500</strong><span class="home-track" aria-hidden="true"><i style="--w:40%"></i></span></li>
-        <li><span><code>PS</code> 只换循环状态</span><strong>70/500</strong><span class="home-track" aria-hidden="true"><i style="--w:14%"></i></span></li>
-        <li><span><code>ES</code> 同时替换两者</span><strong>453/500</strong><span class="home-track" aria-hidden="true"><i style="--w:90.6%"></i></span></li>
-        <li><span><code>Reset</code> 重置为最近两帧</span><strong>486/500</strong><span class="home-track" aria-hidden="true"><i style="--w:97.2%"></i></span></li>
+      <div class="home-evidence-head"><span class="kicker">PUBLIC EVIDENCE / V7.2.2</span><span class="home-tag">公开合成 · 冻结诊断</span></div>
+      <h2 id="evidence-zh">整图增亮后，H6 双对 816 → 63</h2>
+      <p class="home-evidence-lead">五种子合计 1,500 对。只把末帧整图抬亮 8/255，H6 双对从 816 掉到 63；只改球体附近约 0.11% 像素时仍有 771。</p>
+      <ul class="home-bars" aria-label="V7.2.2 H6 双对数，每条件 1,500 对">
+        <li class="is-autonomous"><span><code>A</code> 清晰基线</span><strong>816/1500</strong><span class="home-track" aria-hidden="true"><i style="--w:54.4%"></i></span></li>
+        <li><span><code>Full</code> 整图增亮</span><strong>63/1500</strong><span class="home-track" aria-hidden="true"><i style="--w:4.2%"></i></span></li>
+        <li><span><code>BG</code> 背景增亮</span><strong>102/1500</strong><span class="home-track" aria-hidden="true"><i style="--w:6.8%"></i></span></li>
+        <li><span><code>FG</code> 球体局部增亮</span><strong>771/1500</strong><span class="home-track" aria-hidden="true"><i style="--w:51.4%"></i></span></li>
+        <li><span><code>Rand</code> 末帧随机噪声</span><strong>85/1500</strong><span class="home-track" aria-hidden="true"><i style="--w:5.7%"></i></span></li>
       </ul>
-      <figcaption>数据来自研究页已公开的 V4.2 冻结诊断；不是正式考试，也不是新训练。 <a href="./research/#finding-zh" data-journey>查看完整说明与条件 →</a></figcaption>
+      <figcaption>V7.2.2 冻结诊断主判定 0/5；亮度对照只定位影响区域，不是新训练。 <a href="./research/v7-2-2/" data-journey>查看完整发现 →</a> <a href="./research/v7-2-1/" data-journey>V7.2.1 交互数据 →</a></figcaption>
     </figure>
   </header>
 
@@ -59,10 +59,10 @@
         <p class="kicker">EVIDENCE LAYERS</p>
         <h2 class="home-index-title">按证据层级继续读</h2>
       </div>
-      <p class="home-index-hint">从首屏的冻结诊断继续：先看正式记录，再看范围限定，最后查设计与复现。</p>
+      <p class="home-index-hint">从首屏的最新冻结诊断继续：先看正式记录，再看范围限定，最后查设计与复现。</p>
     </div>
     <ol class="home-index-list">
-      <li><a href="#results-zh"><span class="home-index-label">正式记录</span><span class="home-index-desc">第一步准确，不等于能连续推演</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
+      <li><a href="#results-zh"><span class="home-index-label">正式记录</span><span class="home-index-desc">从 V1 首步到 V7.2.2 冻结诊断</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
       <li><a href="#experiment-01-zh"><span class="home-index-label">当前研究范围</span><span class="home-index-desc">限定在无外力、无碰撞的匀速小球</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
       <li><a href="#reproduce-zh"><span class="home-index-label">设计与复现</span><span class="home-index-desc">站内文档、研究协议和历史归档</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
     </ol>
@@ -72,21 +72,21 @@
     <section class="home-section home-layer home-layer-primary anchor" id="results-zh" aria-labelledby="diag-zh">
       <div class="home-layer-head"><p class="kicker">FORMAL SCOPE</p><span class="home-tag">正式记录</span></div>
       <h2 class="anchor" id="diag-zh">单步准确，不等于能连续推演</h2>
-      <p>在 V1 的受控场景里，五个种子都通过了第一步；接下来不给真实画面，模型必须用自己的预测继续推演，误差随步数增长。后来实验把自主预测、额外观测干预和无效输出分别记录。</p>
+      <p>V1 的受控场景里，五个种子都通过第一步；之后不给真实画面，误差随自主推演增长。V6 至 V7.2.2 继续检查历史长度、遮挡、噪声与表征干预；最新 V7.2.2 主判定 0/5，V7.2.3 仅完成协议与实现。</p>
       <div class="home-stat-row" role="list" aria-label="V1 正式实验平均坐标误差">
         <div role="listitem"><strong>0.001 m</strong><span>第一步</span></div><div role="listitem"><strong>0.519 m</strong><span>第二步</span></div><div role="listitem"><strong>1.889 m</strong><span>第五步</span></div>
       </div>
-      <div class="home-layer-actions"><a href="./research/#finding-zh" data-journey>查看正式记录和公开样例诊断 <span aria-hidden="true">→</span></a></div>
+      <div class="home-layer-actions"><a href="./research/v7-2-2/" data-journey>查看 V7.2.2 完整发现 <span aria-hidden="true">→</span></a><a href="./research/#timeline-zh" data-journey>按版本查全部记录 <span aria-hidden="true">→</span></a></div>
     </section>
     <section class="home-section home-layer anchor" id="experiment-01-zh" aria-labelledby="scope-zh">
       <div class="home-layer-head"><p class="kicker">RESEARCH SCOPE</p><span class="home-tag">范围与限制</span></div>
       <h2 class="anchor" id="scope-zh">现在实际在研究什么？</h2>
-      <p>先只研究无外力、无碰撞的匀速小球。模型从灰度历史画面学习，不直接读取坐标和速度；冻结后再用读出器把预测特征转成可评分的球心。当前结果不能证明模型会处理重力、碰撞或规划。</p>
+      <p>研究受控二维小球：无外力、无碰撞，包含匀速、变速与转向。模型只看灰度历史，不直接读取坐标和速度；冻结后用读出器定位球心。V6 以后加入历史长度、遮挡、末帧噪声与表征干预；这些结果仍不能证明模型会处理真实重力、碰撞或规划。</p>
     </section>
     <section class="home-section home-layer anchor" id="reproduce-zh" aria-labelledby="source-zh">
       <div class="home-layer-head"><p class="kicker">OPEN NOTEBOOK</p><span class="home-tag">设计与复现</span></div>
       <h2 class="anchor" id="source-zh">设计、教材和复现</h2>
-      <p>在站内阅读研究协议和创世教材；旧坐标实验与 8×8 原型保存在文档归档中，不与当前视觉成绩混算。</p>
+      <p>在站内阅读研究协议和创世教材；V7.2.1 与 V7.2.2 另有独立结果页，旧坐标实验与 8×8 原型留在文档归档，不与当前视觉成绩混算。</p>
       <div class="home-layer-actions"><a href="./docs/#docs-zh" data-journey>打开站内文档 <span aria-hidden="true">→</span></a><a href="./docs/#archive-zh" data-journey>查看历史归档 <span aria-hidden="true">→</span></a></div>
     </section>
   </div>
@@ -97,7 +97,7 @@
       <h2>从证据进入实验或教学</h2>
     </div>
     <ul class="home-routes">
-      <li class="home-route home-route-primary"><p class="kicker">01 / 查验证据</p><h2><a data-journey href="./research/#timeline-zh">先看实测结果 <span aria-hidden="true">↗</span></a></h2><p>按版本区分正式实验、冻结诊断和设计快照；先看哪些结果通过了预注册门槛，再读诊断解释。</p></li>
+      <li class="home-route home-route-primary"><p class="kicker">01 / 查验证据</p><h2><a data-journey href="./research/#timeline-zh">先看实测结果 <span aria-hidden="true">↗</span></a></h2><p>按版本区分正式实验、冻结诊断和设计快照；先看 V7.2.2 与 V7.2.1，再回查 V1–V7.1.6。</p></li>
       <li class="home-route"><p class="kicker">02 / 动手实验</p><h2><a data-journey href="./demo/sandbox/#sandbox-zh">打开物理实验台 <span aria-hidden="true">↗</span></a></h2><p>自己设定初始条件、施力和墙面，再固定一组条件做对照。实验台按已知规则计算，不运行模型。</p></li>
       <li class="home-route"><p class="kicker">03 / 了解原理</p><h2><a class="anchor" id="lab-grid-zh" data-journey href="./demo/#demo-zh">看双帧教学演示 <span aria-hidden="true">↗</span></a></h2><p>跟着五个检查点，看小偏差怎样累积。这里的轨迹是教学示意，不是实验数据。</p></li>
     </ul>
@@ -112,21 +112,21 @@
       <div class="home-actions"><a class="home-cta home-cta-primary" data-journey href="./research/#timeline-en">View measured results <span aria-hidden="true">→</span></a><a class="home-cta home-cta-secondary" data-journey href="./demo/sandbox/#sandbox-en">Open the physics lab</a><a class="home-cta home-cta-secondary" data-journey href="./demo/#demo-en">Explore the two-frame tutorial</a></div>
       <dl class="home-facts">
         <div><dt>Current scope</dt><dd>Constant-velocity ball · no forces / no collisions</dd></div>
-        <div><dt>Evidence layers</dt><dd>V1–V4 formal runs · V4.2 frozen diagnosis · V5 design snapshot</dd></div>
+        <div><dt>Evidence layers</dt><dd>V1–V7.2.2 public record · formal runs and frozen diagnostics separated · V7.2.3 pending review</dd></div>
       </dl>
     </div>
     <figure class="home-evidence" aria-labelledby="evidence-en">
-      <div class="home-evidence-head"><span class="kicker">PUBLIC EVIDENCE / V4.2</span><span class="home-tag">Public clips · frozen diagnosis</span></div>
-      <h2 id="evidence-en">Slow ball, step five: 99/500 → 453/500</h2>
-      <p class="home-evidence-lead">Autonomous rollout hit 99/500; replacing both current features and recurrent state raised it to 453/500. The latter used extra observations and is not an autonomous result.</p>
-      <ul class="home-bars" aria-label="V4.2 slow-ball step-five hits out of 500 per condition">
-        <li class="is-autonomous"><span><code>PL</code> Autonomous rollout</span><strong>99/500</strong><span class="home-track" aria-hidden="true"><i style="--w:19.8%"></i></span></li>
-        <li><span><code>EL</code> Replace current features only</span><strong>200/500</strong><span class="home-track" aria-hidden="true"><i style="--w:40%"></i></span></li>
-        <li><span><code>PS</code> Replace recurrent state only</span><strong>70/500</strong><span class="home-track" aria-hidden="true"><i style="--w:14%"></i></span></li>
-        <li><span><code>ES</code> Replace both inputs</span><strong>453/500</strong><span class="home-track" aria-hidden="true"><i style="--w:90.6%"></i></span></li>
-        <li><span><code>Reset</code> Reset to the last two frames</span><strong>486/500</strong><span class="home-track" aria-hidden="true"><i style="--w:97.2%"></i></span></li>
+      <div class="home-evidence-head"><span class="kicker">PUBLIC EVIDENCE / V7.2.2</span><span class="home-tag">Public synthetic clips · frozen diagnosis</span></div>
+      <h2 id="evidence-en">Brighten the whole frame: H6 double pairs fall 816 → 63</h2>
+      <p class="home-evidence-lead">Across five seeds, 1,500 pairs per condition. Raising the whole last frame by 8/255 cuts H6 double pairs from 816 to 63; changing only the ball region (about 0.11% of pixels) leaves 771.</p>
+      <ul class="home-bars" aria-label="V7.2.2 H6 double-pair counts out of 1,500 per condition">
+        <li class="is-autonomous"><span><code>A</code> Clean baseline</span><strong>816/1500</strong><span class="home-track" aria-hidden="true"><i style="--w:54.4%"></i></span></li>
+        <li><span><code>Full</code> Brighten whole frame</span><strong>63/1500</strong><span class="home-track" aria-hidden="true"><i style="--w:4.2%"></i></span></li>
+        <li><span><code>BG</code> Brighten background</span><strong>102/1500</strong><span class="home-track" aria-hidden="true"><i style="--w:6.8%"></i></span></li>
+        <li><span><code>FG</code> Brighten ball region</span><strong>771/1500</strong><span class="home-track" aria-hidden="true"><i style="--w:51.4%"></i></span></li>
+        <li><span><code>Rand</code> Noise on last frame</span><strong>85/1500</strong><span class="home-track" aria-hidden="true"><i style="--w:5.7%"></i></span></li>
       </ul>
-      <figcaption>Data from the public V4.2 frozen diagnosis already on the research page; it is not a formal exam or new training. <a href="./research/#finding-en" data-journey>Read the full conditions →</a></figcaption>
+      <figcaption>The V7.2.2 frozen diagnostic missed its primary gate at 0/5; the brightness contrast localizes effects and is not new training. <a href="./research/v7-2-2/" data-journey>Read the full findings →</a> <a href="./research/v7-2-1/" data-journey>V7.2.1 interactive data →</a></figcaption>
     </figure>
   </header>
 
@@ -136,10 +136,10 @@
         <p class="kicker">EVIDENCE LAYERS</p>
         <h2 class="home-index-title">Continue by evidence layer</h2>
       </div>
-      <p class="home-index-hint">Continue from the frozen diagnosis above: formal record first, then scope and limits, then design and replication.</p>
+      <p class="home-index-hint">Continue from the latest frozen diagnosis above: formal record first, then scope and limits, then design and replication.</p>
     </div>
     <ol class="home-index-list">
-      <li><a href="#results-en"><span class="home-index-label">Formal record</span><span class="home-index-desc">An accurate first step does not guarantee a stable rollout</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
+      <li><a href="#results-en"><span class="home-index-label">Formal record</span><span class="home-index-desc">From V1 first steps to the V7.2.2 frozen diagnostic</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
       <li><a href="#experiment-01-en"><span class="home-index-label">Current research scope</span><span class="home-index-desc">Constant-velocity balls with no forces or collisions</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
       <li><a href="#reproduce-en"><span class="home-index-label">Design and replication</span><span class="home-index-desc">On-site documentation, research protocols and archive</span><span class="home-index-arrow" aria-hidden="true">↓</span></a></li>
     </ol>
@@ -149,21 +149,21 @@
     <section class="home-section home-layer home-layer-primary anchor" id="results-en" aria-labelledby="diag-en">
       <div class="home-layer-head"><p class="kicker">FORMAL SCOPE</p><span class="home-tag">Formal record</span></div>
       <h2 class="anchor" id="diag-en">An accurate first step does not guarantee a stable rollout</h2>
-      <p>All five seeds passed the first step in the controlled V1 setting. When the model had to roll forward on its own predictions without new true frames, error grew over time. Later experiments report autonomous predictions, extra-observation interventions, and invalid outputs separately.</p>
+      <p>All five seeds passed step one in the controlled V1 setting; open-loop error then grew over time. V6 through V7.2.2 examine history length, occlusion, noise and representation interventions; the latest V7.2.2 primary gate failed at 0/5, while V7.2.3 only has a protocol and implementation.</p>
       <div class="home-stat-row" role="list" aria-label="V1 formal mean coordinate error">
         <div role="listitem"><strong>0.001 m</strong><span>Step one</span></div><div role="listitem"><strong>0.519 m</strong><span>Step two</span></div><div role="listitem"><strong>1.889 m</strong><span>Step five</span></div>
       </div>
-      <div class="home-layer-actions"><a href="./research/#finding-en" data-journey>See formal results and public diagnostics <span aria-hidden="true">→</span></a></div>
+      <div class="home-layer-actions"><a href="./research/v7-2-2/" data-journey>Read the full V7.2.2 findings <span aria-hidden="true">→</span></a><a href="./research/#timeline-en" data-journey>Browse the full record by version <span aria-hidden="true">→</span></a></div>
     </section>
     <section class="home-section home-layer anchor" id="experiment-01-en" aria-labelledby="scope-en">
       <div class="home-layer-head"><p class="kicker">RESEARCH SCOPE</p><span class="home-tag">Scope and limits</span></div>
       <h2 class="anchor" id="scope-en">What are we testing now?</h2>
-      <p>We start with a ball moving at constant velocity, with no external forces or collisions. The model learns from grayscale frame history without direct access to coordinates or velocity. After training, a frozen-model readout maps predicted features to ball centers. Current results do not establish competence with gravity, collisions, or planning.</p>
+      <p>A controlled two-dimensional ball with no external forces or collisions, covering constant speed, speed changes and turns. The model sees grayscale history only, not coordinates or velocity; a frozen readout locates ball centers. V6 onward adds history length, occlusion, last-frame noise and representation interventions; these results still do not establish competence with real gravity, collisions or planning.</p>
     </section>
     <section class="home-section home-layer anchor" id="reproduce-en" aria-labelledby="source-en">
       <div class="home-layer-head"><p class="kicker">OPEN NOTEBOOK</p><span class="home-tag">Design and replication</span></div>
       <h2 class="anchor" id="source-en">Design, textbook and replication</h2>
-      <p>Read research protocols and the Genesis textbook on this site. The old coordinate experiment and 8×8 prototype are kept in the documentation archive and are not mixed with current visual results.</p>
+      <p>Read research protocols and the Genesis textbook on this site. V7.2.1 and V7.2.2 have standalone result pages; the old coordinate experiment and 8×8 prototype stay in the archive and are not mixed with current visual results.</p>
       <div class="home-layer-actions"><a href="./docs/#docs-en" data-journey>Browse on-site documentation <span aria-hidden="true">→</span></a><a href="./docs/#archive-en" data-journey>View the archive <span aria-hidden="true">→</span></a></div>
     </section>
   </div>
@@ -174,7 +174,7 @@
       <h2>From evidence to experiment or tutorial</h2>
     </div>
     <ul class="home-routes">
-      <li class="home-route home-route-primary"><p class="kicker">01 / Read the evidence</p><h2><a data-journey href="./research/#timeline-en">View measured results <span aria-hidden="true">↗</span></a></h2><p>Separate formal runs, frozen diagnostics, and design snapshots by version; see which results met preregistered gates before reading the diagnosis.</p></li>
+      <li class="home-route home-route-primary"><p class="kicker">01 / Read the evidence</p><h2><a data-journey href="./research/#timeline-en">View measured results <span aria-hidden="true">↗</span></a></h2><p>Separate formal runs, frozen diagnostics and design snapshots by version; start with V7.2.2 and V7.2.1, then trace V1–V7.1.6.</p></li>
       <li class="home-route"><p class="kicker">02 / Try an experiment</p><h2><a data-journey href="./demo/sandbox/#sandbox-en">Open the physics lab <span aria-hidden="true">↗</span></a></h2><p>Set initial conditions, forces and walls, then pin one setup for comparison. The lab uses known rules, not a learned model.</p></li>
       <li class="home-route"><p class="kicker">03 / Learn the idea</p><h2><a class="anchor" id="lab-grid-en" data-journey href="./demo/#demo-en">Explore the two-frame tutorial <span aria-hidden="true">↗</span></a></h2><p>Use five checkpoints to see how small errors can compound. The trajectories are illustrations, not experimental data.</p></li>
     </ul>

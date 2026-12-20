@@ -67,7 +67,9 @@ html{scroll-behavior:smooth}
   :root:not([data-motion="full"]):not(:has(body[data-motion="full"])) *::details-content{transition:none!important}
  }
 }
-.pg-header{position:sticky;top:0;z-index:30;background:var(--theme-surface);border-bottom:1px solid var(--pg-edge)}
+.pg-header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--theme-surface) 86%,transparent);border-bottom:1px solid color-mix(in srgb,var(--pg-edge) 80%,transparent);-webkit-backdrop-filter:saturate(1.2) blur(14px);backdrop-filter:saturate(1.2) blur(14px);transition:background-color var(--pg-motion-slow) var(--pg-motion-ease),border-color var(--pg-motion-slow) var(--pg-motion-ease),box-shadow var(--pg-motion-slow) var(--pg-motion-ease)}
+.pg-header.is-scrolled{background:color-mix(in srgb,var(--theme-surface) 94%,transparent);border-bottom-color:var(--pg-edge);box-shadow:0 .55rem 1.25rem -.95rem color-mix(in srgb,var(--theme-text) 35%,transparent)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.pg-header{background:var(--theme-surface)}}
 .pg-shell{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.1rem;width:min(72rem,calc(100% - 2rem));margin-inline:auto;min-height:3.7rem}
 .pg-header a{color:var(--pg-sub);font:650 .82rem/1.3 system-ui,sans-serif;text-decoration:none;overflow-wrap:normal}
 .pg-header a:hover,.pg-header a:focus-visible{color:var(--pg-accent)}.pg-header a:focus-visible{outline:var(--pg-focus-width) solid var(--pg-accent);outline-offset:2px}
