@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import {simulate} from './physics.mjs?v=wallrange1';
-import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperimentText,csvTimes,isUnderflow,PLOT_BOUNDS,dragMoved,svgToWorld,clampArenaPoint,roundDrag,velocityFromDrag,clampVelocityToPlot,arrowKeyDelta,pickPlotHandle,sceneSettingsDiff,motionDiff,formatNumber,formatDelta} from './scenario.mjs?v=lab6';
+import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperimentText,csvTimes,isUnderflow,PLOT_BOUNDS,dragMoved,svgToWorld,clampArenaPoint,roundDrag,velocityFromDrag,clampVelocityToPlot,arrowKeyDelta,pickPlotHandle,sceneSettingsDiff,motionDiff,formatNumber,formatDelta} from './scenario.mjs?v=lab7';
 
 const initial={...DEFAULTS,x:32,y:32,vx:-3,vy:0,ax:0,ay:0,duration:5,walls:false};
 const presets={
@@ -132,7 +132,7 @@ function arrange(p){
 function syncHandleRadii(p){
  const k=p.keys,rect=p.field.getBoundingClientRect();
  const unitPx=rect.width>0?rect.width/74:0;
- const hit=unitPx>0?Math.max(2.6,Math.min(8,20/unitPx)):3;
+ const hit=unitPx>0?Math.max(2.6,Math.min(8,22/unitPx)):3;
  k['ball-hit'].setAttribute('r',String(hit));
  k['vector-hit'].setAttribute('r',String(hit));
  k['ball-handle'].setAttribute('r',String(Math.max(screen(A.radius)+.75,1.8)));
@@ -308,7 +308,7 @@ function draw(p,t,flash=false) {
  const vectorActive=inside&&vector&&!invalid&&vectorOnPlot;
  setHandleState(p,'vector',vectorActive);
  p.handles={
-  ball:{active:ballActive,x:bx,y:by,r:Number(k['ball-hit'].getAttribute('r'))||2.8},
+  ball:{active:ballActive,x:bx,y:by,r:Number(k['ball-hit'].getAttribute('r'))||2.8,priority:.15},
   velocity:{active:vectorActive,x:tipX,y:tipY,r:Number(k['vector-hit'].getAttribute('r'))||2.8}
  };
  renderCompare(p,s,b);
@@ -513,6 +513,8 @@ function startDrag(p,event){
  time=0;preset=null;unfinished=null;
  drag.started=true;
  drag.startSvg=drag.startSvg??pointerSvg(p,event)??{x:0,y:0};
+ drag.startWorld=svgToWorld(drag.startSvg.x,drag.startSvg.y,scaleUnit);
+ drag.startA=drag.startA??{x:A.x,y:A.y};
  drag.startV=drag.startV??{vx:A.vx,vy:A.vy};
  drag.lastPersist=0;
  p.field.dataset.dragging=drag.kind;
@@ -527,7 +529,10 @@ function updateDrag(p,event){
   let patch,key;
   try{
    const world=svgToWorld(svg.x,svg.y,scaleUnit);
-   const clamped=clampArenaPoint(world.x,world.y,A);
+   // Preserve where the pointer grabbed the handle: move by pointer delta
+   // instead of snapping the ball center to the pointer.
+   const dx=world.x-drag.startWorld.x,dy=world.y-drag.startWorld.y;
+   const clamped=clampArenaPoint(drag.startA.x+dx,drag.startA.y+dy,A);
    const x=roundDrag(clamped.x),y=roundDrag(clamped.y);
    key='p:'+x+','+y;patch={x,y};
   }catch{return;}
@@ -581,7 +586,7 @@ function setupPlotInteraction(p){
   const ring=kind==='ball'?p.keys['ball-handle']:p.keys['vector-handle'];
   ring.focus({preventScroll:true});
   try{field.setPointerCapture(event.pointerId);}catch{}
-  drag={pointerId:event.pointerId,kind,p,startClient:{x:event.clientX,y:event.clientY},started:false,applied:false,lastKey:null,lastOk:false,lastPersist:0,startSvg:{x:pt.x,y:pt.y},startV:{vx:A.vx,vy:A.vy}};
+  drag={pointerId:event.pointerId,kind,p,startClient:{x:event.clientX,y:event.clientY},started:false,applied:false,lastKey:null,lastOk:false,lastPersist:0,startSvg:{x:pt.x,y:pt.y},startA:{x:A.x,y:A.y},startV:{vx:A.vx,vy:A.vy}};
  });
  field.addEventListener('pointermove',event=>{
   if(!drag||drag.p!==p||drag.pointerId!==event.pointerId)return;
