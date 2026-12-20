@@ -321,7 +321,9 @@ body{margin:0;background:var(--theme-page);color:var(--theme-text);font:1rem/1.5
  .lab-loading-retry{border-color:ButtonText;color:ButtonText}
  .lab-loading-skeleton > span{border-color:CanvasText;background:Canvas;opacity:1}
  .lab-modes a[aria-current]{border-color:Highlight}
+ .sandbox button.lab-primary{border-color:Highlight}
  .lab-plot{background:Canvas;border-color:CanvasText}
+ .lab-plot marker path{fill:CanvasText}
  .lab-plot .lab-field-bg{fill:Canvas}
  .lab-plot .lab-ball{fill:LinkText;stroke:CanvasText;stroke-width:.28;stroke-dasharray:none}
  .lab-plot .lab-ball-b{fill:Highlight;stroke:CanvasText;stroke-width:.3;stroke-dasharray:.5 .28}

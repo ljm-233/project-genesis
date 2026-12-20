@@ -378,7 +378,11 @@ def extract_docs_hub(root_node: Node) -> list[dict[str, str]]:
                 if item.tag != "li":
                     continue
                 heading = item.find("h3")
-                link = item.find("a")
+                link = (
+                    item.find("a", cls="doc-read-link")
+                    or item.find("a", cls="doc-card-link")
+                    or item.find("a")
+                )
                 href = normalize_hub_href(link.attrs.get("href", "")) if link else None
                 title = clean_heading_text(heading) or (
                     clean_heading_text(link) if link is not None else ""

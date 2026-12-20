@@ -6,7 +6,7 @@ a{color:var(--accent);text-underline-offset:.2em;overflow-wrap:anywhere}a:hover{
 .bar{position:sticky;z-index:2;top:0;background:var(--surface);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.2rem 1.4rem;padding:.35rem max(1rem,calc((100vw - 75rem)/2))}
 .bar a{text-decoration:none;display:inline-flex;min-height:2.65rem;align-items:center}.bar a:hover{text-decoration:underline}.bar nav{display:flex;flex-wrap:wrap;gap:0 1rem}.brand{color:var(--ink);font-size:.82rem;letter-spacing:.12em;font-weight:750}
 main{width:min(calc(100% - 2rem),75rem);margin:1.35rem auto 4rem;display:grid;grid-template-columns:minmax(12rem,15rem) minmax(0,1fr);gap:1.6rem;align-items:start}
-.contents{position:sticky;top:4.3rem;max-height:calc(100vh - 5.4rem);overflow:auto;border:1px solid var(--line);background:var(--surface);border-radius:1rem;padding:.75rem 1rem}
+.contents{position:sticky;top:4.3rem;max-height:calc(100dvh - var(--pg-header-height, 3.75rem) - 1.85rem);overflow:auto;border:1px solid var(--line);background:var(--surface);border-radius:1rem;padding:.75rem 1rem}
 .contents h2{font-size:1rem;margin:0 0 .45rem}.contents summary{font-weight:650;color:var(--ink);min-height:2.7rem;cursor:pointer;align-content:center}.contents ul{list-style:none;padding:0 0 0 .6rem;margin:0 0 .75rem}.contents a{display:flex;align-items:center;min-height:2.3rem;text-decoration:none}.contents a:hover{text-decoration:underline}
 .pane{min-width:0}.intro,.document{background:var(--surface);border:1px solid var(--line);border-radius:1.1rem;padding:clamp(1rem,4vw,3.25rem)}
 .document{margin-bottom:1.2rem}.document header{border-bottom:1px solid var(--line);padding-bottom:.7rem}.document h1,.intro h1{font-size:clamp(1.7rem,5vw,2.8rem);line-height:1.2;letter-spacing:-.02em;margin:.45rem 0}.crumb{color:var(--accent);font-size:.79rem;letter-spacing:.06em;font-weight:700}
@@ -21,9 +21,14 @@ main{width:min(calc(100% - 2rem),75rem);margin:1.35rem auto 4rem;display:grid;gr
 .in-page{background:var(--paper);border:1px solid var(--line);border-radius:.7rem;padding:.2rem .85rem;margin-top:1rem}
 .in-page summary{cursor:pointer;min-height:2.75rem;align-content:center;font-weight:650}
 .in-page ul{margin-top:0}
+.in-page a[aria-current]{color:var(--ink);font-weight:700;text-decoration:underline}
 body{background:var(--theme-page)}
 main{width:var(--doc-frame);grid-template-columns:var(--doc-rail) minmax(0,1fr);gap:var(--doc-gap);margin-top:1rem}
-.contents{top:4.6rem;background:none;border:0;border-inline-end:1px solid var(--doc-stroke);border-radius:0;padding:.35rem .95rem .5rem 0}
+.contents{top:calc(var(--pg-header-height, 3.75rem) + .85rem);background:none;border:0;border-inline-end:1px solid var(--doc-stroke);border-radius:0;padding:.35rem .95rem .5rem 0}
+@media(max-width:51rem){
+ main{grid-template-columns:minmax(0,1fr);gap:.7rem;margin-top:.6rem}
+ .contents{border:1px solid var(--doc-stroke);border-radius:var(--doc-round);padding:.18rem .72rem;background:var(--doc-card)}
+}
 .document,.intro{border-radius:var(--doc-round);padding:0 var(--doc-inset) 2rem}
 .intro{padding-top:1.5rem}
 .document header.doc-reader-title{padding-bottom:1.15rem}
@@ -80,7 +85,7 @@ main{width:var(--doc-frame);grid-template-columns:var(--doc-rail) minmax(0,1fr);
 @media(min-width:68rem){
  html:root{--doc-frame:min(88rem,calc(100% - 2rem))}
  main.has-page-toc{grid-template-columns:var(--doc-rail) minmax(0,1fr) 13rem}
- .page-toc{display:block;position:sticky;top:4.6rem;max-height:calc(100vh - 5.4rem);overflow:auto;padding:.35rem 0 .5rem .95rem;border-inline-start:1px solid var(--doc-stroke)}
+ .page-toc{display:block;position:sticky;top:calc(var(--pg-header-height, 3.75rem) + .85rem);max-height:calc(100dvh - var(--pg-header-height, 3.75rem) - 1.85rem);overflow:auto;padding:.35rem 0 .5rem .95rem;border-inline-start:1px solid var(--doc-stroke)}
  .page-toc[hidden]{display:none}
  .page-toc-title{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .45rem}
  .page-toc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.12rem}

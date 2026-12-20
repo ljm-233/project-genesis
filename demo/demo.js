@@ -87,6 +87,7 @@
   };
   const sections = [...document.querySelectorAll("[data-demo]")];
   let locale, step, comparison, progress;
+  let paused = false;
   let frame = null;
   let started = 0;
   let startingProgress = 0;
@@ -99,8 +100,10 @@
     locale = /-en$/.test(location.hash) ? "en" : "zh";
     step = /^[0-5]$/.test(params.get("step") || "") ? Number(params.get("step")) : 0;
     progress = step;
+    paused = false;
     comparison = params.get("compare") !== "0";
     document.documentElement.lang = locale === "en" ? "en" : "zh-CN";
+    document.documentElement.dataset.locale = locale;
   }
 
   function saveURL() {
@@ -115,15 +118,19 @@
   }
 
   function paint() {
-    const panel = current();
-    panel.render(step, comparison, frame !== null);
-    panel.draw(progress, comparison);
+    // Keep the inactive language panel synchronized so a later switch never
+    // exposes a stale step, comparison, or transport state.
+    for (const panel of controls) {
+      panel.render(step, comparison, frame !== null);
+      panel.draw(progress, comparison);
+    }
   }
 
   function seek(value) {
     stop(false);
     step = clamp(Math.round(value));
     progress = step;
+    paused = false;
     saveURL();
     paint();
   }
@@ -132,6 +139,7 @@
     if (frame === null) return;
     cancelAnimationFrame(frame);
     frame = null;
+    paused = true;
     progress = step;
     if (renderAfter) paint();
   }
@@ -142,7 +150,7 @@
     if (reached !== step) {
       step = reached;
       saveURL();
-      current().render(step, comparison, progress < 5);
+      for (const panel of controls) panel.render(step, comparison, progress < 5);
     }
     current().draw(progress, comparison);
     frame = progress === 5 ? null : requestAnimationFrame(tick);
@@ -152,6 +160,7 @@
   function play(replay) {
     if (replay || step === 5) seek(0);
     else if (frame !== null) { stop(); return; }
+    paused = false;
     startingProgress = progress;
     started = performance.now();
     frame = requestAnimationFrame(tick);
@@ -214,7 +223,7 @@
     }
 
     function render(i, compare, playing) {
-      const stateKey = playing ? "playing" : i === 5 ? "complete" : i === 0 ? "ready" : "paused";
+      const stateKey = playing ? "playing" : i === 5 ? "complete" : i === 0 && !paused ? "ready" : "paused";
       range.value = String(i);
       completion.hidden = i !== 5;
       range.setAttribute("aria-valuetext", words.step(i));

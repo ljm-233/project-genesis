@@ -82,21 +82,15 @@
   const isEnglish = () => {
     const lang = (root.getAttribute('lang') || '').toLowerCase();
     const readerLocale = root.dataset.readerLocale;
-    if (readerLocale === 'en' || readerLocale === 'zh') {
-      return lang ? lang.startsWith('en') : readerLocale === 'en';
-    }
+    if (readerLocale === 'en' || readerLocale === 'zh') return readerLocale === 'en';
     const locale = root.dataset.locale;
-    if (locale === 'en' || locale === 'zh') {
-      return lang ? lang.startsWith('en') : locale === 'en';
-    }
+    if (locale === 'en' || locale === 'zh') return locale === 'en';
     // A page-local script (such as the docs hub) may already have set lang.
     if (lang && initialLang && lang !== initialLang) return lang.startsWith('en');
     // Before site-flow (deferred) updates root lang/locale, derive the target
-    // language from the hash so early settings UI matches the final state.
+    // language from the decoded hash target so early settings UI matches.
     const hash = location.hash || '';
     if (hash) {
-      if (/-en$/.test(hash)) return true;
-      if (/-zh$/.test(hash)) return false;
       let id = hash.slice(1);
       try { id = decodeURIComponent(id); } catch {}
       const target = id ? document.getElementById(id) : null;
@@ -268,6 +262,25 @@
     else openPanel(trigger);
   }
 
+  function panelFocusables() {
+    if (!panel) return [];
+    const selector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+    const items = Array.from(panel.querySelectorAll(selector)).filter(el => !el.hidden && el.getClientRects().length);
+    const radioGroups = new Map();
+    for (const el of items) {
+      if (el instanceof HTMLInputElement && el.type === 'radio' && el.name) {
+        const group = radioGroups.get(el.name) || [];
+        group.push(el);
+        radioGroups.set(el.name, group);
+      }
+    }
+    return items.filter(el => {
+      if (!(el instanceof HTMLInputElement) || el.type !== 'radio' || !el.name) return true;
+      const group = radioGroups.get(el.name) || [];
+      return el.checked || (!group.some(radio => radio.checked) && group[0] === el);
+    });
+  }
+
   function sync() {
     applyState();
     const theme = effectiveTheme();
@@ -345,6 +358,24 @@
     });
 
     document.addEventListener('keydown', event => {
+      if (event.key === 'Tab' && panel && !panel.hidden) {
+        const items = panelFocusables();
+        if (items.length) {
+          const first = items[0];
+          const last = items[items.length - 1];
+          const active = document.activeElement;
+          const outside = !panel.contains(active);
+          if (event.shiftKey) {
+            if (outside || active === first) {
+              event.preventDefault();
+              last.focus();
+            }
+          } else if (outside || active === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      }
       if (event.key === 'Escape' && panel && !panel.hidden) {
         event.preventDefault();
         closePanel(true);
@@ -391,6 +422,9 @@
   new MutationObserver(sync).observe(root, {attributeFilter: ['lang', 'data-locale', 'data-reader-locale']});
 
   addEventListener('storage', event => {
+    try {
+      if (event.storageArea && event.storageArea !== localStorage) return;
+    } catch {}
     let changed = false;
     if (event.key === THEME_KEY || event.key === null) {
       themePref = validTheme(event.key === null ? read(THEME_KEY) : event.newValue);

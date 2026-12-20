@@ -209,6 +209,13 @@ body>a.skip:focus,body>a.demo-skip:focus,main a.research-skip:focus{z-index:40}
 @media(max-width:45rem){.pg-footer .pg-shell{display:flex;flex-wrap:wrap;gap:.85rem;padding:1rem 0}.pg-footer .pg-foot-nav{gap:.35rem .8rem}}
 
 /* Keep deep links visible even if translated/wrapped navigation grows. */
+/* Conservative sticky-header heights used before JS measures the real header
+   (and when JS is disabled) so wrapped mobile/tablet navigation never covers
+   the fragment target. The measured value is written inline by site-flow.js. */
+:root{--pg-header-height:61px}
+@media(max-width:57rem){:root{--pg-header-height:93px}}
+@media(max-width:45rem){:root{--pg-header-height:99px}}
+@media(max-width:28rem){:root{--pg-header-height:146px}}
 :root:has(.pg-header) [id]{scroll-margin-top:calc(var(--pg-header-height, 60px) + .7rem)}
 /* Native page anchors and language announcements are not interactive controls. */
 :root:has(.pg-header) main :is(h1,h2,h3)[tabindex="-1"]:focus,

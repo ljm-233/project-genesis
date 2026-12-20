@@ -2792,6 +2792,7 @@ requirement. Check stability across multiple runs on real devices.</p>
   const headerBottom=stickyBar?stickyBar.getBoundingClientRect().bottom:0;
   const top=window.scrollY+element.getBoundingClientRect().top-headerBottom-fragmentGap();
   window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+  scheduleSpy();
  };
  const fragmentAnchor=target=>{
   if(!target)return null;
@@ -2876,6 +2877,7 @@ requirement. Check stability across multiple runs on real devices.</p>
    link.href=target.pathname+target.search;
   }
   for(const link of index){if(doc&&link.hash==='#'+doc.id)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
+  scheduleSpy();
  };
  // Only real in-page link activation should refocus after a hash change.
  let linkFragment;
@@ -3051,6 +3053,7 @@ requirement. Check stability across multiple runs on real devices.</p>
  let tocDoc=null;
  let tocHeadings=[];
  let tocLinks=new Map();
+ let inPageLinks=new Map();
  let activeHeading='';
  let spyFrame=0;
  const spy=()=>{
@@ -3063,10 +3066,18 @@ requirement. Check stability across multiple runs on real devices.</p>
    if(heading.getBoundingClientRect().top<=line)current=heading;
    else break;
   }
+  const scroller=document.scrollingElement||docRoot;
+  if(window.scrollY>0&&window.innerHeight+window.scrollY>=scroller.scrollHeight-2){
+   current=tocHeadings[tocHeadings.length-1];
+  }
   const id=current.id;
   if(id===activeHeading)return;
   activeHeading=id;
   for(const [key,link] of tocLinks){
+   if(key===id)link.setAttribute('aria-current','location');
+   else link.removeAttribute('aria-current');
+  }
+  for(const [key,link] of inPageLinks){
    if(key===id)link.setAttribute('aria-current','location');
    else link.removeAttribute('aria-current');
   }
@@ -3080,8 +3091,16 @@ requirement. Check stability across multiple runs on real devices.</p>
   tocDoc=doc;
   activeHeading='';
   tocLinks=new Map();
+  inPageLinks=new Map();
   if(spyObserver)spyObserver.disconnect();
   tocHeadings=doc?[...doc.querySelectorAll('.reading h2, .reading h3')].filter(heading=>heading.id):[];
+  if(doc){
+   for(const link of doc.querySelectorAll('.in-page a[href^="#"]')){
+    let key=(link.getAttribute('href')||'').slice(1);
+    try{key=decodeURIComponent(key);}catch{}
+    if(key)inPageLinks.set(key,link);
+   }
+  }
   pageTocList.replaceChildren();
   for(const heading of tocHeadings){
    const item=document.createElement('li');
