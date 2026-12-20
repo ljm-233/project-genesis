@@ -1102,33 +1102,39 @@ class VisualContractV732(unittest.TestCase):
             with self.assertRaises(ValueError):
                 runner._read_lock(out / "missing.json", "0" * 64)
 
-    @unittest.skipUnless(torch.cuda.is_available(), "CUDA unavailable")
-    def test_cuda_small_discrete_coordinates_and_repeat(self):
-        env = fast.configure_fast("cuda", cpu_threads=1,
-                                  batch_size=core.BATCH)
-        self.assertEqual(env["device"], "cuda")
-        self.assertTrue(env["deterministic"] and not env["tf32"]
-                        and not env["amp"])
-        model = deepcopy(self.model).to("cuda").eval().requires_grad_(False)
-        probe = tuple(t.to("cuda") for t in self.probe)
-        enc = core.encode_frames(model, self.images, "cuda", core.BATCH)
-        first = core.evaluate_v732(
-            model, probe, self.base, enc, batch_size=core.BATCH)
-        second = core.evaluate_v732(
-            model, probe, self.base, enc, batch_size=core.BATCH)
-        runner._compare_eval_arrays(first, second, "cuda_repeat", True)
-        err = runner._compare_eval_arrays(
-            self.res, first, "cpu_cuda", False)
-        self.assertLessEqual(err, 1e-6)
-        self.assertTrue(first["checks"]["restore_equal_keep"])
-        self.assertEqual(first["checks"]["restore_max_abs"], 0.0)
-        for arm in core.ARMS:
-            self.assertTrue(torch.equal(
-                self.res["arrays"]["arms"][arm]["valid"],
-                first["arrays"]["arms"][arm]["valid"]))
-            self.assertTrue(torch.equal(
-                self.res["arrays"]["arms"][arm]["hits"],
-                first["arrays"]["arms"][arm]["hits"]))
+    # Collect one device-specific contract. CPU visual CI forbids skips.
+    if torch.cuda.is_available():
+        def test_cuda_small_discrete_coordinates_and_repeat(self):
+            env = fast.configure_fast("cuda", cpu_threads=1,
+                                      batch_size=core.BATCH)
+            self.assertEqual(env["device"], "cuda")
+            self.assertTrue(env["deterministic"] and not env["tf32"]
+                            and not env["amp"])
+            model = deepcopy(self.model).to("cuda").eval().requires_grad_(False)
+            probe = tuple(t.to("cuda") for t in self.probe)
+            enc = core.encode_frames(model, self.images, "cuda", core.BATCH)
+            first = core.evaluate_v732(
+                model, probe, self.base, enc, batch_size=core.BATCH)
+            second = core.evaluate_v732(
+                model, probe, self.base, enc, batch_size=core.BATCH)
+            runner._compare_eval_arrays(first, second, "cuda_repeat", True)
+            err = runner._compare_eval_arrays(
+                self.res, first, "cpu_cuda", False)
+            self.assertLessEqual(err, 1e-6)
+            self.assertTrue(first["checks"]["restore_equal_keep"])
+            self.assertEqual(first["checks"]["restore_max_abs"], 0.0)
+            for arm in core.ARMS:
+                self.assertTrue(torch.equal(
+                    self.res["arrays"]["arms"][arm]["valid"],
+                    first["arrays"]["arms"][arm]["valid"]))
+                self.assertTrue(torch.equal(
+                    self.res["arrays"]["arms"][arm]["hits"],
+                    first["arrays"]["arms"][arm]["hits"]))
+    else:
+        def test_cpu_rejects_cuda_request_without_fallback(self):
+            with patch.dict("os.environ", {"CUBLAS_WORKSPACE_CONFIG": ":4096:8"}):
+                with self.assertRaisesRegex(ValueError, "CUDA unavailable; no CPU fallback"):
+                    fast.configure_fast("cuda", cpu_threads=1, batch_size=core.BATCH)
 
     def test_verify_v730_v723_synthetic_chain_and_lock(self):
         with TemporaryDirectory() as td:
