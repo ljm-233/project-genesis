@@ -71,6 +71,6 @@ See [V7.1.6.2 protocol](motion-v7-1-6-2.en.md), [V7.1.6.2 findings](motion-v7-1-
 
 See [V7.2.0 findings](motion-v7-2-findings.en.md). Background correction B raised noisy H6 double hits from 5.67% to 40.13% (526 gained, 9 lost pairs), but only 1/5 seeds passed the full exploratory gate. Raw-channel hard clipping C/D reduced clean H8 double hits from 336/1,500 to 22/1,500; lower out-of-range magnitude did not mean more accurate prediction, so the hard-clipping route is paused. The post hoc perfect-denoising counterfactual passed only seed 4 (1/5); it does not change the original verdict and is not a theoretical upper bound for all denoising methods. Out-of-range raw values possibly carrying auxiliary motion information and some noise possibly accidentally compensating model rollout bias remain unverified hypotheses.
 
-## V7.2.1 · Latent representation consistency and autonomous drift (reserved)
+## V7.2.1 · Latent representation consistency and autonomous drift (implementation pending review)
 
-Reserve V7.2.1 for consistency among raw, learned and hidden latent representations and for the autonomous rollout drift mechanism. The concrete experimental protocol is to be designed by Astra later; no protocol or threshold is pre-written here.
+See [V7.2.1 protocol](motion-v7-2-1.en.md). The protocol splits V7.2.0 hard clipping into recurrent-update input (U) and residual-base (P) paths, adds clean N/G sign localization, A/U/P/C encoding residuals and true-future deviations, one-time H3 Q/J probes, and three independent noise perturbations plus a constant brightness control on native A. Implementation and public regression are complete, pending Astra review; no formal diagnostic, training or merge is started.
