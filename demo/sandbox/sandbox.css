@@ -224,7 +224,7 @@ body{margin:0;background:var(--theme-page);color:var(--theme-text);font:1rem/1.5
 .lab-plot .lab-trail{stroke:#b7a6ff;stroke-width:.46}
 .lab-plot .lab-future{stroke:#788bad;stroke-width:.29;stroke-dasharray:1 .7}
 .lab-plot .lab-baseline{stroke:#f4b96e;stroke-width:.34;stroke-dasharray:1.1 .55}
-.lab-plot .lab-vector{stroke:#e3d3ff;stroke-width:.32;stroke-dasharray:none}
+.lab-plot .lab-vector{stroke:#e3d3ff;stroke-width:.4;stroke-dasharray:none}
 .lab-plot .lab-ball{fill:#d5c8ff;stroke:#fff;stroke-width:.16}
 .lab-plot .lab-ball-b{fill:#f6bd78;stroke:#fbdebb}
 .lab-plot .lab-halo{stroke:#ac94ff;stroke-width:.34;opacity:.55}

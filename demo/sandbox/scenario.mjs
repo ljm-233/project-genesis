@@ -89,17 +89,18 @@ export function clampVelocity(vx,vy,max=MAX_DRAG_SPEED){
  const clamp=n=>Math.min(max,Math.max(-max,n));
  return {vx:clamp(vx),vy:clamp(vy)};
 }
-// Velocity arrows are drawn at 1 SVG user unit = 1 m/s; dragging moves the tip 1:1.
+// Dragging moves the velocity tip by the supplied delta; callers map pointer
+// movement to m/s using the arrow's display scale.
 export function velocityFromDrag(start,dx,dy,max=MAX_DRAG_SPEED){
  if(!start||!finite(start.vx,start.vy,dx,dy))throw new Error('velocity');
  return clampVelocity(start.vx+dx,start.vy+dy,max);
 }
 // Keep the velocity handle inside the plot while preserving its direction components.
-export function clampVelocityToPlot(vx,vy,ball,plot=PLOT_BOUNDS,max=MAX_DRAG_SPEED){
- if(!finite(vx,vy,max)||!(max>0)||!ball||!finite(ball.x,ball.y)||!plot||
+export function clampVelocityToPlot(vx,vy,ball,plot=PLOT_BOUNDS,max=MAX_DRAG_SPEED,scale=1){
+ if(!finite(vx,vy,max,scale)||!(max>0)||!(scale>0)||!ball||!finite(ball.x,ball.y)||!plot||
     !finite(plot.minX,plot.minY,plot.maxX,plot.maxY)||plot.maxX<plot.minX||plot.maxY<plot.minY)throw new Error('velocity');
- const loX=Math.max(-max,plot.minX-ball.x),hiX=Math.min(max,plot.maxX-ball.x);
- const loY=Math.max(-max,ball.y-plot.maxY),hiY=Math.min(max,ball.y-plot.minY);
+ const loX=Math.max(-max,(plot.minX-ball.x)/scale),hiX=Math.min(max,(plot.maxX-ball.x)/scale);
+ const loY=Math.max(-max,(ball.y-plot.maxY)/scale),hiY=Math.min(max,(ball.y-plot.minY)/scale);
  const clamp=(v,lo,hi)=>lo>hi?0:Math.min(hi,Math.max(lo,v));
  return {vx:clamp(vx,loX,hiX),vy:clamp(vy,loY,hiY)};
 }

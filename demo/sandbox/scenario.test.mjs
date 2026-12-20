@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {unpack,pack,checkScenario,decodeExperiment,decodeExperimentText,csvTimes,DRAG_THRESHOLD_PX,PLOT_BOUNDS,dragMoved,svgToWorld,clampArenaPoint,roundDrag,velocityFromDrag,clampVelocityToPlot,arrowKeyDelta,pickPlotHandle,sceneSettingsDiff,motionDiff,formatNumber,formatDelta} from './scenario.mjs';
+import {unpack,pack,checkScenario,decodeExperiment,decodeExperimentText,csvTimes,DRAG_THRESHOLD_PX,MAX_DRAG_SPEED,PLOT_BOUNDS,dragMoved,svgToWorld,clampArenaPoint,roundDrag,velocityFromDrag,clampVelocityToPlot,arrowKeyDelta,pickPlotHandle,sceneSettingsDiff,motionDiff,formatNumber,formatDelta} from './scenario.mjs';
 
 const original=unpack('32,32,-3,0,0,0,5,0');
 test('old URL restores a 64m field, no timed force and the old trajectory inputs',()=>{
@@ -95,6 +95,10 @@ test('velocity handle stays inside the plot bounds without changing direction si
  assert.ok(0+edge.vx<=PLOT_BOUNDS.maxX);
  assert.ok(64-edge.vy>=PLOT_BOUNDS.minY);
  assert.deepEqual(clampVelocityToPlot(1000,1000,{x:0,y:64},PLOT_BOUNDS,50),{vx:50,vy:50});
+ assert.deepEqual(clampVelocityToPlot(1000,1000,{x:48,y:22},PLOT_BOUNDS,1000,1.5),{vx:(PLOT_BOUNDS.maxX-48)/1.5,vy:(22-PLOT_BOUNDS.minY)/1.5});
+ assert.deepEqual(clampVelocityToPlot(2,-3,ball,PLOT_BOUNDS,MAX_DRAG_SPEED,1.5),{vx:2,vy:-3});
+ assert.throws(()=>clampVelocityToPlot(1,1,ball,PLOT_BOUNDS,1000,0));
+ assert.throws(()=>clampVelocityToPlot(1,1,ball,PLOT_BOUNDS,1000,NaN));
  assert.throws(()=>clampVelocityToPlot(NaN,0,ball));
  assert.throws(()=>clampVelocityToPlot(0,0,{x:0,y:NaN}));
 });

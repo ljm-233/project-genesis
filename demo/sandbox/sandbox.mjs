@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import {simulate} from './physics.mjs?v=wallrange1';
-import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperimentText,csvTimes,isUnderflow,PLOT_BOUNDS,dragMoved,svgToWorld,clampArenaPoint,roundDrag,velocityFromDrag,clampVelocityToPlot,arrowKeyDelta,pickPlotHandle,sceneSettingsDiff,motionDiff,formatNumber,formatDelta} from './scenario.mjs?v=lab8';
+import {DEFAULTS,FIELDS,checkScenario,pack,unpack,decodeExperimentText,csvTimes,isUnderflow,PLOT_BOUNDS,MAX_DRAG_SPEED,dragMoved,svgToWorld,clampArenaPoint,roundDrag,velocityFromDrag,clampVelocityToPlot,arrowKeyDelta,pickPlotHandle,sceneSettingsDiff,motionDiff,formatNumber,formatDelta} from './scenario.mjs?v=lab9';
 
 const initial={...DEFAULTS,x:32,y:32,vx:-3,vy:0,ax:0,ay:0,duration:5,walls:false};
+const VELOCITY_ARROW_SCALE=1.5;
 const presets={
  still:{...initial,vx:0},
  drift:initial,
@@ -277,7 +278,7 @@ function draw(p,t,flash=false) {
  k.trail.setAttribute('d',prefix.d+(endpoint?prefix.next+endpoint:''));
  const bx=screen(s.x),by=64-screen(s.y);
  const velocityFinite=Number.isFinite(s.vx)&&Number.isFinite(s.vy)&&Number.isFinite(bx)&&Number.isFinite(by);
- const tipX=velocityFinite?bx+s.vx:NaN,tipY=velocityFinite?by-s.vy:NaN;
+ const tipX=velocityFinite?bx+s.vx*VELOCITY_ARROW_SCALE:NaN,tipY=velocityFinite?by-s.vy*VELOCITY_ARROW_SCALE:NaN;
  const m=Math.hypot(s.vx,s.vy);
  const clampSvg=n=>Math.max(-1e6,Math.min(1e6,n));
  if(inside&&velocityFinite){
@@ -540,9 +541,9 @@ function updateDrag(p,event){
  }else{
   let patch,key;
   try{
-   const dx=svg.x-drag.startSvg.x,dy=drag.startSvg.y-svg.y;
+   const dx=(svg.x-drag.startSvg.x)/VELOCITY_ARROW_SCALE,dy=(drag.startSvg.y-svg.y)/VELOCITY_ARROW_SCALE;
    const raw=velocityFromDrag(drag.startV,dx,dy);
-   const limited=clampVelocityToPlot(raw.vx,raw.vy,ballSvgPoint(A));
+   const limited=clampVelocityToPlot(raw.vx,raw.vy,ballSvgPoint(A),PLOT_BOUNDS,MAX_DRAG_SPEED,VELOCITY_ARROW_SCALE);
    const vx=roundDrag(limited.vx),vy=roundDrag(limited.vy);
    key='v:'+vx+','+vy;patch={vx,vy};
   }catch{return;}
@@ -629,7 +630,7 @@ function setupHandleKeys(p){
      const c=clampArenaPoint(A.x+delta.dx,A.y+delta.dy,A);
      patch={x:roundDrag(c.x),y:roundDrag(c.y)};
     }else{
-     const limited=clampVelocityToPlot(A.vx+delta.dx,A.vy+delta.dy,ballSvgPoint(A));
+     const limited=clampVelocityToPlot(A.vx+delta.dx,A.vy+delta.dy,ballSvgPoint(A),PLOT_BOUNDS,MAX_DRAG_SPEED,VELOCITY_ARROW_SCALE);
      patch={vx:roundDrag(limited.vx),vy:roundDrag(limited.vy)};
     }
     const next=checkRun({...A,...patch});

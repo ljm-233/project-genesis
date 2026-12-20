@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#101521" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <script src="../../theme.js?v=1"></script><link rel="stylesheet" href="../../theme.css?v=1">
-<link rel="stylesheet" href="../../site-flow.css?v=site2"><link rel="stylesheet" href="sandbox.css?v=lab8">
+<link rel="stylesheet" href="../../site-flow.css?v=site2"><link rel="stylesheet" href="sandbox.css?v=lab9">
 <script src="../../site-flow.js?v=site2" defer></script><noscript><style>.lab-loading{display:none}</style></noscript></head><body>
 <a class="lab-skip lab-skip-zh" href="#editor-zh">跳到实验条件</a><a class="lab-skip lab-skip-en" href="#editor-en" lang="en">Skip to experiment settings</a>
 <header class="pg-header" data-route="sandbox"><div class="pg-shell"><a class="pg-logo" lang="en" href="../../"><span class="pg-mark" aria-hidden="true">G</span> PROJECT GENESIS</a><nav class="pg-nav" data-nav-lang="zh" lang="zh-CN" aria-label="站点导航"><a href="../../#main-zh">首页</a><a href="../#demo-zh">双帧教学</a><a data-scene-link href="../../demo/sandbox/#sandbox-zh" aria-current="page">实验台</a><a href="../../research/#research-zh">研究结果</a><a href="../../docs/#docs-zh">文档</a><a href="../../about/#about-zh">参与</a></nav><nav class="pg-nav" data-nav-lang="en" lang="en" aria-label="Site navigation"><a href="../../#main-en">Home</a><a href="../#demo-en">Tutorial</a><a data-scene-link href="../../demo/sandbox/#sandbox-en" aria-current="page">Lab</a><a href="../../research/#research-en">Findings</a><a href="../../docs/#docs-en">Docs</a><a href="../../about/#about-en">Contribute</a></nav><nav class="pg-tools" aria-label="Language / 语言"><button class="pg-theme-toggle" type="button" data-theme-toggle hidden></button><a data-lang-to="en" href="#sandbox-en" lang="en">EN</a><a data-lang-to="zh" href="#sandbox-zh" lang="zh-CN">中文</a><a class="pg-strong" href="https://github.com/ljm-233/project-genesis">GitHub ↗</a></nav></div></header>
@@ -45,7 +45,7 @@
    <defs>
     <pattern id="grid-zh" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M4 0H0V4" class="lab-gridline" fill="none"/></pattern>
     <clipPath id="field-zh"><rect data-field-clip width="64" height="64"/></clipPath>
-    <marker id="arrow-zh" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#e0caff"/></marker>
+    <marker id="arrow-zh" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="1.8" markerHeight="1.8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#e0caff"/></marker>
    </defs>
    <rect class="lab-field-bg" data-field-bg width="64" height="64"/><rect data-grid-cover width="64" height="64" fill="url(#grid-zh)"/>
    <path class="lab-axis" data-axes d="M0 32H64M32 64V0" opacity=".45"/>
@@ -68,7 +68,7 @@
    </g>
    <text class="lab-tick" x="0" y="68">0</text><text class="lab-tick" data-axis-x x="64" y="68" text-anchor="end">64 · x</text><text class="lab-tick" data-axis-y x="1" y="1" text-anchor="start">y</text>
   </svg>
-  <p class="lab-plot-note" id="plot-help-zh">点图重设起点；直接拖动 A 球或速度箭头端点微调，聚焦后也可用方向键（Shift 每次 5）。速度箭头按 1 个图面单位 = 1 m/s 绘制；隐藏箭头时可在实验条件中输入速度。<span data-offstage hidden> 球已离开画面，读数仍在更新。</span><span data-outside-a hidden> A 球已离开自己的场地，但仍在 A/B 的共享画面内。</span></p>
+  <p class="lab-plot-note" id="plot-help-zh">点图重设起点；直接拖动 A 球或速度箭头端点微调，聚焦后也可用方向键（Shift 每次 5）。速度箭头按 1.5 个图面单位 = 1 m/s 绘制；隐藏箭头时可在实验条件中输入速度。<span data-offstage hidden> 球已离开画面，读数仍在更新。</span><span data-outside-a hidden> A 球已离开自己的场地，但仍在 A/B 的共享画面内。</span></p>
   <div class="lab-legend"><span><i></i>当前 A</span><span data-legend-b hidden><i></i>已固定的 B</span><span>虚线：未来轨迹</span><span data-legend-walls-b hidden>B 的墙面</span></div>
 
   <div class="lab-time"><label for="timeline-zh">时间轴</label><span data-time aria-hidden="true">0.00 s</span><input id="timeline-zh" data-time-range type="range" min="0" max="5" step="0.01" value="0"></div>
@@ -142,7 +142,7 @@
    <defs>
     <pattern id="grid-en" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M4 0H0V4" class="lab-gridline" fill="none"/></pattern>
     <clipPath id="field-en"><rect data-field-clip width="64" height="64"/></clipPath>
-    <marker id="arrow-en" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#e0caff"/></marker>
+    <marker id="arrow-en" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="1.8" markerHeight="1.8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#e0caff"/></marker>
    </defs>
    <rect class="lab-field-bg" data-field-bg width="64" height="64"/><rect data-grid-cover width="64" height="64" fill="url(#grid-en)"/>
    <path class="lab-axis" data-axes d="M0 32H64M32 64V0" opacity=".45"/>
@@ -165,7 +165,7 @@
    </g>
    <text class="lab-tick" x="0" y="68">0</text><text class="lab-tick" data-axis-x x="64" y="68" text-anchor="end">64 · x</text><text class="lab-tick" data-axis-y x="1" y="1" text-anchor="start">y</text>
   </svg>
-  <p class="lab-plot-note" id="plot-help-en">Click the field to place the starting point; drag ball A or the velocity-arrow tip directly, or focus one and use the arrow keys (Shift moves 5). The velocity arrow uses 1 plot unit = 1 m/s; when it is hidden, enter velocity in settings.<span data-offstage hidden> The ball is outside the view; the readouts still update.</span><span data-outside-a hidden> Ball A is outside its arena but still within the shared view.</span></p>
+  <p class="lab-plot-note" id="plot-help-en">Click the field to place the starting point; drag ball A or the velocity-arrow tip directly, or focus one and use the arrow keys (Shift moves 5). The velocity arrow uses 1.5 plot units = 1 m/s; when it is hidden, enter velocity in settings.<span data-offstage hidden> The ball is outside the view; the readouts still update.</span><span data-outside-a hidden> Ball A is outside its arena but still within the shared view.</span></p>
   <div class="lab-legend"><span><i></i>Current A</span><span data-legend-b hidden><i></i>Pinned B</span><span>Dashed: full trajectory</span><span data-legend-walls-b hidden>Walls for B</span></div>
 
   <div class="lab-time"><label for="timeline-en">Timeline</label><span data-time aria-hidden="true">0.00 s</span><input id="timeline-en" data-time-range type="range" min="0" max="5" step="0.01" value="0"></div>
@@ -213,7 +213,7 @@
 </article>
 </main>
 <footer class="pg-footer"><div class="pg-shell"><div><strong lang="en">PROJECT GENESIS</strong><span>Open research · AGPL-3.0-only</span></div><nav class="pg-foot-nav" lang="zh-CN" aria-label="页脚"><a data-scene-link href="../../demo/sandbox/#sandbox-zh">实验台</a><a href="../../research/#finding-zh">实测结果</a><a href="../../docs/#reproduce-zh">复现实验</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">许可</a></nav><nav class="pg-foot-nav" lang="en" aria-label="Footer"><a data-scene-link href="../../demo/sandbox/#sandbox-en">Lab</a><a href="../../research/#finding-en">Findings</a><a href="../../docs/#reproduce-en">Reproduce</a><a href="https://github.com/ljm-233/project-genesis">GitHub</a><a href="https://github.com/ljm-233/project-genesis/blob/main/LICENSE">License</a></nav></div></footer>
-<script type="module" src="sandbox.mjs?v=lab8"></script>
+<script type="module" src="sandbox.mjs?v=lab9"></script>
 <script>
 (() => {
   const roots = [...document.querySelectorAll('[data-sandbox]')];
