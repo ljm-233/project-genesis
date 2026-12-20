@@ -45,6 +45,8 @@
    const lang=locale();
    root.dataset.locale=lang;
    root.lang=lang==='en'?'en':'zh-CN';
+   const title = document.body?.dataset[lang === 'en' ? 'titleEn' : 'titleZh'];
+   if (title && title !== document.title) document.title = title;
    syncHeight();
    for (const link of document.querySelectorAll('[data-lang-to]')) {
      const to=link.dataset.langTo;
