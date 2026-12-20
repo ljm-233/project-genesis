@@ -1,8 +1,8 @@
 # Genesis V7.1.6.4 · High-performance computing refactor
 
-[Roadmap](genesis-memory-roadmap.en.md) · [V7.1.6.3 protocol](motion-v7-1-6-3.en.md) · [V7.1.6.2 findings](motion-v7-1-6-2-findings.en.md) · [简体中文](motion-v7-1-6-4.md)
+[Roadmap](genesis-memory-roadmap.en.md) · [V7.1.6.4 findings](motion-v7-1-6-4-findings.en.md) · [V7.1.6.3 protocol](motion-v7-1-6-3.en.md) · [V7.1.6.2 findings](motion-v7-1-6-2-findings.en.md) · [简体中文](motion-v7-1-6-4.md)
 
-**Status: implementation and small public-sample correctness regression; pending Astra review.** Base `c0faa569cadcc3fe57fb838ce5b8237a20ef5596`, independent branch `experiment/motion-v7-1-6-4`. This branch only adds the high-performance execution path, small public regressions and documentation; it does not start a full performance experiment, change the old single-thread CPU reference, old protocols or failure records, or read private/sealed material.
+**Status: implementation, small public-sample correctness regression and review fixes complete; pending Astra re-review.** Base `c0faa569cadcc3fe57fb838ce5b8237a20ef5596`, independent branch `experiment/motion-v7-1-6-4`. This branch only adds the high-performance execution path, small public regressions and documentation; it does not start a full performance experiment, change the old single-thread CPU reference, old protocols or failure records, or read private/sealed material.
 
 ## Reference and fast path
 

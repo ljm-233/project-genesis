@@ -1,8 +1,8 @@
 # Genesis V7.1.6.4 · 高性能计算改造
 
-[研究路线](genesis-memory-roadmap.md) · [V7.1.6.3 协议](motion-v7-1-6-3.md) · [V7.1.6.2 发现](motion-v7-1-6-2-findings.md) · [English](motion-v7-1-6-4.en.md)
+[研究路线](genesis-memory-roadmap.md) · [V7.1.6.4 发现](motion-v7-1-6-4-findings.md) · [V7.1.6.3 协议](motion-v7-1-6-3.md) · [V7.1.6.2 发现](motion-v7-1-6-2-findings.md) · [English](motion-v7-1-6-4.en.md)
 
-**状态：实现与公开小样本正确性回归，等待 Astra 审查。** 基线 `c0faa569cadcc3fe57fb838ce5b8237a20ef5596`，独立分支 `experiment/motion-v7-1-6-4`。本分支只新增高性能执行路径、公开小样本回归与文档；不启动完整性能实验，不修改旧 CPU 单线程参考、旧协议或失败记录，不读取私有或封存材料。
+**状态：实现、公开小样本正确性回归与复审修复完成，等待 Astra 复审。** 基线 `c0faa569cadcc3fe57fb838ce5b8237a20ef5596`，独立分支 `experiment/motion-v7-1-6-4`。本分支只新增高性能执行路径、公开小样本回归与文档；不启动完整性能实验，不修改旧 CPU 单线程参考、旧协议或失败记录，不读取私有或封存材料。
 
 ## 旧参考与高性能路径
 

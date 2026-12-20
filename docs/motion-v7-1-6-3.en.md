@@ -1,6 +1,6 @@
 # Genesis V7.1.6.3 · Public performance benchmark on locked assets
 
-[Roadmap](genesis-memory-roadmap.en.md) · [V7.1.6.2 protocol](motion-v7-1-6-2.en.md) · [V7.1.6.2 findings](motion-v7-1-6-2-findings.en.md) · [V7.1.6.1 protocol](motion-v7-1-6-1.en.md) · [简体中文](motion-v7-1-6-3.md)
+[Roadmap](genesis-memory-roadmap.en.md) · [V7.1.6.3 findings](motion-v7-1-6-3-findings.en.md) · [V7.1.6.2 protocol](motion-v7-1-6-2.en.md) · [V7.1.6.2 findings](motion-v7-1-6-2-findings.en.md) · [V7.1.6.1 protocol](motion-v7-1-6-1.en.md) · [简体中文](motion-v7-1-6-3.md)
 
 **Status: implementation and execution protocol; pending Astra review.** Base `a3eed3862b04c04bf2f583c5e3b63371049b30b8`, independent branch `experiment/motion-v7-1-6-3`. The new entry reuses the verified public fixture, locked numeric rules and complete validation result; it does not recalibrate, change tolerances, start a full benchmark, or merge the PR.
 
