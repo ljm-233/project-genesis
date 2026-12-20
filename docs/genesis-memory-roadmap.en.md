@@ -31,9 +31,11 @@ F6 versus F2 is the sole primary comparison, using the V6 gates. F4 is descripti
 
 **[V7.1.0, delayed state selection](motion-v7-1-0.md).** Following the [V7.0–V7.0.4 findings](motion-v7-findings.md), keep two histories through one ambiguous frame and use the next observation to choose one state. Test frozen Clear models only.
 
-[V7.1.0 series findings](motion-v7-1-findings.md) · [V7.1.1 retrieval protocol](motion-v7-1-1.md)
+[V7.1.0 series findings](motion-v7-1-findings.md) · [V7.1.1 retrieval protocol](motion-v7-1-1.md) · [V7.1.1–V7.1.2 findings](motion-v7-1-1-findings.md)
 
-**V7.1.1–V7.1.2, retrieval of observations.** Borrow the record separation, selective recall and isolation principles of [dsh-whale-memory](https://github.com/ljm-233/dsh-whale-memory). Keep software, chat data and assistant stores separate. Compare the latest two frames alone, empty retrieval slots, the two most recent older visible frames, and content-based retrieval of up to two older frames. Preserve time gaps. Include a recurrent-only reference. Match data, targets, retrieval budgets where applicable and paired seeds. Report prediction gains alongside latency and storage. Prefer simple lookback if it works equally well.
+**V7.1.1–V7.1.2, retrieval of observations.** Borrow the record separation, selective recall and isolation principles of [dsh-whale-memory](https://github.com/ljm-233/dsh-whale-memory). Keep software, chat data and assistant stores separate. Compare the latest two frames alone, empty retrieval slots, the two most recent older visible frames, and content-based retrieval of up to two older frames. Preserve time gaps. Include a recurrent-only reference. Match data, targets, retrieval budgets where applicable and paired seeds. Report prediction gains alongside latency and storage. Prefer simple lookback if it works equally well. V7.1.2 completed both experiments with 5/5 seeds supporting each; see the [aggregate findings](motion-v7-1-1-findings.md).
+
+**[V7.1.3, memory necessity and object permanence (draft)](motion-v7-1-3.md).** Require paired trials whose recent observations are pixel-identical, early observations differ, and correct H1/H2 targets differ. A deterministic recent-only predictor can hit at most one of the pair; double hits test whether memory is necessary. Frozen V7 Clear models can serve as zero-update diagnostics only where the rendering stays in distribution; opaque occluders, reappearance targets and long occlusions need new training. Exclude coordinates, visit IDs, target frames and future frames from model inputs and retrieval ranking.
 
 ## Evidence boundaries
 
