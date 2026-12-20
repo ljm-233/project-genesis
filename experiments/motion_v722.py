@@ -59,6 +59,18 @@ ANCHORS = {
 }
 
 
+def tensor_sha256(tensor):
+    """Hash raw CPU tensor bytes without requiring NumPy."""
+    require(isinstance(tensor, torch.Tensor) and tensor.device.type == "cpu",
+            "CPU tensor required for digest")
+    raw = tensor.contiguous().view(torch.uint8).reshape(-1)
+    digest = hashlib.sha256()
+    step = 1 << 20
+    for start in range(0, raw.numel(), step):
+        digest.update(bytes(raw[start:start+step].tolist()))
+    return digest.hexdigest()
+
+
 def digest_keys(keys):
     """Recompute key digests from CPU int32 tables."""
     require(sorted(keys) == list(PERM_SEEDS), "key seed inventory")
@@ -68,7 +80,7 @@ def digest_keys(keys):
         require(isinstance(table, torch.Tensor) and table.dtype == torch.int32
                 and table.device.type == "cpu" and table.ndim == 3
                 and table.shape[1:] == (4, 1024), "bad key table")
-        digests[seed] = hashlib.sha256(table.contiguous().numpy().tobytes()).hexdigest()
+        digests[seed] = tensor_sha256(table)
     return digests
 
 
@@ -758,8 +770,7 @@ def evaluate(model, probe, case, prepared=None):
             motion_forward_diff=_brightness_motion_diff(case, arrays),
         ),
         key_digests=key_digests,
-        a_prediction_sha256=hashlib.sha256(
-            arrays["clear", "A"]["xy"].contiguous().numpy().tobytes()).hexdigest(),
+        a_prediction_sha256=tensor_sha256(arrays["clear", "A"]["xy"]),
         noise_stats=prep["base"]["stats"],
         compute=dict(
             full_paths=4+len(BRIGHTNESS_GROUPS),
