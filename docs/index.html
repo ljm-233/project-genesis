@@ -242,11 +242,12 @@ python -B -m experiments.motion_v42 self-test</code></pre>
     const input = filter.querySelector("input");
     const status = filter.querySelector(".search-status");
     const resultList = filter.querySelector(".search-results");
-    const records = Array.from(edition.querySelectorAll(".section[id], .ledger li, .library li, .proposal"), entry => {
-      const heading = entry.querySelector(entry.matches(".section") ? "h2" : "h3");
-      const primaryLink = entry.querySelector(".doc-read-link, .doc-card-link") || entry.querySelector("a");
+    const records = Array.from(edition.querySelectorAll(".section[id], .ledger li, .library li, .proposal, .entry-card"), entry => {
+      const isCard = entry.matches(".entry-card");
+      const heading = entry.querySelector(isCard ? "strong" : entry.matches(".section") ? "h2" : "h3");
+      const primaryLink = isCard ? entry : entry.querySelector(".doc-read-link, .doc-card-link") || entry.querySelector("a");
       const href = entry.matches(".section") ? "#" + entry.id : primaryLink?.getAttribute("href");
-      const body = entry.matches(".section")
+      const body = isCard ? "" : entry.matches(".section")
         ? (entry.querySelector(".section-heading > p:last-child")?.textContent || "")
         : entry.textContent;
       return {title: heading?.textContent.trim(), href, text: heading?.textContent + " " + body};
