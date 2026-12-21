@@ -4,22 +4,25 @@ import fs from "node:fs";
 import test from "node:test";
 import vm from "node:vm";
 
-const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const readPage = path => fs.readFileSync(new URL("../" + path, import.meta.url), "utf8");
+const home = readPage("index.html");
 const script = fs.readFileSync(new URL("../site-flow.js", import.meta.url), "utf8");
 const chineseTitle = "创世计划 · Project Genesis | 视觉世界模型";
 const englishTitle = "Project Genesis | Visual World Model";
 
-function start(hash) {
+function start(hash, html = home, anchors = ["main-zh", "main-en"]) {
   const [, bodyTag] = html.match(/(<body\b[^>]*>)/);
   const dataset = {};
   for (const [, locale, title] of bodyTag.matchAll(/data-title-(zh|en)="([^"]*)"/g)) {
     dataset[locale === "en" ? "titleEn" : "titleZh"] = title;
   }
   const targets = new Map();
-  for (const [, lang, id] of html.matchAll(/<article lang="([^"]+)" id="(main-(?:zh|en))"/g)) {
+  for (const id of anchors) {
+    assert.ok(html.includes('id="' + id + '"'), "missing fixture target " + id);
+    // Model the closest language-bearing ancestor of each known edition target.
+    const lang = id.endsWith("-en") ? "en" : "zh-CN";
     targets.set(id, {closest: () => ({getAttribute: () => lang})});
   }
-  assert.equal(targets.size, 2);
   const document = {
     title: html.match(/<title>([^<]+)<\/title>/)[1],
     readyState: "loading",
@@ -67,3 +70,22 @@ test("English deep link starts with its title and history restores both titles",
   page.navigate("#main-en", "pageshow");
   page.assert("en", englishTitle);
 });
+
+for (const {path, anchor, zh, en} of [
+  {path: "docs/index.html", anchor: "docs", zh: "创世计划 · 文档中心 | Project Genesis Docs", en: "Docs · Project Genesis"},
+  {path: "research/index.html", anchor: "timeline", zh: "创世计划 · 研究进展 | Project Genesis Research", en: "Research updates · Project Genesis"},
+  {path: "about/index.html", anchor: "about", zh: "参与创世计划 · Project Genesis", en: "Contribute · Project Genesis"},
+  {path: "demo/index.html", anchor: "demo", zh: "双帧实验介绍 · Project Genesis", en: "Two-frame tutorial · Project Genesis"},
+]) {
+  test(path + " preserves the default title and switches titles in both directions", () => {
+    const html = readPage(path);
+    const [zhId, enId] = [anchor + "-zh", anchor + "-en"];
+    start("", html, [zhId, enId]).assert("zh-CN", zh);
+    const page = start("#" + enId, html, [zhId, enId]);
+    page.assert("en", en);
+    page.navigate("#" + zhId);
+    page.assert("zh-CN", zh);
+    page.navigate("#" + enId);
+    page.assert("en", en);
+  });
+}
