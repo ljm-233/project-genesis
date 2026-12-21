@@ -75,11 +75,19 @@
     <section id="reproduce-zh" class="section reproduce" aria-labelledby="reproduce-title-zh">
       <div class="section-heading"><p class="minor">CHECK / V4.2</p><h2 id="reproduce-title-zh">复现公开合成自检</h2><p>这是对 V4.2 计算链路的复查，不是重算正式成绩，也不等于复现已经公布的聚合数字。</p></div>
       <p class="status-line"><span class="status-tag">公开自检</span><span class="status-tag">V4.2 计算链路</span><span class="status-tag">需本机 Python 与 PyTorch</span><span class="status-tag">不改正式成绩</span></p>
-      <p>在独立工作树检出下列协议链接锁定的提交，确认工作树干净；在已安装 PyTorch 的 Python 环境中运行。</p>
-      <div class="command-bar"><button type="button" class="copy-check" hidden data-ok="已复制" data-selected="已选中，请手动复制。" data-manual="请从下方手动选择并复制命令。">复制命令</button><span role="status" class="copy-status"></span></div><pre tabindex="0"><code>git rev-parse HEAD
-git status --short
-python -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v
-python -B -m experiments.motion_v42 self-test</code></pre>
+      <p>先按下方协议检出锁定提交，再进入独立工作树的根目录。用已安装 PyTorch 的 Python 环境整段粘贴（Bash 或 fish）；命令会先核对提交及工作树，专项测试失败时不会启动自检。</p>
+      <div class="command-bar"><button type="button" class="copy-check" hidden data-ok="已复制" data-selected="已选中，请手动复制。" data-manual="请从下方手动选择并复制命令。">复制命令</button><span role="status" class="copy-status"></span></div><pre tabindex="0"><code>sh -c '
+set -eu
+pin=76bad99252fee41c712211905fa5296afd9fb531
+head=$(git rev-parse --verify HEAD)
+prefix=$(git rev-parse --show-prefix)
+[ "$head" = "$pin" ] || { echo "Expected HEAD: $pin; found: $head" &gt;&amp;2; exit 1; }
+[ -z "$prefix" ] || { echo "Run from the Project Genesis worktree root." &gt;&amp;2; exit 1; }
+status=$(git status --porcelain --untracked-files=all)
+[ -z "$status" ] || { echo "Worktree is not clean." &gt;&amp;2; exit 1; }
+python -B -m unittest discover -s tests -p "test_shared_visual_v42.py" -v
+python -B -m experiments.motion_v42 self-test
+'</code></pre>
       <p>预期：</p>
       <dl class="check-facts">
         <div><dt>专项测试</dt><dd>6 项专项测试通过、无跳过</dd></div>
@@ -177,11 +185,19 @@ python -B -m experiments.motion_v42 self-test</code></pre>
     <section id="reproduce-en" class="section reproduce" aria-labelledby="reproduce-title-en">
       <div class="section-heading"><p class="minor">CHECK / V4.2</p><h2 id="reproduce-title-en">Reproduce the public synthetic check</h2><p>This checks the V4.2 computation path. It does not rescore the exam or reproduce the published aggregate.</p></div>
       <p class="status-line"><span class="status-tag">Public self-test</span><span class="status-tag">V4.2 computation path</span><span class="status-tag">Needs local Python and PyTorch</span><span class="status-tag">Does not rescore</span></p>
-      <p>Check out the commit pinned in the protocol in a separate worktree. Confirm the worktree is clean and run with Python in an environment with PyTorch.</p>
-      <div class="command-bar"><button type="button" class="copy-check" hidden data-ok="Copied" data-selected="Selected. Copy the text manually." data-manual="Select and copy the commands below.">Copy commands</button><span role="status" class="copy-status"></span></div><pre tabindex="0"><code>git rev-parse HEAD
-git status --short
-python -B -m unittest discover -s tests -p 'test_shared_visual_v42.py' -v
-python -B -m experiments.motion_v42 self-test</code></pre>
+      <p>Follow the protocol below to check out the pinned commit in a separate worktree, then enter its root directory. With a Python environment that has PyTorch, paste the whole block (Bash or fish). It verifies the commit and worktree first and skips the self-test if the unit tests fail.</p>
+      <div class="command-bar"><button type="button" class="copy-check" hidden data-ok="Copied" data-selected="Selected. Copy the text manually." data-manual="Select and copy the commands below.">Copy commands</button><span role="status" class="copy-status"></span></div><pre tabindex="0"><code>sh -c '
+set -eu
+pin=76bad99252fee41c712211905fa5296afd9fb531
+head=$(git rev-parse --verify HEAD)
+prefix=$(git rev-parse --show-prefix)
+[ "$head" = "$pin" ] || { echo "Expected HEAD: $pin; found: $head" &gt;&amp;2; exit 1; }
+[ -z "$prefix" ] || { echo "Run from the Project Genesis worktree root." &gt;&amp;2; exit 1; }
+status=$(git status --porcelain --untracked-files=all)
+[ -z "$status" ] || { echo "Worktree is not clean." &gt;&amp;2; exit 1; }
+python -B -m unittest discover -s tests -p "test_shared_visual_v42.py" -v
+python -B -m experiments.motion_v42 self-test
+'</code></pre>
       <p>Expect:</p>
       <dl class="check-facts">
         <div><dt>Targeted tests</dt><dd>6 targeted tests pass without skips</dd></div>
