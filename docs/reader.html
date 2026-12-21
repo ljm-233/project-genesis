@@ -2831,6 +2831,8 @@ requirement. Check stability across multiple runs on real devices.</p>
   void rail.offsetHeight;
   rail.removeAttribute('data-fragment-layout');
  };
+ const brand=document.querySelector('.pg-header .pg-logo');
+ const brandHome=brand?.getAttribute('href');
  const updateLocale=()=>{
   const preference=new URL(location.href).searchParams.get('lang');
   const next=preference==='en'||(preference!=='zh'&&/^#(?:start|vision|experiments)-en(?:$|--)/.test(location.hash));
@@ -2840,6 +2842,7 @@ requirement. Check stability across multiple runs on real devices.</p>
   if(root.dataset.readerLocale!==locale)root.dataset.readerLocale=locale;
   const lang=en?'en':'zh-CN';
   if(root.lang!==lang)root.lang=lang;
+  if(brandHome)brand.setAttribute('href',en?brandHome+'#main-en':brandHome);
   if(readerFilter)readerFilter.placeholder=en?'Search titles, sections and text':'搜索标题、章节与正文';
   if(pageTocTitle)pageTocTitle.textContent=en?'On this page':'本页目录';
   for(const nav of document.querySelectorAll('.doc-pager'))nav.setAttribute('aria-label',en?'Document navigation':'文档导航');

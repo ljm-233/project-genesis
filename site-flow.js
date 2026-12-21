@@ -8,6 +8,8 @@
  const route = document.querySelector('.pg-header')?.dataset.route;
  const routes = {home:'main',demo:'demo',research:'research',docs:'docs',about:'about',sandbox:'sandbox'};
  const header = document.querySelector('.pg-header');
+ const brand = header?.querySelector('.pg-logo');
+ const brandHome = brand?.getAttribute('href');
  function syncHeight() {
    if (!header) return;
    root.style.setProperty('--pg-header-height', Math.ceil(header.getBoundingClientRect().height)+'px');
@@ -45,6 +47,8 @@
    const lang=locale();
    root.dataset.locale=lang;
    root.lang=lang==='en'?'en':'zh-CN';
+   // Set the actual link so opening it in a new tab preserves English too.
+   if (brandHome) brand.setAttribute('href', lang === 'en' ? brandHome+'#main-en' : brandHome);
    const title = document.body?.dataset[lang === 'en' ? 'titleEn' : 'titleZh'];
    if (title && title !== document.title) document.title = title;
    syncHeight();
