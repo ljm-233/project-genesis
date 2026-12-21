@@ -105,11 +105,11 @@
     {
       "id": "hub-zh-entry-005",
       "title": "V7.2.1 与 V7.2.2 独立结果页",
-      "description": "最新结果 / RESULTS · 交互数据 · 双语发现 · V7.2.3 待复审",
+      "description": "最新结果 / RESULTS · 交互数据 · 双语发现 · V7.2.3 协议与实现",
       "url": "../research/#latest-zh",
       "locale": "zh",
       "kind": "entry",
-      "body": "最新结果 / RESULTSV7.2.1 与 V7.2.2 独立结果页交互数据 · 双语发现 · V7.2.3 待复审",
+      "body": "最新结果 / RESULTSV7.2.1 与 V7.2.2 独立结果页交互数据 · 双语发现 · V7.2.3 协议与实现",
       "source": "hub"
     },
     {
@@ -465,11 +465,11 @@
     {
       "id": "hub-en-entry-035",
       "title": "Standalone V7.2.1 and V7.2.2 pages",
-      "description": "LATEST RESULTS · Interactive data · bilingual findings · V7.2.3 pending review",
+      "description": "LATEST RESULTS · Interactive data · bilingual findings · V7.2.3 protocol and implementation",
       "url": "../research/#latest-en",
       "locale": "en",
       "kind": "entry",
-      "body": "LATEST RESULTSStandalone V7.2.1 and V7.2.2 pagesInteractive data · bilingual findings · V7.2.3 pending review",
+      "body": "LATEST RESULTSStandalone V7.2.1 and V7.2.2 pagesInteractive data · bilingual findings · V7.2.3 protocol and implementation",
       "source": "hub"
     },
     {
