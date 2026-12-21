@@ -23,12 +23,13 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 p, ul, ol, h1, h2, h3 { margin: 0; }
 code { font: .84em ui-monospace, SFMono-Regular, Consolas, monospace; white-space: nowrap; }
 .edition { width: min(calc(100% - 3rem), var(--width)); margin: auto; }
-.edition--en, .skip--en { display: none; }
+.edition--en { display: none; }
 body:has(.edition--en:target, .edition--en :target) .edition--zh,
 body:has(.edition--en:target, .edition--en :target) .skip--zh { display: none; }
 body:has(.edition--en:target, .edition--en :target) .edition--en { display: block; }
 body:has(.edition--en:target, .edition--en :target) .skip--en { display: inline; }
 .skip { position: fixed; inset: .75rem auto auto 1rem; z-index: 3; display: inline-flex; align-items: center; min-height: 2.75rem; padding: .6rem .8rem; border: 1px solid var(--theme-control-line); border-radius: .35rem; background: var(--panel); transform: translateY(-180%); }
+.skip--en { display: none; }
 .skip:focus { transform: none; }
 .masthead {
   display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .55rem 1.2rem;
