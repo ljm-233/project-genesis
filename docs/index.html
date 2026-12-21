@@ -297,7 +297,16 @@ python -B -m experiments.motion_v42 self-test</code></pre>
     let showAll = false;
     function applySearch() {
       const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-      const matches = terms.length ? records.filter(record => terms.every(term => record.text.toLocaleLowerCase().includes(term))) : [];
+      // The visible cards and reader entries can point to the same section.
+      // Deduplicate matching destinations before counting or limiting results.
+      const destinations = new Set();
+      const matches = terms.length ? records.filter(record => {
+        if (!terms.every(term => record.text.toLocaleLowerCase().includes(term))) return false;
+        const destination = new URL(record.href, document.baseURI).href;
+        if (destinations.has(destination)) return false;
+        destinations.add(destination);
+        return true;
+      }) : [];
       const displayed = showAll ? matches : matches.slice(0, limit);
       more.hidden = showAll || matches.length <= limit;
       resultList.replaceChildren(...displayed.map(record => {
