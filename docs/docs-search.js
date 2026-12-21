@@ -362,12 +362,12 @@
       return url.pathname + url.search + url.hash;
     }
 
-    function createResultItem(entry, terms, copy) {
+    function createResultItem(entry, href, terms, copy) {
       const item = document.createElement("li");
       item.className = "docs-search-result-item";
       const link = document.createElement("a");
       link.className = "docs-search-result";
-      link.href = resultHref(entry);
+      link.href = href;
       link.dataset.entryId = entry.id;
       link.dataset.locale = entry.locale;
       const top = document.createElement("span");
@@ -427,11 +427,27 @@
         if (titleOrder !== 0) return titleOrder;
         return left.entry.id.localeCompare(right.entry.id);
       });
-      const total = scored.length;
-      const shown = scored.slice(0, MAX_RESULTS);
+      // Some index entries describe the same page or section from different
+      // sources. Keep the best-ranked entry per destination before the limit.
+      const destinations = new Set();
+      const unique = [];
+      for (const { entry } of scored) {
+        const href = resultHref(entry);
+        let destination = href;
+        try {
+          destination = new URL(href, document.baseURI).href;
+        } catch {
+          // Preserve the existing link behavior if an index URL is malformed.
+        }
+        if (destinations.has(destination)) continue;
+        destinations.add(destination);
+        unique.push({ entry, href });
+      }
+      const total = unique.length;
+      const shown = unique.slice(0, MAX_RESULTS);
       const fragment = document.createDocumentFragment();
-      for (const { entry } of shown) {
-        fragment.append(createResultItem(entry, terms, copy));
+      for (const { entry, href } of shown) {
+        fragment.append(createResultItem(entry, href, terms, copy));
       }
       results.replaceChildren(fragment);
       if (!total) {
