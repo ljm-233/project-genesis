@@ -559,14 +559,20 @@
         clearTimeout(debounceTimer);
         debounceTimer = 0;
       }
+      // A previous query's results must not remain clickable or focusable
+      // while the new query is waiting for the debounce timer.
+      if (results.contains(document.activeElement)) {
+        input.focus({ preventScroll: true });
+      }
+      results.replaceChildren();
       const query = input.value.trim();
       if (!query) {
-        results.replaceChildren();
         if (indexPromise) setState("loading", copy.loadingIndex);
         else setState("idle", "");
         return;
       }
       if (indexEntries) {
+        setState("idle");
         dialog.setAttribute("aria-busy", "true");
         debounceTimer = window.setTimeout(() => {
           debounceTimer = 0;
@@ -643,13 +649,18 @@
         return;
       }
       if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-      const links = resultLinks();
-      if (!links.length) return;
       const target = event.target;
       const onInput = target === input;
       const onLink =
         target instanceof Element && Boolean(target.closest(".docs-search-result"));
       if (!onInput && !onLink) return;
+      // Like form submission, keyboard selection flushes the latest query.
+      if (onInput && debounceTimer && indexEntries) {
+        clearTimeout(debounceTimer);
+        debounceTimer = 0;
+        renderQuery();
+      }
+      if (!resultLinks().length) return;
       event.preventDefault();
       moveResultFocus(event.key === "ArrowDown" ? 1 : -1);
     });
