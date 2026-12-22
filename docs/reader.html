@@ -2834,8 +2834,16 @@ requirement. Check stability across multiple runs on real devices.</p>
  const brand=document.querySelector('.pg-header .pg-logo');
  const brandHome=brand?.getAttribute('href');
  const updateLocale=()=>{
-  const preference=new URL(location.href).searchParams.get('lang');
+  const url=new URL(location.href);
+  const preference=url.searchParams.get('lang');
   const next=preference==='en'||(preference!=='zh'&&/^#(?:start|vision|experiments)-en(?:$|--)/.test(location.hash));
+  // An English edition can be opened by a bare fragment. Pin that inferred
+  // language to this history entry so the next ordinary in-page link keeps it.
+  // Do not add history entries or override an explicit Chinese preference.
+  if(next&&preference!=='en'){
+   url.searchParams.set('lang','en');
+   try{history.replaceState(history.state,'',url.href);}catch{}
+  }
   en=next;
   const root=document.documentElement;
   const locale=en?'en':'zh';
