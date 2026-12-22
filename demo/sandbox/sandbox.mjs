@@ -247,9 +247,12 @@ function compareAnnouncement(p){
 function scheduleAnnounce(delay=350){
  if(announceTimer)clearTimeout(announceTimer);
  announceTimer=0;
+ // Invalid settings retain the last valid plot, not a current comparison.
+ if(invalid){active().keys['compare-live'].textContent='';return;}
  if(running||drag)return;
  announceTimer=setTimeout(()=>{
   announceTimer=0;
+  if(invalid){active().keys['compare-live'].textContent='';return;}
   if(running||drag)return;
   const p=active(),text=compareAnnouncement(p);
   if(text&&text!==p.keys['compare-live'].textContent)p.keys['compare-live'].textContent=text;
