@@ -72,3 +72,34 @@ test('default Chinese and invalid non-English locale are not rewritten',()=>{
   const a=start('#start');a.verify('zh-CN','','#start');a.go('#motion-v4-2');a.verify('zh-CN','','#motion-v4-2');
   a.go('?lang=other#contents');a.verify('zh-CN','?lang=other','#contents');assert.equal(a.replacements,0);
 });
+
+// Exercise the actual navigation event handlers, rather than calling
+// updateLocale manually after every simulated history traversal.
+test('popstate alone restores the reader across a locale query boundary',()=>{
+  const listeners={};
+  const location={search:'?lang=en',hash:'#start-en'};
+  let syncedSearch=location.search,linkFragment='#start-en';
+  const synced=[],aligned=[];
+  const sync=()=>{syncedSearch=location.search;synced.push(location.search+location.hash);};
+  const handlers=[...html.matchAll(/ addEventListener\('(popstate|hashchange)',\(\)=>\{[\s\S]*?\n \}\);/g)].map(m=>m[0]);
+  vm.runInNewContext(handlers.join('\n'),{
+    get syncedSearch(){return syncedSearch;},
+    get linkFragment(){return linkFragment;},set linkFragment(v){linkFragment=v;},
+    location,sync,alignFragment(){aligned.push(location.hash);},
+    addEventListener(type,fn){listeners[type]=fn;},
+  });
+  location.search='';location.hash='#contents';
+  listeners.popstate?.();
+  assert.deepEqual(synced,['#contents']);
+  assert.equal(linkFragment,undefined);
+  assert.deepEqual(aligned,[]);
+  location.search='?lang=en';location.hash='#start-en';
+  listeners.popstate?.();
+  assert.deepEqual(synced,['#contents','?lang=en#start-en']);
+  location.hash='#contents';linkFragment='#contents';
+  listeners.popstate?.(); // same query; leave the normal hash handler in charge
+  assert.equal(synced.length,2);
+  listeners.hashchange();
+  assert.deepEqual(synced,['#contents','?lang=en#start-en','?lang=en#contents']);
+  assert.deepEqual(aligned,['#contents']);
+});

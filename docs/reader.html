@@ -2856,8 +2856,10 @@ requirement. Check stability across multiple runs on real devices.</p>
   for(const nav of document.querySelectorAll('.doc-pager'))nav.setAttribute('aria-label',en?'Document navigation':'文档导航');
   if(readerFilter&&readerFilter.value.trim())runSearch();
  };
+ let syncedSearch;
  const sync=()=>{
   updateLocale();
+  syncedSearch=location.search;
   const doc=openDocument();
   renderPageToc(doc);
   if(!doc)setRailOpen(true);
@@ -2907,6 +2909,13 @@ requirement. Check stability across multiple runs on real devices.</p>
   if(!hash)return;
   if(hash!==location.hash)linkFragment=hash;
   else requestAnimationFrame(alignFragment);
+ });
+ // History traversal can cross a query boundary introduced by replaceState
+ // without dispatching hashchange. Restore the reader without refocusing.
+ addEventListener('popstate',()=>{
+  if(location.search===syncedSearch)return;
+  linkFragment=undefined;
+  sync();
  });
  addEventListener('hashchange',()=>{
   const fromLink=linkFragment===location.hash;
