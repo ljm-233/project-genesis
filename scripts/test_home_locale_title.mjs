@@ -89,3 +89,23 @@ for (const {path, anchor, zh, en} of [
     page.assert("en", en);
   });
 }
+
+for (const {path, deep, zh, en} of [
+  {path: "research/v7-2-1/index.html", deep: "v721-noise", zh: "V7.2.1 自主推演诊断 | Project Genesis Research", en: "V7.2.1 Free-rollout diagnostics | Project Genesis Research"},
+  {path: "research/v7-2-2/index.html", deep: "brightness", zh: "V7.2.2 负值排列诊断 | Project Genesis Research", en: "V7.2.2 Negative arrangement diagnostics | Project Genesis Research"},
+]) {
+  test(path + " switches title and restores it at deep section history entries", () => {
+    const html = readPage(path);
+    const anchors = ["research-zh", "research-en", deep+"-zh", deep+"-en"];
+    start("", html, anchors).assert("zh-CN", zh);
+    start("#research-en", html, anchors).assert("en", en);
+    const page = start("#" + deep + "-en", html, anchors);
+    page.assert("en", en);
+    page.navigate("#" + deep + "-zh", "popstate");
+    page.assert("zh-CN", zh);
+    page.navigate("#" + deep + "-en", "pageshow");
+    page.assert("en", en);
+    page.navigate("#research-zh");
+    page.assert("zh-CN", zh);
+  });
+}
