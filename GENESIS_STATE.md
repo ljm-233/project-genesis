@@ -8,8 +8,8 @@
 
 ## 当前结论
 
-- V7.4.0：已完成；正式判定 `unresolved`，`follow_up=false`。公开预检和合成锁链不是正式结果；协议见 [V7.4.0 协议](docs/motion-v7-4-0.md)，历史记录见 [genesis-memory-roadmap](docs/genesis-memory-roadmap.md)。
-- V7.4.1：仅处于设计阶段；尚未实现、训练或评分；共享实验基础设施方案在 V7.4.1 设计中单独决定。
+- V7.4.0：已完成；正式判定 `unresolved`、`follow_up=false`、`training_permission=false`；聚合 SHA-256 为 `4577b92e…`。见 [V7.4.0 发现](docs/motion-v7-4-0-findings.md)、[V7.4.0 协议](docs/motion-v7-4-0.md) 与 [genesis-memory-roadmap](docs/genesis-memory-roadmap.md)。
+- V7.4.1：协议实现、公开回归、双语文档、CPU/CUDA 零更新预检与合成锁链 smoke 已完成，等待 Astra 复审；未启动正式诊断、训练、评分或合并。见 [V7.4.1 协议](docs/motion-v7-4-1.md)；共享基础设施暂不抽取。
 - V7.3.x 及更早实验：源码、测试、协议和发现按历史版本冻结；只在任务需要时打开对应文件，不做原地去重或重写。
 
 ## 读取顺序

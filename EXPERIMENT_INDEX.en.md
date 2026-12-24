@@ -13,7 +13,7 @@ Quick locator only; detailed questions, thresholds and findings belong to each p
 | V7.0–V7.1 | [V7](docs/motion-v7.md), [V7.1.0](docs/motion-v7-1-0.md), [V7.1.6.4](docs/motion-v7-1-6-4.md), [V7.1 findings](docs/motion-v7-1-findings.md) | Occlusion, memory, numeric stability and performance |
 | V7.2 | [V7.2](docs/motion-v7-2.md), [V7.2.3](docs/motion-v7-2-3.en.md), [V7.2.4](docs/motion-v7-2-4.en.md), [V7.2 findings](docs/motion-v7-2-findings.en.md) | Representation, noise and localization diagnostics |
 | V7.3 | [V7.3.0](docs/motion-v7-3-0.en.md), [V7.3.1](docs/motion-v7-3-1.en.md), [V7.3.2](docs/motion-v7-3-2.en.md), [V7.3.3](docs/motion-v7-3-3.en.md) | Historical diagnostics and findings; frozen |
-| V7.4.0 | [V7.4.0 protocol](docs/motion-v7-4-0.en.md) | Completed; formal verdict `unresolved`, `follow_up=false`; see current state |
-| V7.4.1 | Design stage | Not implemented; shared infrastructure deferred to its design |
+| V7.4.0 | [V7.4.0 protocol](docs/motion-v7-4-0.en.md), [V7.4.0 findings](docs/motion-v7-4-0-findings.en.md) | Completed; formal verdict `unresolved`, `follow_up=false`; aggregate `4577b92e…` |
+| V7.4.1 | [V7.4.1 protocol](docs/motion-v7-4-1.en.md) | Implementation and public regression complete, awaiting Astra review; no formal run/merge |
 
 The full version log and historical verdicts are in [genesis-memory-roadmap](docs/genesis-memory-roadmap.en.md). Open only the protocol, findings and directly relevant source for the task.

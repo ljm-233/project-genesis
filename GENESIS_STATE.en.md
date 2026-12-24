@@ -8,8 +8,8 @@ Last updated: 2026-12-24. This page holds current state only; historical details
 
 ## Current verdicts
 
-- V7.4.0: completed; formal verdict `unresolved`, `follow_up=false`. Public preflight and synthetic lock checks are not formal results; see the [V7.4.0 protocol](docs/motion-v7-4-0.en.md) and [memory roadmap](docs/genesis-memory-roadmap.en.md).
-- V7.4.1: design stage only; no implementation, training or scoring yet. Shared experiment infrastructure will be decided separately in the V7.4.1 design.
+- V7.4.0: completed; formal verdict `unresolved`, `follow_up=false`, `training_permission=false`; aggregate SHA-256 `4577b92e…`. See [V7.4.0 findings](docs/motion-v7-4-0-findings.en.md), [V7.4.0 protocol](docs/motion-v7-4-0.en.md) and [memory roadmap](docs/genesis-memory-roadmap.en.md).
+- V7.4.1: protocol implementation, public regression, bilingual docs, CPU/CUDA zero-update preflight and synthetic chain smoke are complete and awaiting Astra review; no formal diagnostic, training, scoring or merge has run. See [V7.4.1 protocol](docs/motion-v7-4-1.en.md); shared infrastructure is deferred.
 - V7.3.x and earlier: source, tests, protocols and findings are frozen historical versions; open only the files a task actually needs, without in-place deduplication or rewrites.
 
 ## Reading order

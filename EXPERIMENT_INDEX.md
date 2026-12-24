@@ -13,7 +13,7 @@
 | V7.0–V7.1 | [V7](docs/motion-v7.md)、[V7.1.0](docs/motion-v7-1-0.md)、[V7.1.6.4](docs/motion-v7-1-6-4.md)、[V7.1 findings](docs/motion-v7-1-findings.md) | 遮挡、记忆、数值稳定和性能；中间版本见路线图 |
 | V7.2 | [V7.2](docs/motion-v7-2.md)、[V7.2.3](docs/motion-v7-2-3.md)、[V7.2.4](docs/motion-v7-2-4.md)、[V7.2 findings](docs/motion-v7-2-findings.md) | 表示、噪声和定位诊断；发现已归档 |
 | V7.3 | [V7.3.0](docs/motion-v7-3-0.md)、[V7.3.1](docs/motion-v7-3-1.md)、[V7.3.2](docs/motion-v7-3-2.md)、[V7.3.3](docs/motion-v7-3-3.md) | 历史诊断与发现；V7.3.3 findings 已归档，保持冻结 |
-| V7.4.0 | [V7.4.0 协议](docs/motion-v7-4-0.md) | 已完成；正式判定 `unresolved`，`follow_up=false`；状态见当前状态页 |
-| V7.4.1 | 设计阶段 | 尚未实现；共享基础设施待 V7.4.1 设计决定 |
+| V7.4.0 | [V7.4.0 协议](docs/motion-v7-4-0.md)、[V7.4.0 发现](docs/motion-v7-4-0-findings.md) | 已完成；正式判定 `unresolved`，`follow_up=false`；聚合 `4577b92e…` |
+| V7.4.1 | [V7.4.1 协议](docs/motion-v7-4-1.md) | 实现与公开回归完成，等待 Astra 复审；未正式诊断/训练/合并 |
 
 完整版本流水与历史判定见 [genesis-memory-roadmap](docs/genesis-memory-roadmap.md)。需要某个版本时只打开其协议、findings 和直接相关源码；不要为找入口而全仓扫描。
