@@ -2,7 +2,7 @@
 
 [研究路线](genesis-memory-roadmap.md) · [V7.4.0 发现](motion-v7-4-0-findings.md) · [V7.4.0 协议](motion-v7-4-0.md) · [English](motion-v7-4-1.en.md)
 
-**状态：协议实现、公开回归、双语文档、CPU/CUDA 零更新预检与合成锁链 smoke 已完成，等待 Astra 复审；未启动正式诊断、训练、评分或合并。** 本轮是冻结机制诊断，唯一主问题：在 B 的清晰自主推演中，生成 H8 之前，H8 定位失败的那些题是否仍能用固定低容量探针从当时的隐藏状态读出正确的八类速度向量？新探针是有监督拟合的岭回归，只用于诊断，不回灌模型；V7.4.0 判决保持 `unresolved`、`follow_up=false`。实现基于 PR #65 导航提交 `28d02e3b590b90f2b7beddabc1e9bc0691ed2ec0`，保留 PR #64 的 V7.4.0 源码、测试、权重锁链与全部历史。
+**原提交状态（R1 见下文）：协议实现、公开回归、双语文档、CPU/CUDA 零更新预检与合成锁链 smoke 已完成，等待 Astra 复审；未启动正式诊断、训练、评分或合并。** 本轮是冻结机制诊断，唯一主问题：在 B 的清晰自主推演中，生成 H8 之前，H8 定位失败的那些题是否仍能用固定低容量探针从当时的隐藏状态读出正确的八类速度向量？新探针是有监督拟合的岭回归，只用于诊断，不回灌模型；V7.4.0 判决保持 `unresolved`、`follow_up=false`。实现基于 PR #65 导航提交 `28d02e3b590b90f2b7beddabc1e9bc0691ed2ec0`，保留 PR #64 的 V7.4.0 源码、测试、权重锁链与全部历史。
 
 ## 1　基线、版本与边界
 
@@ -54,6 +54,16 @@
 - `P=0.8L1+0.05(L2+L3+L4+L5)`，`T=0.01(L6+L7+L8)`；`p=∇P`、`f=∇T_FULL`、`c=∇T_CUT`、`b=f−c`。两图预测、损失、p 逐值相同；CUT 后段不能沿观察编码器传回，但共享 transition/predict_delta 仍有直接梯度。保留结构性 None，仅按同序参数向量零处理；用 `autograd.grad`，禁止 optimizer、backward 写入、裁剪、EMA；前后权重摘要相同且 `.grad` 始终为空。
 - 报告全部参数及 `learned_image`、`transition`、`predict_delta` 三组的 p 与 f/c/b 范数、比值、点积、余弦、`−〈p,g〉/‖p‖²` 与缺失数；CPU float64 汇总；零范数不填余弦，零分母不填比值；16 批等权中位数、负点积批数、逐批标量，并核对每组点积/缺失可加性。负点积只描述一阶方向，不倒推 AdamW 实际更新。
 
+## R1　校准收尾中断后的唯一恢复
+
+原提交 `04df7c60d281a3b4876bad5709e4beb4913d6c98` 已完成锁定。校准写完探针后，CUDA 计时缺少结束事件，未生成校准回执。原协议摘要为 `7b592fa982785c36dd76b3edf501fae594897eeec796bed42688cdc1c955beff`。保留旧目录、两把锁和原日志。先前墙时 12.75 秒仅计入失败尝试，CUDA 耗时与峰值留空。
+
+修复须是该提交的单个直接子提交。公开预检用两对 CUDA 事件覆盖小批量校准和诊断，要求 `cuda.timer_smoke_s` 两项均为有限非负秒数。事件间隔可包含主机等待，不表示 GPU 忙时。历史 16 项测试另加计时和恢复两项。原实机验收记录不能代替修复后的 CUDA 验收。
+
+放行后，`--old-root` 与 `--old-pin` 仍指 V7.4.0 资产与聚合摘要。`--recover-from` 指中断的 V7.4.1 目录。新输出只能为原目录同级追加 `.r1` 的全新目录。先核验旧协议、环境、源码、两把锁、无后续回执和 20 个探针文件。旧探针的摘要是事后快照。新协议绑定这份快照和原协议摘要，不能用它证明故障前的文件完整性。
+
+新目录内仅允许同参数独立重建一次 CAL，禁止复用未封存探针。按模型、时间和来源比对 600 个槽位的结构与参数摘要。全部一致才写入校准回执，诊断领锁前及最终核验再次检查。后续阶段使用新目录的首次摘要。缺件、已执行、任何差异或失败都保留现场并停止。禁止删锁、补造旧回执、调门槛、训练或重复诊断。
+
 ## 5　实现、阶段链与验证
 
 新增文件：`experiments/motion_v741.py`、`experiments/motion_v741_run.py`、`tests/test_shared_visual_v741.py`、双语 `docs/motion-v7-4-1.md/.en.md`、双语 `docs/motion-v7-4-0-findings.md/.en.md`；同步状态、索引、研究决策和路线图双语条目。旧源码、协议、测试、CI、凭据与旧产物保持不动。
@@ -63,7 +73,7 @@
 ```sh
 PYTHONPATH=. python -B -m experiments.motion_v741_run self-test
 PYTHONPATH=. python -B -m experiments.motion_v741_run preflight --device cuda
-PYTHONPATH=. python -B -m experiments.motion_v741_run lock --old-root <old-root> --old-pin <aggregate-sha> --out <new-out> --device cuda
+PYTHONPATH=. python -B -m experiments.motion_v741_run lock --old-root <old-root> --old-pin <aggregate-sha> --recover-from <failed-v741> --out <new-out> --device cuda
 PYTHONPATH=. python -B -m experiments.motion_v741_run calibrate --old-root <old-root> --out <new-out> --pin <protocol-pin> --device cuda
 PYTHONPATH=. python -B -m experiments.motion_v741_run diagnose --old-root <old-root> --out <new-out> --pin <protocol-pin> --calibration-pin <calibration-pin> --device cuda
 PYTHONPATH=. python -B -m experiments.motion_v741_run verify --out <new-out> --pin <protocol-pin> --calibration-pin <calibration-pin> --manifest-pin <manifest-pin>
@@ -76,7 +86,7 @@ PYTHONPATH=. python -B -m experiments.motion_v741_run verify --out <new-out> --p
 - `diagnose`：核对旧资产、校准 pin/完整探针清单与全部参数，领取唯一锁后只运行一次公开 EVAL；保存 F/R/Z/I 数据、时间匹配、收缩摘要、原读出器与当步交叉、历史梯度与冻结局部梯度；禁止 EVAL 拟合/重估/阈值搜索；优化更新为 0。
 - `verify`：只从整型交叉表、混淆矩阵、梯度标量和历史回执重算边际、分母、门槛、同种子投票、点积/缺失可加性和锁链，不重跑前向；校验 manifest 所列三个 JSON 及 `.sha256` 边车；任何哈希、身份、非有限、泄漏、等价性、计数或重复执行异常均停止。新探针与逐题/模型留在本机，不上传。
 
-**公开回归与本机结果**：`tests/test_shared_visual_v741.py` 共 16 项，覆盖时间偏一、未来帧不影响 F 及其探针、R 只读至 t、S/O 原行配对、多批提取顺序、历史日志故障、F₀/R₇/Z₇ 与读出总数边界、相反 CUT 分支、零梯度、常量秩、精确并列、零标准差、迁移复用来源归一化、校准冻结、乱序/线程恢复、W=31/32/33、191/192、64/65、差 25/26、75% 整数边界、缺端点、3/5 与 4/5、跨种子拼票、最后权重/探针损坏零锁、聚合一格篡改、伪造旧 pin、重复执行、孤立合成仓库源码篡改、小锁链自检、原生 V7.4.0 FP32 梯度日志往返、I 模型 CUDA 状态/设备与收缩联合 16 通道测试，以及公开 CPU/CUDA preflight。本机运行：专项 16/16 通过（含无 CUDA 跳过说明的 CPU 路径），`self-test` 全部布尔来自实际测量，`preflight --device cpu` 与 `preflight --device cuda` 通过（原生离散差异 0、同设备重复一致、探针最大分差约 6.47e-4、近并列 100、分类差异 0、非 tie 抖动 0），合成旧资产链的 `lock→calibrate→diagnose→verify` smoke 通过（CPU，合成数据判定无科学意义，`verify` 重算一致）。合成 smoke 与公开预检不是正式结果。
+**公开回归与本机结果**：`tests/test_shared_visual_v741.py` 共 18 项，覆盖时间偏一、未来帧不影响 F 及其探针、R 只读至 t、S/O 原行配对、多批提取顺序、历史日志故障、F₀/R₇/Z₇ 与读出总数边界、相反 CUT 分支、零梯度、常量秩、精确并列、零标准差、迁移复用来源归一化、校准冻结、乱序/线程恢复、W=31/32/33、191/192、64/65、差 25/26、75% 整数边界、缺端点、3/5 与 4/5、跨种子拼票、最后权重/探针损坏零锁、聚合一格篡改、伪造旧 pin、重复执行、孤立合成仓库源码篡改、小锁链自检、原生 V7.4.0 FP32 梯度日志往返、I 模型 CUDA 状态/设备、收缩联合 16 通道、CUDA 双事件计时异常结束拒绝，以及 R1 快照与 600 槽位恢复约束测试，另含公开 CPU/CUDA preflight。本机运行：专项 18/18 通过（含无 CUDA 跳过说明的 CPU 路径），`self-test` 全部布尔来自实际测量，`preflight --device cpu` 与 `preflight --device cuda` 通过（原生离散差异 0、同设备重复一致、探针最大分差约 6.47e-4、近并列 100、分类差异 0、非 tie 抖动 0，CUDA 双段 `timer_smoke_s` 为校准 1.454477783203125 秒、诊断 0.046758655548095704 秒），合成旧资产链的 `lock→calibrate→diagnose→verify` smoke 通过（CPU，合成数据判定无科学意义，`verify` 重算一致）。合成 smoke 与公开预检不是正式结果。
 
 ## 6　条款对照与未验证
 
@@ -88,6 +98,6 @@ PYTHONPATH=. python -B -m experiments.motion_v741_run verify --out <new-out> --p
 |§4.3 主判定与当步交叉|`main_counts_from_B`、`seed_decision`、`decide_main`|全部边界、缺端点、3/5 与 4/5、拼票、读出失败|通过|
 |§5.1 时间/收缩辅诊断|`time_match_summary`、`dispersion`、`contraction_summary`|时间偏一、常量秩、控制、结构校验|通过|
 |§5.2 历史与局部梯度|`validate_history_logs`、`gradient_for_batch`、`gradient_local_measure`|FULL/CUT 分支、零梯度、16 批零更新、可加性|通过|
-|§6 阶段/锁/回归|`motion_v741_run.py`、`test_shared_visual_v741.py`|16 项公开回归、CPU/CUDA preflight、合成全链 smoke|通过；正式未跑|
+|§6 阶段/锁/回归|`motion_v741_run.py`、`test_shared_visual_v741.py`|18 项公开回归、CPU/CUDA preflight、合成全链 smoke|通过；正式未跑|
 
 **未验证**：正式 CUDA 一次诊断（20 模型 EVAL、15 权重局部梯度、600 探针、全部 T/R/X/Z/I 表）、真实 GPU 峰值/耗时、正式主判定与后续公开复验、CI 状态（不等待）、合并。Dot 一次性交接手册位于 `/home/link/genesis-motion-v741-handoff.md`。

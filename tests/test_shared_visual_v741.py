@@ -713,6 +713,97 @@ class VisualContractV741(unittest.TestCase):
             with self.assertRaises(ValueError):
                 runner.r740._verify_claim(out, "lock", "0" * 64)
 
+    def test_cuda_timer_requires_end_event_and_converts_ms(self):
+        calls = []
+
+        class Event:
+            def __init__(self, enable_timing):
+                self.timing = enable_timing
+
+            def record(self):
+                calls.append(("record", self))
+
+            def synchronize(self):
+                calls.append(("sync", self))
+
+            def elapsed_time(self, end_event):
+                calls.append(("elapsed", self, end_event))
+                return 125.0
+
+        self.assertIsNone(runner._event_end(runner._event_start("cpu"), "cpu"))
+        with patch.object(torch.cuda, "is_available", return_value=True), \
+                patch.object(torch.cuda, "synchronize"), \
+                patch.object(torch.cuda, "reset_peak_memory_stats"), \
+                patch.object(torch.cuda, "Event", Event):
+            for _ in range(2):
+                calls.clear()
+                start = runner._event_start("cuda")
+                self.assertEqual(runner._event_end(start, "cuda"), 0.125)
+                end = calls[1][1]
+                self.assertIsNot(start, end)
+                self.assertTrue(start.timing and end.timing)
+                self.assertEqual(calls, [("record", start), ("record", end),
+                                         ("sync", end), ("elapsed", start, end)])
+            with self.assertRaises(ValueError):
+                runner._event_end(None, "cuda")
+            for invalid in (-1, float("inf"), float("nan")):
+                with patch.object(Event, "elapsed_time", return_value=invalid):
+                    with self.assertRaises(ValueError):
+                        runner._event_end(start, "cuda")
+
+    def test_r1_snapshot_pins_every_slot_and_refuses_drift(self):
+        with TemporaryDirectory() as td:
+            root = Path(td) / "failed"
+            folder = root / "local" / "probes_v741"
+            folder.mkdir(parents=True)
+            (root / "locks").mkdir()
+            out = root.with_name("failed.r1")
+            old = dict(commit=runner.FAILED_COMMIT, public_test=False,
+                       worktree_clean=True, environment=dict(device="cuda"),
+                       rules=dict(test=True), sources={"core": "old"},
+                       source_files={"experiments/motion_v741.py": "stable"})
+            pin = runner._write_json(root / "protocol.json", old)
+            runner._write_pin(root / "protocol.sha256", pin)
+            for stage in ("lock", "calibrate"):
+                runner.r740._claim(root, stage, pin)
+            current = dict(old, commit="a" * 40)
+            self.enterContext(patch.object(runner, "FAILED_PROTOCOL", pin))
+            self.enterContext(patch.object(
+                runner, "_git", return_value=current["commit"] + " " + old["commit"]))
+            snap = runner._recovery_snapshot
+            with self.assertRaisesRegex(ValueError, "inventory"):
+                snap(root, out, current)
+            features = {k: [torch.zeros(256, 152, dtype=torch.float64)] * 10
+                        for k in core.SOURCES}
+            probes = runner._fit_all(features, self.cal_base["labels"])
+            entries = []
+            for seed, arm in runner.V741_MODELS:
+                core.save_probes(folder / f"{seed}-{arm}.pt", probes)
+                entries.append(dict(seed=seed, arm=arm,
+                                    slots=runner._slot_metadata(probes)))
+            current["recovery"] = snap(root, out, current)
+            runner._check_recovery_slots(current, entries)
+            entries[-1]["slots"][-1]["probe_sha"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "mismatch 5-I"):
+                runner._check_recovery_slots(current, entries)
+            del current["recovery"]
+            for field in ("rules", "environment", "sources", "source_files"):
+                with self.assertRaisesRegex(ValueError, "drift"):
+                    snap(root, out, dict(current, **{field: {}}))
+            with self.assertRaisesRegex(ValueError, "sibling"):
+                snap(root, root, current)
+            with patch.object(runner, "FAILED_PROTOCOL", "0" * 64):
+                with self.assertRaisesRegex(ValueError, "SHA mismatch"):
+                    snap(root, out, current)
+            (root / "calibration.json").touch()
+            with self.assertRaisesRegex(ValueError, "prior receipt"):
+                snap(root, out, current)
+            (root / "calibration.json").unlink()
+            runner.r740._claim(root, "diagnose", pin)
+            with self.assertRaisesRegex(ValueError, "prior locks"):
+                snap(root, out, current)
+            self.assertFalse(out.exists())
+
     def test_preflight_public_cpu_and_conditional_cuda(self):
         result = runner.preflight("cpu")
         self.assertTrue(result["cpu"]["same_device_repeat_exact"])
@@ -720,6 +811,10 @@ class VisualContractV741(unittest.TestCase):
         self.assertEqual(result["optimizer_updates"], 0)
         if torch.cuda.is_available():
             cuda = runner.preflight("cuda")
+            times = cuda["cuda"]["timer_smoke_s"]
+            self.assertEqual(set(times), {"calibration", "diagnosis"})
+            for seconds in times.values():
+                self.assertTrue(0 <= seconds < float("inf"))
             self.assertTrue(cuda["cuda"]["valid_equal"])
             self.assertTrue(cuda["cuda"]["hits_equal"])
             self.assertTrue(cuda["cuda"]["rejections_equal"])

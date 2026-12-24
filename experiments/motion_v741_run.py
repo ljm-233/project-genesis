@@ -9,6 +9,7 @@ from contextlib import contextmanager
 from copy import deepcopy
 from hashlib import sha256
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
@@ -269,6 +270,9 @@ def _stage_setup(out_dir, protocol_pin, stage, device, public_test=False):
             and protocol.get("public_test") == bool(public_test),
             "unexpected protocol version/mode")
     _verify_sources(protocol, public_test=public_test)
+    if not public_test:
+        require(protocol.get("recovery", {}).get("failed_protocol_pin")
+                == FAILED_PROTOCOL, "missing recovery link")
     env = tr740.configure("cpu" if public_test else device, cpu_threads=6)
     require(r740._env_matches(protocol.get("environment"), env),
             "environment changed")
@@ -283,8 +287,9 @@ def _memory_peak(device):
 
 
 def _event_start(device):
-    if device != "cuda" or not torch.cuda.is_available():
+    if device == "cpu":
         return None
+    require(device == "cuda" and torch.cuda.is_available(), "CUDA timer unavailable")
     torch.cuda.synchronize()
     torch.cuda.reset_peak_memory_stats()
     event = torch.cuda.Event(enable_timing=True)
@@ -293,10 +298,16 @@ def _event_start(device):
 
 
 def _event_end(event, device):
-    if event is None:
+    if device == "cpu":
+        require(event is None, "unexpected CPU event")
         return None
-    torch.cuda.synchronize()
-    return float(event.elapsed_time()) / 1000.0
+    require(device == "cuda" and event is not None, "missing CUDA start event")
+    end = torch.cuda.Event(enable_timing=True)
+    end.record()
+    end.synchronize()
+    seconds = float(event.elapsed_time(end)) / 1000.0
+    require(math.isfinite(seconds) and seconds >= 0, "invalid CUDA interval")
+    return seconds
 
 
 def _fit_all(features, labels):
@@ -371,10 +382,97 @@ def _calibrate_entries(old, out_dir, device, handles, i_inits, receipts):
     return entries
 
 
+FAILED_COMMIT = "04df7c60d281a3b4876bad5709e4beb4913d6c98"
+FAILED_PROTOCOL = "7b592fa982785c36dd76b3edf501fae594897eeec796bed42688cdc1c955beff"
+
+
+def _recovery_snapshot(root, out_dir, current):
+    """This specific post-fit, pre-receipt failure only. Never write to root."""
+    root = Path(root)
+    require(root.is_dir() and not root.is_symlink(), "missing failed run")
+    root = root.resolve()
+    require(Path(out_dir).resolve() == root.with_name(root.name + ".r1"),
+            "use the single sibling <failed>.r1")
+    prior = r740._read_lock(root / "protocol.json", FAILED_PROTOCOL)
+    side = root / "protocol.sha256"
+    require(side.is_file() and not side.is_symlink()
+            and side.read_bytes() == (FAILED_PROTOCOL + "  protocol.json\n").encode(),
+            "failed protocol sidecar")
+    require(prior["commit"] == FAILED_COMMIT and prior["public_test"] is False
+            and prior["worktree_clean"] is True and current["public_test"] is False
+            and current["worktree_clean"] is True, "unexpected failed run")
+    require(_git("rev-list", "--parents", "-n", "1", "HEAD").split()
+            == [current["commit"], FAILED_COMMIT], "expected direct repair commit")
+    # All scientific configuration, assets, geometry and environment stay fixed.
+    for key in set(prior) | set(current):
+        if key in ("commit", "sources", "source_files"):
+            continue
+        require(key in prior and key in current
+                and _json_bytes(prior[key]) == _json_bytes(current[key]),
+                f"recovery protocol drift: {key}")
+    for key, exceptions in (
+            ("sources", {"experiments.motion_v741_run"}),
+            ("source_files", {"experiments/motion_v741_run.py",
+                              "tests/test_shared_visual_v741.py"})):
+        a, b = prior[key], current[key]
+        require(set(a) == set(b) and all(a[k] == b[k] for k in a.keys() - exceptions),
+                f"recovery source drift: {key}")
+    for stage in ("lock", "calibrate"):
+        r740._verify_claim(root, stage, FAILED_PROTOCOL)
+    require({p.name for p in (root / "locks").iterdir()}
+            == {"lock.lock", "calibrate.lock"}, "unexpected prior locks")
+    for stem in ("calibration", "summary", "manifest", "verification"):
+        for suffix in (".json", ".sha256"):
+            path = root / (stem + suffix)
+            require(not path.exists() and not path.is_symlink(),
+                    f"unexpected prior receipt: {path.name}")
+    folder = root / "local" / "probes_v741"
+    require(not (root / "local").is_symlink() and folder.is_dir()
+            and not folder.is_symlink()
+            and {p.name for p in folder.iterdir()}
+            == {f"{s}-{a}.pt" for s, a in V741_MODELS}, "failed probe inventory")
+    files, slots = {}, {}
+    for seed, arm in V741_MODELS:
+        key = f"{seed}-{arm}"
+        path = folder / (key + ".pt")
+        require(path.is_file() and not path.is_symlink(), "unsafe prior probe")
+        files[key] = v1.digest(path)
+        probes = core.load_probes(path, files[key])
+        rows = _slot_metadata(probes)
+        require(len(rows) == 30 and all(row["n"] == 256 for row in rows),
+                "failed probe row count")
+        slots[key] = [row["probe_sha"] for row in rows]
+    return dict(failed_commit=FAILED_COMMIT, failed_protocol_pin=FAILED_PROTOCOL,
+                failed_stage="calibrate", reason="missing_cuda_end_event",
+                failed_cuda_events_s=None, failed_peak_bytes=None,
+                evidence="post_failure_snapshot_only", file_sha256=files,
+                slot_sha256=slots, attempt=1)
+
+
+def _check_recovery_slots(protocol, entries):
+    if protocol["public_test"]:
+        return
+    recovery = protocol["recovery"]
+    require(recovery["failed_protocol_pin"] == FAILED_PROTOCOL
+            and recovery["failed_commit"] == FAILED_COMMIT
+            and recovery["attempt"] == 1, "recovery lineage")
+    expected = recovery["slot_sha256"]
+    require(len(entries) == len(expected) == len(V741_MODELS)
+            and {(e["seed"], e["arm"]) for e in entries} == set(V741_MODELS),
+            "recovery model inventory")
+    for e in entries:
+        key = f'{e["seed"]}-{e["arm"]}'
+        require(len(e["slots"]) == 30
+                and [row["probe_sha"] for row in e["slots"]] == expected[key],
+                f"recalibrated probe mismatch {key}")
+
+
 def lock_stage(old_root, old_pin, out_dir, device="cuda",
-               public_test=False):
+               public_test=False, recover_from=None):
     start = perf_counter()
     out_dir = _check_out_new(out_dir)
+    require((recover_from is None) == public_test,
+            "formal R1 needs --recover-from; synthetic runs cannot recover")
     if not public_test:
         require(device == "cuda",
                 "formal lock requires CUDA; no CPU fallback")
@@ -430,6 +528,8 @@ def lock_stage(old_root, old_pin, out_dir, device="cuda",
     protocol = _protocol(env, old_info=old_info,
                          require_clean=not public_test,
                          public_test=public_test)
+    if not public_test:
+        protocol["recovery"] = _recovery_snapshot(recover_from, out_dir, protocol)
     pin = sha256(r740._json_bytes(protocol)).hexdigest()
     out_dir.mkdir(mode=0o700)
     (out_dir / "locks").mkdir(mode=0o700)
@@ -464,6 +564,7 @@ def calibrate_stage(old_root, out_dir, protocol_pin, device="cuda",
         old, out_dir, stage_device, handles, i_inits, receipts)
     events_s = _event_end(event, stage_device)
     peak_alloc, peak_reserved = _memory_peak(stage_device)
+    _check_recovery_slots(protocol, entries)
     summary = dict(
         version=VERSION, protocol_pin=protocol_pin,
         old_v740=protocol["old_v740"], rules=protocol["rules"],
@@ -1411,6 +1512,7 @@ def verify_stage(out_dir, protocol_pin, calibration_pin, manifest_pin,
                 and entry.get("kind") == "untrained_init",
                 "I calibration entry")
     _load_calibrated_probes(out, cal_by_key)
+    _check_recovery_slots(protocol, calibration["entries"])
     per_seed = summary["per_seed"]
     _verify_probes_and_models(per_seed, cal_by_key)
     _verify_history_records(summary["history"])
@@ -1471,6 +1573,7 @@ def diagnose_stage(old_root, out_dir, protocol_pin, calibration_pin,
             "calibration chain mismatch")
     cal_by_key = _validate_calibration_summary(
         calibration, protocol_pin)
+    _check_recovery_slots(protocol, calibration["entries"])
     handles = _load_old_assets(old_root, old)
     i_inits = _verify_i_inits(old["train"])
     receipts = _receipt_map(old["train"])
@@ -1747,12 +1850,20 @@ def preflight(device="cpu"):
         cuda_model = _initial_model(1, "cuda", init)
         cuda_init = tr740.initialization_sha(cuda_model)
         cuda_probe = tuple(t.cuda() for t in probe)
+        calibration_start = _event_start("cuda")
         cuda_ext = core.extract_model(
             cuda_model, mini_base, device="cuda", batch_size=16,
             readout_probe=cuda_probe, collect=False)
+        with _cpu_single_thread(6):
+            mini_probes = _fit_all(cuda_ext["features"], mini_base["labels"])
+        calibration_seconds = _event_end(calibration_start, "cuda")
+        diagnosis_start = _event_start("cuda")
         cuda_repeat = core.extract_model(
             cuda_model, mini_base, device="cuda", batch_size=16,
             readout_probe=cuda_probe, collect=False)
+        with _cpu_single_thread(6):
+            _eval_probes(mini_probes, cuda_repeat["features"], mini_base["labels"])
+        diagnosis_seconds = _event_end(diagnosis_start, "cuda")
         cuda_arrays = _device_arrays(cuda_ext["coord"])
         cuda_repeat_arrays = _device_arrays(cuda_repeat["coord"])
         _compare_arrays(cuda_arrays, cuda_repeat_arrays, mini_base,
@@ -1802,6 +1913,8 @@ def preflight(device="cpu"):
         result.update(
             cuda=dict(
                 mini_rows=len(mini_base["paths"]), batch=16,
+                timer_smoke_s=dict(calibration=calibration_seconds,
+                                   diagnosis=diagnosis_seconds),
                 cpu_cuda_coord_max_abs=coord_err,
                 valid_equal=True, hits_equal=True,
                 rejections_equal=True, pair_states_equal=True,
@@ -2024,6 +2137,7 @@ def main(argv=None):
     p = sub.add_parser("lock")
     p.add_argument("--old-root", type=Path, required=True)
     p.add_argument("--old-pin", required=True)
+    p.add_argument("--recover-from", type=Path)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     p.add_argument("--public-test", action="store_true")
@@ -2057,7 +2171,7 @@ def main(argv=None):
         elif args.stage == "lock":
             result = lock_stage(
                 args.old_root, args.old_pin, args.out, args.device,
-                public_test=args.public_test)
+                public_test=args.public_test, recover_from=args.recover_from)
         elif args.stage == "calibrate":
             result = calibrate_stage(
                 args.old_root, args.out, args.pin, args.device,
