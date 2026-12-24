@@ -4,6 +4,12 @@
 
 适用于本仓库。先读当前任务、目标分支的实验协议和相关目录说明。任务指定的基线与执行范围优先。发现协议和实现不一致时，指出差异和影响，保留原结果。
 
+## 低上下文导航（先读）
+
+- 先读 [GENESIS_STATE.md](GENESIS_STATE.md)；按任务再读 [DEVELOPMENT.md](DEVELOPMENT.md)、[ARCHITECTURE.md](ARCHITECTURE.md)、[EXPERIMENT_INDEX.md](EXPERIMENT_INDEX.md) 或 [RESEARCH_DECISIONS.md](RESEARCH_DECISIONS.md)。
+- 只打开任务直接需要的协议、发现、源码和测试；不要默认全仓扫描、重复加载历史实验、重复运行无关测试或轮询等待 CI。
+- 遵守 NO CLAUDE：禁止 Claude、Claude Code 及通过 API、子代理或 CI 的间接调用。
+
 ## 开工前
 
 1. 用 `git status --short --branch` 和 `git rev-parse HEAD` 核对工作树和完整提交。不要覆盖别人的改动。指定提交缺失时先取回，使用独立工作树。

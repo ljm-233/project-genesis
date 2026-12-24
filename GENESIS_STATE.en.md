@@ -1,0 +1,19 @@
+# Genesis Current State
+
+[简体中文](GENESIS_STATE.md) · **English**
+
+[Development guide](DEVELOPMENT.en.md) · [Architecture](ARCHITECTURE.en.md) · [Experiment index](EXPERIMENT_INDEX.en.md) · [Research decisions](RESEARCH_DECISIONS.en.md) · [Agent rules](AGENTS.en.md)
+
+Last updated: 2026-12-24. This page holds current state only; historical details live in the linked protocols and roadmap.
+
+## Current verdicts
+
+- V7.4.0: completed; formal verdict `unresolved`, `follow_up=false`. Public preflight and synthetic lock checks are not formal results; see the [V7.4.0 protocol](docs/motion-v7-4-0.en.md) and [memory roadmap](docs/genesis-memory-roadmap.en.md).
+- V7.4.1: design stage only; no implementation, training or scoring yet. Shared experiment infrastructure will be decided separately in the V7.4.1 design.
+- V7.3.x and earlier: source, tests, protocols and findings are frozen historical versions; open only the files a task actually needs, without in-place deduplication or rewrites.
+
+## Reading order
+
+1. Read this page and [DEVELOPMENT.en.md](DEVELOPMENT.en.md) first to confirm scope, baseline and prohibitions.
+2. Read [ARCHITECTURE.en.md](ARCHITECTURE.en.md), [EXPERIMENT_INDEX.en.md](EXPERIMENT_INDEX.en.md) or [RESEARCH_DECISIONS.en.md](RESEARCH_DECISIONS.en.md) as needed.
+3. Open only task-relevant protocols, findings, source or tests; do not scan the whole repository, reload historical experiments or run unrelated tests by default.
