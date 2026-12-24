@@ -4,6 +4,12 @@
 
 These instructions apply to this repository. Read the task, the experiment protocol on the target branch and relevant directory instructions. Follow the requested baseline and scope. Document discrepancies between the protocol and implementation, including their impact. Preserve previous results.
 
+## Low-context navigation (read first)
+
+- Read [GENESIS_STATE.en.md](GENESIS_STATE.en.md) first; then read [DEVELOPMENT.en.md](DEVELOPMENT.en.md), [ARCHITECTURE.en.md](ARCHITECTURE.en.md), [EXPERIMENT_INDEX.en.md](EXPERIMENT_INDEX.en.md) or [RESEARCH_DECISIONS.en.md](RESEARCH_DECISIONS.en.md) as needed.
+- Open only task-relevant protocols, findings, source and tests; do not scan the whole repository, reload historical experiments, rerun unrelated tests or poll/wait for CI by default.
+- Follow NO CLAUDE: no Claude, Claude Code or indirect calls through API, subagents or CI.
+
 ## Before editing
 
 1. Check `git status --short --branch` and `git rev-parse HEAD`. Preserve unrelated changes. Fetch a missing requested commit and use a separate worktree.
