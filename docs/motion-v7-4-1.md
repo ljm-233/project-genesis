@@ -45,11 +45,11 @@
 
 - 原冻结读出器报告各臂 H1–H10 单题、S/O 双对、有效与分原因拒答，以及清晰 H6–H8 连续 S 双对；交叉表均给分母，不与旧封存 300 对直接相减。
 - 同一轨迹内每个预测 zₕ 与同模型十个真帧编码逐一按每元素 MSE 比较，输出 10×10 最近时刻混淆表；精确并列单记且不算命中；报告最近时刻减 h 的有符号偏移、正确时刻距离、相对重复末帧的误差比；原始 4 通道和 12 学习通道分别计算。真对真矩阵、常量零、重复末帧作对照；真帧学习通道不可分保留并标记。
-- 对 F/R 的 mₜ、预测与真值按原始/学习通道计算离散程度：256 行展平，按列去样本均值，`G=XXᵀ/(256×特征维数)`，float64 计算迹与有效秩 `exp(−Σ p log p)`；仅 `|λ|≤1e-12×max(1,最大特征值)` 的负特征值视作舍入误差，更负则停止；零迹时有效秩 null 并记常量，零分母比值为 null；另报同中心同向 S 对平均平方差。只报告收缩迹象，不宣布 JEPA 坍缩。
+- 对 F/R 的 mₜ 联合计算 16 个隐藏通道的离散程度，预测与真值则分别计算原始 4 通道和学习 12 通道的离散程度：256 行展平，按列去样本均值，`G=XXᵀ/(256×特征维数)`，float64 计算迹与有效秩 `exp(−Σ p log p)`；仅 `|λ|≤1e-12×max(1,最大特征值)` 的负特征值视作舍入误差，更负则停止；零迹时有效秩 null 并记常量，零分母比值为 null；另报同中心同向 S 对平均平方差。只报告收缩迹象，不宣布 JEPA 坍缩。
 
 ### 4.2　历史梯度与冻结局部梯度
 
-- 从已验哈希的 `train.json` 读取 `gradient_logs`：B/C×5 种子×更新 1001/1501/2000 恰好 30 条，A 为空；保留字段、有限性、计数、零分母检查与两步损失/八步 parts，tail 已加权不再乘 0.01；不重训填补。
+- 从已验哈希的 `train.json` 读取 `gradient_logs`：B/C×5 种子×更新 1001/1501/2000 恰好 30 条，A 为空；保留字段、有限性、计数、零分母检查与两步损失/八步 parts，tail 已加权不再乘 0.01；按 V7.4.0 原生 FP32 运算顺序逐值重放 prefix/tail 损失，不重训填补。
 - 15 组最终在线权重，每组按 EVAL 原顺序 16 批×16 行，同一权重同一批分别跑 FULL(B) 与 CUT(C)，共 480 个图，只取 −5…8；单独复制已核验模型、eval、允许参数求导；真值使用当前在线编码器无梯度输出，标记 `online_stopgrad_surrogate`，`SimpleNamespace(target=model,variance_weight=0)`，复用 `loss_terms` B/C main；严禁 inference_mode 内建图。
 - `P=0.8L1+0.05(L2+L3+L4+L5)`，`T=0.01(L6+L7+L8)`；`p=∇P`、`f=∇T_FULL`、`c=∇T_CUT`、`b=f−c`。两图预测、损失、p 逐值相同；CUT 后段不能沿观察编码器传回，但共享 transition/predict_delta 仍有直接梯度。保留结构性 None，仅按同序参数向量零处理；用 `autograd.grad`，禁止 optimizer、backward 写入、裁剪、EMA；前后权重摘要相同且 `.grad` 始终为空。
 - 报告全部参数及 `learned_image`、`transition`、`predict_delta` 三组的 p 与 f/c/b 范数、比值、点积、余弦、`−〈p,g〉/‖p‖²` 与缺失数；CPU float64 汇总；零范数不填余弦，零分母不填比值；16 批等权中位数、负点积批数、逐批标量，并核对每组点积/缺失可加性。负点积只描述一阶方向，不倒推 AdamW 实际更新。
@@ -76,7 +76,7 @@ PYTHONPATH=. python -B -m experiments.motion_v741_run verify --out <new-out> --p
 - `diagnose`：核对旧资产、校准 pin/完整探针清单与全部参数，领取唯一锁后只运行一次公开 EVAL；保存 F/R/Z/I 数据、时间匹配、收缩摘要、原读出器与当步交叉、历史梯度与冻结局部梯度；禁止 EVAL 拟合/重估/阈值搜索；优化更新为 0。
 - `verify`：只从整型交叉表、混淆矩阵、梯度标量和历史回执重算边际、分母、门槛、同种子投票、点积/缺失可加性和锁链，不重跑前向；校验 manifest 所列三个 JSON 及 `.sha256` 边车；任何哈希、身份、非有限、泄漏、等价性、计数或重复执行异常均停止。新探针与逐题/模型留在本机，不上传。
 
-**公开回归与本机结果**：`tests/test_shared_visual_v741.py` 共 13 项，覆盖时间偏一、未来帧不影响 F 及其探针、R 只读至 t、S/O 原行配对、多批提取顺序、历史日志故障、F₀/R₇/Z₇ 与读出总数边界、相反 CUT 分支、零梯度、常量秩、精确并列、零标准差、迁移复用来源归一化、校准冻结、乱序/线程恢复、W=31/32/33、191/192、64/65、差 25/26、75% 整数边界、缺端点、3/5 与 4/5、跨种子拼票、最后权重/探针损坏零锁、聚合一格篡改、伪造旧 pin、重复执行、小锁链自检与公开 CPU/CUDA preflight。本机运行：专项 13/13 通过（含无 CUDA 跳过说明的 CPU 路径），`self-test` 全部布尔来自实际测量，`preflight --device cpu` 与 `preflight --device cuda` 通过（原生离散差异 0、同设备重复一致、探针最大分差约 6.47e-4、近并列 100、分类差异 0、非 tie 抖动 0），合成旧资产链的 `lock→calibrate→diagnose→verify` smoke 通过（CPU，合成数据判定无科学意义，`verify` 重算一致）。合成 smoke 与公开预检不是正式结果。
+**公开回归与本机结果**：`tests/test_shared_visual_v741.py` 共 16 项，覆盖时间偏一、未来帧不影响 F 及其探针、R 只读至 t、S/O 原行配对、多批提取顺序、历史日志故障、F₀/R₇/Z₇ 与读出总数边界、相反 CUT 分支、零梯度、常量秩、精确并列、零标准差、迁移复用来源归一化、校准冻结、乱序/线程恢复、W=31/32/33、191/192、64/65、差 25/26、75% 整数边界、缺端点、3/5 与 4/5、跨种子拼票、最后权重/探针损坏零锁、聚合一格篡改、伪造旧 pin、重复执行、孤立合成仓库源码篡改、小锁链自检、原生 V7.4.0 FP32 梯度日志往返、I 模型 CUDA 状态/设备与收缩联合 16 通道测试，以及公开 CPU/CUDA preflight。本机运行：专项 16/16 通过（含无 CUDA 跳过说明的 CPU 路径），`self-test` 全部布尔来自实际测量，`preflight --device cpu` 与 `preflight --device cuda` 通过（原生离散差异 0、同设备重复一致、探针最大分差约 6.47e-4、近并列 100、分类差异 0、非 tie 抖动 0），合成旧资产链的 `lock→calibrate→diagnose→verify` smoke 通过（CPU，合成数据判定无科学意义，`verify` 重算一致）。合成 smoke 与公开预检不是正式结果。
 
 ## 6　条款对照与未验证
 
@@ -88,6 +88,6 @@ PYTHONPATH=. python -B -m experiments.motion_v741_run verify --out <new-out> --p
 |§4.3 主判定与当步交叉|`main_counts_from_B`、`seed_decision`、`decide_main`|全部边界、缺端点、3/5 与 4/5、拼票、读出失败|通过|
 |§5.1 时间/收缩辅诊断|`time_match_summary`、`dispersion`、`contraction_summary`|时间偏一、常量秩、控制、结构校验|通过|
 |§5.2 历史与局部梯度|`validate_history_logs`、`gradient_for_batch`、`gradient_local_measure`|FULL/CUT 分支、零梯度、16 批零更新、可加性|通过|
-|§6 阶段/锁/回归|`motion_v741_run.py`、`test_shared_visual_v741.py`|13 项公开回归、CPU/CUDA preflight、合成全链 smoke|通过；正式未跑|
+|§6 阶段/锁/回归|`motion_v741_run.py`、`test_shared_visual_v741.py`|16 项公开回归、CPU/CUDA preflight、合成全链 smoke|通过；正式未跑|
 
 **未验证**：正式 CUDA 一次诊断（20 模型 EVAL、15 权重局部梯度、600 探针、全部 T/R/X/Z/I 表）、真实 GPU 峰值/耗时、正式主判定与后续公开复验、CI 状态（不等待）、合并。Dot 一次性交接手册位于 `/home/link/genesis-motion-v741-handoff.md`。

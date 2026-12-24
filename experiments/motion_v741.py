@@ -572,8 +572,10 @@ def contraction_summary(latents, pairs_s):
         out[source] = {}
         for t in range(HORIZON):
             out[source][str(t)] = {}
-            for name, indices in (("raw4", slice(0, 4)),
-                                  ("learned12", slice(4, 16))):
+            # Pixel-unshuffle channels exist only in visual latents.
+            subsets = (("memory16", slice(None)),) if source in ("F", "R") else (
+                ("raw4", slice(0, 4)), ("learned12", slice(4, 16)))
+            for name, indices in subsets:
                 matrix = states[:, t, indices].double().reshape(n, -1)
                 out[source][str(t)][name] = dispersion(matrix, pairs_s)
     return out
@@ -952,6 +954,14 @@ def decide_main(per_seed_counts):
     )
 
 
+def _history_losses(parts):
+    """Replay V7.4.0 scalar operations in their original FP32 order."""
+    p = torch.tensor(parts, dtype=torch.float32, device="cpu")
+    prefix = tr740.v3.combine(p[:5], tr740.F_WEIGHTS)
+    tail = tr740.TAIL_WEIGHT * (p[5] + p[6] + p[7])
+    return float(prefix), float(tail)
+
+
 def validate_history_logs(train_summary):
     receipts = train_summary.get("receipts")
     require(isinstance(receipts, list) and len(receipts) == 15,
@@ -994,14 +1004,10 @@ def validate_history_logs(train_summary):
                             f"gradient {key}")
                 require(entry["prefix_norm"] >= 0 and entry["tail_norm"] >= 0,
                         "negative gradient norm")
-                expected_prefix = sum(
-                    tr740.F_WEIGHTS[i] * float(parts[i]) for i in range(5))
-                expected_tail = 0.01 * sum(float(v) for v in parts[5:8])
-                require(abs(entry["prefix_loss"] - expected_prefix)
-                        <= 1e-12 * max(1.0, abs(expected_prefix)),
+                expected_prefix, expected_tail = _history_losses(parts)
+                require(entry["prefix_loss"] == expected_prefix,
                         "prefix loss parts mismatch")
-                require(abs(entry["tail_loss"] - expected_tail)
-                        <= 1e-12 * max(1.0, abs(expected_tail)),
+                require(entry["tail_loss"] == expected_tail,
                         "tail loss parts mismatch")
                 require(type(entry["null_ratio"]) is bool
                         and type(entry["null_cos"]) is bool,
@@ -1139,6 +1145,9 @@ def gradient_for_batch(model, clip):
     require(all(p.grad is None for p in params), "autograd wrote .grad")
     require(all(torch.isfinite(g).all() for g in p + f + c
                 if g is not None), "nonfinite gradient")
+    groups = _param_groups(model)
+    require(all((g is None) == (i in groups["learned_image"])
+                for i, g in enumerate(c)), "unexpected CUT tail gradient path")
     b = []
     for fg, cg in zip(f, c):
         if fg is None and cg is None:
@@ -1149,7 +1158,6 @@ def gradient_for_batch(model, clip):
             b.append(fg)
         else:
             b.append(fg - cg)
-    groups = _param_groups(model)
     shapes = [param.numel() for param in params]
     return dict(groups={name: _group_metrics(p, f, c, b, groups, idx, shapes)
                         for name, idx in groups.items()},

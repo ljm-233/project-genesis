@@ -8,6 +8,7 @@ import shutil
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 try:
     import torch
@@ -62,8 +63,7 @@ def _write_old_root(root):
             else:
                 logs = []
                 parts = [1.0] * 8
-                pre = sum(tr740.F_WEIGHTS[i] * parts[i] for i in range(5))
-                tail = 0.01 * sum(parts[5:8])
+                pre, tail = core._history_losses(parts)
                 for step in (1001, 1501, 2000):
                     logs.append(dict(
                         step=step, prefix_norm=2.0, tail_norm=1.0,
@@ -86,7 +86,7 @@ def _write_old_root(root):
         version=V740_VERSION, plan_pin=plan_pin, train_pin=train_pin,
         entries=entries))
     summary = dict(
-        version=V740_VERSION, commit=core.BASE_V740,
+        version=V740_VERSION, commit=runner.BASE,
         plan_pin=plan_pin, train_pin=train_pin,
         calibration_pin=cal_pin, optimizer_updates=0,
         training_permission=False,
@@ -394,6 +394,51 @@ class VisualContractV741(unittest.TestCase):
                            e2["coord"]["reject"][key]), 0),
                 e32["coord"]["reject"][key]))
 
+    def test_native_v740_history_roundtrip(self):
+        net = tr740.fresh(1).eval()
+        clips = d740.training_clips(core.cal_paths()[:16])
+        obj = SimpleNamespace(target=net, variance_weight=0)
+        receipts = []
+        for arm in ("B", "C"):
+            output = tr740.loss_terms(net, obj, clips, arm, "main")
+            log = tr740.gradient_log(net, output, 1001)
+            for seed in core.SEEDS:
+                receipts.append(dict(seed=seed, arm=arm, gradient_logs=[
+                    dict(log, step=t) for t in tr740.LOG_STEPS]))
+        receipts.extend(dict(seed=i, arm="A", gradient_logs=[])
+                        for i in core.SEEDS)
+        train = json.loads(json.dumps(dict(receipts=receipts)))
+        records = core.validate_history_logs(train)
+        runner._verify_history_records(records)
+        for key in ("prefix_loss", "tail_loss"):
+            bad = deepcopy(records)
+            bad[0][key] += 1e-6
+            with self.assertRaises(ValueError):
+                runner._verify_history_records(bad)
+
+    def test_untrained_device_and_state(self):
+        init = tr740.initialization_sha(tr740.fresh(1))
+        for device in (["cpu", "cuda"] if torch.cuda.is_available() else ["cpu"]):
+            model = runner._initial_model(1, device, init)
+            self.assertTrue(all(p.device.type == device and not p.requires_grad
+                                for p in model.parameters()))
+            core.extract_model(model, self.mini_base, device=device)
+        with self.assertRaises(ValueError):
+            runner._initial_model(1, "cpu", "0" * 64)
+
+    def test_contraction_hidden_channels_are_joint(self):
+        latent = torch.zeros(1, 1, 16, 32, 32).expand(256, 10, -1, -1, -1)
+        data = dict.fromkeys(("F_states", "R_states", "preds", "true_enc"),
+                             latent)
+        def dims(x, pairs):
+            return x.shape[1]
+        with patch.object(core, "dispersion", side_effect=dims):
+            result = core.contraction_summary(data, [])
+        for key in ("F", "R"):
+            self.assertEqual(result[key]["7"], {"memory16": 16384})
+        for key in ("prediction", "truth"):
+            self.assertEqual(result[key]["7"], {"raw4": 4096, "learned12": 12288})
+
     def test_history_log_validation_failures(self):
         with TemporaryDirectory() as td:
             _write_old_root(Path(td))
@@ -596,8 +641,25 @@ class VisualContractV741(unittest.TestCase):
             core.state_codes(torch.tensor([False]), torch.tensor([True]))
 
     def test_lock_asset_corruption_forged_pin_aggregate_tamper_and_duplicate(self):
+        # Exercise the blob check in an isolated synthetic repository.
+        # CI can be shallow; the formal runner still pins the real ancestor.
         with TemporaryDirectory() as td:
             root = Path(td)
+            repo = root / "fixture"
+            (repo / "experiments").mkdir(parents=True)
+            source = repo / "experiments" / "fixture.py"
+            source.write_text("x = 1\n", encoding="utf-8")
+            self.enterContext(patch.object(runner, "REPO", repo))
+            runner._git("init", "-q")
+            runner._git("add", "experiments/fixture.py")
+            runner._git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                        "-c", "commit.gpgSign=false", "commit", "-qm", "fixture")
+            self.enterContext(patch.object(runner, "BASE",
+                                           runner._git("rev-parse", "HEAD").strip()))
+            source.write_text("x = 2\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "baseline source changed"):
+                runner.verify_v740_source_unchanged()
+            source.write_text("x = 1\n", encoding="utf-8")
             old = root / "old"
             old.mkdir()
             old_pin = _write_old_root(old)

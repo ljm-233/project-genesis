@@ -324,6 +324,13 @@ def _slot_metadata(probes):
     return rows
 
 
+def _initial_model(seed, device, expected):
+    model = tr740.fresh(seed).eval().requires_grad_(False).to(device)
+    require(tr740.initialization_sha(model) == expected,
+            "I model state mismatch")
+    return model
+
+
 def _calibrate_entries(old, out_dir, device, handles, i_inits, receipts):
     base = core.make_base(core.cal_paths())
     labels = base["labels"]
@@ -335,8 +342,8 @@ def _calibrate_entries(old, out_dir, device, handles, i_inits, receipts):
     for seed in core.SEEDS:
         for arm in core.ARMS:
             if arm == "I":
-                model = tr740.fresh(seed).eval().requires_grad_(False)
                 init = i_inits[str(seed)]
+                model = _initial_model(seed, device, init)
                 weights = None
                 kind = "untrained_init"
             else:
@@ -409,6 +416,7 @@ def lock_stage(old_root, old_pin, out_dir, device="cuda",
     require(len(handles["models"]) == 15 and len(handles["probes"]) == 15,
             "V7.4.0 asset count")
     _verify_i_inits(train)
+    _verify_history_records(_history_records(train))
     verify_v740_source_unchanged()
     env = tr740.configure("cpu" if public_test else device, cpu_threads=6)
     old_info = dict(
@@ -575,8 +583,8 @@ def _diagnose_seed(seed, handles, probes_by_key, base, device, i_inits,
     b_W = None
     for arm in core.ARMS:
         if arm == "I":
-            model = tr740.fresh(seed).eval().requires_grad_(False)
             init = i_inits[str(seed)]
+            model = _initial_model(seed, device, init)
             weights = None
             readout_probe = None
             kind = "untrained_init"
@@ -591,8 +599,11 @@ def _diagnose_seed(seed, handles, probes_by_key, base, device, i_inits,
             model, base, device=device, batch_size=core.MODEL_BATCH,
             readout_probe=readout_probe, collect=True)
         probes = probes_by_key[(seed, arm)]
-        metrics, hits, preds0 = _eval_probes(
-            probes, extracted["features"], labels)
+        with _cpu_single_thread(6):
+            metrics, hits, preds0 = _eval_probes(
+                probes, extracted["features"], labels)
+            contraction = core.contraction_summary(
+                extracted["latents"], base["pairs_S"])
         row_hits[arm] = hits
         t0_equal = bool(
             torch.equal(preds0["F"], preds0["R"])
@@ -611,8 +622,7 @@ def _diagnose_seed(seed, handles, probes_by_key, base, device, i_inits,
                 extracted["latents"]["preds"],
                 extracted["latents"]["true_enc"],
                 extracted["latents"]["last_z"]),
-            contraction=core.contraction_summary(
-                extracted["latents"], base["pairs_S"]),
+            contraction=contraction,
         )
         if arm != "I":
             entry["coordinate_summary"] = core.coordinate_summary(
@@ -728,12 +738,14 @@ def _verify_coordinate_summary(summary, field):
             total = sum(counts.values())
             require(total == (256 if scope == "overall" else 128),
                     f"{field} state total")
-        overall = block["overall"]
-        frozen = summary["frozen"]["steps"][str(step)]["single"]["overall"]
-        require(frozen["hits"] == overall["hit"]
-                and frozen["valid"] == overall["hit"] + overall["valid_miss"]
-                and frozen["missing"] == overall["reject"],
-                f"{field} frozen state mismatch")
+            frozen = summary["frozen"]["steps"][str(step)]["single"][scope]
+            require(frozen["hits"] == counts["hit"]
+                    and frozen["valid"] == counts["hit"] + counts["valid_miss"]
+                    and frozen["missing"] == counts["reject"],
+                    f"{field} frozen state mismatch {scope}")
+        require(all(v == block["slow"][k] + block["fast"][k]
+                    for k, v in block["overall"].items()),
+                f"{field} speed partition")
     require(isinstance(summary["frozen"].get("pairs"), dict),
             f"{field} frozen pairs")
 
@@ -1031,14 +1043,24 @@ def _verify_probes_and_models(per_seed, cal_by_key):
         require(b_counts["W_states"] == b_coord["8"]["overall"]
                 and b_counts["H7_states"] == b_coord["7"]["overall"],
                 f"seed {seed} B count/coordinate link")
+        for speed in core.SPEED_NAMES:
+            for state, count in b_coord["8"][speed].items():
+                require(count == b_counts["by_state_speed"][f"{state}_{speed}"]["n"],
+                        f"seed {seed} speed/coordinate link")
         for label, t, source in (("F7", "7", "F"), ("X7", "7", "X")):
             cross = contrast["B_W_cross"][label]
             require(set(cross) == {"n", "B_hit", "I_hit",
                                    "newly_correct", "lost", "B_only"},
                     f"seed {seed} B_W_cross keys")
-            require(cross["n"] == b_counts["W_size"]
-                    and 0 <= cross["newly_correct"] <= cross["n"]
-                    and 0 <= cross["lost"] <= cross["n"]
+            i_total = models["I"]["probes"][t][source]["hits"]
+            require(all(type(v) is int for v in cross.values())
+                    and cross["n"] == b_counts["W_size"]
+                    and cross["B_hit"] == b_counts[label + "_W"]
+                    and 0 <= cross["I_hit"] <= cross["n"]
+                    and 0 <= i_total - cross["I_hit"] <= 256 - cross["n"]
+                    and 0 <= cross["newly_correct"] <= cross["B_hit"]
+                    and 0 <= cross["lost"] <= cross["I_hit"]
+                    and cross["newly_correct"] + cross["I_hit"] <= cross["n"]
                     and cross["B_hit"] - cross["I_hit"]
                     == cross["newly_correct"] - cross["lost"]
                     and cross["B_only"] == cross["newly_correct"],
@@ -1141,10 +1163,11 @@ def _verify_contraction(con, field):
                 f"{field} {source} times")
         for t in range(10):
             block = con[source][str(t)]
-            require(isinstance(block, dict)
-                    and set(block) == {"raw4", "learned12"},
+            dims = ({"memory16": 16384} if source in ("F", "R") else
+                    {"raw4": 4096, "learned12": 12288})
+            require(isinstance(block, dict) and set(block) == set(dims),
                     f"{field} {source} t={t} subset")
-            for subset in ("raw4", "learned12"):
+            for subset, dim in dims.items():
                 d = block[subset]
                 required = {"n", "feature_dim", "trace", "effective_rank",
                             "constant", "min_eigen", "max_eigen",
@@ -1153,7 +1176,8 @@ def _verify_contraction(con, field):
                             "s_pair_mean_sq_diff"}
                 require(isinstance(d, dict) and set(d) == required,
                         f"{field} dispersion fields")
-                require(d["n"] == 256, f"{field} dispersion n")
+                require(d["n"] == 256 and d["feature_dim"] == dim,
+                        f"{field} dispersion shape")
                 require(type(d["constant"]) is bool
                         and isinstance(d["trace"], (int, float))
                         and d["trace"] >= 0
@@ -1210,13 +1234,14 @@ def _verify_history_records(records):
                     f"history {key}")
             if key.endswith("_norm"):
                 require(value >= 0, f"history negative {key}")
-        expected_pre = sum(tr740.F_WEIGHTS[i] * float(parts[i])
-                           for i in range(5))
-        expected_tail = 0.01 * sum(float(v) for v in parts[5:8])
-        require(abs(record["prefix_loss"] - expected_pre)
-                <= 1e-12 * max(1.0, abs(expected_pre))
-                and abs(record["tail_loss"] - expected_tail)
-                <= 1e-12 * max(1.0, abs(expected_tail)),
+        # Independent FP32 replay, including rounding after each operation.
+        terms = torch.tensor(parts, dtype=torch.float32, device="cpu")
+        pre = terms[0] * tr740.F_WEIGHTS[0]
+        for j in range(1, 5):
+            pre = pre + terms[j] * tr740.F_WEIGHTS[j]
+        tail = ((terms[5] + terms[6]) + terms[7]) * tr740.TAIL_WEIGHT
+        require(record["prefix_loss"] == float(pre)
+                and record["tail_loss"] == float(tail),
                 "history loss parts")
         require(type(record["null_ratio"]) is bool
                 and type(record["null_cos"]) is bool
@@ -1452,8 +1477,15 @@ def diagnose_stage(old_root, out_dir, protocol_pin, calibration_pin,
     r740._verify_claim(out_dir, "lock", protocol_pin)
     r740._verify_claim(out_dir, "calibrate", protocol_pin)
     probes_by_key = _load_calibrated_probes(out_dir, cal_by_key)
-    base = core.make_base(core.eval_paths())
+    history = _history_records(old["train"])
+    _verify_history_records(history)
+    for key, meta in cal_by_key.items():
+        seed, arm = key
+        expected = None if arm == "I" else receipts[key]["weights"]
+        require(meta["init"] == i_inits[str(seed)]
+                and meta["weights"] == expected, "calibration source mismatch")
     r740._claim(out_dir, "diagnose", protocol_pin)
+    base = core.make_base(core.eval_paths())
     stage_device = "cpu" if public_test else device
     event = _event_start(stage_device)
     forward_start = perf_counter()
@@ -1465,7 +1497,6 @@ def diagnose_stage(old_root, out_dir, protocol_pin, calibration_pin,
         per_seed[str(seed)] = dict(
             seed=seed, models=models, i_contrast=contrast)
     forward_s = perf_counter() - forward_start
-    history = _history_records(old["train"])
     gradient_start = perf_counter()
     gradients = _gradient_entries(handles, receipts, base, stage_device)
     gradient_s = perf_counter() - gradient_start
@@ -1713,7 +1744,7 @@ def preflight(device="cpu"):
     if device == "cuda":
         # CUDA extraction and same-device repeat, deterministic FP32 only.
         tr740.configure("cuda", cpu_threads=6)
-        cuda_model = deepcopy(model).cuda().eval().requires_grad_(False)
+        cuda_model = _initial_model(1, "cuda", init)
         cuda_init = tr740.initialization_sha(cuda_model)
         cuda_probe = tuple(t.cuda() for t in probe)
         cuda_ext = core.extract_model(
