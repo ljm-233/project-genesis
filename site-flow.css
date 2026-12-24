@@ -208,6 +208,25 @@ html{scroll-behavior:smooth}
 body>a.skip:focus,body>a.demo-skip:focus,main a.research-skip:focus{z-index:40}
 @media(max-width:45rem){.pg-footer .pg-shell{display:flex;flex-wrap:wrap;gap:.85rem;padding:1rem 0}.pg-footer .pg-foot-nav{gap:.35rem .8rem}}
 
+/* Compensate for the reveal transform (0.55rem) on the target in full motion,
+   and in the narrow bands where only English wraps the nav to two rows, use
+   the edition's actual header height before site-flow updates the CSS variable. */
+:root[data-motion="full"]:has(.pg-header:where([data-route="about"],[data-route="research"])) main [id] { scroll-margin-top: calc(var(--pg-header-height, 60px) + .7rem + .55rem); }
+@media (max-width: 45rem) {
+  :root[data-motion="full"]:has(.pg-header:where([data-route="about"],[data-route="research"])) main [id] { scroll-margin-top: calc(var(--pg-header-height, 86px) + .55rem + .55rem); }
+}
+@media (min-width: 347px) and (max-width: 416px) {
+  :root:has(.pg-header:where([data-route="about"],[data-route="research"])) main :is([lang="zh-CN"]:target, [lang="zh-CN"] :target) { scroll-margin-top: calc(6.02rem + 2px + .55rem); }
+  :root:has(.pg-header:where([data-route="about"],[data-route="research"])) main :is([lang="en"]:target, [lang="en"] :target) { scroll-margin-top: calc(8.97rem + 2px + .55rem); }
+  :root[data-motion="full"]:has(.pg-header:where([data-route="about"],[data-route="research"])) main :is([lang="zh-CN"]:target, [lang="zh-CN"] :target) { scroll-margin-top: calc(6.02rem + 2px + 1.1rem); }
+  :root[data-motion="full"]:has(.pg-header:where([data-route="about"],[data-route="research"])) main :is([lang="en"]:target, [lang="en"] :target) { scroll-margin-top: calc(8.97rem + 2px + 1.1rem); }
+}
+@media (min-width: 52.25rem) and (max-width: 55.3125rem) {
+  :root:has(.pg-header:where([data-route="about"],[data-route="research"])) main :is([lang="zh-CN"]:target, [lang="zh-CN"] :target) { scroll-margin-top: calc(3.7rem + 1px + .7rem); }
+  :root:has(.pg-header:where([data-route="about"],[data-route="research"])) main :is([lang="en"]:target, [lang="en"] :target) { scroll-margin-top: calc(5.7rem + 1px + .7rem); }
+  :root[data-motion="full"]:has(.pg-header:where([data-route="about"],[data-route="research"])) main :is([lang="zh-CN"]:target, [lang="zh-CN"] :target) { scroll-margin-top: calc(3.7rem + 1px + 1.25rem); }
+  :root[data-motion="full"]:has(.pg-header:where([data-route="about"],[data-route="research"])) main :is([lang="en"]:target, [lang="en"] :target) { scroll-margin-top: calc(5.7rem + 1px + 1.25rem); }
+}
 /* Keep deep links visible even if translated/wrapped navigation grows. */
 /* Conservative sticky-header heights used before JS measures the real header
    (and when JS is disabled) so wrapped mobile/tablet navigation never covers

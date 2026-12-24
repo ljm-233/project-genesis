@@ -18,12 +18,11 @@
  // theme.js writes data-motion="full"|"reduce" from the visitor's explicit
  // setting (full overrides the OS preference); without that attribute, fall
  // back to the OS media query. CSS scopes its reduce rules the same way.
- const prefersReduce = () => {
-   const setting = root.dataset.motion || document.body?.dataset.motion || '';
-   if (setting === 'full') return false;
-   if (setting === 'reduce') return true;
-   return motion.matches;
+ const prefersReduce = (system = motion.matches) => {
+   const setting = root.dataset.motion || document.body?.dataset.motion;
+   return setting === 'reduce' || (setting !== 'full' && system);
  };
+ api.prefersReduce = prefersReduce;
  const hashId = () => {
    const raw = location.hash.slice(1);
    if (!raw) return '';

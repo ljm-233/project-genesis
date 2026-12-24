@@ -11,19 +11,13 @@ const presets={
  bounce:{...initial,x:48,y:22,vx:11,vy:7,duration:8,walls:true}
 };
 const fields=FIELDS.filter(key=>key!=='walls');
-// Single motion decision shared with theme.js/site-flow.js:
-// data-motion="full"|"reduce" on <html> or <body> is the explicit setting;
-// explicit full overrides the OS preference, explicit reduce forces reduced
-// motion, and without the attribute the OS media query decides.
+// Reuse site-flow's motion policy; retain the same local fallback if it failed to load.
 const systemReduce=matchMedia('(prefers-reduced-motion: reduce)');
-function motionSetting(){
- const root=document.documentElement;
- return root.dataset.motion||document.body?.dataset.motion||'';
-}
-function prefersReduce(setting=motionSetting(),system=systemReduce.matches){
- if(setting==='full')return false;
- if(setting==='reduce')return true;
- return system;
+function prefersReduce(){
+ const shared=globalThis.__genesisSiteFlow?.prefersReduce;
+ if(typeof shared==='function')return shared(systemReduce.matches);
+ const setting=document.documentElement.dataset.motion||document.body?.dataset.motion;
+ return setting==='reduce'||(setting!=='full'&&systemReduce.matches);
 }
 const all=[...document.querySelectorAll('[data-sandbox]')];
 const q=(s,k)=>s.querySelector('[data-'+k+']');
